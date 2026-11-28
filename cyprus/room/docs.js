@@ -1,7 +1,7 @@
 // @ts-check
 // room/docs.js: a furnished room's Documents as sheets (core/sheet.js; docs.js shows them): the Estimate (core/estimate.js),
-// the Cut list, the Assembly cards and the Notes, from the cabinets' pieces (room/cabinets.js), the library and the room's
-// docs file (room/<room>.docs.json, format docs: room/project.md). The file says what the model and the library do not: the
+// the Cut list and the Notes, from the cabinets' pieces (room/cabinets.js, a list beside the tree, not the tree: what is
+// drawn is the hierarchy's), the library and the room's docs file (room/<room>.docs.json, format docs: room/project.md). The file says what the model and the library do not: the
 // estimate's items by category, the cut list's blocks, the notes; its texts and quantities with placeholders filled from the
 // model ({m:carcass}, {nodes:hinge}, {i:K25/oven.space} …). Data in, sheets out, no browser.
 
@@ -32,22 +32,16 @@ import { CABINETS, cabinetsOf } from './cabinets.js';
  */
 /** @typedef {{ m2: number, edge: number, cut: number, qty: number, length: number, rows: { m2: number, edge: number | null, cut: number | null }[] }} BlockTotals */
 /** @typedef {{ name: string, a: number, b: number, qty: number, where: string, edges: Edge[], lacquer: { long: number, short: number } | null, drillings: { drilling: Drilling, qty: number }[], key: string }} CutRow */
-/** @typedef {{ from: { x: string, y: string } | null, hand: string, holes: { kind: string, diameter: number, depth: number, x: number, y: number, from?: string }[], cutouts: import('./cabinets.js').Cutout[] }} Drilling */
+/** @typedef {{ cutouts: import('./cabinets.js').Cutout[] }} Drilling  where to cut one part (a worktop's cut-outs; its holes the fittings' templates give, on site) */
 
 export const DOCS = 1;   // of the format docs
 
 /* the names the documents give */
 const LABELS = {
-  carcassKind: { base: 'base', tall: 'tall', wall: 'wall' },
-  flag: { sink: 'sink', basin: 'basin', hob: 'hob', fridge: 'fridge', coffee: 'coffee machine', doorDrawers: 'drawers behind the door' },
   type: { cabinet: 'cabinet', drawer: 'drawer' },
-  hole: { cup: 'hinge cup', plate: 'hinge plate', bumper: 'bumper', shelfPin: 'shelf pin', runner: 'drawer / pull-out shelf runner', sink: 'sink cut-out', hob: 'hob cut-out', basin: 'basin hole' },
-  /* the codes of the holes and the cut-outs in the cut list (its legend says them): the first letter the group (H hinge, S shelf or runner, C cut-out) */
-  holeCode: { cup: 'HC', plate: 'HP', bumper: 'HB', shelfPin: 'SP', runner: 'SR', sink: 'CS', hob: 'CH', basin: 'CB' },
-  hand: { left: 'L', right: 'R' },
-  holeFrom: { front: 'from the front', back: 'from the back', bottom: 'from the bottom', hinge: 'from the hinge edge', left: 'from the left end', right: 'from the right end' }
+  cutout: { sink: 'sink cut-out', hob: 'hob cut-out', basin: 'basin hole' },
+  cutoutCode: { sink: 'CS', hob: 'CH', basin: 'CB' }   // in the cut list (its legend says them)
 };
-const HOLES = ['cup', 'bumper', 'plate', 'shelfPin', 'runner'];   // what the assembly lists, in this order (a handle's: drilled through its front by its template)
 const HORIZONTAL = ['bottomBoard', 'topBoard', 'crossRail', 'fixedShelf', 'hobPanel'];
 /** @type {Record<string, string>} a piece's block of the cut list by its kind; the rest: by its board (its use's) */
 const BLOCK = { front: 'fronts', strip: 'strips', plinth: 'plinths', frontPanel: 'frontPanels', islandBackPanel: 'frontPanels', wallPanel: 'wallPanels', plasterboard: 'plaster', worktop: 'worktops', endPanel: 'endPanels' };
@@ -57,7 +51,6 @@ const r1 = (/** @type {number} */ x) => Math.round(x * 10) / 10;
 const valueAt = (o, dotted) => dotted.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);
 const placeLabel = (/** @type {number} */ group, /** @type {number} */ column, span = 1) => `G${group}[${column}${span > 1 ? '-' + (column + span - 1) : ''}]`;
 const ROUNDUP = (/** @type {number} */ x, /** @type {number} */ d) => { const f = Math.pow(10, d || 0); return Math.ceil(x * f - 1e-9) / f; };
-const plural = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ many) => (n === 1 ? one : many);
 /** @param {[number, number | string][]} widths @param {Record<number, any>} [more] @returns {import('../core/sheet.js').Column[]} [XLSX width, screen: n fixed | 's2n9m36' a share, its least and most] */
 const columns = (widths, more = {}) => widths.map(([width, screen], i) => {
   const m = typeof screen === 'string' ? /^s([\d.]+)(?:n(\d+))?(?:m(\d+))?$/.exec(screen) : null;
@@ -68,16 +61,11 @@ const columns = (widths, more = {}) => widths.map(([width, screen], i) => {
 
 /** a part's row key: its name, sizes, banded edges, lacquer @param {{ name: string, a: number, b: number, edges?: Edge[], lacquer?: any }} p */
 export const cutKey = p => [p.name, p.a, p.b, JSON.stringify(p.edges || []), JSON.stringify(p.lacquer || null)].join('|');
-/** where to drill or cut one part, in its own coordinates; null: nowhere @param {Piece} P @returns {Drilling | null} */
-function drillingOf(P) {
-  const holes = P.holes.filter(o => HOLES.includes(o.kind));
-  if (!holes.length && !P.cutouts.length) return null;
-  return { from: P.holeFrom, hand: P.hand, holes: holes.map(o => ({ kind: o.kind, diameter: o.diameter, depth: o.depth, x: o.x, y: o.y, ...(o.from ? { from: o.from } : {}) }))
-    .sort((p, q) => p.kind.localeCompare(q.kind) || p.y - q.y || p.x - q.x), cutouts: P.cutouts };
-}
+/** where to cut one part; null: nowhere @param {Piece} P @returns {Drilling | null} */
+const drillingOf = P => (P.cutouts.length ? { cutouts: P.cutouts } : null);
 /**
- * Parts of one name, size, banding and lacquer together, a row each; the holes drilled on site, so left and right parts and
- * parts drilled otherwise share a row and its list of where to drill each (left parts first).
+ * Parts of one name, size, banding and lacquer together, a row each, with where to cut each (the holes are drilled on
+ * site, so parts drilled otherwise share a row).
  * @param {(Piece & { at?: string })[]} parts @returns {CutRow[]}
  */
 export function cutList(parts) {
@@ -91,9 +79,8 @@ export function cutList(parts) {
     if (drilling) row.drillings.set(dk, { drilling, qty: (row.drillings.get(dk)?.qty || 0) + 1 });
     rows.set(key, row);
   }
-  const hand = (/** @type {{ drilling: Drilling }} */ d) => ({ left: 0, right: 1 })[/** @type {'left'} */ (d.drilling.hand)] ?? 2;
   return [...rows].map(([key, { part, qty, at, drillings }]) => ({ name: part.name, a: part.a, b: part.b, qty, where: [...at].map(([l, n]) => (n > 1 ? l + ' ×' + n : l)).join(', '),
-    edges: part.edges, lacquer: part.lacquer, drillings: [...drillings.values()].sort((p, q) => hand(p) - hand(q)), key }));
+    edges: part.edges, lacquer: part.lacquer, drillings: [...drillings.values()], key }));
 }
 
 /**
@@ -128,8 +115,7 @@ function cutListSheet(spec) {
 }
 
 /**
- * A room's sheets from its files (its cabinets', its docs'), next to this module: the Estimate, the Cut list, the Assembly,
- * the Notes. A fault in a file throws.
+ * A room's sheets from its files (its cabinets', its docs'), next to this module: the Estimate, the Cut list, the Notes. A fault in a file throws.
  * @param {{ id: string, children?: any[] }} room @param {Catalog} catalog @returns {Promise<Sheet[]>}
  */
 export async function roomSheets(room, catalog) {
@@ -177,45 +163,16 @@ export function docsOf({ cabinets, file, docs, catalog, room }) {
   const edgeLength = (/** @type {Edge[]} */ edges) => edges.reduce((s, e) => s + e.length, 0);
   const sideText = (/** @type {string[]} */ sides) => sides.join(' + ');
   /* the cut-outs of a row (a worktop's, cut by the supplier's CNC), one line each */
-  const cutoutLines = (/** @type {CutRow} */ row) => [...new Set(row.drillings.flatMap(({ drilling }) => drilling.cutouts.map(c => LABELS.holeCode[/** @type {'sink'} */ (c.kind)] + ' ' + (c.round ? 'Ø' + c.width : c.width + '×' + c.depth) + ' @ ' + c.x + 'x' + c.y).map(t => t.replace(/ /g, '\u00a0'))))];   // one line each, unbroken
+  const cutoutLines = (/** @type {CutRow} */ row) => [...new Set(row.drillings.flatMap(({ drilling }) => drilling.cutouts.map(c => LABELS.cutoutCode[/** @type {'sink'} */ (c.kind)] + ' ' + (c.round ? 'Ø' + c.width : c.width + '×' + c.depth) + ' @ ' + c.x + 'x' + c.y).map(t => t.replace(/ /g, '\u00a0'))))];   // one line each, unbroken
   /* the legend over the cut list: the labels and the cut-outs' codes */
   function cutoutLegend() {
     const order = Object.keys(settings.cutouts || {});
     const kinds = [...new Map(pieces.flatMap(P => P.cutouts).map(c => [c.kind + (c.round ? c.width : ''), c])).values()].sort((p, q) => order.indexOf(p.kind) - order.indexOf(q.kind));
     return [
-      { code: 'Label', text: 'the code in the first column (e.g. KO-07): one code for each size of part; the same code in the sheet Assembly – stick it on the parts when collecting them from the wholesaler' },
-      ...kinds.map(c => ({ code: LABELS.holeCode[/** @type {'sink'} */ (c.kind)], text: LABELS.hole[/** @type {'sink'} */ (c.kind)] + ' ' + (c.round ? 'Ø' + c.width : c.width + ' × ' + c.depth) + ' – worktop; x ' + LABELS.holeFrom.left + ', y ' + LABELS.holeFrom.back + ' (seen from the front); check the size with the maker\'s template' })),
+      { code: 'Label', text: 'the code in the first column (e.g. KO-07): one code for each size of part – stick it on the parts when collecting them from the wholesaler' },
+      ...kinds.map(c => ({ code: LABELS.cutoutCode[/** @type {'sink'} */ (c.kind)], text: LABELS.cutout[/** @type {'sink'} */ (c.kind)] + ' ' + (c.round ? 'Ø' + c.width : c.width + ' × ' + c.depth) + ' – worktop; x from the left end, y from the back (seen from the front); check the size with the maker\'s template' })),
       { code: 'Notation', text: 'a cut-out: CODE width×depth @ x x y of its left back corner (a round one: of its centre), mm' }
     ];
-  }
-  /* the holes of one part for the assembly: their heights from its bottom; a hinge plate: the axis of its pair; the bumpers in an edge */
-  function holeText(/** @type {Drilling} */ drilling) {
-    const parts = [];
-    for (const kind of HOLES.filter(k => k !== 'bumper' && drilling.holes.some(h => h.kind === k))) {
-      let ys = [...new Set(drilling.holes.filter(h => h.kind === kind).map(h => h.y))].sort((p, q) => p - q);
-      if (kind === 'plate') ys = ys.filter((_, i) => i % 2 === 0).map((y, i) => r1((y + ys[2 * i + 1]) / 2));
-      parts.push(LABELS.hole[/** @type {'cup'} */ (kind)] + ' ' + ys.join(', '));
-    }
-    const bumpers = drilling.holes.filter(h => h.kind === 'bumper'), ends = [...new Set(bumpers.map(h => h.from))];
-    const edge = ends.map(from => 'bumper in the front edge ' + LABELS.holeFrom[/** @type {'bottom'} */ (from)] + ': ' + bumpers.filter(h => h.from === from).map(h => h.x).join(', ')).join('; ');
-    return [parts.length && drilling.from ? 'holes ' + LABELS.holeFrom[/** @type {'bottom'} */ (drilling.from.y)] + ': ' + parts.join('; ') : '', edge].filter(Boolean).join('; ');
-  }
-  /* the drilling rules over the assembly cards, from the makers' data; only what the room has */
-  function assemblyLegend() {
-    const H = HARDWARE, list = (/** @type {number[]} */ xs) => xs.join(', '), c = counts, boardDrawers = valueAt(settings, 'drawers.box') === 'board';
-    const remark = (/** @type {string} */ kind) => (COST.labels.legend?.[kind] ? ' (' + COST.labels.legend[kind] + ')' : '');
-    const system = H.drawer || H.drawerM, pins = settings.shelf.pins;
-    return [
-      'Holes: the height of the axis from the bottom of the part (doors: from the bottom of the front), in mm. How far from the front the template or the fitting gives:',
-      c.hinges && H.hinge && '· hinge cup Ø' + H.hinge.cup.diameter + ', depth ' + H.hinge.cup.depth + ', ' + H.hinge.cup.fromEdge + ' from the hinge edge',
-      c.hinges && H.hinge && '· hinge plate: the hinge\'s axis given, 2 holes Ø' + H.hinge.plate.holes.diameter + ' ' + H.hinge.plate.holes.spacing + ' apart, ' + H.hinge.plate.holes.fromFront + ' from the front',
-      c.bumpers && H.bumper && '· bumper Ø' + H.bumper.hole.diameter + ', depth ' + H.bumper.hole.depth + ': facing each hinge, at its height; in the front edge of the side (post), in the middle of its thickness',
-      c.shelfPins && H.shelfPin && '· shelf pin Ø' + H.shelfPin.hole.diameter + ': ' + pins.fromFront + ' from the front and ' + pins.fromBack + ' from the back, ' + H.shelfPin.belowShelf + ' under the shelf',
-      (c.drawersD || c.drawersM) && system && '· drawer runner: by the runner, holes ' + list(system.holes.fromFront) + ' from the front, ' + system.holes.belowDrawer + ' under the bottom' + remark('runner'),
-      c.pullOutShelves && H.pullOut && '· pull-out shelf runner: holes ' + list(H.pullOut.holes.fromFront) + ' from the front, ' + H.pullOut.holes.belowShelf + ' under the shelf' + remark('runner'),
-      (c.doorDrawers || boardDrawers) && H.runner && '· ball runner (' + (boardDrawers ? 'drawers of board' : 'drawers behind doors') + '): ' + list(H.runner.holes.fromFront) + ' from the box\'s front (those within the runner), ' + H.runner.holes.aboveBottom + ' over the box\'s bottom',
-      'L / R: the left / right sides' + (c.hinges ? ' and hinge posts' : '') + ' seen from the front of the cabinet (holes from the inside)' + (c.hinges ? '; doors hinged on the left / right.' : '.')
-    ].filter(Boolean);
   }
   /* a piece's finished edges per side, as a supplier's order form has them: along its length and its width, 0, 1 or 2 */
   const edgeCounts = (/** @type {CutRow} */ row) => {
@@ -385,62 +342,5 @@ export function docsOf({ cabinets, file, docs, catalog, room }) {
     reserve: { label: 'Reserve for small items / estimated prices', note: '% of the furniture', v: Number(values.params.reserve), of: 0 },
     excluded: COST.page.excluded.map(fill), after: [['', { text: '• Questions and assumptions: see the sheet Notes.', href: "#'Notes'!A1" }]] });
   const notesSheet = { name: 'Notes', cols: columns([[6, 3], [34, 's2m40'], [70, 's5'], [42, 's2'], [40, 's4']]), rows: notes };
-  return { sheets: [E.sheet, cutting.sheet, assemblySheet(), notesSheet], fill };
-
-  /* ---------- the assembly: a card a carcass, all its parts together; then the parts without a carcass, a group each ---------- */
-  /** @returns {Sheet} */
-  function assemblySheet() {
-    const lab = (/** @type {string} */ key) => (codeOfRow[key] ? codeOfRow[key] + ' ' : '');
-    /** a row's lines, one per hand (left, right, the rest), each its holes @param {CutRow} row @returns {[string, string][]} */
-    const byHand = row => {
-      const count = new Map();
-      for (const { drilling, qty } of row.drillings) count.set(drilling.hand, (count.get(drilling.hand) || 0) + qty);
-      const drilled = [...count.values()].reduce((s, n) => s + n, 0);
-      if (drilled < row.qty) count.set('', (count.get('') || 0) + row.qty - drilled);
-      return [...count].map(([hand, qty]) => [lab(row.key) + (qty > 1 ? qty + ' × ' : '') + row.name + (hand ? ' ' + LABELS.hand[/** @type {'left'} */ (hand)] : '') + ' ' + row.a + ' × ' + row.b + (row.edges.length ? ' (banding ' + edgeText(row.edges) + ')' : ''),
-        row.drillings.filter(d => d.drilling.hand === hand).map(({ drilling, qty: q }, _, all) => [all.length > 1 ? q + ' × ' : '', holeText(drilling)]).filter(([, t]) => t).map(([n, t]) => n + t).join('\n')]);
-    };
-    const partList = (/** @type {Piece[]} */ ps) => sortRows(longFirst(cutList(ps))).flatMap(byHand);
-    const size = (/** @type {number} */ a, /** @type {number} */ b) => Math.max(a, b) + ' × ' + Math.min(a, b);
-    /** @type {Row[]} */
-    const rows = [{ kind: 'title', cells: ['Assembly'] }, ...assemblyLegend().map(t => ({ cells: [t] })), { cells: [] }, { kind: 'head', cells: ['Part', 'Holes'] }];
-    const section = (/** @type {string} */ title, /** @type {[string, string][]} */ lines) => { if (!lines.length) return; rows.push({ level: 1, cells: [title, ''] }); for (const [t, h] of lines) rows.push({ level: 2, cells: [t, h] }); };
-    for (const c of carcasses) {
-      const own = pieces.filter(P => P.carcass === c.name && P.id !== 'front' && !BLOCK[P.id]), F = fronts.filter(f => f.carcass === c.name), shut = F.filter(f => !f.open);
-      const G = groups[String(c.group)], flags = c.flags.length ? ' · ' + c.flags.map(f => LABELS.flag[/** @type {'sink'} */ (f)]).join(', ') : '';
-      rows.push({ level: 0, kind: 'cat', cells: [c.name + ' · ' + placeLabel(c.group, c.column, c.span) + ' · ' + LABELS.carcassKind[c.kind] + ' · ' + r1(c.x1 - c.x0) + ' × ' + r1(c.h1 - c.h0) + ' × ' + G.geometry.carcassDepth + flags, ''] });
-      for (const m of [...new Set(own.map(P => P.material))]) section(label[/** @type {string} */ (own.find(P => P.material === m)?.use)], partList(own.filter(P => P.material === m)));
-      section('Fronts', shut.map(f => {
-        const P = /** @type {Piece} */ (pieces.find(p => p.front === f)), d = drillingOf(P);
-        return [lab(cutKey(frontPart(P))) + frontFunction(f) + ' ' + r1(f.width) + ' × ' + r1(f.height) + (f.hinges.length ? ', hinges: ' + f.hinges.length + ', ' + f.hand : '') + (f.item.handle ? ', handle ' + f.item.handle : ''), d ? holeText(d) : ''];
-      }));
-      section('Drawers', [...F.filter(f => f.drawer).map(f => /** @type {[string, string]} */ ([f.drawer?.system === 'board' ? (f.open ? 'open drawer ' : 'drawer ') + f.drawer.boxWidth + ' × ' + f.drawer.runnerLength + ' × ' + f.drawer.boxHeight + ', ball runners ' + f.drawer.runnerLength
-        : 'drawer ' + ({ drawer: 'D', drawerM: 'M' })[/** @type {'drawer'} */ (f.drawer?.system)] + (f.drawer?.bins ? ' with waste bins' : '') + (f.drawer?.inner ? ' + an inner drawer M' : ''), ''])),
-        ...shut.filter(f => f.doorDrawers).map(f => { const D = /** @type {NonNullable<Front['doorDrawers']>} */ (f.doorDrawers); return /** @type {[string, string]} */ ([D.count + ' × drawer behind the door ' + D.boxWidth + ' × ' + D.runnerLength + ' × ' + D.boxHeight + ' (a spacer on the hinges\' side)', '']); })]);
-      const hinges = shut.reduce((n, f) => n + f.hinges.length, 0), bumpers = shut.reduce((n, f) => n + f.bumpers, 0), pins = own.filter(P => P.id === 'adjustableShelf').length * 4;
-      const doorDrawers = shut.reduce((n, f) => n + (f.doorDrawers?.count || 0), 0), pullOut = own.filter(P => P.id === 'pullOutShelf').length;
-      const boardRunners = [...new Set(F.filter(f => f.drawer?.system === 'board').map(f => f.drawer?.runnerLength))];
-      section('Hardware', /** @type {[string, string][]} */ ([c.legs ? 'legs: ' + c.legs : '', hinges ? 'hinges: ' + hinges : '', bumpers ? 'bumpers: ' + bumpers : '', pins ? 'shelf pins: ' + pins : '',
-        pullOut ? pullOut + ' ' + plural(pullOut, 'pair', 'pairs') + ' of full-extension runners' : '',
-        doorDrawers ? 'ball runners ' + shut.find(f => f.doorDrawers)?.doorDrawers?.runnerLength + ': ' + doorDrawers + ' sets' : '',
-        ...boardRunners.map(l => 'ball runners ' + l + ': ' + F.filter(f => f.drawer?.system === 'board' && f.drawer.runnerLength === l).length + ' sets')].filter(Boolean).map(t => [t, ''])));
-    }
-    /* the parts without a carcass, per group, by column; the same part at the same place once, with its count */
-    /** @type {Record<string, { column: number, text: string }[]>} */
-    const loose = {};
-    const add = (/** @type {Piece} */ P, /** @type {string} */ text, /** @type {string} */ key) => (loose[P.group] = loose[P.group] || []).push({ column: P.column, text: P.place + ' – ' + lab(key) + '\u0000' + text });
-    for (const P of pieces.filter(p => !p.carcass)) {
-      if (P.id === 'front') { const f = /** @type {Front} */ (P.front); add(P, frontFunction(f) + ' ' + r1(f.width) + ' × ' + r1(f.height) + (f.item.handle ? ', handle ' + f.item.handle : ''), cutKey(frontPart(P))); }
-      else if (P.id === 'frontPanel') add(P, P.name + ' ' + size(P.a, P.b) + (P.edges.length ? ' (banding ' + edgeText(P.edges) + ')' : '') + (P.lacqueredSides.length ? ' (banding ' + sideText(P.lacqueredSides) + ')' : ''), cutKey(P));
-      else if (['worktop', 'endPanel'].includes(P.id)) continue;   // on the cut list (WORKTOPS, END PANELS)
-      else add(P, P.name + ' ' + size(P.a, P.b) + (BLOCK[P.id] || !P.use ? '' : ' (' + label[P.use] + ')'), cutKey(P));
-    }
-    for (const group of Object.keys(loose).sort()) {
-      rows.push({ level: 0, kind: 'cat', cells: ['Group ' + group + ' – without a carcass', ''] });
-      /** @type {Map<string, number>} */ const count = new Map();
-      for (const x of [...loose[group]].sort((p, q) => p.column - q.column)) count.set(x.text, (count.get(x.text) || 0) + 1);
-      for (const [t, n] of count) { const [head, text] = t.split('\u0000'); rows.push({ level: 1, cells: [head + (n > 1 ? n + ' × ' : '') + text, ''] }); }
-    }
-    return { name: 'Assembly', tree: 'closed', cols: columns([[90, 's5'], [70, 's4']]), rows };
-  }
+  return { sheets: [E.sheet, cutting.sheet, notesSheet], fill };
 }

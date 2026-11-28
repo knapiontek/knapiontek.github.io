@@ -34,7 +34,7 @@ export default async function (check) {
   /* --- use case: the inner doors as bought; to choose where none is --- */
   const D = /** @type {any} */ ($.doorsSheet(house, catalog, /** @type {any} */ (H)));
   check('a door bought: its product and its extras (the handle), its floor, its price to change', D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('Porta HIDE WC 80') && r.cells[3].v === 1745 && r.cells[1] === 'Ground floor')
-    && D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('Klamka z rozetą WC')));
+    && D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('WC handle with rosette')));
   check('a door with none yet: to choose', D.rows.some((/** @type {any} */ r) => r.cells[2] === 'to choose'));
 
   /* --- use case: the notes under their source --- */

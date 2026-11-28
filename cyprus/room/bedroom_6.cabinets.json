@@ -3,7 +3,7 @@
  "version": 1,
  "materials": {"carcass": "white-melamine-18", "drawerBox": "white-melamine-16", "backPanel": "hdf-white-3", "plinth": "plinth-pvc-50-white", "cabinet": "egger-u708-st9-18", "drawer": "egger-u708-st9-18"},
  "settings": {
-  "hardware": {"leg": "leveling-feet-50", "hinge": "blum-clip-top-blumotion-110-71b3550", "bumper": "blum-servo-drive-993-0530", "runner": "hafele-ball-runners-494-02-184", "shelfPin": "shelf-pins-5-zinc"},
+  "hardware": {"leg": "leveling-feet-50", "hinge": "blum-clip-top-blumotion-110-71b3550", "bumper": "blum-servo-drive-993-0530", "runner": "gtv-pk-pro-h45-450", "shelfPin": "shelf-pins-5-zinc"},
   "carcass": {"depth": 397, "frontGap": 2, "legs": 4},
   "backPanel": {"inset": 1},
   "shelf": {"setback": 20, "clearance": 1, "grid": {"from": 686, "pitch": 340, "fixedEvery": 2}, "pins": {"fromFront": 69, "fromBack": 65}},

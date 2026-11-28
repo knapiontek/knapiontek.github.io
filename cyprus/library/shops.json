@@ -1,17 +1,18 @@
 {"format": "shops", "version": 1, "shops": {
  "m-hm": {"name":"M-HM Bielsko-Biała","links":[{"name":"services (cutting, banding)","url":"https://m-hm.pl/pl/i/Uslugi/16"},{"name":"furniture boards","url":"https://m-hm.pl/pl/c/Plyty-meblowe/266"}]},
- "tomdom": {"name":"tomdom.pl (wysyłka)"},
- "tanielazienki": {"name":"tanielazienki.pl (wysyłka)"},
+ "tomdom": {"name":"tomdom.pl (shipping)"},
+ "tanielazienki": {"name":"tanielazienki.pl (shipping)"},
  "skleparmatura": {"name":"skleparmatura.com"},
- "media-expert-bb": {"name":"Media Expert (odbiór w Bielsku-Białej)"},
+ "media-expert-bb": {"name":"Media Expert (collection in Bielsko-Biała)"},
  "leroy-merlin-bb": {"name":"Leroy Merlin Bielsko-Biała"},
  "castorama-bb": {"name":"Castorama Bielsko-Biała"},
- "hansgrohe-salon-bb": {"name":"salon łazienek w Bielsku-Białej / zamówienie Hansgrohe"},
- "bathroom-wholesale": {"name":"salon łazienek / hurtownia instalacyjna"},
+ "hansgrohe-salon-bb": {"name":"a bathroom showroom in Bielsko-Biała / a Hansgrohe order"},
+ "bathroom-wholesale": {"name":"a bathroom showroom / a plumbing wholesaler"},
  "porta": {"name":"esklep-porta.pl"},
  "leroy-castorama-bb": {"name":"Leroy Merlin / Castorama Bielsko-Biała"},
- "porta-salon-bb": {"name":"esklep-porta.pl / salon w Bielsku"},
- "kaufland.pl": {"name":"Kaufland.pl (marketplace, wysyłka)"},
+ "porta-salon-bb": {"name":"esklep-porta.pl / the showroom in Bielsko-Biała"},
+ "kaufland.pl": {"name":"Kaufland.pl (marketplace, shipping)"},
  "obi.pl": {"name":"OBI (obi.pl)"},
- "sfs.ch": {"name":"SFS (CH) – reference price"}
+ "sfs.ch": {"name":"SFS (CH) – reference price"},
+ "domator": {"name":"Domator Przemyśl (sklep.domator.eu, shipping)"}
 }}

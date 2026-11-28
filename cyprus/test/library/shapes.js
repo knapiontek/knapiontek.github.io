@@ -49,7 +49,7 @@ export default async function (check) {
     /* an oven: the maker's sizes, its door on its bottom edge */
     const oven = of('bosch-hba534bb3');
     check('oven: 594 × 548 × 595, the fascia before the body', oven.size.join() === '594,548,595');
-    check('oven: documents give the body and the fascia', oven.envelopes.map(e => e.name).join(' | ') === 'Piekarnik Bosch Serie 4 – body 558 × 570 × 528.5 | Piekarnik Bosch Serie 4 – fascia 594 × 595');
+    check('oven: documents give the body and the fascia', oven.envelopes.map(e => e.name).join(' | ') === 'Bosch Serie 4 oven – body 558 × 570 × 528.5 | Bosch Serie 4 oven – fascia 594 × 595');
     check('oven: the door turns down about its bottom edge (the front at y −548)', JSON.stringify(oven.movers) === JSON.stringify([{ id: 'door', pivot: [0, -548, 0], axis: [1, 0, 0], sign: 1, travel: 90 }]));
     check('oven: the leaf, its glass and its handle move with the door', oven.parts.filter(p => p.mover === 'door').length === 10);
     const feet = shapeOf(catalog.product('bosch-hba534bb3'), undefined, { feet: 20 });
