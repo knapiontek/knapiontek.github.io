@@ -51,6 +51,8 @@ const ABOVE = {};
 let CATALOG = null;
 /** @type {import('./room/assembly.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
 let PROBLEMS = [];
+/** @type {import('./room/assembly.js').Laid[]} the rooms' tiles as laid, counted (the documents count them) */
+let LAID = [];
 /** @type {{ set: (b: import('./docs.js').Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> } | null} the Documents screen, once it is up */
 let SHEETS = null;
 
@@ -102,9 +104,9 @@ page('sketch', {
     const files = /** @type {any} */ (node).files || [];
     /** @type {import('./core/sheet.js').Sheet[]} */
     let own = [];   // the house: its rooms, tiles, doors, notes; a furnished room: its estimate, cut list, assembly, notes
-    if (this.scope === 'house' && CATALOG) own = houseSheets(/** @type {any} */ (node), CATALOG, /** @type {any} */ (SITE));
+    if (this.scope === 'house' && CATALOG) own = houseSheets(/** @type {any} */ (node), CATALOG, /** @type {any} */ (SITE), LAID);
     else if (this.state.room && files.includes('docs') && CATALOG) {
-      try { own = await roomSheets(/** @type {any} */ (node), CATALOG); }
+      try { own = await roomSheets(/** @type {any} */ (node), CATALOG, LAID); }
       catch (e) { checks.push({ name: 'Documents: the room\'s files', about: 'Its cabinets\' and its docs\' files read and their sheets made.', items: [String(e)] }); }
     }
     if (path !== ['house', this.state.floor, this.state.room].filter(Boolean).join('/')) return;   // shown elsewhere meanwhile
@@ -137,8 +139,8 @@ page('sketch', {
     (function above(/** @type {LayerTree} */ t, /** @type {string[]} */ up) {
       for (const [k, l] of Object.entries(t)) { ABOVE[k] = up; if (typeof l !== 'string') above(l.layers, [...up, k]); }
     })(Object.fromEntries(Object.values(layers).flatMap(b => Object.entries(b.layers))), []);
-    const catalog = await openCatalog(), { hierarchy: site, problems } = await assembleHouse(catalog);
-    PROBLEMS = problems; CATALOG = catalog;
+    const catalog = await openCatalog(), { hierarchy: site, problems, laid } = await assembleHouse(catalog);
+    PROBLEMS = problems; CATALOG = catalog; LAID = laid;
     const house = /** @type {any} */ (site.node('house'));
     SITE = site;
     const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('gl'));

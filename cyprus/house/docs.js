@@ -41,17 +41,17 @@ export function roomsSheet(house) {
  * The tiles laid in the rooms (their scenes: the floor's, the walls'), each as laid: its product, its room, how many tiles
  * (whole, cut, small cuts), the area, the price a m² (the viewer may change it), the value; the sums. No reserve: the tiles
  * counted are the tiles bought.
- * @param {Node} house @param {Catalog} catalog @returns {Sheet}
+ * @param {Node} house @param {Catalog} catalog @param {import('../room/assembly.js').Laid[]} laid  the rooms' tiles as laid (beside the tree) @returns {Sheet}
  */
-export function tilesSheet(house, catalog) {
+export function tilesSheet(house, catalog, laid) {
   const sheet = /** @type {Sheet & { rows: Row[] }} */ ({ name: 'Tiles', cols: [{ width: 40, share: 3 }, { width: 24, share: 2 }, { width: 10, share: 1 }, { width: 34, share: 2 },
     { width: 12, digits: 2, fix: 9, z: MONEY }, { width: 14, digits: 2, fix: 10, z: MONEY }, { width: 14, digits: 2, fix: 10, z: MONEY }],
     rows: [{ kind: 'title', cells: ['Tiles'] }, { kind: 'head', cells: ['Tile', 'Room', 'Where', 'Laid', 'Area [m²]', 'Price [zł/m²]', 'Value [zł]'] }] });
   const first = sheet.rows.length + 1;
-  for (const F of floorsOf(house)) for (const room of roomsOf(F)) for (const [k, id, where] of [['floor', 'floorTiles', 'floor'], ['walls', 'wallTiles', 'walls']]) {
-    const n = /** @type {Node | undefined} */ ((room.children || []).find((/** @type {Node} */ c) => c.id === id)), t = room.tiles?.[k];
-    if (!n || !t) continue;
-    const P = /** @type {any} */ (catalog.product(t.product)), c = n.count, r = sheet.rows.length + 1;
+  for (const F of floorsOf(house)) for (const room of roomsOf(F)) for (const where of ['floor', 'walls']) {
+    const L = laid.find(l => l.room === room.id && l.where === where);
+    if (!L) continue;
+    const P = /** @type {any} */ (catalog.product(L.tiles.product)), c = L.count, r = sheet.rows.length + 1;
     const name = P.links?.length ? { text: P.name, links: P.links.map((/** @type {{ name: string, url: string }} */ l) => ({ text: l.name, href: l.url })) } : P.name;
     sheet.rows.push({ cells: [name, roomName(room), where, `${c.tiles} tiles: ${c.whole} whole, ${c.cut} cut, ${c.small} small cuts`, c.area,
       P.price !== null && P.price !== undefined ? { v: P.price, input: true } : '', { f: `E${r}*F${r}` }] });
@@ -92,5 +92,5 @@ export function doorsSheet(house, catalog, H) {
 export const notesSheet = house => ({ name: 'Notes', cols: [{ width: 120, share: 1, max: 140 }],
   rows: [{ kind: 'title', cells: [house.source || house.name] }, { kind: 'head', cells: ['Notes'] }, ...(house.notes || []).map((/** @type {string} */ n) => ({ cells: [n] }))] });
 
-/** the house's sheets: Rooms, Tiles, Doors, Notes @param {Node} house @param {Catalog} catalog @param {Hierarchy} H @returns {Sheet[]} */
-export const houseSheets = (house, catalog, H) => [roomsSheet(house), tilesSheet(house, catalog), doorsSheet(house, catalog, H), notesSheet(house)];
+/** the house's sheets: Rooms, Tiles, Doors, Notes @param {Node} house @param {Catalog} catalog @param {Hierarchy} H @param {import('../room/assembly.js').Laid[]} laid @returns {Sheet[]} */
+export const houseSheets = (house, catalog, H, laid) => [roomsSheet(house), tilesSheet(house, catalog, laid), doorsSheet(house, catalog, H), notesSheet(house)];

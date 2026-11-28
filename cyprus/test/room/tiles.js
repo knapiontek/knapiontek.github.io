@@ -67,6 +67,8 @@ export default async function (check) {
     const y = S.find(s => s.axis === 1 && s.n[0] === 1);
     check('a wall along y: at the inner corners short, at the face of those along x (12 … 1988)', !!y && y.rects.every(r => r[0] >= 12 && r[1] <= 1988) && y.rects.some(r => r[0] === 12));
     check('the floor: face up at the tiles\' depth, the door\'s half on its side (to its middle)', S.some(s => s.layout === 'floor' && s.at === 12 && s.rects.some(r => r[0] === 3000 && r[1] === 3120)));
+    const drain = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], openings: [], built: [], inFloor: [[12, 72, 100, 980, 8, 12]] }, { depth: 12 }, null).find(s => s.layout === 'floor');
+    check('a linear drain set into the floor: the floor\'s tiles end round it (its top the tiles\' face, nothing in one plane twice)', !!drain && drain.rects.every(r => r[1] <= 12 || r[0] >= 72 || r[3] <= 100 || r[2] >= 980) && drain.rects.length === 4);
     check('a face less a hole: the rectangles round it', $.rectsMinus([[0, 3000, 0, 2600]], [[1000, 1900, 0, 2050]]).length === 3);
     const { count } = $.layTiles(face, tile, { dir: 'x', pattern: 'grid', offset: [0, 14] });
     check('the wall laid as a floor is (u along it, h up), from its point: counted', count.tiles > 0 && count.area === Math.round((3000 * 2586 - 900 * 2036) / 1e4) / 100);

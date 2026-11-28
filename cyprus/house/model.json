@@ -1674,6 +1674,7 @@
        "archonArea": 4.95,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       },
@@ -2370,6 +2371,7 @@
        "archonArea": 5.13,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       },
@@ -2399,6 +2401,7 @@
        "archonArea": 4.6,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       },
@@ -2428,6 +2431,7 @@
        "archonArea": 7.99,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       },
@@ -2463,6 +2467,7 @@
        "archonArea": 16.53,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       },
@@ -2517,6 +2522,7 @@
        "archonArea": 4.16,
        "files": [
         "cabinets",
+        "docs",
         "scene"
        ]
       }

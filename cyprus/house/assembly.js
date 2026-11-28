@@ -21,7 +21,7 @@ const VERSION = 1;   // of model.json's format, house
  * of their cabinets. The house is the node house; its geometry (types, frames, finishes) stays on it; its axes are
  * archon/analysis.md's: x East, y North, h up (right-handed), zero at its front-right (South-West) corner at ±0.00.
  * @param {import('../types.js').Catalog} catalog
- * @returns {Promise<{ hierarchy: ReturnType<typeof createHierarchy<HouseNode>>, problems: import('../room/assembly.js').RoomProblem[] }>}
+ * @returns {Promise<{ hierarchy: ReturnType<typeof createHierarchy<HouseNode>>, problems: import('../room/assembly.js').RoomProblem[], laid: import('../room/assembly.js').Laid[] }>}  laid: the rooms' tiles, counted
  */
 export async function assembleHouse(catalog) {
   const { format, version, ...root } = await readFormat(new URL('model.json', import.meta.url), 'house', VERSION, 'house: model.json');
@@ -39,8 +39,8 @@ export async function assembleHouse(catalog) {
   houseShapes(hierarchy, house);
   root.parts = siteParts(hierarchy, root, house);
   hierarchy.walk(n => { if (/** @type {HouseNode} */ (n).area) Object.assign(n, roomFacts(hierarchy, house, /** @type {HouseNode} */ (n))); });
-  const problems = await assembleRooms(/** @type {any} */ (hierarchy), catalog);
-  return { hierarchy, problems };
+  const { problems, laid } = await assembleRooms(/** @type {any} */ (hierarchy), catalog);
+  return { hierarchy, problems, laid };
 }
 
 /** @type {string[]} the openings a room has in its walls: a door, a gate, a window */

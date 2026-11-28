@@ -14,7 +14,7 @@
   "mirror2": {"product": "mirror-led-600x800", "front": "W", "offset": [2718, 1910, 1220], "layer": "mirror"},
   "radiator": {"product": "mexen-hades-1200x400-chrome", "front": "S", "offset": [2320, 2998, 820], "layer": "radiator"},
   "corner": {"product": "shower-corner-1000x1000", "front": "W", "offset": [1045, 2998, 12], "layer": "shower"},
-  "drain": {"product": "linear-drain-vogi-duo-880", "front": "E", "offset": [12, 2070, 8], "layer": "shower"},
+  "drain": {"product": "linear-drain-vogi-duo-880", "front": "E", "offset": [12, 2070, 8], "layer": "shower", "inFloor": true},
   "shower": {"product": "shower-set-rain-thermostat", "front": "S", "offset": [350, 2998, 12], "layer": "shower"},
   "bath": {"product": "castorama-bath-freestanding-170x75", "front": "N", "offset": [2340, 230, 12], "layer": "bath"},
   "bathTap": {"product": "hansgrohe-tecturis-e-73445000", "front": "N", "offset": [2480, 330, 12], "layer": "bath"},

@@ -36,15 +36,17 @@ const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2
  * on it each tile, that thick: solids as the house's are (core/surfaces: nothing in one plane twice), the grout seen in the
  * joints; a tile's photo the whole tile from its corner (one of the product's images, turned, by chance: tile:<product>:<image>:
  * <u>x<v>:<turn>), no lines of its own; a small cut marked over it (layer smallCuts). Two nodes under the room:
- * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too), each counted.
- * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {any} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built @param {Catalog} catalog
+ * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too); what was laid, counted, beside them (Laid).
+ * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {any} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
+ * @param {number[][]} inFloor  what is set into the floor, its box in the room's axes: the floor's tiles end round it @param {Catalog} catalog
+ * @returns {Laid[]}
  */
-function roomTiles(H, room, tiles, built, catalog) {
+function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
   const slopes = /** @type {{ a: number, s: number }[]} */ (room.slopes?.length ? [{ a: C, s: 0 }, ...room.slopes] : []);   // the roof's underside over y, and the ceiling (none: a flat ceiling)
-  const tile = /** @type {Record<string, any>} */ ({});
+  const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of ['floor', 'walls']) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
-  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built },
+  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built, inFloor },
     tiles.floor ? { depth: tiles.floor.depth } : null, tiles.walls ? { depth: tiles.walls.depth, joint: tile.walls.joint } : null);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];
@@ -88,9 +90,12 @@ function roomTiles(H, room, tiles, built, catalog) {
     }
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';
-    H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], size: [room.size[0], room.size[1], k === 'floor' ? d : C], parts, count: total });
+    H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], size: [room.size[0], room.size[1], k === 'floor' ? d : C], parts });
+    laid.push({ room: room.id, where: k, tiles: t, count: total });
   }
+  return laid;
 }
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number } }} Laid  a room's tiles as laid: the scene's (product, size …), counted */
 /** @type {Record<string, number>} the way a group's fronts face: its turn (its y, toward the wall, the other way) */
 const FRONT = { S: 0, E: 1, N: 2, W: 3 };
 /** @type {string[]} the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile, at random */
@@ -172,9 +177,9 @@ function minus(box, cuts) {
 const read = (name, format, version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
 
 /**
- * What stands in every room with a scene, added under the room's node; the cabinets' problems, by room. A fault in a scene
- * throws.
- * @param {Hierarchy} H @param {Catalog} catalog @returns {Promise<RoomProblem[]>}
+ * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, and
+ * the tiles laid, counted (what the documents count). A fault in a scene throws.
+ * @param {Hierarchy} H @param {Catalog} catalog @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
  */
 export async function assembleRooms(H, catalog) {
   /** @type {(HierarchyNode & Record<string, any>)[]} */
@@ -182,20 +187,28 @@ export async function assembleRooms(H, catalog) {
   H.walk(n => { if (Array.isArray(n.files) && n.files.includes('scene')) rooms.push(n); });
   /** @type {RoomProblem[]} */
   const problems = [];
+  /** @type {Laid[]} */
+  const laid = [];
   for (const room of rooms) {
     const scene = await read(`${room.id}.scene.json`, 'scene', VERSION);
     if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
-    if (scene.tiles !== undefined) {
-      const faults = tilesFaults(scene.tiles, catalog);
-      if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
-      room.tiles = scene.tiles;
-      roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), catalog);
-    }
-    /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned */
+    /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
+       one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
+    /** @type {number[][]} */
+    const inFloor = [];
     for (const [id, f] of Object.entries(scene.fixtures || {})) {
       const A = catalog.product(f.product), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height });
       if (!(f.front in FRONT)) throw new Error(`room: ${room.id}.scene.json: fixture ${id}: front N, E, S or W`);
-      H.add(room, { id, name: A.name, type: 'product', product: f.product, layer: f.layer, offset: f.offset, turn: FRONT[f.front], size: pointToModel(size) });
+      const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, layer: f.layer, offset: f.offset, turn: FRONT[f.front], size: pointToModel(size) });
+      if (f.inFloor) {
+        const b = H.box(n), [p, q] = [[b[0], b[2], b[4]], [b[1], b[3], b[5]]].map(v => H.fromRoot(room, v));
+        inFloor.push([0, 1, 2].flatMap(i => [Math.min(p[i], q[i]), Math.max(p[i], q[i])]));
+      }
+    }
+    if (scene.tiles !== undefined) {
+      const faults = tilesFaults(scene.tiles, catalog);
+      if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
+      laid.push(...roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), inFloor, catalog));
     }
     /* what the owner builds: a box less its cuts (a niche), in the room's axes */
     (scene.builtIns || []).forEach((/** @type {{ name: string, box: number[], cuts?: number[][], material: string }} */ b, /** @type {number} */ k) => {
@@ -224,5 +237,5 @@ export async function assembleRooms(H, catalog) {
     }
     for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
   }
-  return problems;
+  return { problems, laid };
 }

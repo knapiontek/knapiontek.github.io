@@ -116,20 +116,20 @@ function cutListSheet(spec) {
 
 /**
  * A room's sheets from its files (its cabinets', its docs'), next to this module: the Estimate, the Cut list, the Notes. A fault in a file throws.
- * @param {{ id: string, children?: any[] }} room @param {Catalog} catalog @returns {Promise<Sheet[]>}
+ * @param {{ id: string }} room @param {Catalog} catalog @param {import('./assembly.js').Laid[]} [laid]  the house's tiles as laid (beside the tree) @returns {Promise<Sheet[]>}
  */
-export async function roomSheets(room, catalog) {
+export async function roomSheets(room, catalog, laid = []) {
   const read = (/** @type {string} */ name, /** @type {string} */ format, /** @type {number} */ version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
   const file = await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), docs = await read(`${room.id}.docs.json`, 'docs', DOCS);
-  return docsOf({ cabinets: cabinetsOf(file, catalog), file, docs, catalog, room }).sheets;
+  return docsOf({ cabinets: cabinetsOf(file, catalog), file, docs, catalog, laid: laid.filter(l => l.room === room.id) }).sheets;
 }
 
 /**
  * A room's Documents: its sheets, and fill (a text with its placeholders filled).
- * @param {{ cabinets: Cabinets, file: any, docs: DocsFile, catalog: Catalog, room?: { children?: any[] } }} o
+ * @param {{ cabinets: Cabinets, file: any, docs: DocsFile, catalog: Catalog, laid?: import('./assembly.js').Laid[] }} o  laid: the room's tiles as laid
  * @returns {{ sheets: Sheet[], fill: (text: string) => string }}
  */
-export function docsOf({ cabinets, file, docs, catalog, room }) {
+export function docsOf({ cabinets, file, docs, catalog, laid }) {
   const { pieces, fronts, counts, layout } = cabinets, settings = file.settings, materials = file.materials, COST = docs;
   const product = (/** @type {string} */ key) => /** @type {any} */ (catalog.product(key));
   const board = (/** @type {string} */ use) => boardOf(product(materials[use]));
@@ -141,8 +141,8 @@ export function docsOf({ cabinets, file, docs, catalog, room }) {
   const HARDWARE = Object.fromEntries(Object.entries(settings.hardware || {}).map(([role, key]) => [role, product(/** @type {string} */ (key))]));
   const carcasses = layout.flatMap(G => G.carcasses), items = layout.flatMap(G => G.items), groups = Object.fromEntries(layout.map(G => [String(G.group), G]));
   const frontOf = new Map(fronts.map(F => [F.item, F]));
-  /* the tiles laid in the room: {n:tiles.<where>.<count>} */
-  const tiles = Object.fromEntries((room?.children || []).filter(c => c.count && /Tiles$/.test(c.id)).map(c => [c.id.replace(/Tiles$/, ''), { ...c.count, full: c.count.whole }]));
+  /* the tiles laid in the room (beside the tree): {n:tiles.<where>.<count>} */
+  const tiles = Object.fromEntries((laid || []).map(l => [l.where, { ...l.count, full: l.count.whole }]));
   const N = { ...counts, tiles };
 
   /* an item of the estimate: its product (a material: the board of that use), what the room says of it */

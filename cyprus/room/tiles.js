@@ -145,7 +145,7 @@ export function rectsMinus(rects, holes) {
  * floor, against the walls: none under it, none behind it. Its faces toward the room tiled (the same at its corners), its top
  * past its free edges (over its faces' tops), a cut's reveals, floor and top (to the mouth); at the mouth the face's hole that
  * deep smaller each way (it covers their ends).
- * @param {{ rects: Rect[], height: number, slopes: { a: number, s: number }[], openings: number[][], built: BuiltIn[] }} room
+ * @param {{ rects: Rect[], height: number, slopes: { a: number, s: number }[], openings: number[][], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
  *   rects: its floor; slopes: the roof's underside h = a + s · y; openings: boxes through its walls (a door's at the floor)
  * @param {{ depth: number } | null} floor  the floor's tiles (null: none) @param {{ depth: number, joint: number } | null} walls  the walls' (null: none)
  * @returns {Surface[]}
@@ -210,8 +210,9 @@ export function tiledSurfaces(room, floor, walls) {
       });
     });
   }
-  /* the floor: its rectangles and its doors' halves, less what is built on it */
-  if (floor) level(0, 1, rectsMinus([...rects, ...doorHalves(rects, room.openings.filter(o => Math.abs(o[4]) < 50))], built.map(b => b.box).filter(q => q[4] < TOL).map(q => /** @type {Rect} */ (q.slice(0, 4)))), 'f', 'floor');
+  /* the floor: its rectangles and its doors' halves, less what is built on it and what is set into it (a linear drain) */
+  const onFloor = [...built.map(b => b.box).filter(q => q[4] < TOL), ...(room.inFloor || [])].map(q => /** @type {Rect} */ (q.slice(0, 4)));
+  if (floor) level(0, 1, rectsMinus([...rects, ...doorHalves(rects, room.openings.filter(o => Math.abs(o[4]) < 50))], onFloor), 'f', 'floor');
   return out;
 }
 

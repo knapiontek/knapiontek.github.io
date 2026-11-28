@@ -11,9 +11,9 @@ import { uses } from '../uses.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(docs);
-  const catalog = await openCatalog(), { hierarchy: H } = await assembleHouse(catalog);
+  const catalog = await openCatalog(), { hierarchy: H, laid } = await assembleHouse(catalog);
   const house = /** @type {any} */ (H.node('house'));
-  const sheets = $.houseSheets(house, catalog, /** @type {any} */ (H)), value = evaluator({ sheets });
+  const sheets = $.houseSheets(house, catalog, /** @type {any} */ (H), laid), value = evaluator({ sheets });
   check('the house\'s sheets: Rooms, Tiles, Doors, Notes', sheets.map(s => s.name).join() === 'Rooms,Tiles,Doors,Notes');
 
   /* --- use case: the rooms, a floor a block, the model's area against archon's, summed --- */
@@ -24,7 +24,7 @@ export default async function (check) {
     && value(sheets[0], 2, R.rows.findIndex((/** @type {any} */ r) => r.kind === 'sum') + 1) > 90);
 
   /* --- use case: the tiles as laid: each room's floor and walls, the area, its price, the value --- */
-  const T = /** @type {any} */ ($.tilesSheet(house, catalog));
+  const T = /** @type {any} */ ($.tilesSheet(house, catalog, laid));
   const rows = T.rows.filter((/** @type {any} */ r) => !r.kind && r.cells.length > 4);
   check('the tiles laid: every room with a scene, its floor and its walls (' + rows.length + ': the kitchen\'s floor, the bathrooms\' floors and walls, the oak in four rooms)', rows.length === 9 && rows.some((/** @type {any} */ r) => r.cells[1] === '356. Room' && r.cells[2] === 'floor'));
   check('each: its product with its shop\'s link, how many tiles (whole, cut, small cuts), the area, its price a m² to change, its value', rows.every((/** @type {any} */ r) => r.cells[0].links?.length && /tiles: \d+ whole, \d+ cut, \d+ small cuts/.test(r.cells[3]) && r.cells[4] > 0 && (r.cells[5].input || r.cells[5] === '') && r.cells[6].f) && rows.some((/** @type {any} */ r) => r.cells[5].v === 119.92));

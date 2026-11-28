@@ -8,6 +8,7 @@ import * as module from '../../room/docs.js';
 import { cabinetsOf } from '../../room/cabinets.js';
 import { evaluator } from '../../core/sheet.js';
 import { openCatalog } from '../../library/catalog.js';
+import { assembleHouse } from '../../house/assembly.js';
 import { uses } from '../uses.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
@@ -49,6 +50,21 @@ export default async function (check) {
 
   /* --- use case: the notes, numbered, their documents --- */
   check('the notes: lettered sections, numbered notes, an appliance\'s documents after it', N.rows?.[4].cells[0] === 'A. APPLIANCES – SIZES AND FIT IN THE CARCASSES (mm; width × height × depth)' && N.rows?.[5].cells[0] === '1' && N.rows?.[5].cells[2].links.length > 0);
+
+  /* --- use case: every furnished room's documents, from its files and the tiles as laid (beside the tree) --- */
+  {
+    const { laid } = await assembleHouse(catalog), rooms = ['bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'];
+    const books = await Promise.all(rooms.map(id => $.roomSheets({ id }, catalog, laid)));
+    check('the other furnished rooms: their sheets, every placeholder filled, every quantity a number', books.every(S => S.map(s => s.name).join() === 'Estimate,Cut list,Notes'
+      && S.every(s => (s.rows || []).every(r => r.cells.every(c => !/…|undefined|NaN/.test(typeof c === 'string' ? c : c?.text ?? '')))))
+      && books.every(S => { const v = evaluator({ sheets: S }); return (S[0].rows || []).every((r, i) => typeof r.cells[0] !== 'number' || Number.isFinite(v(S[0], 4, i + 1))); }));
+    const [B5] = books, v5 = evaluator({ sheets: B5 }), walls = laid.find(l => l.room === 'bathroom_5' && l.where === 'walls')?.count;
+    const row = /** @type {number} */ (B5[0].rows?.findIndex(r => String(r.cells[3]).startsWith('the walls and the casing'))) + 1;
+    check('bathroom 5: its wall tiles as laid (' + walls?.area + ' m², ' + walls?.tiles + ' tiles) and a reserve of 10 %', !!walls && v5(B5[0], 4, row) === Math.ceil(walls.area * 1.1 * 100 - 1e-9) / 100
+      && String(B5[0].rows?.[row - 1].cells[3]).includes(walls.tiles + ' tiles laid'));
+    const W3 = books[3], v3 = evaluator({ sheets: W3 }), runners = (/** @type {number} */ L) => v3(W3[0], 4, /** @type {number} */ (W3[0].rows?.findIndex(r => String(r.cells[2]).startsWith('PK-PRO-H45-' + L))) + 1);
+    check('wardrobe 3: its drawers on GTV H45 PRO runners, 8 sets of 250 and 8 of 350', runners(250) === 8 && runners(350) === 8);
+  }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }
