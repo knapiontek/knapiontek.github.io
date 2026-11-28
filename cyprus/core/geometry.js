@@ -9,6 +9,9 @@
 /** @typedef {number[]} Box  [x1, x2, y1, y2, h1, h2] */
 /** @typedef {number[]} Rect  [x1, x2, y1, y2] */
 /** @typedef {'E' | 'W' | 'N' | 'S'} Side  a side by the compass */
+/** @typedef {{ at: number[], turn: number }} Frame  a node's axes in another's: its zero, its quarter turns about h */
+
+import { turned } from './hierarchy.js';
 
 export const DEG = Math.PI / 180, INF = 1e7, EPS = 1e-6;
 export const SOLID_TOL = 1e-2;                    // mm: a thinner solid is no solid
@@ -56,6 +59,26 @@ export function minus2(A, B, tol) {
 /* ================= PRISMS =================
    A prism {x1, x2, poly}: poly is the counter-clockwise y-h section. A line {a, s} is h = a + s·y. */
 const under = (/** @type {Line} */ l) => (/** @type {Point2} */ p) => l.a + l.s * p[0] - p[1];
+
+/** a point of a frame's axes in the axes it is given in @param {Frame} f @param {number[]} v */
+export const put = (f, v) => turned(v, f.turn).map((c, i) => c + f.at[i]);
+/**
+ * A part (types.js: Part) of a node as a prism in the axes its frame is given in: a box, or a prism along x (turned half a
+ * turn at most); null: another form, or a prism turned a quarter (along y: not yet).
+ * @param {{ form: string, box?: number[], x?: number[], poly?: number[][] }} p @param {Frame} f @returns {Prism | null}
+ */
+export function solidOf(p, f) {
+  if (p.form === 'box') {
+    const b = /** @type {number[]} */ (p.box), a = put(f, [b[0], b[2], b[4]]), c = put(f, [b[1], b[3], b[5]]);
+    return prism([0, 1, 2].flatMap(i => [Math.min(a[i], c[i]), Math.max(a[i], c[i])]));
+  }
+  if (p.form === 'prism' && f.turn % 2 === 0) {
+    const x = /** @type {number[]} */ (p.x), poly = /** @type {number[][]} */ (p.poly), [ax, ay, ah] = f.at;
+    if (f.turn === 0) return { x1: x[0] + ax, x2: x[1] + ax, poly: poly.map(q => [q[0] + ay, q[1] + ah]) };
+    return { x1: ax - x[1], x2: ax - x[0], poly: poly.map(q => [ay - q[0], q[1] + ah]).reverse() };   // half a turn: y against itself, the polygon's sense kept
+  }
+  return null;
+}
 
 /** a box, cut by the lines it stays under
     @param {Box} b @param {Line[]} [below] @returns {Prism} */

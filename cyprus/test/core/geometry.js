@@ -67,5 +67,14 @@ export default async function (check) {
   check('the sides: East +x, West −x, North +y, South −y', $.SIDES.E.axis === 0 && $.SIDES.E.sign === 1 && $.SIDES.W.sign === -1 && $.SIDES.N.axis === 1 && $.SIDES.N.sign === 1 && $.SIDES.S.sign === -1);
   check('a stable random number: the same for the same, in [0, 1)', $.hash01(3, 7) === $.hash01(3, 7) && $.hash01(3, 7) !== $.hash01(7, 3) && $.hash01(3, 7) >= 0 && $.hash01(3, 7) < 1);
 
+  /* --- use case: a node's part in another node's axes (a view draws a branch so) --- */
+  const turnedHalf = { at: [1000, 500, 0], turn: 2 };
+  check('a point of a frame: turned, then moved ([10, 20, 5] half a turn at [1000, 500, 0]: [990, 480, 5])', $.put(turnedHalf, [10, 20, 5]).join() === '990,480,5');
+  const box = $.solidOf({ form: 'box', box: [0, 100, 0, 50, 0, 10] }, { at: [1000, 0, 0], turn: 1 });
+  check('a box part a quarter turned: a box in the other axes', !!box && box.x1 === 950 && box.x2 === 1000 && $.hRange(box).join() === '0,10');
+  const pr = $.solidOf({ form: 'prism', x: [0, 200], poly: [[0, 0], [100, 0], [0, 50]] }, turnedHalf);
+  check('a prism half a turned: along x, its polygon mirrored in y, still counter-clockwise; a quarter turn: none (not yet)', !!pr && pr.x1 === 800 && pr.x2 === 1000 && $.area2(pr.poly) > 0
+    && $.solidOf({ form: 'prism', x: [0, 1], poly: [[0, 0], [1, 0], [0, 1]] }, { at: [0, 0, 0], turn: 1 }) === null && $.solidOf({ form: 'cylinder' }, turnedHalf) === null);
+
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }

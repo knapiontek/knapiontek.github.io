@@ -301,6 +301,12 @@ const PARTS = {
     <template x-if="l.branch"><button type="button" class="branch" :aria-expanded="String(l.open)" @click="openLayer(l.k)"><span class="arrow" x-text="l.open ? '▾' : '▸'"></span><span x-text="l.name"></span></button></template>
     <template x-if="!l.branch"><span x-text="l.name" @click="!l.off && setLayer(l.k, !l.on)" style="cursor:pointer"></span></template></div></template></div></section></template>`
 };
+/** a text as a file the browser saves @param {string} text @param {string} type  its MIME type @param {string} file */
+export function download(text, type, file) {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type })), download: file });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 /** a piece of the screen a file adds (<template x-part="name">) @param {string} name @param {string} html */
 export const part = (name, html) => { PARTS[name] = html; };
 component('sunBox', sunBox);

@@ -47,5 +47,6 @@ export default async function (check) {
   check('view: the edges in their layer, edges', view.edges.layer === 'edges' && keys.includes('edges'));
   check('view.cameras: the house\'s and the floors\'', Object.keys(view.cameras).join() === 'house,groundFloor,firstFloor' && Object.keys(view.cameras).slice(1).every(k => floors.includes(k)));
   check('a camera: its name, an eye and a target', Object.values(view.cameras).flat().every((/** @type {any} */ c) => typeof c.name === 'string' && c.name && point(c.eye) && point(c.target)));
-  check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));
+  check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan.cut).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));
+  check('view.plan: the clear heights under the roof, in mm, and the plan\'s note', view.plan.clearHeights.every(Number.isFinite) && typeof view.plan.note === 'string');
 }

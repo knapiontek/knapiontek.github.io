@@ -3,10 +3,11 @@
 // its layers and floors switched from the panel (index.json: the app's settings). The rest is still a sketch: the values in SKETCH stand in for
 // what the modules will give.
 
-import { page, sunStore } from './core/ui.js';
+import { download, page, sunStore } from './core/ui.js';
 import { openCatalog } from './library/catalog.js';
 import { assembleHouse } from './house/assembly.js';
 import { createView3d } from './view3d.js';
+import { planOf } from './view2d.js';
 import { bookOf } from './docs.js';
 import { houseSheets } from './house/docs.js';
 import { roomSheets } from './room/docs.js';
@@ -53,6 +54,8 @@ let CATALOG = null;
 let PROBLEMS = [];
 /** @type {import('./room/assembly.js').Laid[]} the rooms' tiles as laid, counted (the documents count them) */
 let LAID = [];
+/** @type {import('./view2d.js').PlanSettings | null} index.json: view.plan */
+let PLAN = null;
 /** @type {{ set: (b: import('./docs.js').Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> } | null} the Documents screen, once it is up */
 let SHEETS = null;
 
@@ -92,6 +95,14 @@ page('sketch', {
     if (this.modeOff(this.mode)) this.state.mode = '3d';
     if (this.tabOff(this.state.tab)) this.state.tab = 'view';
     if (this.mode === 'documents') this.documents();
+    if (this.mode === '2d') this.drawPlan();
+  },
+  /* 2D: the plan of what is shown (view2d.js), the layers off in the panel not drawn */
+  plan: /** @type {{ svg: string, note: string } | null} */ (null),
+  drawPlan() {
+    if (!SITE || !CATALOG || !PLAN) return;
+    const catalog = CATALOG, materials = Object.fromEntries(catalog.materials().map(k => [k, catalog.material(k)]));
+    this.plan = planOf(/** @type {any} */ (SITE), { floor: this.state.floor, room: this.state.room, on: k => this.on(k) }, materials, PLAN);
   },
   /* Documents: the book of what is shown (docs.js): the house, a floor, a room; its checks: the hierarchy's, the cabinets' files' */
   docs: /** @type {import('./docs.js').Docs | null} */ (null),
@@ -126,7 +137,7 @@ page('sketch', {
     return {
       '3d': [this.scope === 'house' ? [{ name: 'Walk', cls: 'walk', go: none }] : [],
         [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front') }, { name: 'Garden', go: () => PLOT?.view('garden') }, { name: 'Above', go: () => PLOT?.view('above') }]],
-      '2d': [[{ name: 'Save SVG', go: none }]],
+      '2d': [[{ name: 'Save SVG', go: () => { if (this.plan) download(this.plan.svg, 'image/svg+xml', (this.state.room || this.state.floor || 'house') + '.svg'); } }]],
       documents: [[{ name: 'Save XLSX', go: () => { SHEETS?.xlsx((this.state.room || this.state.floor || 'house') + '.xlsx'); } }, { name: 'Restore data', go: () => SHEETS?.restore() }]],
       cabinets: [[{ name: 'Import', go: none }, { name: 'Export', go: none }], [{ name: 'Show in 3D', go: none }]]
     };
@@ -140,7 +151,7 @@ page('sketch', {
       for (const [k, l] of Object.entries(t)) { ABOVE[k] = up; if (typeof l !== 'string') above(l.layers, [...up, k]); }
     })(Object.fromEntries(Object.values(layers).flatMap(b => Object.entries(b.layers))), []);
     const catalog = await openCatalog(), { hierarchy: site, problems, laid } = await assembleHouse(catalog);
-    PROBLEMS = problems; CATALOG = catalog; LAID = laid;
+    PROBLEMS = problems; CATALOG = catalog; LAID = laid; PLAN = view.plan;
     const house = /** @type {any} */ (site.node('house'));
     SITE = site;
     const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('gl'));
@@ -158,6 +169,7 @@ page('sketch', {
     PLOT.sun(SUN.state);
     this.onLayers();
     if (this.mode === 'documents') this.documents();
+    if (this.mode === '2d') this.drawPlan();
   },
   /** a layer or a floor is on when it and every layer above it in the panel are; none: on @param {string | undefined} k */
   on(k) { return !k || [...(ABOVE[k] || []), k].every(a => this.state.layers[a] !== false); },
@@ -166,7 +178,8 @@ page('sketch', {
     if (!PLOT || !SITE) return;
     PLOT.visible(k => this.on(k));
     PLOT.edges(this.on('edges'));
+    if (this.mode === '2d') this.drawPlan();
   },
   /** @param {string} m */
-  onMode(m) { if (m === '3d') PLOT?.resize(); if (m === 'documents') this.documents(); }
+  onMode(m) { if (m === '3d') PLOT?.resize(); if (m === '2d') this.drawPlan(); if (m === 'documents') this.documents(); }
 });

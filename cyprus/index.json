@@ -55,7 +55,7 @@
     {"name": "Rooms", "eye": [800, 4600, 1600], "target": [3900, 2100, 600]}
    ]
   },
-  "plan": {"groundFloor": 1500, "firstFloor": 800},
+  "plan": {"cut": {"groundFloor": 1500, "firstFloor": 800}, "clearHeights": [1400, 2200], "note": "Garden at the top, the front at the bottom. Hatched: EPS."},
   "walk": {"eye": 1600, "radius": 220, "step": 360, "headroom": 100, "speed": 1400, "turn": 90, "look": 50, "run": 2.2, "start": {"x": 12200, "y": 5200, "heading": 180}}
  }
 }

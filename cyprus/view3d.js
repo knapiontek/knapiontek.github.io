@@ -10,11 +10,11 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
 import { lookOf, shapeOf } from './library/shapes.js';
-import { prism, edgesOf, hash01 } from './core/geometry.js';
+import { edgesOf, hash01, put, solidOf } from './core/geometry.js';
 import { createSurfaces, sub3, dot3, cross3 } from './core/surfaces.js';
 import { turned } from './core/hierarchy.js';
 
-/** @typedef {{ at: number[], turn: number }} Frame  a node's axes in the branch's: its zero, its quarter turns about h */
+/** @typedef {import('./core/geometry.js').Frame} Frame  a node's axes in the branch's */
 /** @typedef {import('./types.js').Catalog} Catalog */
 /** @typedef {import('./types.js').Part} Part */
 /** @typedef {import('./types.js').Light} LampLight  a lamp's light */
@@ -341,21 +341,6 @@ export function createView3d({ catalog, canvas, light, edges }) {
     visible(ON);
     resize();
     view('front');
-  }
-  /** a point of a node's axes in the branch's @param {Frame} f @param {number[]} v */
-  const put = (f, v) => turned(v, f.turn).map((c, i) => c + f.at[i]);
-  /** a box or a prism in the branch's axes; none: another form, or a prism turned a quarter (along y: not yet) @param {Part} p @param {Frame} f */
-  function solidOf(p, f) {
-    if (p.form === 'box') {
-      const b = /** @type {number[]} */ (p.box), a = put(f, [b[0], b[2], b[4]]), c = put(f, [b[1], b[3], b[5]]);
-      return prism([0, 1, 2].flatMap(i => [Math.min(a[i], c[i]), Math.max(a[i], c[i])]));
-    }
-    if (p.form === 'prism' && f.turn % 2 === 0) {
-      const x = /** @type {number[]} */ (p.x), poly = /** @type {number[][]} */ (p.poly), [ax, ay, ah] = f.at;
-      if (f.turn === 0) return { x1: x[0] + ax, x2: x[1] + ax, poly: poly.map(q => [q[0] + ay, q[1] + ah]) };
-      return { x1: ax - x[1], x2: ax - x[0], poly: poly.map(q => [ay - q[0], q[1] + ah]).reverse() };   // half a turn: y against itself, the polygon's sense kept
-    }
-    return null;
   }
   /** a face's material by its side @param {Record<string, string>} F @param {number[] | undefined} eaves @param {Vec3} n @param {Vec3[]} pts */
   function faceLook(F, eaves, n, pts) {

@@ -44,7 +44,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] tiles: a slab per surface, a solid through the house's surfaces (as the EPS), the grout and each tile's face on it; a tile's photo the whole tile (its image and turn by chance); casings tiled (faces, top, a niche's reveals, floor and top), none under or behind them; corners: inner short, outer past
 - [x] the library's API, the rest: `lookOf` (`view3d.js` reads no product's fields); a hinge places its cup itself; the house gives a room its facts (`ceilingHeight`, `openings`: house/assembly.js `roomFacts`), `room/assembly.js` searches no house
 - [ ] the model as JSON output: the hierarchy (or a group) exported; its format to settle
-- [ ] `view2d.js` (root): the 2D view (the menu's 2D): plans and dimensions
+- [x] `view2d.js` (root): the 2D view (the menu's 2D): the house, a floor, a room cut at the floor's height (`index.json` `view.plan`), what stands seen, doors open, labels, rooms, dimensions, clear heights under the roof; Save SVG; drawn by `core/plan.js`
+- [ ] 2D: a prism turned a quarter (`solidOf` null: not drawn in the cut); a label over a dimension in a room's plan
 - [x] Documents, stage 1: `core/sheet.js` (the book, formulas, the XLSX's worksheets), `docs.js` (the mode: its screen, Save XLSX, Restore data; Elements, Test)
 - [x] Documents, stage 2: `house/docs.js` (Rooms, Tiles, Doors, Notes; the house's `source` and `notes` in `model.json`)
 - [x] Documents, stage 3a: the cabinets' pieces to cut (`room/cabinets.js`: names, sizes, banded and lacquered edges, the fittings' holes in the piece they land in (`library/shapes.js` `holesOf`), cut-outs, fronts, counts; as the prototype's, checked piece by piece); `core/estimate.js`; `room/docs.js` (Estimate, Cut list, Notes; no Assembly: what is built is the hierarchy's); the kitchen's `room_356.docs.json`
@@ -52,6 +53,7 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] cabinets: the open drawers of board built (they were not); the wardrobes' and the bedroom's runners GTV H45 PRO 250 – 750 (`gtv-pk-pro-h45-*`: lengths, height, clearance 12.7, the mounting holes from GTV's catalogue, p. 15)
 - [ ] GTV H45 PRO: its maker gives screws 3.5 × 16, no pilot hole and no height of the hole row over the box's bottom: assumed Ø 2.5 × 10 and 22.5 (the runner's middle on the box's bottom), to check; not push-to-open (GTV's push-to-open H45: 300 – 600 only); the 3 push-open runners with no maker's data dropped (the docs: GTV's)
 - [ ] Cabinet mode
+- [ ] notes against rule 11 (only the designer's, in a cabinets file): the house's 7 in `model.json` (its sheet Notes) and every room's in its `docs.json` (its sheet Notes): to drop, or rule 11 to change
 - [ ] Finish: metal, boards, floor tiles
 - [x] moving parts: a mover (types.js: a turn, or a slide; behind: what opens first) on a node or a shape, what names it moves with it (the nearest of its id round it: a hinge's cup with its door, a dishwasher's front with its door); the cabinets' doors by the hinge's angle (Blum 110°), the drawers out by their runners' length (TANDEMBOX 500), the drawers behind a door after it; the house's doors, the appliances' doors; `view3d.js` pivots, eased, toggle, toggleAll, moverAt
 - [ ] moving parts, the rest: the fridge's doors (the front on them: KIS86AFE0's opening angle, its maker's, to find); the windows; Häfele's ball runners out all the way (full extension?) to check
