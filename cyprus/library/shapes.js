@@ -544,12 +544,13 @@ export function trapFit(A, y) {
 
 /**
  * How a board or a tile looks, for a view to draw: its photo (a decor's, a tile's face: a texture's key), else its colour; its
- * finish: decor, lacquer, matt, tile.
- * @param {any} A @returns {{ finish: 'decor' | 'lacquer' | 'matt' | 'tile', texture?: string, color?: string }}
+ * finish: decor, lacquer, matt, tile; a board's core, as its bare edge shows it: its colour, chipboard or fibre (none: no core).
+ * @param {any} A @returns {{ finish: 'decor' | 'lacquer' | 'matt' | 'tile', texture?: string, color?: string, core?: { color: string, surface: string } }}
  */
 export function lookOf(A) {
   if (A.group === 'tiles') return { finish: 'tile', texture: A.texture };
-  return A.texture ? { finish: 'decor', texture: A.texture } : { finish: A.lacquered ? 'lacquer' : 'matt', color: A.color };
+  const core = A.core ? { core: { color: A.core, surface: A.coreSurface || 'fibre' } } : {};
+  return A.texture ? { finish: 'decor', texture: A.texture, ...core } : { finish: A.lacquered ? 'lacquer' : 'matt', color: A.color, ...core };
 }
 
 /**

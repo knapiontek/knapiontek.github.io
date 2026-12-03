@@ -64,7 +64,7 @@ async function showDrafts(id, files) {
     const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
     if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];
     SITE = site; PROBLEMS = problems; SHOWN = laid;
-    PLOT.show(site, /** @type {any} */ (site.node('house')));
+    PLOT.show(site, /** @type {any} */ (site.node('house')), { keep: true });   // the camera where it is
     return '';
   } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
 }

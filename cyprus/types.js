@@ -62,6 +62,8 @@
  * @property {string} [text]  text: what it shows
  * @property {number} [segments]  round forms: the facets round
  * @property {false} [edges]  false: drawn without its edges (the lawn)
+ * @property {Vec[]} [banded]  a board cut from a sheet: its finished edges, the way each faces (its node's axes); its two big faces in
+ *   its decor too, every other face its bare core (none: all of it in its decor)
  */
 /** @typedef {{ id: string, pivot: Vec, axis: Vec, sign: 1 | -1, travel: number, slide?: true, behind?: string }} Mover  a moving part: turning about the axis through its pivot, toward sign, travel degrees; slide: along the axis, travel mm (a drawer); behind: a mover that opens first (a door before the drawers behind it) */
 /** @typedef {{ kind: 'spot' | 'point', at: Vec, target?: Vec, color: string, intensity: number, distance: number, angle?: number, penumbra?: number, decay: number, shadow: boolean }} Light  a light a product carries, lit at night */

@@ -190,7 +190,9 @@ export function createView3d({ catalog, canvas, light, edges }) {
   const MATERIALS = new Map();
   /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's @param {string} key  a board or a tile of the library @param {{ face: number, size: number[], turn: number }} [tile]  one tile: which image, its size on the face (mm), its quarter turns @returns {Record<string, any>} */
   function productLook(key, tile) {
-    const L = lookOf(catalog.product(key));
+    const [k, bare] = key.split(':'), L = lookOf(catalog.product(k));
+    if (bare === 'core' && L.core) return L.core.surface === 'chipboard' ? { color: L.core.color, roughness: 0.95, reflect: 0.3, chipboard: { tile: 120 } }   // the chips of a bare edge, plain to see
+      : { color: L.core.color, roughness: 0.92, reflect: 0.3, texture: { strength: 0.6, grain: 1, tile: 60 } };
     return {
       decor: { color: '#ffffff', image: { key: L.texture }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },
       tile: { color: '#ffffff', image: { key: L.texture, ...(tile ? { face: tile.face, tile: tile.size, turn: tile.turn } : {}) }, roughness: 0.45, reflect: 0.6 },
@@ -251,10 +253,10 @@ export function createView3d({ catalog, canvas, light, edges }) {
   const groupOf = (layer, floor) => { const k = (layer ?? '') + '|' + (floor ?? ''); if (!GROUPS.has(k)) GROUPS.set(k, { layer, floor }); return k; };
 
   /**
-   * Draws the branch of node, in node's axes.
-   * @param {Hierarchy} hierarchy @param {Node} node
+   * Draws the branch of node, in node's axes; the camera to the front, or where it is (keep: the same house drawn again).
+   * @param {Hierarchy} hierarchy @param {Node} node @param {{ keep?: boolean }} [options]
    */
-  function show(hierarchy, node) {
+  function show(hierarchy, node, options = {}) {
     clear(); H = hierarchy;
     const h = hierarchy, F = createSurfaces();
     /** @type {Cell[]} */ const still = [];
@@ -307,11 +309,11 @@ export function createView3d({ catalog, canvas, light, edges }) {
           else other(part, look, at, group);
           continue;
         }
-        const F2 = part.faces, eaves = part.eaves && at.turn === 0 ? part.eaves.map(y => y + at.at[1]) : undefined;
+        const F2 = part.faces, eaves = part.eaves && at.turn === 0 ? part.eaves.map(y => y + at.at[1]) : undefined, bare = boardFaces(part, at.turn);
         /** @type {Cell} */
         const cell = { S, group, edges: part.edges !== false, owner: n, part: part.mover ? h.path(n) + '#' + part.mover : undefined, ...(part.uvAt ? { uvAt: put(at, part.uvAt) } : {}),   // a part of its own: its joint with the rest a line
           ...(F2 ? { faceMaterial: (/** @type {Vec3} */ v, /** @type {Vec3[]} */ pts) => faceLook(F2, eaves, v, pts) }
-            : { material: look }),
+            : bare ? { faceMaterial: bare } : { material: look }),
           ...(part.raw ? { raw: part.raw, finish: part.finish } : {}) };
         if (key) (moving.get(key) || moving.set(key, []).get(key))?.push(cell); else still.push(cell);
       }
@@ -340,7 +342,21 @@ export function createView3d({ catalog, canvas, light, edges }) {
     world.updateMatrixWorld(true);
     visible(ON);
     resize();
-    view('front');
+    if (!options.keep) view('front');
+    else redraw();
+  }
+  /**
+   * A board's faces (a part with banded): its two big faces and its banded edges in its board's look, the other faces its bare core
+   * (board:<key>:core); null: not such a part, or a board with no core.
+   * @param {Part} part @param {number} turn  its node's quarter turns in the branch's axes @returns {((n: Vec3) => string) | null}
+   */
+  function boardFaces(part, turn) {
+    if (!part.banded || !part.box || !part.material.startsWith('board:') || !lookOf(catalog.product(part.material.slice(6))).core) return null;
+    const b = part.box, size = [b[1] - b[0], b[3] - b[2], b[5] - b[4]], thin = size.indexOf(Math.min(...size)), core = part.material + ':core', banded = part.banded;
+    return n => {
+      const v = turned(n, -turn), k = [0, 1, 2].reduce((a, i) => (Math.abs(v[i]) > Math.abs(v[a]) ? i : a), 0);
+      return k === thin || banded.some(e => e[k] !== 0 && Math.sign(e[k]) === Math.sign(v[k])) ? part.material : core;
+    };
   }
   /** a face's material by its side @param {Record<string, string>} F @param {number[] | undefined} eaves @param {Vec3} n @param {Vec3[]} pts */
   function faceLook(F, eaves, n, pts) {

@@ -177,6 +177,8 @@ export default async function (check) {
     const tile = P('paradyz-authority-grey');
     check('a tile as laid: the scene\'s size, one of its formats (598 × 1198: 1198 long); else its own', $.tileOf(tile, [598, 1198])?.len === 1198 && $.tileOf(tile)?.wid === 898);
     check('a size it is not made in, or no tile: none; its formats to say so', $.tileOf(tile, [600, 600]) === null && $.tileOf(P('shelf-pins-5-zinc')) === null && $.formatsOf(tile).length === 5);
+    check('a board\'s core, as its bare edge shows: chipboard under a decor, fibre under a lacquer; none in an HDF', $.lookOf(P('egger-u708-st9-18')).core?.surface === 'chipboard'
+      && $.lookOf(P('shaker-english-navy-18')).core?.surface === 'fibre' && !$.lookOf(P('hdf-grey-3')).core);
     check('a tile\'s look: its face\'s photo', $.lookOf(tile).finish === 'tile' && !!$.lookOf(tile).texture);
   }
 

@@ -114,6 +114,16 @@ export default async function (check) {
     check('the holes: their markers in the layer Holes', groups.flatMap(under).filter(p => p.layer === 'holes').length > 200);
   }
 
+  /* --- use case: a board's body knows its finished edges (the view draws the rest its bare core): a side its front, the
+     worktop its front and its end over the end panel, not the walls of its cut-outs --- */
+  {
+    const g = cabinetsOf(file, catalog).groups[0], K11 = (g.children || []).flatMap(n => n.children || []).find(n => n.id === 'K11'), worktop = (g.children || []).find(n => n.id === 'worktop');
+    const side = K11?.parts?.find(p => p.box?.join() === '0,18,-550,0,0,720'), tops = worktop?.parts || [];
+    check('K11\'s side: its front edge finished (the model\'s -y)', JSON.stringify(side?.banded) === '[[0,-1,0]]');
+    check('the worktop round its cut-outs: its front, its left end over the end panel; a box behind a cut-out: nothing finished', tops.length === 7 && JSON.stringify(tops[0].banded) === '[[-1,0,0],[0,-1,0]]'
+      && tops.some(p => JSON.stringify(p.banded) === '[]') && tops.every(p => !p.banded?.some(e => e[1] > 0)));
+  }
+
   /* --- use case: the maker's lists: every board a piece to cut, made with its body (its name, sizes, banded edges, holes) --- */
   {
     const { pieces, fronts, counts } = cabinetsOf(file, catalog);

@@ -58,6 +58,18 @@ export default async function (check) {
     scene.visible(() => true);
   }
 
+  /* --- use case: a carcass's side cut from chipboard, its front edge banded: its big faces and the front in its decor, its
+     back, top and bottom its bare core (the chips) --- */
+  {
+    const side = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [18, 550, 720], children: [
+      { id: 'side', type: 'board', offset: [0, 0, 0], size: [18, 550, 720], layer: 'boards', parts: [{ form: 'box', box: [0, 18, 0, 550, 0, 720], material: 'board:egger-u708-st9-18', banded: [[0, -1, 0]] }] }] }));
+    scene.show(side, side.root);
+    const faces = (/** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.material === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);   // a face: 4 triangles round its middle
+    check('a side banded at the front: 3 faces in its decor (its two big faces, the front), 3 its bare core', faces('board:egger-u708-st9-18') === 3 && faces('board:egger-u708-st9-18:core') === 3);
+    scene.show(side, side.root, { keep: true });
+    check('drawn again where the camera is (keep): the same', faces('board:egger-u708-st9-18:core') === 3);
+  }
+
   /* --- use case: a turned node: a side of a carcass in a run by the East wall, fronts West (turn 3: x South, y East toward the wall);
      its zero at the wall, at its left end as one sees the fronts ---------- */
   {

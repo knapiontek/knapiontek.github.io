@@ -132,7 +132,7 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
 /** @typedef {Record<string, any>} Counts  what the cabinets hold (room/cabinets.md § 4): carcasses, fronts, hinges, drawersD … type.<type>, tag.<tag> */
 /** @typedef {Omit<HierarchyNode, 'children'> & { children?: CabinetNode[], parts?: import('../types.js').Part[] }} CabinetNode  a node of the furniture; parts: its bodies, in its axes */
 /** @typedef {{ groups: CabinetNode[], layout: Group[], problems: Problem[], pieces: Piece[], fronts: Front[], counts: Counts }} Cabinets */
-/** @typedef {import('../types.js').Part & { layer: string }} Body  a body in the design's axes of its group (y from the wall): a box or a cylinder */
+/** @typedef {import('../types.js').Part & { layer: string, piece?: Piece }} Body  a body in the design's axes of its group (y from the wall): a box or a cylinder; piece: the piece it is cut as (its finished edges) */
 
 export const CABINETS = 1;   // of the format cabinets
 
@@ -558,7 +558,7 @@ function groupNode(G, C, warn) {
   /** a lacquered material's edges (LACQUERED): what the room sees of it, its edges banded no more @param {Piece} P @param {{ long: number, short: number }} L @param {string[]} sides */
   const lacquer = (P, L, sides) => { P.lacquer = L; P.lacqueredSides = sides; P.edges = []; };
   /** a board of a use: its body; its piece to cut @param {Draft} d @param {string} use @param {number[]} box @param {string} [layer] @param {Cut} [cut] */
-  const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards' }); if (cut) piece(use, box, cut); };
+  const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
   /** @param {Draft} d @param {number[]} box @param {string} material @param {string} layer */
   const solid = (d, box, material, layer) => { d.bodies.push({ form: 'box', box, material, layer }); };
   /** an upright cylinder, or along the axis given @param {Draft} d @param {number} radius @param {number} length @param {number[]} at @param {string} material @param {string} layer @param {number[]} [axis] */
@@ -831,6 +831,7 @@ function groupNode(G, C, warn) {
     if (i.type === 'worktop' && worktop) {
       const d = draft('worktop', 'Worktop', 'worktop', [x0, x1, worktop.y0, worktop.y1, h0, h1], i), use = G.island ? ISLAND_USE : 'worktop', P = topPiece(use, d.box, i);
       worktopBoards(d, use);
+      for (const b of d.bodies) b.piece = P;   // its boxes round the cut-outs: the worktop's edges, the cut-outs' walls bare
       P.holeFrom = { x: 'left', y: 'back' };
       for (const k of cutouts.filter(k => k.x0 >= x0 && k.x1 <= x1)) P.cutouts.push({ kind: k.kind, width: r1(k.x1 - k.x0), depth: r1(k.y1 - k.y0), x: r1(k.x0 - x0), y: r1(k.y0 - worktop.y0) });
       topPieces.push(P);
@@ -839,7 +840,7 @@ function groupNode(G, C, warn) {
     else if (i.type === 'endPanel') {
       if (!worktop) { warn(`Group ${G.group}: an end panel with no worktop on it.`, i.index); continue; }
       const y0 = worktop.y0 + (G.island ? settings.worktop.endPanelOverhang : 0), y1 = worktop.y1 - settings.worktop.endPanelOverhang, use = G.island ? ISLAND_END_PANEL_USE : 'endPanel';
-      const d = draft('endPanel', 'End panel', 'endPanel', [x0, x1, y0, y1, h0, h1], i); whole(d, use); topPiece(use, d.box, i); along.push(d);
+      const d = draft('endPanel', 'End panel', 'endPanel', [x0, x1, y0, y1, h0, h1], i); whole(d, use); const P = topPiece(use, d.box, i); for (const b of d.bodies) b.piece = P; along.push(d);
     }
     else if (i.type === 'wallPanel') { const d = draft('wallPanel', 'Wall panel', 'wallPanel', [x0, x1, 0, thickness('wallPanel'), h0, h1], i); whole(d, 'wallPanel', { id: 'wallPanel', name: 'Wall panel ' + thickness('wallPanel'), item: i }); along.push(d); }
     else if (i.type === 'plasterboard') {
@@ -996,8 +997,8 @@ function groupNode(G, C, warn) {
   /** a draft as a node: its zero from its parent's, its size, in the model's axes @param {Draft} d @param {number[]} zero @returns {CabinetNode} */
   const node = (d, zero) => {
     const [x0, x1, y0, y1, h0, h1] = d.box, at = [x0, y0, h0];
-    const parts = d.bodies.map(({ layer, ...b }) => partToModel({ ...b, ...(b.box ? { box: b.box.map((v, k) => v - at[k >> 1]) } : {}), ...(b.at ? { at: b.at.map((v, k) => v - at[k]) } : {}),
-      ...(layer !== d.layer ? { layer } : {}) }));
+    const parts = d.bodies.map(({ layer, piece, ...b }) => partToModel({ ...b, ...(b.box ? { box: b.box.map((v, k) => v - at[k >> 1]) } : {}), ...(b.at ? { at: b.at.map((v, k) => v - at[k]) } : {}),
+      ...(layer !== d.layer ? { layer } : {}), ...(piece && b.box ? { banded: bandedOf(b.box, piece) } : {}) }));
     return { id: d.id, name: d.name, type: d.type, offset: pointToModel(at.map((v, k) => v - zero[k])), size: pointToModel([x1 - x0, y1 - y0, h1 - h0]),
       ...(d.layer ? { layer: d.layer } : {}), ...(d.product ? { product: d.product } : {}), ...(d.options ? { options: d.options } : {}), ...(d.ceiling ? { ceiling: true } : {}),
       ...(d.movers ? { movers: d.movers.map(moverToModel) } : {}), ...(d.mover ? { mover: d.mover } : {}),
@@ -1052,6 +1053,19 @@ function holeProblems(pieces, warn) {
   }
 }
 
+/** @type {Record<string, number[]>} a side of a board, the way it faces in the model's axes (the design's y mirrored: its front, -y) */
+const FACING = { left: [-1, 0, 0], right: [1, 0, 0], back: [0, 1, 0], front: [0, -1, 0], bottom: [0, 0, -1], top: [0, 0, 1] };
+/** @type {Record<string, number>} a side's coordinate in a box [x0, x1, y0, y1, h0, h1] of the design */
+const SIDE_AT = { left: 0, right: 1, back: 2, front: 3, bottom: 4, top: 5 };
+/**
+ * A body's finished edges: the sides of its piece banded, lacquered or finished by the maker, where the body reaches them (a
+ * worktop's box beside a cut-out: not its wall), each the way it faces in the model's axes.
+ * @param {number[]} box  the body's, in the design's axes @param {Piece} P @returns {number[][]}
+ */
+function bandedOf(box, P) {
+  const sides = new Set([...P.edges.map(e => e.side), ...P.lacqueredSides, ...P.factoryEdges]);
+  return [...sides].filter(s => s in SIDE_AT && Math.abs(box[SIDE_AT[s]] - P.box[SIDE_AT[s]]) < 1e-6).map(s => FACING[s]);
+}
 /**
  * A carcass's boards (room/cabinets.md § 3), in its group's design axes: its sides and bottom; on top two rails (a base: flat, on
  * edge over a sink or a hob, with the panel under the hob) or a top board; its backs behind doors and open shelves; fixed shelves
@@ -1073,8 +1087,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
   const out = [];
   /** a board: its body, its piece (its name, its banded edges) @param {string} id @param {string} name @param {string} use @param {number[]} box @param {string} [layer] @param {string[]} [edges] @param {'left' | 'right' | ''} [hand] */
   const part = (id, name, use, box, layer = 'boards', edges = [], hand = '') => {
-    out.push({ id, form: 'box', box, material: 'board:' + materials[use], layer });
-    piece(use, box, { id, name, carcass, edges, hand });
+    out.push({ id, form: 'box', box, material: 'board:' + materials[use], layer, piece: piece(use, box, { id, name, carcass, edges, hand }) });
   };
   const FRONT = ['front'];
   part('side', 'Side', 'carcass', [x0, innerX0, carcassBack, carcassFront, h0, h1], 'boards', FRONT, 'left');
