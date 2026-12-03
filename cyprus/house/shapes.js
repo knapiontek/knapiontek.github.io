@@ -143,11 +143,12 @@ export function houseShapes(H, HOUSE) {
     return { toPrism, outline, span };
   };
   /* a solid leaf with evenly spaced grooves, and a handle if it has one; the grooves stop at the handle */
-  const leafFixtures = (/** @type {any} */ o, /** @type {any} */ plane, /** @type {Poly} */ P) => {
+  /* a leaf hinged at its left jamb as seen from outside: its handle at its free edge (free: that edge along the wall; sign: inward) */
+  const leafFixtures = (/** @type {any} */ o, /** @type {any} */ plane, /** @type {Poly} */ P, /** @type {number} */ leafEnd, /** @type {number} */ sign) => {
     const D = F.leaves[TYPES[o.kind].leaf], h1 = o.b[4], h2 = o.b[5];
     fixture(o.node, plane.toPrism(P, D.depth), D.material);
-    const H2 = D.handle, leafEnd = Math.max(...P.map(p => p[0]));
-    const handle = H2 && rect2(leafEnd - H2.inset - H2.width / 2, leafEnd - H2.inset + H2.width / 2, h1 + H2.centre - H2.length / 2, h1 + H2.centre + H2.length / 2);
+    const H2 = D.handle;
+    const handle = H2 && rect2(leafEnd - sign * H2.inset - H2.width / 2, leafEnd - sign * H2.inset + H2.width / 2, h1 + H2.centre - H2.length / 2, h1 + H2.centre + H2.length / 2);
     if (handle) fixture(o.node, plane.toPrism(handle, H2.depth), H2.material);
     for (let i = 1; i <= D.grooves; i++) {
       const groove = bandOf(P, 1, h1 + (h2 - h1) * i / (D.grooves + 1), D.grooveHeight);
@@ -181,9 +182,12 @@ export function houseShapes(H, HOUSE) {
   for (const o of OPENINGS) {
     const K = TYPES[o.kind];
     if (!K.glazed && !K.leaf) continue;     // an inner door: below
-    const plane = openingPlane(o), [u1, u2] = plane.span, leafEnd = K.leaf ? u1 + (o.leaf || u2 - u1) : u1;
-    if (K.leaf) leafFixtures(o, plane, stripOf(plane.outline, u1, leafEnd));
-    if (K.glazed && leafEnd < u2) glazedFixtures(o, plane, stripOf(plane.outline, leafEnd, u2));
+    /* seen from outside, from the left: the leaf (its width, or the whole opening), then the glazing; along the wall the right
+       hand of one facing it from outside runs up (rightUp) or down */
+    const plane = openingPlane(o), [u1, u2] = plane.span, S = SIDE[o.outer], rightUp = S.axis === 0 ? S.sign > 0 : S.sign < 0;
+    const width = K.leaf ? (o.leaf || u2 - u1) : 0, [l1, l2] = rightUp ? [u1, u1 + width] : [u2 - width, u2], [g1, g2] = rightUp ? [l2, u2] : [u1, l1];
+    if (K.leaf) leafFixtures(o, plane, stripOf(plane.outline, l1, l2), rightUp ? l2 : l1, rightUp ? 1 : -1);
+    if (K.glazed && g2 > g1) glazedFixtures(o, plane, stripOf(plane.outline, g1, g2));
   }
   /* the roof windows lie in the slope: four bars and the glass between lines parallel to it */
   for (const w of ROOF_WINDOWS) {

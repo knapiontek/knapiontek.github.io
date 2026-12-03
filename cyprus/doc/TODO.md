@@ -62,7 +62,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] Finish: metal, boards, floor tiles (`room/finish.js`, `app/finish.js`): shown at once, nothing kept in the browser; Export downloads the scene and cabinets files changed; Fit the origin (`room/tiles.js` `fitOrigin`)
 - [x] moving parts: a mover (types.js: a turn, or a slide; behind: what opens first) on a node or a shape, what names it moves with it (the nearest of its id round it: a hinge's cup with its door, a dishwasher's front with its door); the cabinets' doors by the hinge's angle (Blum 110°), the drawers out by their runners' length (TANDEMBOX 500), the drawers behind a door after it; the house's doors, the appliances' doors; `view3d.js` pivots, eased, toggle, toggleAll, moverAt
 - [ ] moving parts, the rest: the fridge's doors (the front on them: KIS86AFE0's opening angle, its maker's, to find); the windows; Häfele's ball runners out all the way (full extension?) to check
-- [ ] cameras, sun, walk
+- [x] cameras on a room picked: what covers it switched off in the panel (`coversOf`: the floors over it, the layers wholly over it on its floor), left off (the panel switches them on); Front / Garden / Above framed on the room, from higher up
+- [ ] walk
 - [x] docs: the physical rules in words (`doc/cabinets.md`, `doc/products.md`, `doc/tiles.md`)
 - [ ] docs: `project.svg`, `flow.svg`, `types.svg`
 - [x] no solid in another (`test/room/assembly.js`, every furnished room; but two plinths crossing, the parts of one product, a small cut's mark, what a casing hides): the cabinets on the floor's tiles (the scenes' h 12; the kitchen's casing 12 lower); a system drawer's runners drawn round their holes' row (they were drawn into the bottom board; the holes as before); the vanities, the shower corner, the WC frames off the tiles and in their casings

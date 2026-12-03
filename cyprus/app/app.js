@@ -79,6 +79,25 @@ export function placesOf(H) {
     rooms: (F.children || []).filter((/** @type {any} */ n) => n.area).map((/** @type {any} */ r) => ({ id: r.id, number: r.number, name: r.name || r.id, files: r.files || [] }))
   }));
 }
+/**
+ * What covers a room seen from above: the floors over its floor (floors: the panel's, from the ground up); on its floor, the
+ * layers whose every node lies over the room's top (its ceiling's slab, its ring beams).
+ * @param {import('./view3d.js').Hierarchy} H @param {string} path  the room's @param {string[]} floors @returns {string[]}
+ */
+export function coversOf(H, path, floors) {
+  const room = H.node(path);
+  if (!room) return [];
+  const floor = H.floor(room), top = H.box(room)[5], over = floors.slice(floors.indexOf(/** @type {string} */ (floor)) + 1);
+  /** @type {Map<string, boolean>} a layer of the floor: wholly over the room */
+  const layers = new Map();
+  H.walk((/** @type {any} */ n) => {
+    const l = H.layer(n);
+    if (!l || !n.parts || H.floor(n) !== floor) return;
+    layers.set(l, (layers.get(l) ?? true) && H.box(n)[4] >= top - 1);
+  });
+  return [...over, ...[...layers].filter(([, v]) => v).map(([k]) => k)];
+}
+
 page('sketch', {
   key: 'cyprus-sketch',
   fresh: () => ({ mode: '3d', tab: 'view', floor: null, room: null, layers: {}, open: {} }),
@@ -113,11 +132,23 @@ page('sketch', {
   /** @param {string | null} room */
   show(room) {
     this.state.room = room; this.state.floor = this.floor?.id ?? null;
+    this.uncover();
+    if (this.mode === '3d') this.aim(); else this.aimed = false;
     if (this.modeOff(this.mode)) this.state.mode = '3d';
     if (this.tabOff(this.state.tab)) this.state.tab = 'view';
     if (this.mode === 'documents') this.documents();
     if (this.mode === '2d') this.drawPlan();
   },
+  /* the 3D view on a room: what covers it switched off in the panel (the floors over it; on its floor, the layers wholly over
+     it: the slab), and left so (the panel switches them on again) */
+  get focus() { return this.room && this.floor ? `house/${this.floor.id}/${this.room.id}` : undefined; },
+  uncover() {
+    if (SITE && this.focus) for (const k of coversOf(SITE, this.focus, Object.keys(this.layerBlocks.find((/** @type {any} */ b) => b.id === 'floors')?.tree || {}))) this.state.layers[k] = false;
+    this.onLayers();
+  },
+  /* the camera on what is picked: the room from the front, over its walls; the house from the front */
+  aimed: false,
+  aim() { if (PLOT) { PLOT.view('front', this.focus); this.aimed = true; } },
   /* 2D: the house's plan (view2d.js), whatever is picked */
   plan: /** @type {{ svg: string, note: string } | null} */ (null),
   drawPlan() {
@@ -194,7 +225,7 @@ page('sketch', {
     const none = () => {};
     return {
       '3d': [this.scope === 'house' ? [{ name: 'Walk', cls: 'walk', go: none }] : [],
-        [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front') }, { name: 'Garden', go: () => PLOT?.view('garden') }, { name: 'Above', go: () => PLOT?.view('above') }]],
+        [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front', this.focus) }, { name: 'Garden', go: () => PLOT?.view('garden', this.focus) }, { name: 'Above', go: () => PLOT?.view('above', this.focus) }]],
       '2d': [[{ name: 'Save SVG', go: () => { if (this.plan) download(this.plan.svg, 'image/svg+xml', 'house.svg'); } }]],
       documents: [[{ name: 'Save XLSX', go: () => { SHEETS?.xlsx((this.state.room || 'house') + '.xlsx'); } }, { name: 'Restore data', go: () => SHEETS?.restore() }]],
       cabinets: [[{ name: 'Export', go: () => CABINET?.exportFile() }], [{ name: 'Show in 3D', go: () => CABINET?.showIn3d() }, { name: 'Back to the file', go: () => CABINET?.back() }]]
@@ -226,7 +257,8 @@ page('sketch', {
     });
     PLOT.show(site, house);
     PLOT.sun(SUN.state);
-    this.onLayers();
+    this.uncover();
+    if (this.mode === '3d') this.aim();
     if (this.mode === 'documents') this.documents();
     if (this.mode === '2d') this.drawPlan();
   },
@@ -239,5 +271,5 @@ page('sketch', {
     PLOT.edges(this.on('edges'));
   },
   /** @param {string} m */
-  onMode(m) { if (m === '3d') PLOT?.resize(); if (m === '2d') this.drawPlan(); if (m === 'documents') this.documents(); }
+  onMode(m) { if (m === '3d') { PLOT?.resize(); if (!this.aimed) this.aim(); } if (m === '2d') this.drawPlan(); if (m === 'documents') this.documents(); }
 });

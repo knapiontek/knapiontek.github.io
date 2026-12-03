@@ -224,6 +224,8 @@ export function createView3d({ catalog, canvas, light, edges }) {
   /* ================= THE BRANCH SHOWN ================= */
   /** @type {Hierarchy | null} */
   let H = null;
+  /** @type {Node | null} the node drawn: its axes the view's */
+  let DRAWN = null;
   /** @type {{ mesh: any, layer?: string, floor?: string, finish: { layer: string, on: any, off: any } | null, base: any }[]} the meshes, each of one group */
   let MESHES = [];
   /** @type {{ mesh: any, layer?: string, floor?: string, hideWhen: { layer?: string, floor?: string }[][] }[]} */
@@ -257,7 +259,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
    * @param {Hierarchy} hierarchy @param {Node} node @param {{ keep?: boolean }} [options]
    */
   function show(hierarchy, node, options = {}) {
-    clear(); H = hierarchy;
+    clear(); H = hierarchy; DRAWN = node;
     const h = hierarchy, F = createSurfaces();
     /** @type {Cell[]} */ const still = [];
     /** @type {Map<string, Cell[]>} the solids of each moving part, apart: they turn on their own */
@@ -555,15 +557,22 @@ export function createView3d({ catalog, canvas, light, edges }) {
   function showEdgesOf(on) { showEdges = on; visible(ON); }
 
   /* ================= THE CAMERAS: from the front (West), from the garden (East), from above (North up on the screen) ================= */
-  /** @param {'front' | 'garden' | 'above'} name */
-  function view(name) {
-    const box = new THREE.Box3();
-    for (const g of MESHES) if (g.mesh.visible) box.expandByObject(g.mesh);
+  /**
+   * The camera on what is shown, or on a node (focus: its path; a room): from the front, the garden or above; on a node from
+   * higher up, to look into it over its walls.
+   * @param {'front' | 'garden' | 'above'} name @param {string} [focus]
+   */
+  function view(name, focus) {
+    const box = new THREE.Box3(), n = focus && H && DRAWN ? H.node(focus) : null;
+    if (n && H && DRAWN) {
+      const b = H.box(n), h = H, d = /** @type {Node} */ (DRAWN);
+      for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) box.expandByPoint(new THREE.Vector3(...h.fromRoot(d, [x, y, z])).multiplyScalar(MM));
+    } else for (const g of MESHES) if (g.mesh.visible) box.expandByObject(g.mesh);
     if (box.isEmpty()) return;
     /* far enough that the box's sphere fits the narrower of the two angles of view */
     const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
     const v = camera.fov * DEG, narrow = Math.min(v, 2 * Math.atan(Math.tan(v / 2) * camera.aspect)), d = r / Math.sin(narrow / 2);
-    const dir = new THREE.Vector3(...{ front: [-1, -0.25, 0.35], garden: [1, 0.25, 0.35], above: [0, -0.01, 1] }[name]).normalize();
+    const dir = new THREE.Vector3(...(n ? { front: [-1, -0.25, 1.1], garden: [1, 0.25, 1.1], above: [0, -0.01, 1] } : { front: [-1, -0.25, 0.35], garden: [1, 0.25, 0.35], above: [0, -0.01, 1] })[name]).normalize();
     camera.position.copy(c).addScaledVector(dir, d);
     camera.lookAt(c);
     if (controls) { controls.target.copy(c); controls.update(); }

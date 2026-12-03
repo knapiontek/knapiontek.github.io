@@ -66,5 +66,15 @@ export default async function (check) {
     check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
   }
 
+  /* --- use case: a room picked in 3D: what covers it from above is switched off (the floors over it; on its floor, the layers
+     wholly over it), nothing of the room itself --- */
+  {
+    const { hierarchy } = await assembleHouse(await openCatalog()), floors = ['ground', 'upper', 'attic'];
+    const kitchen = $.coversOf(/** @type {any} */ (hierarchy), 'house/ground/room_356', floors), bath = $.coversOf(/** @type {any} */ (hierarchy), 'house/upper/bathroom_5', floors);
+    check('the kitchen (ground): the upper floor, the attic, the slab and ring beams over it', [...kitchen].sort().join() === 'attic,ringBeams,slab,upper');
+    check('a bathroom (upper): the attic (the roof, the attic\'s ceiling)', bath.join() === 'attic');
+    check('no room: nothing', $.coversOf(/** @type {any} */ (hierarchy), 'house/ground/nowhere', floors).length === 0);
+  }
+
   check('every function in a use case', missing().length === 0);
 }

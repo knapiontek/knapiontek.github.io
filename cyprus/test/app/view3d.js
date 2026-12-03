@@ -66,6 +66,9 @@ export default async function (check) {
     scene.show(side, side.root);
     const faces = (/** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.material === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);   // a face: 4 triangles round its middle
     check('a side banded at the front: 3 faces in its decor (its two big faces, the front), 3 its bare core', faces('board:egger-u708-st9-18') === 3 && faces('board:egger-u708-st9-18:core') === 3);
+    scene.view('above', 'site/side');
+    const c = scene.camera.position;
+    check('the camera on a node (a room picked): above its middle (9, 275 mm), looking down', Math.abs(c.x - 0.009) < 0.01 && Math.abs(c.y - 0.275) < 0.05 && c.z > 0.36);
     scene.show(side, side.root, { keep: true });
     check('drawn again where the camera is (keep): the same', faces('board:egger-u708-st9-18:core') === 3);
   }
