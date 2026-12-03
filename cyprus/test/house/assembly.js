@@ -129,13 +129,14 @@ export default async function (check) {
     check('a room\'s openings, in its axes: bathroom 5\'s door (900, from its floor), the garden window of the kitchen', !!door && kitchen.openings.some((/** @type {number[]} */ b) => b[3] - b[2] === 6000));
   }
 
-  /* --- use case: the entrance seen from outside (from the West): its leaf of 1000 on the left, its glazing (600) on the right --- */
+  /* --- use case: the entrance's panels where the model puts them: its glazing 0 – 600, its leaf 600 – 1600 (seen from outside,
+     from the West: the leaf on the left, the glazing on the right) --- */
   {
     /** @type {any} */ let e = null;
     H.walk((/** @type {any} */ n) => { if (n.id === 'entrance_vestibule_1') e = n; });
     const along = (/** @type {string} */ m) => (e?.parts || []).filter((/** @type {any} */ p) => p.material === m).flatMap((/** @type {any} */ p) => p.poly.map((/** @type {number[]} */ q) => q[0]));
     const leaf = along('graphite'), glass = along('glass');
-    check('the entrance: the leaf 600 – 1600 along its wall, the glass under 600 (the right hand from outside, facing East: the lower y)', Math.min(...leaf) === 600 && Math.max(...leaf) === 1600 && Math.max(...glass) <= 600);
+    check('the entrance: its leaf 600 – 1600 along its wall, its glass under 600, as its panels say', Math.min(...leaf) === 600 && Math.max(...leaf) === 1600 && Math.max(...glass) <= 600);
   }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);

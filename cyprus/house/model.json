@@ -320,7 +320,6 @@
          -40,
          10
         ],
-        "inset": 140,
         "centre": 1150,
         "material": "steel"
        }
@@ -1111,7 +1110,14 @@
           2250
          ],
          "label": "2750/2250",
-         "outer": "W"
+         "outer": "W",
+         "panels": [
+          {
+           "kind": "leaf",
+           "offset": 0,
+           "width": 2750
+          }
+         ]
         }
        ]
       },
@@ -1161,7 +1167,19 @@
          ],
          "label": "1600/2100",
          "outer": "W",
-         "leaf": 1000
+         "panels": [
+          {
+           "kind": "glazing",
+           "offset": 0,
+           "width": 600
+          },
+          {
+           "kind": "leaf",
+           "offset": 600,
+           "width": 1000,
+           "handle": 140
+          }
+         ]
         },
         {
          "id": "glassdoor_boiler_8",
