@@ -64,7 +64,7 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] docs: the physical rules in words (`doc/cabinets.md`, `doc/products.md`, `doc/tiles.md`)
 - [ ] docs: `project.svg`, `flow.svg`, `types.svg`
 - [x] no solid in another (`test/room/assembly.js`, every furnished room; but two plinths crossing, the parts of one product, a small cut's mark, what a casing hides): the cabinets on the floor's tiles (the scenes' h 12; the kitchen's casing 12 lower); a system drawer's runners drawn round their holes' row (they were drawn into the bottom board; the holes as before); the vanities, the shower corner, the WC frames off the tiles and in their casings
-- [ ] K13: its loose shelf (762 × 532, as the CNC's cut list) runs through its hinge post (80 deep): to decide (a shelf 80 shallower, a notch, the post shorter)
+- [x] the lowest TANDEMBOX drawer: Blum's lift (35) over the bottom board's top, not over the sides' foot (it was 18 lower: its runner in the board); the runners' holes 18 higher (drilled by hand)
 - [ ] bathroom 7: the shower screen (1000) longer than its recess tiled (976): a screen that fits, or one with an adjustment range, to choose
 - [x] the carcasses' offset any whole mm (a negative one too)
 

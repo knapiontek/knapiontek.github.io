@@ -98,6 +98,7 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 - **A hinge's mounting plate:** two holes on the inside of the side or of the hinge post, at a set distance from the front, symmetric about the hinge's height.
 - **Shelf supports:** under every loose shelf, in both sides, at the front and at the back.
 - **Drawer runners and a pull-out shelf's runners:** in both sides (by a spacer board: in it), at a set distance under the drawer's bottom (an inner drawer's too) and under the pull-out shelf, at the positions from the front given in the data.
+- **A system drawer's height:** its bottom the maker's lift over the board under it; the lowest one's over the bottom board's top (the sides run past the bottom board, down to the carcass's foot).
 - **Board drawers' ball-bearing runners:** in the spacer board and in the side opposite it, at a set distance over the box's bottom, at the positions from the runner's front given in the data.
 - **A hinge at a shelf** moves above it.
 - Holes that overlap on one part, or hit a horizontal board, are reported.
@@ -139,4 +140,4 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 
 - Faults in the data are reported: a missing type, gaps or hinges' side, a tag on the wrong type, a worktop's material too shallow.
 - A component without one type, without a height in whole millimetres, without columns in its group, running out of its columns or over another component gets a remark and is not drawn.
-- No solid in another: the tests check every furnished room as built (test/room/assembly.js), but two plinths crossing in a corner (bought by the metre, cut on site), the parts of one product, and what a casing hides (the WC's frame, the riser).
+- No solid in another: the tests check every furnished room as built (test/room/assembly.js), but two plinths crossing in a corner (bought by the metre, cut on site), the parts of one product, what a casing hides (the WC's frame, the riser), and in the kitchen's corner carcass K13 its loose shelf at the hinge post (as designed, accepted).

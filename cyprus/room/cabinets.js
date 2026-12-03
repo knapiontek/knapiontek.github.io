@@ -626,7 +626,8 @@ function groupNode(G, C, warn) {
         { id: j ? 'drawerBack' : 'drawerBottom', name: names[j], carcass: c, ...(kind === 'innerDrawer' ? { inner: 1 } : {}) }));
       fit(to, kind, [innerX0, carcassBack, h], 'drawers', { width, depth });
     };
-    const bottomH = m.h0 + systemDrawer(S, m.h0 === c.h0, width, tb).lift;
+    /* its bottom over the board under it by the maker's lift: the lowest over the carcass's bottom board's top (the sides run past it) */
+    const bottomH = m.h0 + (m.h0 === c.h0 ? t : 0) + systemDrawer(S, m.h0 === c.h0, width, tb).lift;
     F.drawer = { system: kind, bins: hasTag(m, 'bins'), inner: hasTag(m, 'innerDrawer') };
     slides(d, travelOf(S));
     drawer(d, kind, S, bottomH);
