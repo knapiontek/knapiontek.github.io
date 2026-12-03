@@ -4,7 +4,7 @@ Rules for the builder, in words, for every room (kitchen, vanities, wardrobes). 
 
 ## 1. The layout
 
-- **A group** is a run of cabinets along one wall, or an island. It has columns, each of a width in millimetres.
+- **A group** is a run of cabinets along one wall, or an island. It has columns, each of a width in millimetres. It stands on the floor's tiles (the scene's tile depth over the slab).
 - **A component** lies in a group, starts in a column and may span several. Components are stacked from the floor in the order of the list: a component stands on the highest one in its columns, or fills the gap under a wider one added before it.
 - **A place** is the group and the columns: G1[4] is group 1, column 4; G1[1-11] columns 1 to 11.
 
