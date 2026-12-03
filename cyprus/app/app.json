@@ -1,7 +1,7 @@
 {
  "format": "app", "version": 1,
  "layers": {
-   "floors": { "name": "Floors", "layers": { "groundFloor": "Ground Floor", "firstFloor": "First Floor", "attic": "Attic" } },
+   "floors": { "name": "Floors", "layers": { "ground": "Ground", "upper": "Upper", "attic": "Attic" } },
    "construction": { "name": "Construction", "layers": {
      "foundation": { "name": "Foundation", "layers": { "footings": "Footings", "foundationWalls": "Foundation walls", "groundSlab": "Ground slab" } },
      "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney" } },
@@ -41,13 +41,13 @@
     {"name": "Garden", "eye": [26700, -4400, 3800], "target": [8200, 4550, 3300]},
     {"name": "Above", "eye": [-9800, 20600, 17500], "target": [6600, 4550, 2500]}
    ],
-   "groundFloor": [
+   "ground": [
     {"name": "Plan", "eye": [6540, 4550, 23000], "target": [6600, 4550, 0]},
     {"name": "Perspective", "eye": [-5800, 15600, 10500], "target": [7000, 4550, 600]},
     {"name": "Living room", "eye": [12300, 800, 1600], "target": [8000, 6100, 900]},
     {"name": "Entrance", "eye": [1700, 3700, 1600], "target": [6700, 3900, 1000]}
    ],
-   "firstFloor": [
+   "upper": [
     {"name": "Plan", "eye": [6540, 4550, 23000], "target": [6600, 4550, 0]},
     {"name": "Perspective", "eye": [-5800, 15600, 10500], "target": [7000, 4550, 600]},
     {"name": "Bedroom", "eye": [9900, 900, 1600], "target": [12400, 7100, 600]},
@@ -55,7 +55,7 @@
     {"name": "Rooms", "eye": [800, 4600, 1600], "target": [3900, 2100, 600]}
    ]
   },
-  "plan": {"cut": {"groundFloor": 1500, "firstFloor": 800}, "clearHeights": [1400, 2200], "note": "Garden at the top, the front at the bottom. Hatched: EPS."},
+  "plan": {"cut": {"ground": 1500, "upper": 800}, "clearHeights": [1400, 2200], "note": "Garden at the top, the front at the bottom. Hatched: EPS."},
   "walk": {"eye": 1600, "radius": 220, "step": 360, "headroom": 100, "speed": 1400, "turn": 90, "look": 50, "run": 2.2, "start": {"x": 12200, "y": 5200, "heading": 180}}
  }
 }

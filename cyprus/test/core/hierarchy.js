@@ -26,22 +26,22 @@ export default async function (check) {
      adds a room's cabinets under the room; the cabinets add what they need from the library under themselves --- */
   /** @type {HierarchyNode} */
   const model = { id: 'house', type: 'house', offset: [0, 0, 0], size: [13200, 9100, 8820], children: [
-    { id: 'groundFloor', type: 'level', offset: [0, 0, 0], size: [13200, 9100, 2720], floor: 'groundFloor', children: [
+    { id: 'ground', type: 'level', offset: [0, 0, 0], size: [13200, 9100, 2720], floor: 'ground', children: [
       { id: 'wallLeft', type: 'block240', offset: [-800, 8660, 0], size: [14800, 240, 2720], layer: 'blocks', children: [
         { id: 'windowGarage', type: 'window', offset: [4380, 0, 1100], size: [2000, 440, 1000], layer: 'windows' }] },
       { id: 'room_356', type: 'room', offset: [5860, 440, 0], size: [6900, 8220, 2720], settings: { metal: 'brass' } }] }] };
   const H = counted(model);
   {
     check('the hierarchy over the model: its root the model\'s', H.root === model);
-    const room = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356'));
+    const room = /** @type {HierarchyNode} */ (H.node('ground/room_356'));
     const g1 = H.add(room, { id: 'g1', type: 'group', offset: [720, 0, 0], size: [1900, 600, 900] });
     check('a branch added under a node in it: given back, the last of its children', g1 === /** @type {HierarchyNode[]} */ (room.children).at(-1));
     const K11 = H.add(g1, { id: 'K11', type: 'carcass', offset: [0, 40, 100], size: [800, 560, 720], layer: 'carcasses', children: [
       { id: 'front', type: 'front', offset: [0, -18, 0], size: [800, 18, 720], layer: 'fronts' }] });
-    H.add(K11, { id: 'sink', type: 'sink', offset: [100, 60, 758], size: [600, 440, 200], layer: 'sink', refs: ['groundFloor/room_356/g1/K11'] });
-    const sink = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/sink'));
-    check('a node by its path; none: null', sink.id === 'sink' && H.node('groundFloor/none') === null);
-    check('its path, its parent, its chain from the root', H.path(sink) === 'groundFloor/room_356/g1/K11/sink' && H.parent(sink) === K11 && H.chain(sink).map(n => n.id).join() === 'house,groundFloor,room_356,g1,K11,sink');
+    H.add(K11, { id: 'sink', type: 'sink', offset: [100, 60, 758], size: [600, 440, 200], layer: 'sink', refs: ['ground/room_356/g1/K11'] });
+    const sink = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/sink'));
+    check('a node by its path; none: null', sink.id === 'sink' && H.node('ground/none') === null);
+    check('its path, its parent, its chain from the root', H.path(sink) === 'ground/room_356/g1/K11/sink' && H.parent(sink) === K11 && H.chain(sink).map(n => n.id).join() === 'house,ground,room_356,g1,K11,sink');
     check('the root: no path, no parent', H.path(model) === '' && H.parent(model) === null);
     check('a parent not in it, a node in it already, an id its siblings have: each throws', throws(() => H.add({ id: 'x', type: 't', offset: [0, 0, 0], size: [1, 1, 1] }, { id: 'y', type: 't', offset: [0, 0, 0], size: [1, 1, 1] }))
       && throws(() => H.add(room, g1)) && throws(() => H.add(room, { id: 'g1', type: 't', offset: [0, 0, 0], size: [1, 1, 1] })));
@@ -50,9 +50,9 @@ export default async function (check) {
 
   /* --- use case: where a thing is: the scene draws it there, in the house's axes (x East, y North, h up) --- */
   {
-    const sink = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/sink'));
+    const sink = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/sink'));
     check('the sink in the house: its offsets added up', H.place(sink).join() === '6680,540,858');
-    check('the garage window\'s box: x 3580 – 5580, as doc/archon.md', H.box(/** @type {HierarchyNode} */ (H.node('groundFloor/wallLeft/windowGarage'))).slice(0, 2).join() === '3580,5580');
+    check('the garage window\'s box: x 3580 – 5580, as doc/archon.md', H.box(/** @type {HierarchyNode} */ (H.node('ground/wallLeft/windowGarage'))).slice(0, 2).join() === '3580,5580');
   }
 
   /* --- use case: cabinets by each wall of a room 4000 × 3000: a run 1200 long, 600 deep, its zero at the wall at its left end
@@ -78,20 +78,20 @@ export default async function (check) {
 
   /* --- use case: the panel: a thing is shown when its layer and its floor are on (its own, or else its parent's) --- */
   {
-    const sink = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/sink')), wall = /** @type {HierarchyNode} */ (H.node('groundFloor/wallLeft'));
-    const window = /** @type {HierarchyNode} */ (H.node('groundFloor/wallLeft/windowGarage')), front = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/front'));
+    const sink = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/sink')), wall = /** @type {HierarchyNode} */ (H.node('ground/wallLeft'));
+    const window = /** @type {HierarchyNode} */ (H.node('ground/wallLeft/windowGarage')), front = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/front'));
     /** @param {HierarchyNode} n @param {string[]} off  the layers and floors switched off */
     const shown = (n, off) => !off.includes(/** @type {string} */ (H.layer(n))) && !off.includes(/** @type {string} */ (H.floor(n)));
-    check('the sink: its own layer, the Ground Floor\'s floor; the root none', H.layer(sink) === 'sink' && H.floor(sink) === 'groundFloor' && H.layer(model) === undefined);
-    check('Ground Floor off hides the sink, the wall, the window', !shown(sink, ['groundFloor']) && !shown(wall, ['groundFloor']) && !shown(window, ['groundFloor']));
+    check('the sink: its own layer, Ground\'s floor; the root none', H.layer(sink) === 'sink' && H.floor(sink) === 'ground' && H.layer(model) === undefined);
+    check('Ground off hides the sink, the wall, the window', !shown(sink, ['ground']) && !shown(wall, ['ground']) && !shown(window, ['ground']));
     check('Blocks off hides the wall, not the window in it', !shown(wall, ['blocks']) && shown(window, ['blocks']));
     check('Fronts off hides the front, not the sink', !shown(front, ['fronts']) && shown(sink, ['fronts']));
   }
 
   /* --- use case: Finish: the room's metal for every fitting in it; a setting none sets --- */
   {
-    const front = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/front')), metal = H.setting(front, 'metal');
-    check('the front takes the room\'s metal, and knows where it comes from', metal?.value === 'brass' && metal.from === H.node('groundFloor/room_356'));
+    const front = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/front')), metal = H.setting(front, 'metal');
+    check('the front takes the room\'s metal, and knows where it comes from', metal?.value === 'brass' && metal.from === H.node('ground/room_356'));
     check('a setting none sets: undefined', H.setting(front, 'wall.height') === undefined);
   }
 
@@ -100,15 +100,15 @@ export default async function (check) {
     /** @type {string[]} */
     const paths = [];
     H.walk(n => { if (n.layer || n.floor) paths.push(H.path(n)); });
-    check('every element, parents first', paths.join(' ') === 'groundFloor groundFloor/wallLeft groundFloor/wallLeft/windowGarage groundFloor/room_356/g1/K11 groundFloor/room_356/g1/K11/front groundFloor/room_356/g1/K11/sink');
-    const sink = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/sink'));
+    check('every element, parents first', paths.join(' ') === 'ground ground/wallLeft ground/wallLeft/windowGarage ground/room_356/g1/K11 ground/room_356/g1/K11/front ground/room_356/g1/K11/sink');
+    const sink = /** @type {HierarchyNode} */ (H.node('ground/room_356/g1/K11/sink'));
     check('the sink refers to its carcass', H.refs(sink)[0] === H.parent(sink));
   }
 
   /* --- use case: the test: what to correct in a hierarchy, what to know --- */
   {
     const below = H.checks().find(c => c.info);
-    check('the house: nothing to correct; its left wall below the zero, to know', H.checks().filter(c => !c.info).every(c => c.items.length === 0) && below?.items.join() === 'groundFloor/wallLeft: x -800');
+    check('the house: nothing to correct; its left wall below the zero, to know', H.checks().filter(c => !c.info).every(c => c.items.length === 0) && below?.items.join() === 'ground/wallLeft: x -800');
     const bad = counted(/** @type {HierarchyNode} */ ({ id: 'a', type: 't', offset: [0, 0, 0], size: [1, 1, 1], children: [
       { id: 'b c', type: 't', offset: [0, 0, 0], size: [0, 1, 1] },
       { id: 'd', type: 't', offset: [0, 0, 0], size: [1, 1, 1], refs: ['nowhere'] },

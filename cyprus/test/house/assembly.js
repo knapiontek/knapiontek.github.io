@@ -33,7 +33,7 @@ export default async function (check) {
   /* --- use case: app.js assembles the site and its house: sound, its layers and floors known, every type known --- */
   {
     check('assembleHouse: the site at the root, the house on it', H.root.id === 'site' && (H.root.children || []).map(n => n.id).join() === 'house' && !('format' in H.root));
-    check('the house: its branches foundation, the two floors, facade, roof, stair', (house.children || []).map(n => n.id).join() === 'foundation,groundFloor,firstFloor,facade,roof,stair');
+    check('the house: its branches foundation, the two floors, facade, roof, stair', (house.children || []).map(n => n.id).join() === 'foundation,ground,upper,facade,roof,stair');
     const faults = H.checks(known).filter(c => !c.info && c.items.length);
     check('checks: nothing to correct, every layer and floor in app.json' + (faults.length ? ': ' + faults.map(c => c.name + ' ' + c.items.slice(0, 3).join('; ')).join(' | ') : ''), faults.length === 0);
     const types = geometry.types, GROUPS = ['site', 'house', 'assembly', 'floor'];
@@ -41,7 +41,7 @@ export default async function (check) {
     const unknown = [];
     /* the house's elements: not what stands in the rooms (room/assembly.js, its own test) */
     H.walk(n => { if (!types[n.type] && !GROUPS.includes(n.type) && !/** @type {HouseNode} */ (n).area && !inRoom(n)) unknown.push(H.path(n) + ': ' + n.type); });
-    check('rooms: what stands in them assembled, its problems none' + (problems.length ? ': ' + problems.map(p => p.room + ' ' + p.text).join(' | ') : ''), problems.length === 0 && !!H.node('house/groundFloor/room_356/g1'));
+    check('rooms: what stands in them assembled, its problems none' + (problems.length ? ': ' + problems.map(p => p.room + ' ' + p.text).join(' | ') : ''), problems.length === 0 && !!H.node('house/ground/room_356/g1'));
     check('every element of a type in geometry.types' + (unknown.length ? ': not ' + unknown.join(', ') : ''), unknown.length === 0);
     check('every type that is drawn has its layer', Object.entries(types).every(([k, t]) => k.startsWith('void') || typeof t.layer === 'string'));
   }
@@ -50,11 +50,11 @@ export default async function (check) {
   {
     /** @param {string} path */
     const both = path => H.layer(at(path)) + ' ' + H.floor(at(path));
-    check('a wall of the Ground Floor: blocks, groundFloor', both('groundFloor/blockGarden') === 'blocks groundFloor');
-    check('the garage window in its wall: windows, not blocks', both('groundFloor/blockLeft/window_garage_2') === 'windows groundFloor');
-    check('an inner door of the First Floor: innerDoors', both('firstFloor/attic3b/door_hall_1_bathroom_5') === 'innerDoors firstFloor');
+    check('a wall of Ground: blocks, ground', both('ground/blockGarden') === 'blocks ground');
+    check('the garage window in its wall: windows, not blocks', both('ground/blockLeft/window_garage_2') === 'windows ground');
+    check('an inner door of Upper: innerDoors', both('upper/upper3b/door_hall_1_bathroom_5') === 'innerDoors upper');
     check('the ceiling under the roof: ceiling, in the Attic', both('roof/ceiling') === 'ceiling attic');
-    check('the wall by the cathedral ceiling: blocks, the First Floor\'s (the bedroom\'s wall)', both('roof/loftWall') === 'blocks firstFloor');
+    check('the wall by the cathedral ceiling: blocks, Upper\'s (the bedroom\'s wall)', both('roof/loftWall') === 'blocks upper');
     check('a roof window: roofWindows, the roof\'s floor, the Attic', both('roof/roofWindow_hall_1') === 'roofWindows attic' && H.layer(at('roof')) === 'roof');
     check('the site: site', H.layer(H.root) === 'site');
   }
@@ -62,17 +62,17 @@ export default async function (check) {
   /* --- use case: the house in its own axes, against doc/archon.md --- */
   {
     check('the house on the site: its zero 15800, 14900, 520 from the site\'s corner', zero.join() === '15800,14900,520');
-    check('§ 8.1: the garden wall, x 12760 – 13000, y 440 – 8660, h 0 → 2720', box('groundFloor/blockGarden') === '12760,13000,440,8660,0,2720');
-    check('§ 8.1: the left wall through both wings, x −800 – 14000', box('groundFloor/blockLeft') === '-800,14000,8660,8900,0,2720');
-    check('§ 9: the garage window 2000/1000, x 3580 – 5580, h 1100 → 2100', box('groundFloor/blockLeft/window_garage_2') === '3580,5580,8660,9100,1100,2100');
-    check('§ 9: the garden window 6000/2400', box('groundFloor/blockGarden/window_living_5') === '12760,13200,1550,7550,0,2400');
-    check('§ 9 #1, § 13: the chimney 760 × 760, h 0 → 9000', box('groundFloor/chimney') === '7730,8490,4750,5510,0,9000');
-    check('§ 7: the slab with its ring beam, h 2720 – 3060', box('groundFloor/slab') === '200,13000,200,8900,2720,3060');
+    check('§ 8.1: the garden wall, x 12760 – 13000, y 440 – 8660, h 0 → 2720', box('ground/blockGarden') === '12760,13000,440,8660,0,2720');
+    check('§ 8.1: the left wall through both wings, x −800 – 14000', box('ground/blockLeft') === '-800,14000,8660,8900,0,2720');
+    check('§ 9: the garage window 2000/1000, x 3580 – 5580, h 1100 → 2100', box('ground/blockLeft/window_garage_2') === '3580,5580,8660,9100,1100,2100');
+    check('§ 9: the garden window 6000/2400', box('ground/blockGarden/window_living_5') === '12760,13200,1550,7550,0,2400');
+    check('§ 9 #1, § 13: the chimney 760 × 760, h 0 → 9000', box('ground/chimney') === '7730,8490,4750,5510,0,9000');
+    check('§ 7: the slab with its ring beam, h 2720 – 3060', box('ground/slab') === '200,13000,200,8900,2720,3060');
     check('§ 7.1: the footing of #2 (as built), h −1320 → −920', box('foundation/footingWall2') === '7550,8150,5690,8480,-1320,-920');
     check('§ 8.3, § 13: the recess soffit EPS 470, h 2250 – 2720', box('facade/epsSoffit') === '0,900,640,4550,2250,2720');
-    check('§ 13: the door in #9, 900, x 1675 – 2575', box('groundFloor/wall9/door_vestibule_1_garage_2') === '1675,2575,4870,4990,0,2050');
-    check('§ 13: the First Floor bathroom door, x 6000 – 6900', box('firstFloor/attic3b/door_hall_1_bathroom_5') === '6000,6900,3450,3570,3060,5110');
-    check('§ 10: the garden gable window, x 12760 – 13200, h 3060 → 6520', box('firstFloor/gableGarden/window_bedroom_2') === '12760,13200,1550,7550,3060,6520');
+    check('§ 13: the door in #9, 900, x 1675 – 2575', box('ground/wall9/door_vestibule_1_garage_2') === '1675,2575,4870,4990,0,2050');
+    check('§ 13: Upper bathroom door, x 6000 – 6900', box('upper/upper3b/door_hall_1_bathroom_5') === '6000,6900,3450,3570,3060,5110');
+    check('§ 10: the garden gable window, x 12760 – 13200, h 3060 → 6520', box('upper/gableGarden/window_bedroom_2') === '12760,13200,1550,7550,3060,6520');
     check('§ 6: the roof window above the stairs, x 5870 – 6810, y 7820 – 8860', box('roof/roofWindow_hall_1').startsWith('5870,6810,7820,8860'));
     check('§ 5, § 6: the roof underside at the outer face, 3864', at('roof').eave === 3864);
     check('§ 5: the floors split at the slab, 2720; the body x 0 – 13200', geometry.split === 2720 && geometry.body.join() === '0,13200');
@@ -94,15 +94,15 @@ export default async function (check) {
     check('parts: every material in the library' + (unknown.length ? ': not ' + [...new Set(unknown)].slice(0, 5).join(', ') : ''), parts > 400 && unknown.length === 0);
     /** the highest and lowest h of a node's parts, in the house's axes @param {string} path */
     const hs = path => { const n = at(path), h0 = H.place(n)[2] - zero[2]; const all = (n.parts || []).flatMap(p => (p.poly || []).map(q => q[1] + h0)); return [Math.min(...all), Math.max(...all)]; };
-    const garden = at('groundFloor/blockGarden').parts || [];
+    const garden = at('ground/blockGarden').parts || [];
     check('§ 3: the garden wall less its window (y 1550 – 7550, h 0 → 2400)', garden.length > 1 && garden.every(p => /** @type {number[][]} */ (p.poly).every(q => q[0] + 440 <= 1550 || q[0] + 440 >= 7550 || q[1] >= 2400)
       || /** @type {number[][]} */ (p.poly).every(q => q[0] + 440 <= 1550) || /** @type {number[][]} */ (p.poly).every(q => q[0] + 440 >= 7550) || /** @type {number[][]} */ (p.poly).every(q => q[1] >= 2400)));
     check('§ 6, § 13: the roof\'s ridge ≈ 8820', Math.abs(hs('roof')[1] - 8822) < 1);
-    check('§ 3: the knee wall cut by the roof: 3060 up to its underside, not 9000', hs('firstFloor/kneeLeft')[0] === 3060 && hs('firstFloor/kneeLeft')[1] < 4300);
+    check('§ 3: the knee wall cut by the roof: 3060 up to its underside, not 9000', hs('upper/kneeLeft')[0] === 3060 && hs('upper/kneeLeft')[1] < 4300);
     const eps = (at('facade/epsLeft').parts || []).map(p => p.floor);
-    check('§ 5: the EPS split at 2720, Ground Floor below, First Floor above', eps.includes('groundFloor') && eps.includes('firstFloor'));
+    check('§ 5: the EPS split at 2720, Ground below, Upper above', eps.includes('ground') && eps.includes('upper'));
     check('the roof\'s planes: their own layer', (at('roof').parts || []).every(p => p.layer === 'roofPlanes'));
-    const door = at('groundFloor/wall9/door_vestibule_1_garage_2');
+    const door = at('ground/wall9/door_vestibule_1_garage_2');
     check('an inner door: its frame and its leaf, the leaf on its hinge', (door.parts || []).some(p => p.mover === 'leaf') && door.movers?.[0].id === 'leaf');
   }
 
@@ -114,14 +114,14 @@ export default async function (check) {
     const m2 = {};
     H.walk(n => { const r = /** @type {HouseNode} */ (n); if (r.area) { rooms.push(r.id); m2[r.id] = Math.round(r.area.reduce((/** @type {number} */ s, /** @type {number[]} */ q) => s + (q[1] - q[0]) * (q[3] - q[2]), 0) / 1e4) / 100; } });
     check('rooms: archon\'s, on each floor', rooms.join() === 'vestibule_1,garage_2,room_356,bathroom_7,boiler_8,hall_1,bedroom_2,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,bedroom_7,wardrobe_8');
-    check('rooms: Ground Floor m² as § 9', m2.vestibule_1 === 5.01 && m2.garage_2 === 25.56 && m2.room_356 === 50.74 && m2.bathroom_7 === 4.83 && m2.boiler_8 === 5.43);
-    check('rooms: First Floor m² as § 10', m2.hall_1 === 7.26 && m2.bedroom_2 === 28.79 && m2.wardrobe_3 === 5.2 && m2.wardrobe_4 === 4.79 && m2.bathroom_5 === 8.22
+    check('rooms: Ground m² as § 9', m2.vestibule_1 === 5.01 && m2.garage_2 === 25.56 && m2.room_356 === 50.74 && m2.bathroom_7 === 4.83 && m2.boiler_8 === 5.43);
+    check('rooms: Upper m² as § 10', m2.hall_1 === 7.26 && m2.bedroom_2 === 28.79 && m2.wardrobe_3 === 5.2 && m2.wardrobe_4 === 4.79 && m2.bathroom_5 === 8.22
       && m2.bedroom_6 === 17.43 && m2.bedroom_7 === 14.41 && m2.wardrobe_8 === 4.33);
   }
 
   /* --- use case: what the house tells a room of itself (room/assembly.js asks no house): its ceiling, its openings --- */
   {
-    const kitchen = at('groundFloor/room_356'), bath5 = at('firstFloor/bathroom_5');
+    const kitchen = at('ground/room_356'), bath5 = at('upper/bathroom_5');
     check('a room\'s ceiling: the slab over the kitchen, 2720; the Attic\'s over bathroom 5, 5910 − 3060', kitchen.ceilingHeight === 2720 && bath5.ceilingHeight === 2850);
     const under = (/** @type {number} */ y) => Math.min(...bath5.slopes.map((/** @type {any} */ l) => l.a + l.s * y));
     check('a room\'s slopes: the roof\'s underside over it, its two slopes (in the room\'s axes: 42° up from the eaves)', bath5.slopes.length === 2 && Math.abs(bath5.slopes[0].s - Math.tan(42 * Math.PI / 180)) < 1e-9 && under(0) < under(1500));

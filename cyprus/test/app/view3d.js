@@ -75,28 +75,28 @@ export default async function (check) {
     scene.show(H, house);
     const count = scene.count();
     check('show: the house\'s parts, every one drawn', count.pieces > 1000 && count.meshes > 30 && count.lines > 30 && count.skipped === 0);
-    const blocks = of('blocks', 'groundFloor');
-    check('a mesh per group and material: the Ground Floor\'s blocks, plaster', blocks.length === 1 && colour(blocks[0]) === catalog.material('plasterInside').color);
+    const blocks = of('blocks', 'ground');
+    check('a mesh per group and material: Ground\'s blocks, plaster', blocks.length === 1 && colour(blocks[0]) === catalog.material('plasterInside').color);
     const p = blocks[0].position.clone().set(12760, 440, 0);
     blocks[0].localToWorld(p);
     check('three\'s axes: ours as they are (x East, y North, h up), in metres', p.toArray().map((/** @type {number} */ v) => Math.round(v * 1000)).join() === '12760,440,0');
     check('a prism\'s faces by their side: the roof, graphite tiles, a white underside, graphite eaves', ['roofGraphite', 'plasterWhite', 'graphite'].every(k => of('roofPlanes', 'attic').some((/** @type {any} */ m) => m.userData.material === k)));
-    check('drawn: the windows\' frames and glass', ['frame', 'glass'].every(k => of('windows', 'groundFloor').some((/** @type {any} */ m) => m.userData.material === k)));
+    check('drawn: the windows\' frames and glass', ['frame', 'glass'].every(k => of('windows', 'ground').some((/** @type {any} */ m) => m.userData.material === k)));
   }
 
   /* --- use case: the panel switches layers, floors, the Attic, the facade, edges --- */
   {
     const shown = (/** @type {any[]} */ ms) => ms.length > 0 && ms.every(m => m.visible), hidden = (/** @type {any[]} */ ms) => ms.length > 0 && ms.every(m => !m.visible);
     scene.visible(k => k !== 'blocks');
-    check('Blocks off hides the walls, not the EPS', hidden(of('blocks', 'groundFloor')) && shown(of('eps', 'groundFloor')));
-    scene.visible(k => k !== 'groundFloor');
-    check('Ground Floor off hides its walls and the EPS below 2720, not above', hidden(of('blocks', 'groundFloor')) && hidden(of('eps', 'groundFloor')) && shown(of('eps', 'firstFloor')));
+    check('Blocks off hides the walls, not the EPS', hidden(of('blocks', 'ground')) && shown(of('eps', 'ground')));
+    scene.visible(k => k !== 'ground');
+    check('Ground off hides its walls and the EPS below 2720, not above', hidden(of('blocks', 'ground')) && hidden(of('eps', 'ground')) && shown(of('eps', 'upper')));
     scene.visible(k => k !== 'attic');
-    check('Attic off hides the roof, its windows, the ceiling', hidden(of('roofPlanes', 'attic')) && hidden(of('roofWindows', 'attic')) && hidden(of('ceiling', 'attic')) && shown(of('blocks', 'firstFloor')));
+    check('Attic off hides the roof, its windows, the ceiling', hidden(of('roofPlanes', 'attic')) && hidden(of('roofWindows', 'attic')) && hidden(of('ceiling', 'attic')) && shown(of('blocks', 'upper')));
     scene.visible(k => k !== 'facade');
-    check('Facade off: the EPS raw', of('eps', 'groundFloor').every((/** @type {any} */ m) => colour(m) === catalog.material('insulation').color));
+    check('Facade off: the EPS raw', of('eps', 'ground').every((/** @type {any} */ m) => colour(m) === catalog.material('insulation').color));
     scene.visible(() => true);
-    check('Facade on: the EPS finished', of('eps', 'groundFloor').some((/** @type {any} */ m) => colour(m) === catalog.material('graphite').color));
+    check('Facade on: the EPS finished', of('eps', 'ground').some((/** @type {any} */ m) => colour(m) === catalog.material('graphite').color));
     scene.edges(false);
     check('edges: off', segments() === 0);
     scene.edges(true);
@@ -116,7 +116,7 @@ export default async function (check) {
   /* --- use case: the site shown, with its house --- */
   {
     scene.show(H, /** @type {Node} */ (H.root));
-    check('the site: the lawn, the decking, the paving, with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', /** @type {any} */ (undefined)).some((/** @type {any} */ m) => m.userData.material === k)) && of('blocks', 'groundFloor').length === 1);
+    check('the site: the lawn, the decking, the paving, with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', /** @type {any} */ (undefined)).some((/** @type {any} */ m) => m.userData.material === k)) && of('blocks', 'ground').length === 1);
   }
 
   /* --- use case: a product drawn by its shape, in the room's metal (Finish) --- */
@@ -156,7 +156,7 @@ export default async function (check) {
   /* --- use case: the kitchen's moving parts: a door turns by its hinge's angle, a drawer slides out by its runners' length,
      the drawers behind a door wait for it; all opened and closed (no page: at once) --- */
   {
-    const kitchen = /** @type {Node} */ (H.node('house/groundFloor/room_356'));
+    const kitchen = /** @type {Node} */ (H.node('house/ground/room_356'));
     scene.show(H, kitchen);
     const all = scene.movers(), key = (/** @type {string} */ end) => all.find(v => v.key.endsWith(end));
     const door = key('K25/cabinet_1/front#door'), behind = key('K25/cabinet_1/drawer_1#drawer'), drawer = key('K11/drawer_1#drawer');

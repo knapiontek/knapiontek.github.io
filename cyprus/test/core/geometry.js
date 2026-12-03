@@ -11,7 +11,7 @@ export default async function (check) {
   const { $, missing } = uses(geometry);
   const near = (/** @type {number} */ a, /** @type {number} */ b, e = 1e-6) => Math.abs(a - b) < e;
 
-  /* --- use case: the gable wall of the First Floor, 240 thick along x, 9100 across y, from 3060 up to the roof's two slopes
+  /* --- use case: the gable wall of Upper, 240 thick along x, 9100 across y, from 3060 up to the roof's two slopes
      (h = 3864 + tan 42° · y, and from the other side) --- */
   {
     const TAN = Math.tan(42 * $.DEG), roof = [{ a: 3864, s: TAN }, { a: 3864 + TAN * 9100, s: -TAN }];

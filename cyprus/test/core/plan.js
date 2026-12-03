@@ -49,8 +49,8 @@ export default async function (check) {
     check('a chain: each span\'s size', ['1550', '6000'].every(t => c.includes(`>${t}<`)) && !P.chain([0, 1, 0, 1], 'top', 0, [5]));
     const o = P.dims([0, 2390, 0, 2510]);
     check('a box\'s overall sizes: under it and on its left, turned', o.includes('>2390<') && o.includes('>2510<') && o.includes('rotate(-90'));
-    const svg = P.sheets([{ extent: [0, 9100, 0, 15200], title: 'Ground floor', draw: () => P.rect([0, 100, 0, 100], 'fill="red"') }, { extent: [0, 9100, 0, 15200], title: 'Attic', draw: () => '' }]);
-    check('two sheets side by side, each its title, one SVG with the hatches', svg.startsWith('<svg') && svg.includes('>Ground floor<') && svg.includes('>Attic<') && svg.includes('id="hatch-insulation"') && (svg.match(/translate\(/g) || []).length === 2);
+    const svg = P.sheets([{ extent: [0, 9100, 0, 15200], title: 'Ground', draw: () => P.rect([0, 100, 0, 100], 'fill="red"') }, { extent: [0, 9100, 0, 15200], title: 'Upper', draw: () => '' }]);
+    check('two sheets side by side, each its title, one SVG with the hatches', svg.startsWith('<svg') && svg.includes('>Ground<') && svg.includes('>Upper<') && svg.includes('id="hatch-insulation"') && (svg.match(/translate\(/g) || []).length === 2);
     check('a line, a text escaped', P.line([0, 0], [1, 1], '').startsWith('<line') && P.text([0, 0], 'a<b', '').includes('a&lt;b'));
   }
 

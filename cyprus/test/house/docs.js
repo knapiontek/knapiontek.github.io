@@ -20,7 +20,7 @@ export default async function (check) {
   const R = /** @type {any} */ ($.roomsSheet(house));
   const kitchen = R.rows.find((/** @type {any} */ r) => r.cells[0] === '356. Room');
   check('a room: its number and name, the model\'s area (its floor\'s rectangles), archon\'s', kitchen && kitchen.cells[1] > 45 && kitchen.cells[1] < 55 && kitchen.cells[2] === 50.55);
-  check('a floor: its rooms under it, their sum', R.rows.filter((/** @type {any} */ r) => r.kind === 'cat').map((/** @type {any} */ r) => r.cells[0]).join() === 'Ground floor,Attic'
+  check('a floor: its rooms under it, their sum', R.rows.filter((/** @type {any} */ r) => r.kind === 'cat').map((/** @type {any} */ r) => r.cells[0]).join() === 'Ground,Upper'
     && value(sheets[0], 2, R.rows.findIndex((/** @type {any} */ r) => r.kind === 'sum') + 1) > 90);
 
   /* --- use case: the tiles as laid: each room's floor and walls, the area, its price, the value --- */
@@ -33,7 +33,7 @@ export default async function (check) {
 
   /* --- use case: the inner doors as bought; to choose where none is --- */
   const D = /** @type {any} */ ($.doorsSheet(house, catalog, /** @type {any} */ (H)));
-  check('a door bought: its product and its extras (the handle), its floor, its price to change', D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('Porta HIDE WC 80') && r.cells[3].v === 1745 && r.cells[1] === 'Ground floor')
+  check('a door bought: its product and its extras (the handle), its floor, its price to change', D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('Porta HIDE WC 80') && r.cells[3].v === 1745 && r.cells[1] === 'Ground')
     && D.rows.some((/** @type {any} */ r) => String(r.cells[2]).startsWith('WC handle with rosette')));
   check('a door with none yet: to choose', D.rows.some((/** @type {any} */ r) => r.cells[2] === 'to choose'));
 

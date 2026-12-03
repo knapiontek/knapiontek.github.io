@@ -2,8 +2,8 @@
  "format": "docs",
  "version": 1,
  "page": {
-  "title": "Estimate of the bathroom in the attic",
-  "heading": "Estimate of materials – the bathroom in the attic (room 5, light)",
+  "title": "Estimate of the bathroom on Upper",
+  "heading": "Estimate of materials – the bathroom on Upper (room 5, light)",
   "info": "PLN gross, online shop prices of October 2026 where known (a product marked \"to check\" or \"to choose\" has no price yet), materials only (we build it ourselves). The shaded fields may be changed to try other prices (until the page is reloaded). The quantities are counted from the bathroom's design.",
   "excluded": ["Labour, transport, glue, grout, silicone, the installations in the walls."]
  },
@@ -11,7 +11,7 @@
  "values": {"sheet":{"length":2800,"width":2070},"edgeAllowance":0.1,"confirmatsPerCarcass":12,"screwsPerDrawer":12,"casingSheets":3},
  "labels": {
   "fronts": [{"type":"drawer","function":"drawer front"}],
-  "cutTitle": "Cut list – the vanity of the bathroom in the attic (sizes in mm)",
+  "cutTitle": "Cut list – the vanity of the bathroom on Upper (sizes in mm)",
   "sheet": "Board sheet {v:sheet.length}×{v:sheet.width} [m²]",
   "cuttingNote": "Sizes: length × width, the longer side first; fronts width × height.\nEdge: how many finished edges run along the size beside it (0, 1, 2), as on the wholesaler's order form; in a wet room PUR glue.\nTotals: banding = the length of the banded edges × the quantity; cuts = (length + width) × the quantity.",
   "legend": {}

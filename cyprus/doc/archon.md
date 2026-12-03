@@ -6,8 +6,8 @@ The house as archon gives it (the drawings in this folder and archon.pl), as box
 
 | Source | What |
 |---|---|
-| `plan-ground-floor.png` | Ground Floor plan |
-| `plan-first-floor.png` | First Floor plan |
+| `plan-ground.png` | Ground plan |
+| `plan-upper.png` | Upper plan |
 | `section.png` | section across the house |
 | `site.png` | site plan: house 9100 × 13200 on a 17100 × 21200 plot, 4000 free on each side; roof from above |
 | `elevation-front.png` | front (x = 0, West) |
@@ -16,7 +16,7 @@ The house as archon gives it (the drawings in this folder and archon.pl), as box
 | `elevation-left.png` | left (y = 9100, North): garage window 2000/1000, 1 roof window |
 | [archon.pl, project data](https://www.archon.pl/projekty-domow/projekt-dom-w-papawerach-5-g-mb68264a6f24b7) | areas, materials, § 11 |
 | [archon.pl, construction cost](https://www.archon.pl/projekty-domow/projekt-dom-w-papawerach-5-g-mb68264a6f24b7-koszt-budowy-7) | quantities, § 11 |
-| [archon.pl, ground floor plan](https://www.archon.pl/rzut/mb68264a6f24b7/1) | the plan, larger |
+| [archon.pl, Ground plan](https://www.archon.pl/rzut/mb68264a6f24b7/1) | the plan, larger |
 
 ## 2. Axes
 
@@ -24,7 +24,7 @@ The house as archon gives it (the drawings in this folder and archon.pl), as box
 |---|---|
 | **x**, East | 0 = front outer face (West) → 13200 = garden outer face (East) |
 | **y**, North | 0 = right outer face (kitchen and bathroom windows, South) → 9100 = left outer face (garage, North) |
-| **h**, up | 0 = ±0.00 finished Ground Floor; 3060 finished First Floor; 5910 Attic floor; ridge 8600 (8820 as built, § 13); terrain −320 |
+| **h**, up | 0 = ±0.00 finished Ground; 3060 finished Upper; 5910 Attic floor; ridge 8600 (8820 as built, § 13); terrain −320 |
 
 Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, y, h: East, North, up, a right-handed set. Left and right: seen facing the front, as archon names the elevations. The plans: garden at the top, garage on the left.
 
@@ -41,11 +41,11 @@ Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, 
 
 - **Printed dimensions first**; pixels only place what has none. Plans 0.04297 px/mm (9100 = 391 px, 1 px ≈ 23 mm); section 0.0280 px/mm (1 px ≈ 36 mm); site plan 0.0335 px/mm (1 px ≈ 30 mm). archon prints whole cm: every value is a multiple of 10 unless derived. Measured: ±23 on the plans, ±36 on the section.
 - **The printed chains close:**
-  - Ground Floor, y (front), from the left outer face: 440 + 3670 + 120 + 1920 + 120 + 2390 = 8660, to the right wall's inner face (y 440).
-  - Ground Floor, x (right side): 440 + 3380 + 3400 + 120 + 2510 + 120 + 1890 = 11860, garden outer face to the entrance wall's inner face (x 1340). Vestibule: 1340 + 2610 = 3950.
-  - First Floor, x: 440 + 3200 + 120 + 1590 + 120 + 2730 + 120 + 4440 + 440 = **13200** ✓ (printed overall length).
-  - First Floor, y, from the left outer face: 440 + 3970 + 120 + 4130 = 8660 ✓; 440 + 3350 = 3790 (y 5310); 8660 − 3010 = 5650 (y 3450); 440 + 2850 = 3290 (y 5810). x: 440 + 3630 = 4070; 4070 + 120 + 1520 = 5710.
-- **Roof check.** The First Floor plan's dashed clear-height lines 1400 and 2200 lie at y ≈ 650 and 1560; the roof of § 6 gives 660 and 1550.
+  - Ground, y (front), from the left outer face: 440 + 3670 + 120 + 1920 + 120 + 2390 = 8660, to the right wall's inner face (y 440).
+  - Ground, x (right side): 440 + 3380 + 3400 + 120 + 2510 + 120 + 1890 = 11860, garden outer face to the entrance wall's inner face (x 1340). Vestibule: 1340 + 2610 = 3950.
+  - Upper, x: 440 + 3200 + 120 + 1590 + 120 + 2730 + 120 + 4440 + 440 = **13200** ✓ (printed overall length).
+  - Upper, y, from the left outer face: 440 + 3970 + 120 + 4130 = 8660 ✓; 440 + 3350 = 3790 (y 5310); 8660 − 3010 = 5650 (y 3450); 440 + 2850 = 3290 (y 5810). x: 440 + 3630 = 4070; 4070 + 120 + 1520 = 5710.
+- **Roof check.** The Upper plan's dashed clear-height lines 1400 and 2200 lie at y ≈ 650 and 1560; the roof of § 6 gives 660 and 1550.
 - **Pixel check.** Every outer opening, the walls of § 9 and § 10, the portal wings (1000 at each end) and the vent shaft of § 13 lie where the tables put them, within ±23.
 
 ## 5. Levels (h)
@@ -55,13 +55,13 @@ Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, 
 | Footing bottom / top | ≈ −1320 / ≈ −920 | section, measured |
 | Terrain | −320 | printed |
 | Ground slab build-up, bottom | ≈ −360 | section, measured |
-| Ground Floor, finished | 0 | ±0.00 |
-| Ground Floor ceiling (slab underside) | 2720 | printed |
-| First Floor, finished | 3060 | printed +3.06 (slab + floor = 340) |
+| Ground, finished | 0 | ±0.00 |
+| Ground ceiling (slab underside) | 2720 | printed |
+| Upper, finished | 3060 | printed +3.06 (slab + floor = 340) |
 | Roof underside, outer wall face | 3864 | 4260 − tan 42° · 440 |
 | Roof underside, knee wall's inner face | 4260 | 3060 + 1200 (printed knee wall) |
 | Roof top, outer wall face | 4510 | printed +4.51 |
-| First Floor flat ceiling (Attic floor) | 5910 | 3060 + 2850 (printed) |
+| Upper flat ceiling (Attic floor) | 5910 | 3060 + 2850 (printed) |
 | Top of ceiling insulation | ≈ 6300 | section, measured |
 | Roof underside, ridge | 7960 | 3864 + tan 42° · 4550 |
 | Ridge top | 8600 | printed +8.60 (derived 8607) |
@@ -81,13 +81,13 @@ Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, 
 |---|---|---|---|
 | Bedroom | 10710 – 11650 | 440 – 1280 | right |
 | Above the stairs | 5870 – 6810 | 7820 – 8660 | left |
-| First Floor bathroom | 5870 – 6810 | 440 – 1280 | right |
+| Upper bathroom | 5870 – 6810 | 440 – 1280 | right |
 
 ## 7. Construction (in order)
 
 1. **Foundations.** Footings ≈ 600 × 400 (h −1320 → −920), centred under every load-bearing wall: outer walls (block axis 320 in from the outer face), entrance wall, inner block-240 walls (the section shows one 610 wide), chimney. Foundation walls (h −920 → 0) as thick as the walls above; archon's 41.9 m² fits ≈ 0.9–1.0 m height along the ≈ 42 m axis of the outer walls. Ground slab ≈ 360 (h −360 → 0). Plinth 320 (−320 → 0). Boxes: § 7.1.
-2. **Ground Floor walls.** H+H aerated concrete: **240** outer and load-bearing, **120** partitions, h 0 → 2720. Outer walls 440: block 240 + EPS 200. Block outer faces: y 200 / 8900, x 200 / 13000. Windows and doors sit in the block.
-3. **Slab with ring beam.** Reinforced concrete, one box x 200 – 13000, y 200 – 8900, h 2720 – 3060 (with the First Floor's floor build-up), minus the stair void (§ 10) and the chimney; it also roofs the entrance recess.
+2. **Ground walls.** H+H aerated concrete: **240** outer and load-bearing, **120** partitions, h 0 → 2720. Outer walls 440: block 240 + EPS 200. Block outer faces: y 200 / 8900, x 200 / 13000. Windows and doors sit in the block.
+3. **Slab with ring beam.** Reinforced concrete, one box x 200 – 13000, y 200 – 8900, h 2720 – 3060 (with Upper's floor build-up), minus the stair void (§ 10) and the chimney; it also roofs the entrance recess.
 4. **Knee walls** (block 240, h 3060 → roof, 1200 high at the inner face) and **gables** (block 240, h 3060 → roof).
 5. **Roof.** Timber truss (6.61 m³), ceramic tiles (swissporTON), VELUX windows, 186.1 m².
 6. **Insulation**, after the roof: EPS 200 over the whole building, around the blocks, the slab edge and the window reveals; 215.8 m² of facade. Finish: § 8.5. U: walls 0.118, roof 0.12, windows < 0.9 W/(m²·K).
@@ -95,7 +95,7 @@ Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, 
 
 ### 7.1 Foundation boxes
 
-Footings h −1320 → −920; foundation walls h −920 → 0; ground slab h −360 → 0. Every block-240 wall of the Ground Floor stands on a foundation wall and a footing. The chimney stands on the ground slab (from h 0) over a chimney foundation of its own size; its footing reaches 180 past each face like a wall footing, in line with the footings of #2 (x 7550) and #4 (y 4570).
+Footings h −1320 → −920; foundation walls h −920 → 0; ground slab h −360 → 0. Every block-240 wall of Ground stands on a foundation wall and a footing. The chimney stands on the ground slab (from h 0) over a chimney foundation of its own size; its footing reaches 180 past each face like a wall footing, in line with the footings of #2 (x 7550) and #4 (y 4570).
 
 | Element | Footing x / y | Foundation wall x / y |
 |---|---|---|
@@ -114,7 +114,7 @@ Ground slab: x 440 – 12760, y 440 – 4110 (garage) and x 1340 – 12760, y 41
 
 ## 8. Outer walls
 
-### 8.1 Ground Floor blocks (h 0 → 2720)
+### 8.1 Ground blocks (h 0 → 2720)
 
 | Element | x | y |
 |---|---|---|
@@ -127,7 +127,7 @@ Ground slab: x 440 – 12760, y 440 – 4110 (garage) and x 1340 – 12760, y 41
 
 Entrance recess: open to the outside at x 0 – 900, y 640 – 4550, roofed by the slab.
 
-### 8.2 First Floor blocks (h 3060 → roof)
+### 8.2 Upper blocks (h 3060 → roof)
 
 | Element | x | y |
 |---|---|---|
@@ -188,7 +188,7 @@ Read from the elevations (image, not dimension). Covers the EPS facing the air; 
 
 Roof: graphite tiles on top; underside, ends and eaves white.
 
-## 9. Ground Floor
+## 9. Ground
 
 ### Inner walls (h 0 → 2720 unless stated)
 
@@ -231,7 +231,7 @@ Floating (§ 13): treads and a landing, 17 risers of 180 (0 → 3060); the plan 
 |---|---|---|---|
 | lower flight | 6780 – 7730 | 4750 → 7665, 11 treads | 1 – 11 |
 | landing | 5830 – 7730 | 7665 – 8660 | 12 |
-| upper flight | 5830 – 6780 | 7665 → 6370, 4 treads | 13 – 16 (17 = First Floor) |
+| upper flight | 5830 – 6780 | 7665 → 6370, 4 treads | 13 – 16 (17 = Upper) |
 
 ### Rooms (floor at the block faces)
 
@@ -246,7 +246,7 @@ archon's areas are after plaster: 2–4 % smaller.
 | Garage (2) | [6780,6130,7730,8660] [6660,5900,6780,8660] [440,4990,6660,8660] | 25.56 | 22.35 (25.91) |
 | Stairs (4) | [6780,4750,7730,6130], not a room | – | 5.41 |
 
-## 10. First Floor
+## 10. Upper
 
 ### Inner walls (block 120, h 3060 → 5910, cut by the roof where lower)
 
@@ -255,7 +255,7 @@ archon's areas are after plaster: 2–4 % smaller.
 | 1 | block 120 | 9440 – 9560 | 5190 – 8660 |
 | 2 | block 120 | 9440 – 9560 | 440 – 3570 |
 | 3 | block 120 | 4190 – 8540 | 3450 – 3570 (stops at #6: 7850 – 8540 and 4190 – 7730) |
-| 4 | chimney | Ground Floor #1 | |
+| 4 | chimney | Ground #1 | |
 | 5 | block 120 | 7730 – 7850 | 5510 – 8660 |
 | 6 | block 120 | 7730 – 7850 | 440 – 4750 |
 | 7 | block 120 | 5710 – 5830 | 5690 – 8660 |
@@ -277,7 +277,7 @@ archon's areas are after plaster: 2–4 % smaller.
 | door | 940/2050 (900, § 13) | #12 | 4070 – 4190 | 4690 – 5630 | 3060 → 5110 |
 | door | 900/2050 | #12 | 4070 – 4190 | 3630 – 4530 | 3060 → 5110 |
 
-Front gable windows run floor to ceiling: 2850 = First Floor clear height (3060 → 5910, printed in the section); the front elevation measures ≈ 3140 → ≈ 5800 (±36). The white band under them ends at 3060.
+Front gable windows run floor to ceiling: 2850 = Upper clear height (3060 → 5910, printed in the section); the front elevation measures ≈ 3140 → ≈ 5800 (±36). The white band under them ends at 3060.
 
 Stair void in the slab: [6780, 4750, 7730, 8660] + [5830, 6370, 6780, 8660], h 2720 – 3060.
 
@@ -302,8 +302,8 @@ Wardrobes 3 and 4 open from the bedroom (no door in the plan; doors as built, §
 
 | Item | Value |
 |---|---|
-| Ground Floor | 93.07 (96.72) m², stairs 5.41 included |
-| First Floor | 74.05 (88.00) m² |
+| Ground | 93.07 (96.72) m², stairs 5.41 included |
+| Upper | 74.05 (88.00) m² |
 | Usable area, without stairs | 161.71 m² (= 93.07 + 74.05 − 5.41) |
 | House net, without boiler room and garage | 139.80 m² |
 | Built-up / floor / total area | 120.57 / 184.72 / 237.04 m² |
@@ -313,7 +313,7 @@ Wardrobes 3 and 4 open from the bedroom (no door in the plan; doors as built, §
 | Minimum plot | 17.1 × 21.2 m (16.1 × 21.2 after adaptation) |
 | Foundation walls / outer walls | 41.9 / 115.2 m² |
 | Load-bearing inner walls | 13.9 m² |
-| Partitions, Ground Floor / First Floor | 49.1 / 76.9 m² |
+| Partitions, Ground / Upper | 49.1 / 76.9 m² |
 | External joinery | 48.33 m² |
 | Facade to insulate | 215.8 m² |
 | Roof timber | 6.61 m³ |
@@ -343,24 +343,24 @@ The owner's decisions and what was built otherwise.
 
 | Change | archon | As built |
 |---|---|---|
-| Ground Floor shower recess (bathroom 7) | 840 × 1370, x 3350 – 4190, y 440 – 1810 | 900 × 1000: x 3350 – 4250 (900 from the glass line at x 4250), y 440 – 1440 (1000 along the window wall). Walls: #7 from y 1440, #8 at y 1440 – 1560, #10 to y 1560 |
-| First Floor shower 1000 × 1000 (bathroom 5) | x 6830 – 7730, y 2400 – 3450 (garden end) | x 5000 – 6000, y 2450 – 3450 (front end, by the door wall) |
-| First Floor bathroom door 900/2050 (#3) | x 5800 – 6700 | x 6000 – 6900 (200 toward the garden, clears the shower) |
-| Chimney and wall #2 | chimney y 4550 – 5310; #2 block 120, x 7730 – 7850 | chimney y 4750 – 5510 (760 × 760, face flush with #4 at y 4750); #2 block 240, x 7730 – 7970, y 5510 – 8660 (living room 4910 → 4790), load-bearing: on a foundation wall and a footing like #4 and #7 (§ 7.1); First Floor #5 and #6 run to the chimney (y 5510, 4750) |
-| Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground Floor), x 4190 – 4880 / y 2840 – 3450 (First Floor), second stack on the roof | heat pump, one chimney (living room); no vent shaft, no second stack: the space goes to the hall (Ground Floor) and room 6 (First Floor); First Floor wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
+| Ground shower recess (bathroom 7) | 840 × 1370, x 3350 – 4190, y 440 – 1810 | 900 × 1000: x 3350 – 4250 (900 from the glass line at x 4250), y 440 – 1440 (1000 along the window wall). Walls: #7 from y 1440, #8 at y 1440 – 1560, #10 to y 1560 |
+| Upper shower 1000 × 1000 (bathroom 5) | x 6830 – 7730, y 2400 – 3450 (garden end) | x 5000 – 6000, y 2450 – 3450 (front end, by the door wall) |
+| Upper bathroom door 900/2050 (#3) | x 5800 – 6700 | x 6000 – 6900 (200 toward the garden, clears the shower) |
+| Chimney and wall #2 | chimney y 4550 – 5310; #2 block 120, x 7730 – 7850 | chimney y 4750 – 5510 (760 × 760, face flush with #4 at y 4750); #2 block 240, x 7730 – 7970, y 5510 – 8660 (living room 4910 → 4790), load-bearing: on a foundation wall and a footing like #4 and #7 (§ 7.1); Upper #5 and #6 run to the chimney (y 5510, 4750) |
+| Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground), x 4190 – 4880 / y 2840 – 3450 (Upper), second stack on the roof | heat pump, one chimney (living room); no vent shaft, no second stack: the space goes to the hall (Ground) and room 6 (Upper); Upper wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
 | Wall under the stair (garage) | diagonal, (7730, ≈ 6390) → (6780, ≈ 5870) | none: the stair floats; the garage outline keeps y 6130 toward the stair |
 | Roof build-up (§ 6) | 646 vertical (≈ 480 across the slope): top 4510 at the outer wall face, ridge 8600 | 640 across the slope (861 vertical), as wide as a portal wing (EPS 200 + block 240 + EPS 200): one width for the white frame; same underside, so the top rises: 4725 at the outer wall face, ridge ≈ 8820, chimney ≈ 180 above it |
-| Garden bedroom ceiling (§ 6) | flat at 5910 over the whole First Floor | cathedral over x 9560 – 12760; flat ceiling ends at x 9440; block 120 wall x 9440 – 9560, h 5910 → roof, closes the Attic |
-| Inner doors (§ 9, § 10) | widths scaled from the plans: 820 – 940 | all 900/2050, wardrobe doors 700/2050 (the owner's sizes; the plans' scale is not exact), centred where archon draws them: Ground Floor #9 x 1675 – 2575, #7 y 3310 – 4210, #6b x 1650 – 2550; First Floor #6 y 3615 – 4515, #12 (room 7) y 4710 – 5610, #12 (wardrobe 8, 700) y 6560 – 7260 |
-| Wall #12 (First Floor, § 10) | x 4070 – 4190, y 2610 – 8660 | only from y 3450: room 6 runs on between y 2610 and 3450 |
-| Wardrobes 3 and 4 (First Floor) | open to the bedroom, no door | each closed by a block 120 wall with a door 700/2050, h 3060 → 5110: wardrobe 3: wall x 8490 – 9440, y 5190 – 5310, door x 8615 – 9315; wardrobe 4: #3 runs on to x 9440 (x 7850 – 9440), door x 8640 – 9340 |
+| Garden bedroom ceiling (§ 6) | flat at 5910 over the whole Upper | cathedral over x 9560 – 12760; flat ceiling ends at x 9440; block 120 wall x 9440 – 9560, h 5910 → roof, closes the Attic |
+| Inner doors (§ 9, § 10) | widths scaled from the plans: 820 – 940 | all 900/2050, wardrobe doors 700/2050 (the owner's sizes; the plans' scale is not exact), centred where archon draws them: Ground #9 x 1675 – 2575, #7 y 3310 – 4210, #6b x 1650 – 2550; Upper #6 y 3615 – 4515, #12 (room 7) y 4710 – 5610, #12 (wardrobe 8, 700) y 6560 – 7260 |
+| Wall #12 (Upper, § 10) | x 4070 – 4190, y 2610 – 8660 | only from y 3450: room 6 runs on between y 2610 and 3450 |
+| Wardrobes 3 and 4 (Upper) | open to the bedroom, no door | each closed by a block 120 wall with a door 700/2050, h 3060 → 5110: wardrobe 3: wall x 8490 – 9440, y 5190 – 5310, door x 8615 – 9315; wardrobe 4: #3 runs on to x 9440 (x 7850 – 9440), door x 8640 – 9340 |
 | Recess soffit EPS (§ 8.3) | thickness not given (EPS 200 elsewhere) | 470, h 2250 – 2720: underside at the garage door head, so the white front band is one level bar over the garage and the recess |
 
 Showers are fittings, not geometry: only their walls and doors are here.
 
 ## 14. Site
 
-Lawn at terrain level (h −320); the plot runs 4000 beyond the house on each side (site plan). Paved and decked surfaces, measured on the Ground Floor plan and the site plan:
+Lawn at terrain level (h −320); the plot runs 4000 beyond the house on each side (site plan). Paved and decked surfaces, measured on Ground plan and the site plan:
 
 | Surface | x | y | Top h | Source |
 |---|---|---|---|---|

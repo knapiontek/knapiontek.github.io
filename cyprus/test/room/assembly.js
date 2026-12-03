@@ -15,7 +15,7 @@ import { uses } from '../uses.js';
 export default async function (check) {
   const { $, missing } = uses(API), tilesFaults = $.tilesFaults;
   const catalog = await openCatalog(), { hierarchy: H, problems, laid } = await assembleHouse(catalog);
-  const house = /** @type {HouseNode} */ (H.node('house')), zero = H.place(house), room = 'house/groundFloor/room_356/';
+  const house = /** @type {HouseNode} */ (H.node('house')), zero = H.place(house), room = 'house/ground/room_356/';
   /** a node's box in the house's axes @param {string} path */
   const box = path => H.box(/** @type {HouseNode} */ (H.node(room + path))).map((v, i) => Math.round(v - zero[i >> 1])).join();
   /* --- use case: the kitchen's scene (room_356.scene.json) places its three groups in room 356 --- */
@@ -49,30 +49,30 @@ export default async function (check) {
   check('the hood\'s chimney up to the ceiling (2720)', H.box(/** @type {HouseNode} */ (H.node(room + 'g1/hood')))[5] - zero[2] === 2720);
   /* --- use case: the other rooms' scenes, as built (doc/archon.md § 13): their cabinets, fixtures, casings --- */
   const at = (/** @type {string} */ path) => H.box(/** @type {HouseNode} */ (H.node('house/' + path))).map((v, i) => Math.round(v - zero[i >> 1]));
-  check('rooms with a scene: each with what stands in it', ['groundFloor/bathroom_7', 'firstFloor/bathroom_5', 'firstFloor/wardrobe_3', 'firstFloor/wardrobe_4', 'firstFloor/wardrobe_8', 'firstFloor/bedroom_6']
+  check('rooms with a scene: each with what stands in it', ['ground/bathroom_7', 'upper/bathroom_5', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/wardrobe_8', 'upper/bedroom_6']
     .every(r => (/** @type {HouseNode} */ (H.node('house/' + r)).children || []).some(n => n.type === 'cabinetGroup')));
-  const screen = at('groundFloor/bathroom_7/screen');
+  const screen = at('ground/bathroom_7/screen');
   check('bathroom 7: the shower\'s screen at the recess\'s glass line (x ≈ 4250), the recess y 440 – 1440', Math.abs(screen[1] - 4250) < 40 && screen[2] === 440 && screen[3] === 1440);
-  const corner = at('firstFloor/bathroom_5/corner');
+  const corner = at('upper/bathroom_5/corner');
   check('bathroom 5: the shower 1000 × 1000 at its front end, by the door wall (x 5000 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5000) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
-  check('bedroom 6: the shelving in the niche of the former shaft (x 4190 – 4880)', at('firstFloor/bedroom_6/g1')[1] === 4880);
-  check('a casing less its niche: its boxes round the cut', (/** @type {HouseNode} */ (H.node('house/groundFloor/bathroom_7/builtIn1')).parts || []).length > 1);
+  check('bedroom 6: the shelving in the niche of the former shaft (x 4190 – 4880)', at('upper/bedroom_6/g1')[1] === 4880);
+  check('a casing less its niche: its boxes round the cut', (/** @type {HouseNode} */ (H.node('house/ground/bathroom_7/builtIn1')).parts || []).length > 1);
   /* --- use case: the lamps under the ceiling the house gives the room, lit at night --- */
   const lamp = (/** @type {string} */ p) => /** @type {HouseNode} */ (H.node('house/' + p));
-  check('lamps: the kitchen\'s under its ceiling (the slab, 2720): a downlight\'s tube there, its spot down', lamp('groundFloor/room_356/downlight1').size[2] === 2720
-    && lamp('groundFloor/room_356/downlight1').lights?.[0].kind === 'spot' && lamp('groundFloor/room_356/downlight1').layer === 'downlights');
-  check('lamps: two pendants over the island, 776 apart, their shades\' rims at 1750', Math.abs(at('groundFloor/room_356/pendant2')[0] - at('groundFloor/room_356/pendant1')[0]) === 776 && lamp('groundFloor/room_356/pendant1').layer === 'pendants');
-  check('lamps: the downlight between the sink and the hob, 402 from the wall', H.fromRoot(lamp('groundFloor/room_356'), H.place(lamp('groundFloor/room_356/downlight1'))).slice(0, 2).join() === '4190,402');
-  check('lamps: bathroom 5\'s under the Attic\'s ceiling (5910 − 3060 = 2850)', lamp('firstFloor/bathroom_5/downlight1').size[2] === 2850);
+  check('lamps: the kitchen\'s under its ceiling (the slab, 2720): a downlight\'s tube there, its spot down', lamp('ground/room_356/downlight1').size[2] === 2720
+    && lamp('ground/room_356/downlight1').lights?.[0].kind === 'spot' && lamp('ground/room_356/downlight1').layer === 'downlights');
+  check('lamps: two pendants over the island, 776 apart, their shades\' rims at 1750', Math.abs(at('ground/room_356/pendant2')[0] - at('ground/room_356/pendant1')[0]) === 776 && lamp('ground/room_356/pendant1').layer === 'pendants');
+  check('lamps: the downlight between the sink and the hob, 402 from the wall', H.fromRoot(lamp('ground/room_356'), H.place(lamp('ground/room_356/downlight1'))).slice(0, 2).join() === '4190,402');
+  check('lamps: bathroom 5\'s under the Attic\'s ceiling (5910 − 3060 = 2850)', lamp('upper/bathroom_5/downlight1').size[2] === 2850);
   /* --- use case: Finish: the room's one metal for what stands in it; its floor --- */
   check('the room\'s metal, from its scene, for what stands in it', H.setting(/** @type {HouseNode} */ (H.node(room + 'g1/worktop/K11')), 'metal')?.value === 'brass');
-  check('floor: what stands in the room on the room\'s', H.floor(/** @type {HouseNode} */ (H.node(room + 'g1/worktop/K11'))) === 'groundFloor');
+  check('floor: what stands in the room on the room\'s', H.floor(/** @type {HouseNode} */ (H.node(room + 'g1/worktop/K11'))) === 'ground');
   /* --- use case: the designer's tiles in the scene: the floor's and the walls', checked; none without a scene --- */
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
-  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('groundFloor/room_356').floor.product === 'paradyz-authority-graphite' && tiled('groundFloor/room_356').floor.offset.join() === '9775,7910' && !tiled('groundFloor/room_356').walls);
-  check('tiles: bathroom 5, floor and walls, each its depth and grout', ['floor', 'walls'].every(k => tiled('firstFloor/bathroom_5')[k].depth === 12 && /^#/.test(tiled('firstFloor/bathroom_5')[k].grout)));
-  check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('groundFloor/garage_2').floor && !tiled('firstFloor/hall_1').floor && !(/** @type {any} */ (H.node('house/groundFloor/room_356')).tiles));
+  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.join() === '9775,7910' && !tiled('ground/room_356').walls);
+  check('tiles: bathroom 5, floor and walls, each its depth and grout', ['floor', 'walls'].every(k => tiled('upper/bathroom_5')[k].depth === 12 && /^#/.test(tiled('upper/bathroom_5')[k].grout)));
+  check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
   const good = { product: 'paradyz-authority-grey', depth: 12, dir: 'x', pattern: 'grid', offset: [0, 0], grout: '#202020' };
   check('tiles: a good floor, a size of its formats', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0);
   const faults = tilesFaults({ shower: {}, floor: { ...good, size: [600, 600], depth: 0, dir: 'z', pattern: 'herring', grout: 'grey', top: 3 }, walls: { ...good } }, catalog);
@@ -94,11 +94,11 @@ export default async function (check) {
     floor.some(s => s.m === 'grout:#686a68' && s.b[4] === 0 && s.b[5] === 11) && floorTiles.length > 0 && floorTiles.every(s => s.m.startsWith('tile:paradyz-authority-graphite:') && s.b[4] === 11 && s.b[5] === 12 && s.uvAt?.[2] === 12)
     && ft.parts.filter((/** @type {any} */ p) => p.layer === 'smallCuts').length === fc.small && !floor.some((a, i) => floor.slice(i + 1).some(b => meet(a.b, b.b))));
   check('a tile\'s photo: one of the product\'s images, turned, at the tile\'s own size (tile:<product>:<image>:<u>x<v>:<turn>)', floorTiles.every(s => /^tile:paradyz-authority-graphite:[0-7]:\d+x\d+:[0-3]$/.test(s.m)));
-  check('floor tiles: none in a room with no scene', !H.node('house/groundFloor/garage_2/floorTiles'));
+  check('floor tiles: none in a room with no scene', !H.node('house/ground/garage_2/floorTiles'));
   /* --- use case: the walls' tiles round the floor, from a joint over the floor's tiles up to the ceiling or the roof's slope,
      less the openings; the corners meeting, no solid in another --- */
   {
-    const wt = /** @type {any} */ (H.node('house/firstFloor/bathroom_5/wallTiles')), wc = counted('bathroom_5', 'walls'), bath5 = /** @type {any} */ (H.node('house/firstFloor/bathroom_5')), ft5 = /** @type {any} */ (H.node('house/firstFloor/bathroom_5/floorTiles'));
+    const wt = /** @type {any} */ (H.node('house/upper/bathroom_5/wallTiles')), wc = counted('bathroom_5', 'walls'), bath5 = /** @type {any} */ (H.node('house/upper/bathroom_5')), ft5 = /** @type {any} */ (H.node('house/upper/bathroom_5/floorTiles'));
     check('bathroom 5\'s wall tiles: a node of its own (layer wallTiles), counted: ' + JSON.stringify(wc), wt?.layer === 'wallTiles' && wc.tiles === wc.whole + wc.cut && wc.area > 15 && wc.area < 30.74);
     const W = tilesOf(solidsOf(wt)).filter(s => s.b[5] - s.b[4] > 1);   // upright ones (not a casing's top)
     check('from a joint (2) over the floor\'s tiles (12): no wall\'s tile lower than 14', W.every(s => s.b[4] >= 14 - 1e-6));
@@ -117,7 +117,7 @@ export default async function (check) {
   /* --- use case: a casing built before the tiles (bathroom 7: the WC's, its niche): none under it, none behind it; its faces
      tiled, the niche's back, sides, floor and top too; at an outer corner the face along y past, over the other's end --- */
   {
-    const b7 = 'house/groundFloor/bathroom_7/', wt = /** @type {any} */ (H.node(b7 + 'wallTiles')), ft7 = /** @type {any} */ (H.node(b7 + 'floorTiles'));
+    const b7 = 'house/ground/bathroom_7/', wt = /** @type {any} */ (H.node(b7 + 'wallTiles')), ft7 = /** @type {any} */ (H.node(b7 + 'floorTiles'));
     const S = [...solidsOf(wt), ...solidsOf(ft7)], F = tilesOf(S);
     const casing = [2230, 2510, 0, 850, 0, 2720], niche = [2230, 2380, 373, 797, 1188, 2012];
     check('nothing in the casing (under it, behind it), but in its niche', !S.some(s => meet(s.b, casing) && !meet(s.b, niche)));

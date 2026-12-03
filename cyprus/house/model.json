@@ -93,10 +93,10 @@
    "source": "Geometry from the archon.pl plans (±23 mm), with the build changes.",
    "notes": [
     "A heat pump instead of a gas boiler: one chimney (the living room), no ventilation shaft and no second chimney.",
-    "Build changes: the shower niche in the ground floor bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the attic bathroom door moved 200 mm toward the garden, a cathedral ceiling over the bedroom.",
+    "Build changes: the shower niche in the Ground bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the Upper bathroom door moved 200 mm toward the garden, a cathedral ceiling over the bedroom.",
     "A cantilevered stair (no stringers), no wall under the flight.",
-    "Wardrobes 3 and 4 in the attic with narrow doors 700/2050 from the bedroom (archon: an opening without a door and without the wall).",
-    "Attic room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.",
+    "Wardrobes 3 and 4 on Upper with narrow doors 700/2050 from the bedroom (archon: an opening without a door and without the wall).",
+    "Upper room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.",
     "The facade (graphite, white, timber) read from the archon renderings: a picture, not a dimension.",
     "The inner doors have standard openings (our decision, not archon's 820–940): 900 × 2050 for a door \"80\" to a room, 700 × 2050 for a door \"60\" to a wardrobe; each kept on archon's centre."
    ],
@@ -901,8 +901,8 @@
      ]
     },
     {
-     "id": "groundFloor",
-     "name": "Ground floor",
+     "id": "ground",
+     "name": "Ground",
      "type": "floor",
      "offset": [
       0,
@@ -941,7 +941,7 @@
        ]
       }
      ],
-     "floor": "groundFloor",
+     "floor": "ground",
      "children": [
       {
        "id": "blockLeft",
@@ -1712,8 +1712,8 @@
      ]
     },
     {
-     "id": "firstFloor",
-     "name": "Attic",
+     "id": "upper",
+     "name": "Upper",
      "type": "floor",
      "offset": [
       0,
@@ -1734,7 +1734,7 @@
       ]
      ],
      "other": [],
-     "floor": "firstFloor",
+     "floor": "upper",
      "children": [
       {
        "id": "kneeLeft",
@@ -1891,7 +1891,7 @@
        ]
       },
       {
-       "id": "attic1",
+       "id": "upper1",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -1907,7 +1907,7 @@
        "top": "roof"
       },
       {
-       "id": "attic2",
+       "id": "upper2",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -1923,7 +1923,7 @@
        "top": "roof"
       },
       {
-       "id": "attic3a",
+       "id": "upper3a",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -1960,7 +1960,7 @@
        ]
       },
       {
-       "id": "attic3b",
+       "id": "upper3b",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2001,7 +2001,7 @@
        ]
       },
       {
-       "id": "attic4",
+       "id": "upper4",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2038,7 +2038,7 @@
        ]
       },
       {
-       "id": "attic5",
+       "id": "upper5",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2054,7 +2054,7 @@
        "top": "roof"
       },
       {
-       "id": "attic6",
+       "id": "upper6",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2091,7 +2091,7 @@
        ]
       },
       {
-       "id": "attic7",
+       "id": "upper7",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2107,7 +2107,7 @@
        "top": "roof"
       },
       {
-       "id": "attic8",
+       "id": "upper8",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2123,7 +2123,7 @@
        "top": "roof"
       },
       {
-       "id": "attic9",
+       "id": "upper9",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2139,7 +2139,7 @@
        "top": "roof"
       },
       {
-       "id": "attic12",
+       "id": "upper12",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2214,7 +2214,7 @@
        ]
       },
       {
-       "id": "attic13",
+       "id": "upper13",
        "name": "block 120 mm",
        "type": "block120",
        "offset": [
@@ -2917,7 +2917,7 @@
         3090
        ],
        "top": "roof",
-       "floor": "firstFloor"
+       "floor": "upper"
       },
       {
        "id": "roofWindow_bedroom_2",
