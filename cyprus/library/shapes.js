@@ -454,16 +454,27 @@ function plinthGrille(A, { width = A.width }) {
 
 /**
  * Where the hinges of a door go: by the door's height its count (perDoor), fromEnd from its ends, evenly between; one at a
- * shelf moved over it (half its board and aboveShelf over its middle). null: the door is over the last row.
+ * shelf moved over it (half its board and aboveShelf over its middle), then up a millimetre at a time till its plate's holes
+ * miss the shelf pins' holes (1 between their edges) and it is clear of every shelf. null: the door is over the last row.
  * @param {any} A  the hinge @param {number} h0 @param {number} h1  the door's bottom and top @param {number[]} shelves  their middles @param {number} t  their thickness
+ * @param {{ x: number, y: number, d: number }[]} [pins]  the shelf pins' holes in the side: from the carcass's front, their height, diameter
  * @returns {number[] | null}
  */
-export function hingeHeights(A, h0, h1, shelves, t) {
+export function hingeHeights(A, h0, h1, shelves, t, pins = []) {
   const height = h1 - h0, row = A.perDoor.find((/** @type {any} */ r) => r.maxHeight === undefined || height <= r.maxHeight);
   if (!row) return null;
-  const reach = t / 2 + A.aboveShelf, near = shelves.filter(s => s > h0 && s < h1);   // a hinge that meets a shelf: aboveShelf over it
+  const reach = t / 2 + A.aboveShelf, near = shelves.filter(s => s > h0 && s < h1), P = A.plate.holes;
+  /** @param {number} h */
+  const clear = h => near.every(s => Math.abs(h - s) >= reach)
+    && [h - P.spacing / 2, h + P.spacing / 2].every(y => pins.every(p => Math.hypot(p.x - P.fromFront, p.y - y) >= (P.diameter + p.d) / 2 + 1));
   return Array.from({ length: row.count }, (_, j) => Math.round(h0 + A.fromEnd + ((height - 2 * A.fromEnd) * j) / (row.count - 1)))
-    .map(h => { const hit = near.find(s => Math.abs(h - s) < reach); return hit === undefined ? h : Math.ceil(hit + reach); });
+    .map(h => {
+      const hit = near.find(s => Math.abs(h - s) < reach);
+      if (hit === undefined) return h;
+      let up = Math.ceil(hit + reach);
+      while (!clear(up) && up < h1) up++;
+      return up;
+    });
 }
 /** the depth of the post a hinge needs on a door short of the carcass's side @param {any} A */
 export const hingePost = A => /** @type {number} */ (A.post);

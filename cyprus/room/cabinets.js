@@ -599,7 +599,10 @@ function groupNode(G, C, warn) {
         board(k, 'carcass', [px, px + t, carcassFront - hingePost(Hg), carcassFront, Math.max(m.h0, c.h0 + t), Math.min(m.h1, c.h1 - t)], 'boards',
           { id: 'hingePost', name: 'Hinge post', carcass: c, edges: ['front'], hand: m.hinge === 'left' ? 'left' : 'right' });
       }
-      const hinges = hingeHeights(Hg, f.h0, f.h1, boards.shelves.map(b => (b[4] + b[5]) / 2), t);
+      /* the shelf pins' holes in the hinges' side, from the carcass's front: a hinge's plate misses them */
+      const P = C.hardware('shelfPin'), depth = carcassFront - carcassBack;
+      const pins = boards.adjustable.flatMap(b => [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBack].map(x => ({ x, y: b[4] - P.belowShelf, d: P.hole.diameter })));
+      const hinges = hingeHeights(Hg, f.h0, f.h1, boards.shelves.map(b => (b[4] + b[5]) / 2), t, pins);
       if (!hinges) { warn(`${placeOf(m)}: the front's height ${f.h1 - f.h0} is over the last row of the hinge's perDoor (${settings.hardware.hinge}).`, m.index); return; }
       const right = m.hinge === 'right', side = right ? m.x1 - t : m.x0 + t, edge = right ? side - f.x1 : f.x0 - side;
       const other = right ? c.x0 + t / 2 : c.x1 - t / 2, bumpers = right ? m.x0 === c.x0 : m.x1 === c.x1;

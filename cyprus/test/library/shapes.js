@@ -108,6 +108,8 @@ export default async function (check) {
     const hinge = P('blum-clip-top-blumotion-110-71b3550');
     const heights = $.hingeHeights(hinge, 0, 1197, [600], 18);
     check('a door: where its hinges go: three by its height, 100 from its ends; the middle one over the shelf (its half and 30 above its middle)', JSON.stringify(heights) === '[100,639,1097]');
+    check('… a shelf pin\'s hole where the plate\'s upper hole would be (3 behind it): the hinge up till 1 clear between their edges', JSON.stringify($.hingeHeights(hinge, 0, 1197, [600], 18, [{ x: 40, y: 655, d: 5 }])) === '[100,643,1097]');
+    check('… the pins as drilled (69 from the front): far from the plate (37), the hinge where the shelf puts it', JSON.stringify($.hingeHeights(hinge, 0, 1197, [600], 18, [{ x: 69, y: 588, d: 5 }])) === '[100,639,1097]');
     check('a door over the last row of the hinge: none, the room warns', $.hingeHeights({ ...hinge, perDoor: [{ maxHeight: 900, count: 2 }] }, 0, 1197, [], 18) === null);
     const S = $.shapeOf(hinge, undefined, { hand: 'left', gap: 2, edge: 3 }), cup = S.parts.find(p => p.form === 'cylinder' && /** @type {number[]} */ (p.radius)[0] === 17);
     check('each hinge placed by its anchor (the side\'s face, the carcass\'s front, its height): its cup 22 in from the door\'s edge, 25 from the side', /** @type {number[]} */ (cup?.at)[0] - /** @type {number[]} */ (S.anchor)[0] === 25);
