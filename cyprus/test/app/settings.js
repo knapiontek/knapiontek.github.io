@@ -1,15 +1,15 @@
 // @ts-check
-// test/settings.js: index.json, the app's settings: its layers, the panel's blocks at its top level, a layer its name, or its
+// test/app/settings.js: app/app.json, the app's settings: its layers, the panel's blocks at its top level, a layer its name, or its
 // name and the layers under it, every key once, the Floors block the floors, the others the layers, as the nodes name them;
 // its view: edges, light, the cameras of the house and its floors, the plans, the walk.
 
-import { createHierarchy } from '../core/hierarchy.js';
+import { createHierarchy } from '../../core/hierarchy.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   /** @type {Record<string, any>} */
-  const settings = await (await fetch(new URL('../index.json', import.meta.url))).json(), blocks = settings.layers;
-  check('index.json: format index, version 1; its layers and its view', settings.format === 'index' && settings.version === 1 && Object.keys(settings).join() === 'format,version,layers,view');
+  const settings = await (await fetch(new URL('../../app/app.json', import.meta.url))).json(), blocks = settings.layers;
+  check('app.json: format app, version 1; its layers and its view', settings.format === 'app' && settings.version === 1 && Object.keys(settings).join() === 'format,version,layers,view');
   /** @type {string[]} */
   const keys = [];
   /** @type {string[]} */

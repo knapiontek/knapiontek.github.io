@@ -12,8 +12,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] axes ENU (x East, y North, h up), right-handed: `model.json`, `analysis.md`, tests; `view3d.js` without swapping axes; `core/surfaces.js` (was faces); tests of `core/geometry.js` and `core/surfaces.js` by examples
 - [x] `view3d.js` as the prototype's: welded faces (`core/surfaces.js`), meshes by group and material, edges from the topology, generated surfaces, the sky; the roof on the Attic floor
 - [x] house geometry: `core/geometry.js`, `house/shapes.js` (the prototype's `house/model.js`): cuts, roof, floors, facade, roof, windows, doors, stair; `view3d.js`: prisms, a part's layer and floor, the facade's raw material
-- [x] `view3d.js` (root), stage 1: the house's boxes, the site, materials, layers and floors from the panel, edges, cameras, the sun; its test
-- [x] `index.json` (root), the app's settings: the layers (the panel reads them; `checks(known)`: an unknown layer or floor) and the view (out of `house/model.json`); its test
+- [x] `app/view3d.js`, stage 1: the house's boxes, the site, materials, layers and floors from the panel, edges, cameras, the sun; its test
+- [x] `app/app.json`, the app's settings: the layers (the panel reads them; `checks(known)`: an unknown layer or floor) and the view (out of `house/model.json`); its test
 - [x] `house/model.json` from the prototype's `house.js`: the site at the root, the house on it in `analysis.md`'s axes (checked against it); `layer` and `floor` on a node, its type's, or its parent's; `house/assembly.js`; its test
 - [x] library/shapes: a product as parts in its own axes (`shapeOf`), materials by key or `metal` (Finish); its test
 
@@ -44,7 +44,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] tiles: a slab per surface, a solid through the house's surfaces (as the EPS), the grout and each tile's face on it; a tile's photo the whole tile (its image and turn by chance); casings tiled (faces, top, a niche's reveals, floor and top), none under or behind them; corners: inner short, outer past
 - [x] the library's API, the rest: `lookOf` (`view3d.js` reads no product's fields); a hinge places its cup itself; the house gives a room its facts (`ceilingHeight`, `openings`: house/assembly.js `roomFacts`), `room/assembly.js` searches no house
 - [ ] the model as JSON output: the hierarchy (or a group) exported; its format to settle
-- [x] `view2d.js` (root): the 2D view (the menu's 2D): the house, a floor, a room: cut at the floor's height (`index.json` `view.plan`), the stair, the furniture seen, doors open, labels, rooms, dimensions, clear heights and windows under the roof; Save SVG; drawn by `core/plan.js`
+- [x] the layout: `index.html` (a shell) and `types.js` at the root; the app in `app/` (`app.js`, `app.json`, `docs.js`, `view2d.js`, `view3d.js`), its tests in `test/app/`; the notes in `doc/` (`TODO.md`, `archon.md`)
+- [x] `app/view2d.js`: the 2D view (the menu's 2D): the house, a floor, a room: cut at the floor's height (`app.json` `view.plan`), the stair, the furniture seen, doors open, labels, rooms, dimensions, clear heights and windows under the roof; Save SVG; drawn by `core/plan.js`
 - [ ] 2D: a prism turned a quarter (`solidOf` null: not drawn in the cut)
 - [x] Documents, stage 1: `core/sheet.js` (the book, formulas, the XLSX's worksheets), `docs.js` (the mode: its screen, Save XLSX, Restore data; Elements, Test)
 - [x] Documents, stage 2: `house/docs.js` (Rooms, Tiles, Doors, Notes; the house's `source` and `notes` in `model.json`)

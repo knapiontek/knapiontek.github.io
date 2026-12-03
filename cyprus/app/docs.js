@@ -1,18 +1,18 @@
 // @ts-check
-// docs.js: the Documents mode: the book of what is shown (the house, a floor, a room), its screen and its XLSX. The book: the
+// app/docs.js: the Documents mode: the book of what is shown (the house, a floor, a room), its screen and its XLSX. The book: the
 // sheets of the house (house/docs.js) or of a room (room/docs.js), and two every view has: Elements (the hierarchy of what is
 // shown, each node where it is in its parent, its size) and Test (the checks, each with what to correct under it). The
 // screen (an Alpine part: the piece 'docs' over 'sheet'): a title, what to correct in the data, a tab a sheet, its table; the
 // inputs the viewer may change (until a reload), the formulas follow them; a link into the book opens that sheet at its row.
 // The XLSX: the same cells, the formulas live (core/sheet.js; SheetJS from its CDN, loaded on the first export).
 
-import { evaluator, linkText, shown, target, worksheet } from './core/sheet.js';
-import { component, part, setColumns } from './core/ui.js';
+import { evaluator, linkText, shown, target, worksheet } from '../core/sheet.js';
+import { component, part, setColumns } from '../core/ui.js';
 
-/** @typedef {import('./core/sheet.js').Book} Book */
-/** @typedef {import('./core/sheet.js').Sheet} Sheet */
-/** @typedef {import('./core/sheet.js').Row} Row */
-/** @typedef {import('./core/hierarchy.js').HierarchyNode} Node */
+/** @typedef {import('../core/sheet.js').Book} Book */
+/** @typedef {import('../core/sheet.js').Sheet} Sheet */
+/** @typedef {import('../core/sheet.js').Row} Row */
+/** @typedef {import('../core/hierarchy.js').HierarchyNode} Node */
 /** @typedef {{ name: string, about?: string, items: string[], info?: boolean }} Check  OK when items is empty; info: to know, not to correct */
 /** @typedef {{ title: string, subtitle?: string, warnings?: string[], book: Book, ready?: (s: { set: (b: Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> }) => void }} Docs  what the screen shows; ready: its controls, once it is up */
 

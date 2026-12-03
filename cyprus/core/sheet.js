@@ -2,7 +2,7 @@
 // core/sheet.js: the spreadsheet of Documents: a book of sheets, their cells (text, numbers, inputs the viewer may change,
 // links, formulas as in Excel), the formulas computed as the viewer changes the inputs, a sheet as SheetJS's worksheet (the
 // XLSX: the same cells, the formulas live, the links, the widths, the outline). Knows no project and no browser: a page hands
-// in the book, shows it (docs.js) and writes the file.
+// in the book, shows it (app/docs.js) and writes the file.
 //
 // book   { sheets: [sheet] }
 // sheet  { name, cols: [column], rows: [row], tree?: 'open' | 'closed' }; a sheet without rows is shown, not written

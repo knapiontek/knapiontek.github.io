@@ -3,7 +3,7 @@
 // with its material's plan colour or hatch; what lies under the cut seen from above (the higher over the lower), what lies
 // over it dashed; doors open with their swing; the openings' labels; the rooms' names, numbers and areas; where two rooms
 // meet with no wall; chains of dimensions; sheets side by side, each with its title. Knows no project and no hierarchy: a
-// view (view2d.js) hands it plan coordinates.
+// view (app/view2d.js) hands it plan coordinates.
 
 import { rectArea } from './geometry.js';
 import { fmt } from './tools.js';

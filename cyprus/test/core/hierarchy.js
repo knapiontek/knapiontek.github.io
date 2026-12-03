@@ -52,7 +52,7 @@ export default async function (check) {
   {
     const sink = /** @type {HierarchyNode} */ (H.node('groundFloor/room_356/g1/K11/sink'));
     check('the sink in the house: its offsets added up', H.place(sink).join() === '6680,540,858');
-    check('the garage window\'s box: x 3580 – 5580, as analysis.md', H.box(/** @type {HierarchyNode} */ (H.node('groundFloor/wallLeft/windowGarage'))).slice(0, 2).join() === '3580,5580');
+    check('the garage window\'s box: x 3580 – 5580, as doc/archon.md', H.box(/** @type {HierarchyNode} */ (H.node('groundFloor/wallLeft/windowGarage'))).slice(0, 2).join() === '3580,5580');
   }
 
   /* --- use case: cabinets by each wall of a room 4000 × 3000: a run 1200 long, 600 deep, its zero at the wall at its left end

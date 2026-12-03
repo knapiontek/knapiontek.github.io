@@ -1,5 +1,5 @@
 // @ts-check
-// view3d.js: the 3D view (the menu's 3D): a branch of a hierarchy in three.js. Every box and prism of the branch (its
+// app/view3d.js: the 3D view (the menu's 3D): a branch of a hierarchy in three.js. Every box and prism of the branch (its
 // nodes' parts, or their products' shapes) is a solid with its group (its layer and its floor): the solids' faces are welded,
 // a face against a face of its own group is gone, what lies against another group is its raw material, seen while that group
 // is hidden (core/surfaces.js); the pieces are batched into one mesh per group and material; edges come from the topology: no
@@ -9,23 +9,23 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
-import { lookOf, shapeOf } from './library/shapes.js';
-import { edgesOf, hash01, put, solidOf } from './core/geometry.js';
-import { createSurfaces, sub3, dot3, cross3 } from './core/surfaces.js';
-import { turned } from './core/hierarchy.js';
+import { lookOf, shapeOf } from '../library/shapes.js';
+import { edgesOf, hash01, put, solidOf } from '../core/geometry.js';
+import { createSurfaces, sub3, dot3, cross3 } from '../core/surfaces.js';
+import { turned } from '../core/hierarchy.js';
 
-/** @typedef {import('./core/geometry.js').Frame} Frame  a node's axes in the branch's */
-/** @typedef {import('./types.js').Catalog} Catalog */
-/** @typedef {import('./types.js').Part} Part */
-/** @typedef {import('./types.js').Light} LampLight  a lamp's light */
-/** @typedef {import('./core/surfaces.js').Cell} Cell */
-/** @typedef {import('./core/surfaces.js').Piece} Piece */
-/** @typedef {import('./core/surfaces.js').Vec3} Vec3 */
-/** @typedef {import('./core/hierarchy.js').HierarchyNode & { parts?: Part[], product?: string, options?: object, children?: Node[], [field: string]: any }} Node  parts: what is drawn of it; else its product's shape, when the product has a drawing */
-/** @typedef {ReturnType<typeof import('./core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
+/** @typedef {import('../core/geometry.js').Frame} Frame  a node's axes in the branch's */
+/** @typedef {import('../types.js').Catalog} Catalog */
+/** @typedef {import('../types.js').Part} Part */
+/** @typedef {import('../types.js').Light} LampLight  a lamp's light */
+/** @typedef {import('../core/surfaces.js').Cell} Cell */
+/** @typedef {import('../core/surfaces.js').Piece} Piece */
+/** @typedef {import('../core/surfaces.js').Vec3} Vec3 */
+/** @typedef {import('../core/hierarchy.js').HierarchyNode & { parts?: Part[], product?: string, options?: object, children?: Node[], [field: string]: any }} Node  parts: what is drawn of it; else its product's shape, when the product has a drawing */
+/** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
 /** @typedef {{ az: number, el: number, k: number, clouds: number, night: boolean }} Sun  degrees (azimuth from East toward North); brightness; 0 clear to 1 overcast */
 /**
- * @typedef {object} Light  the view's light (index.json: view.light)
+ * @typedef {object} Light  the view's light (app.json: view.light)
  * @property {number} exposure
  * @property {{ intensity: number, color?: string, reach?: number }} sun  reach: m its shadow covers
  * @property {{ intensity: number, color: string, groundColor: string, gradient?: [number, string][] }} sky
@@ -236,7 +236,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
   /**
    * The moving parts drawn: each a pivot (on its axis, in the branch's axes) and the group of what moves with it; how far open
    * (progress 0 … 1, eased) and where it goes (goal); behind: the mover that opens first.
-   * @typedef {{ key: string, m: import('./types.js').Mover, pivot: any, inner: any, axis: Vec3, progress: number, goal: number, behind: ViewMover | null, after: ViewMover[] }} ViewMover  inner: the group of what moves with it
+   * @typedef {{ key: string, m: import('../types.js').Mover, pivot: any, inner: any, axis: Vec3, progress: number, goal: number, behind: ViewMover | null, after: ViewMover[] }} ViewMover  inner: the group of what moves with it
    */
   /** @type {Map<string, ViewMover>} */
   let MOVERS = new Map();
@@ -262,13 +262,13 @@ export function createView3d({ catalog, canvas, light, edges }) {
     const moving = new Map();
     /** @type {Map<string, { part: Part, look: string, at: Frame, group: string }[]>} the other forms of each moving part */
     const movingOther = new Map();
-    /** @type {Map<Node, import('./types.js').Shape | null>} each product's shape, once */
+    /** @type {Map<Node, import('../types.js').Shape | null>} each product's shape, once */
     const SHAPES = new Map();
     const shapeOfNode = (/** @type {Node} */ n) => {
       if (!SHAPES.has(n)) { const product = n.product ? catalog.product(n.product) : null; SHAPES.set(n, product?.draw && !n.parts ? shapeOf(product, n.size.map(Math.abs), n.options) : null); }
       return SHAPES.get(n) || null;
     };
-    /** a node's movers: its own, its shape's @param {Node} n @returns {import('./types.js').Mover[]} */
+    /** a node's movers: its own, its shape's @param {Node} n @returns {import('../types.js').Mover[]} */
     const moversOf = n => [...(n.movers || []), ...(shapeOfNode(n)?.movers || [])];
     /** the node that has the mover id, the nearest round n: n, else up its parents, in each the nearest below it; null: none @param {Node} n @param {string} id @returns {Node | null} */
     const owner = (n, id) => {
@@ -322,7 +322,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
     /* the moving parts: each a pivot on its axis (in the branch's axes), what moves with it in it, closed; one inside another's
        node in that one's group (it moves with it) */
     for (const v of /** @type {any[]} */ ([...MOVERS.values()])) {
-      const o = /** @type {Node} */ (v.owner), m = /** @type {import('./types.js').Mover} */ (moversOf(o).find(x => x.id === v.id));
+      const o = /** @type {Node} */ (v.owner), m = /** @type {import('../types.js').Mover} */ (moversOf(o).find(x => x.id === v.id));
       const f = { at: h.fromRoot(node, h.place(o)), turn: (h.turnOf(o) - h.turnOf(node) + 4) % 4 };
       Object.assign(v, { m, pivot: new THREE.Group(), inner: new THREE.Group(), axis: turned(m.axis, f.turn), progress: 0, goal: 0, behind: null, after: [], at: put(f, m.pivot) });
       v.pivot.position.set(...v.at); v.inner.position.set(-v.at[0], -v.at[1], -v.at[2]); v.pivot.add(v.inner);

@@ -163,7 +163,7 @@ const GRILLE_FOR = { types: ['oven'], tags: ['fridge', 'freezer'] };   // a carc
 const SIDES = ['top', 'bottom', 'left', 'right'];
 const HINGE_SIDES = ['left', 'right'];
 const HINGED = ['door', 'fridge'];
-/** @type {Record<string, string>} what a node is, by its kind: its layer (index.json: layers) */
+/** @type {Record<string, string>} what a node is, by its kind: its layer (app/app.json: layers) */
 const LAYER = { worktop: 'worktop', endPanel: 'endPanels', wallPanel: 'wallPanel', strip: 'strips', frontPanel: 'frontPanels', islandBackPanel: 'frontPanels',
   plinth: 'plinth', plasterboard: 'plasterboard', carcass: 'boards' };
 /* a lacquered material is lacquered on both faces, its edges where the room sees them: a front all round, a strip its front */

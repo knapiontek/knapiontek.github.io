@@ -1,19 +1,19 @@
 // @ts-check
-// index.js: joins index.html to the modules: the page's Alpine part. The 3D view: the house (house/assembly.js) drawn by view3d.js,
-// its layers and floors switched from the panel (index.json: the app's settings). The rest is still a sketch: the values in SKETCH stand in for
+// app/app.js: joins index.html to the modules: the page's Alpine part. The 3D view: the house (house/assembly.js) drawn by view3d.js,
+// its layers and floors switched from the panel (app.json: the app's settings). The rest is still a sketch: the values in SKETCH stand in for
 // what the modules will give.
 
-import { download, page, sunStore } from './core/ui.js';
-import { openCatalog } from './library/catalog.js';
-import { assembleHouse } from './house/assembly.js';
+import { download, page, sunStore } from '../core/ui.js';
+import { openCatalog } from '../library/catalog.js';
+import { assembleHouse } from '../house/assembly.js';
 import { createView3d } from './view3d.js';
 import { planOf } from './view2d.js';
 import { bookOf } from './docs.js';
-import { houseSheets } from './house/docs.js';
-import { roomSheets } from './room/docs.js';
+import { houseSheets } from '../house/docs.js';
+import { roomSheets } from '../room/docs.js';
 
-/** @typedef {import('./core/ui.js').LayerTree} LayerTree */
-/** @typedef {import('./core/ui.js').MenuItem} MenuItem */
+/** @typedef {import('../core/ui.js').LayerTree} LayerTree */
+/** @typedef {import('../core/ui.js').MenuItem} MenuItem */
 /** @typedef {{ id: string, number: number, name: string, furniture?: boolean }} Room  id and number as archon gives them */
 
 const SKETCH = {
@@ -48,13 +48,13 @@ let PLOT = null;
 let SITE = null;
 /** @type {Record<string, string[]>} a layer's key, and the keys of the layers above it in the panel */
 const ABOVE = {};
-/** @type {import('./types.js').Catalog | null} */
+/** @type {import('../types.js').Catalog | null} */
 let CATALOG = null;
-/** @type {import('./room/assembly.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
+/** @type {import('../room/assembly.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
 let PROBLEMS = [];
-/** @type {import('./room/assembly.js').Laid[]} the rooms' tiles as laid, counted (the documents count them) */
+/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as laid, counted (the documents count them) */
 let LAID = [];
-/** @type {import('./view2d.js').PlanSettings | null} index.json: view.plan */
+/** @type {import('./view2d.js').PlanSettings | null} app.json: view.plan */
 let PLAN = null;
 /** @type {{ set: (b: import('./docs.js').Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> } | null} the Documents screen, once it is up */
 let SHEETS = null;
@@ -112,7 +112,7 @@ page('sketch', {
     const checks = [...SITE.checks({ layers: Object.keys(ABOVE), floors: SKETCH.floors.map(f => f.id) }),
       { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of a cabinets file: built without it (skipped) or as it could be.', items: problems.map(p => `${p.room}: ${p.text}${p.skipped ? ' (skipped)' : ''}`) }];
     const files = /** @type {any} */ (node).files || [];
-    /** @type {import('./core/sheet.js').Sheet[]} */
+    /** @type {import('../core/sheet.js').Sheet[]} */
     let own = [];   // the house: its rooms, tiles, doors, notes; a furnished room: its estimate, cut list, assembly, notes
     if (this.scope === 'house' && CATALOG) own = houseSheets(/** @type {any} */ (node), CATALOG, /** @type {any} */ (SITE), LAID);
     else if (this.state.room && files.includes('docs') && CATALOG) {
@@ -141,10 +141,10 @@ page('sketch', {
       cabinets: [[{ name: 'Import', go: none }, { name: 'Export', go: none }], [{ name: 'Show in 3D', go: none }]]
     };
   },
-  /* the app's settings (index.json): the View's layers, a block of the panel at its top level, and the view; the house in 3D */
+  /* the app's settings (app.json): the View's layers, a block of the panel at its top level, and the view; the house in 3D */
   async load() {
     /** @type {{ layers: Record<string, { name: string, layers: LayerTree }>, view: any }} */
-    const { layers, view } = await (await fetch(new URL('index.json', import.meta.url))).json();
+    const { layers, view } = await (await fetch(new URL('app.json', import.meta.url))).json();
     this.layerBlocks = Object.entries(layers).map(([id, b]) => ({ id, name: b.name, tab: 'view', tree: b.layers }));
     (function above(/** @type {LayerTree} */ t, /** @type {string[]} */ up) {
       for (const [k, l] of Object.entries(t)) { ABOVE[k] = up; if (typeof l !== 'string') above(l.layers, [...up, k]); }

@@ -1,12 +1,12 @@
 // @ts-check
-// test/docs.js: docs.js by use cases, as index.js uses it: the book of what is shown (a room, the house): its sheets Elements
+// test/app/docs.js: app/docs.js by use cases, as app.js uses it: the book of what is shown (a room, the house): its sheets Elements
 // (the hierarchy under it, closed to its first level) and Test (the checks, what to correct under each). The screen and the
 // XLSX need a page: not here.
 
-import * as docs from '../docs.js';
-import { openCatalog } from '../library/catalog.js';
-import { assembleHouse } from '../house/assembly.js';
-import { uses } from './uses.js';
+import * as docs from '../../app/docs.js';
+import { openCatalog } from '../../library/catalog.js';
+import { assembleHouse } from '../../house/assembly.js';
+import { uses } from '../uses.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {

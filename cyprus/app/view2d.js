@@ -1,22 +1,22 @@
 // @ts-check
-// view2d.js: the 2D view (the menu's 2D): the house's plan, one sheet per floor (core/plan.js draws), the garden at the top:
-// what the cut meets (a floor's cut, index.json: view.plan), the stair, the roof's clear heights and windows, the inner doors
+// app/view2d.js: the 2D view (the menu's 2D): the house's plan, one sheet per floor (core/plan.js draws), the garden at the top:
+// what the cut meets (a floor's cut, app.json: view.plan), the stair, the roof's clear heights and windows, the inner doors
 // open, the openings' labels, the rooms' areas and names, the dimensions. A room's view: its room cut out of the house (the
 // walls round it), its furniture seen from above. From the hierarchy the 3D view draws; the plan's u is the house's −y, its v
 // the house's −x (a turn, not a mirror). Knows no house's file and no room's: what the nodes say. All of it, whatever the
 // panel shows.
 
-import { planDrawer } from './core/plan.js';
-import { component, part } from './core/ui.js';
-import { cutBy, hRange, put, sectionAt, solidOf, SIDES } from './core/geometry.js';
-import { shapeOf } from './library/shapes.js';
+import { planDrawer } from '../core/plan.js';
+import { component, part } from '../core/ui.js';
+import { cutBy, hRange, put, sectionAt, solidOf, SIDES } from '../core/geometry.js';
+import { shapeOf } from '../library/shapes.js';
 
-/** @typedef {import('./core/plan.js').UV} UV */
-/** @typedef {import('./core/plan.js').Rect} Rect */
-/** @typedef {import('./core/plan.js').Seen} Seen */
-/** @typedef {import('./core/hierarchy.js').HierarchyNode & { parts?: import('./types.js').Part[], children?: Node[], [field: string]: any }} Node */
-/** @typedef {ReturnType<typeof import('./core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
-/** @typedef {{ cut: Record<string, number>, clearHeights?: number[], note?: string }} PlanSettings  index.json: view.plan; cut: a floor's, over its level */
+/** @typedef {import('../core/plan.js').UV} UV */
+/** @typedef {import('../core/plan.js').Rect} Rect */
+/** @typedef {import('../core/plan.js').Seen} Seen */
+/** @typedef {import('../core/hierarchy.js').HierarchyNode & { parts?: import('../types.js').Part[], children?: Node[], [field: string]: any }} Node */
+/** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
+/** @typedef {{ cut: Record<string, number>, clearHeights?: number[], note?: string }} PlanSettings  app.json: view.plan; cut: a floor's, over its level */
 /** @typedef {{ product: (key: string) => any, materials: () => string[], material: (key: string) => any }} Catalog */
 
 /** the house's point [x, y] on the plan */
@@ -133,9 +133,9 @@ export function planOf(H, view, catalog, settings) {
     return s;
   }
   /* the inner doors: the leaf open and its swing */
-  /** @param {Node[]} doors @returns {import('./core/plan.js').Door[]} */
+  /** @param {Node[]} doors @returns {import('../core/plan.js').Door[]} */
   const doorsOf = doors => doors.flatMap(n => {
-    const m = /** @type {import('./types.js').Mover} */ (n.movers?.[0]), f = frame(n), pivot = put(f, m.pivot), a = m.sign * m.travel * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const m = /** @type {import('../types.js').Mover} */ (n.movers?.[0]), f = frame(n), pivot = put(f, m.pivot), a = m.sign * m.travel * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     const turn = (/** @type {number[]} */ p) => [pivot[0] + (p[0] - pivot[0]) * c - (p[1] - pivot[1]) * s, pivot[1] + (p[0] - pivot[0]) * s + (p[1] - pivot[1]) * c];
     const leaf = (n.parts || []).filter(p => p.mover === m.id).map(p => solidOf(p, f)).filter(Boolean)
       .map(Sx => { const ys = /** @type {any} */ (Sx).poly.map((/** @type {number[]} */ p) => p[0]); return [/** @type {any} */ (Sx).x1, /** @type {any} */ (Sx).x2, Math.min(...ys), Math.max(...ys)]; })
@@ -211,7 +211,7 @@ function furnitureOf(H, room, catalog) {
   /** @type {Seen[]} */ const out = [], tops = [];
   const frame = (/** @type {Node} */ n) => ({ at: H.place(n), turn: H.turnOf(n) });
   const seenOf = (/** @type {number[]} */ b, glass = false) => ({ poly: polyOf(rectOf(b)), bottom: b[4], top: b[5], glass });
-  /** the parts of a node: its own, or its product's shape @param {Node} n @returns {import('./types.js').Part[]} */
+  /** the parts of a node: its own, or its product's shape @param {Node} n @returns {import('../types.js').Part[]} */
   const partsOf = n => n.parts || (n.product && catalog.product(n.product)?.draw ? shapeOf(catalog.product(n.product), n.size.map(Math.abs), n.options).parts : []);
   /** the box round a carcass and its fronts, less what is past them or under them @param {Node} n */
   const carcassBox = n => {
@@ -241,7 +241,7 @@ function boxOfSolid(Sx) { const ys = Sx.poly.map((/** @type {number[]} */ p) => 
 /**
  * A detail seen from above: the hull of its points on the plan, its bottom and its top (house mm). Its points: a box's
  * corners, a round form's rims, a tube's line grown by its radius, a mesh's points.
- * @param {import('./types.js').Part} p @param {{ at: number[], turn: number }} f @returns {{ poly: UV[], bottom: number, top: number } | null}
+ * @param {import('../types.js').Part} p @param {{ at: number[], turn: number }} f @returns {{ poly: UV[], bottom: number, top: number } | null}
  */
 export function footprint(p, f) {
   /** @type {number[][]} */ const pts = [];

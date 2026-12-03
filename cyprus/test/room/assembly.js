@@ -47,7 +47,7 @@ export default async function (check) {
   check('groups: no body of one in another\'s (plinths may cross)' + (hits.size ? ': ' + [...hits].join(' | ') : ''), hits.size === 0);
   /* --- use case: what reaches the ceiling: the hood's chimney --- */
   check('the hood\'s chimney up to the ceiling (2720)', H.box(/** @type {HouseNode} */ (H.node(room + 'g1/hood')))[5] - zero[2] === 2720);
-  /* --- use case: the other rooms' scenes, as built (archon/analysis.md § 13): their cabinets, fixtures, casings --- */
+  /* --- use case: the other rooms' scenes, as built (doc/archon.md § 13): their cabinets, fixtures, casings --- */
   const at = (/** @type {string} */ path) => H.box(/** @type {HouseNode} */ (H.node('house/' + path))).map((v, i) => Math.round(v - zero[i >> 1]));
   check('rooms with a scene: each with what stands in it', ['groundFloor/bathroom_7', 'firstFloor/bathroom_5', 'firstFloor/wardrobe_3', 'firstFloor/wardrobe_4', 'firstFloor/wardrobe_8', 'firstFloor/bedroom_6']
     .every(r => (/** @type {HouseNode} */ (H.node('house/' + r)).children || []).some(n => n.type === 'cabinetGroup')));

@@ -1,12 +1,12 @@
 // @ts-check
-// test/view2d.js: view2d.js by use cases, as index.js uses it: the house's plan (a sheet a floor); a floor's (its walls cut,
+// test/app/view2d.js: app/view2d.js by use cases, as app.js uses it: the house's plan (a sheet a floor); a floor's (its walls cut,
 // its stair, its openings labelled, its inner doors open, its rooms, its dimensions); under the roof its clear heights, its
 // windows; a room cut out of the house (the walls round it, its furniture seen); a detail's footprint. Every function in one.
 
-import * as API from '../view2d.js';
-import { openCatalog } from '../library/catalog.js';
-import { assembleHouse } from '../house/assembly.js';
-import { uses } from './uses.js';
+import * as API from '../../app/view2d.js';
+import { openCatalog } from '../../library/catalog.js';
+import { assembleHouse } from '../../house/assembly.js';
+import { uses } from '../uses.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {

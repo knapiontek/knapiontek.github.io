@@ -1,16 +1,16 @@
 // @ts-check
-// test/view3d.js: view3d.js by use cases, without a canvas (the scene only), as index.js uses it: two blocks drawn (of one
+// test/app/view3d.js: app/view3d.js by use cases, without a canvas (the scene only), as app.js uses it: two blocks drawn (of one
 // wall: welded, no line on the seam; of two: a contact piece, raw); a carcass by the East wall (a turned node); the house shown
 // (its axes and three's, a material's look, a prism's faces); the panel switching layers, floors, the Attic, the facade,
 // edges; the menu's cameras; the site; a product drawn by its shape in the room's metal; the page without a canvas, closed.
 // Every call in one.
 
-import * as API from '../view3d.js';
-import { openCatalog } from '../library/catalog.js';
-import { assembleHouse } from '../house/assembly.js';
-import { createHierarchy } from '../core/hierarchy.js';
+import * as API from '../../app/view3d.js';
+import { openCatalog } from '../../library/catalog.js';
+import { assembleHouse } from '../../house/assembly.js';
+import { createHierarchy } from '../../core/hierarchy.js';
 
-/** @typedef {import('../view3d.js').Node} Node */
+/** @typedef {import('../../app/view3d.js').Node} Node */
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
@@ -70,7 +70,7 @@ export default async function (check) {
     check('turn: the side in the room\'s axes (x 3422–3972 from the East wall, y 2882–2900)', mm.join() === '3422,3972,2882,2900,0,720');
   }
 
-  /* --- use case: index.js shows the house --- */
+  /* --- use case: app.js shows the house --- */
   {
     scene.show(H, house);
     const count = scene.count();

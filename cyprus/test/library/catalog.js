@@ -121,7 +121,7 @@ export default async function (check) {
       && t.faces.length > 0 && t.faces.every(f => f.startsWith('data:image/'))));
   }
 
-  /* --- use cases: the catalog as the other modules use it (index.js opens it once) --- */
+  /* --- use cases: the catalog as the other modules use it (app.js opens it once) --- */
   {
     const catalog = await openCatalog();
 

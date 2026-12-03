@@ -1,7 +1,7 @@
 // @ts-check
-// test/house/assembly.js: house/assembly.js by use cases, as index.js uses it on model.json: the site and its house assembled,
-// sound (every layer and floor in index.json, every type known); the panel switching a wall, a window, a door, the ceiling by
-// layer and floor; the house in its own axes against archon/analysis.md (walls, openings, slab, chimney, foundations, finishes,
+// test/house/assembly.js: house/assembly.js by use cases, as app/app.js uses it on model.json: the site and its house assembled,
+// sound (every layer and floor in app/app.json, every type known); the panel switching a wall, a window, a door, the ceiling by
+// layer and floor; the house in its own axes against doc/archon.md (walls, openings, slab, chimney, foundations, finishes,
 // roof, site); what is drawn of it; the rooms as archon numbers them, their m²; what the house tells a room of itself. Every
 // function in one.
 
@@ -16,7 +16,7 @@ export default async function (check) {
   const { $, missing } = uses(API);
   const { hierarchy: H, problems } = await $.assembleHouse(await openCatalog());
   /** @type {Record<string, any>} */
-  const { layers: blocks } = await (await fetch(new URL('../../index.json', import.meta.url))).json();
+  const { layers: blocks } = await (await fetch(new URL('../../app/app.json', import.meta.url))).json();
   /** @type {string[]} */
   const keys = [];
   (function walk(/** @type {Record<string, any>} */ t) { for (const [k, l] of Object.entries(t)) { keys.push(k); if (typeof l !== 'string') walk(l.layers); } })(blocks);
@@ -24,18 +24,18 @@ export default async function (check) {
   /** a node of the house by its path in it @param {string} path */
   const at = path => /** @type {HouseNode} */ (H.node(path ? 'house/' + path : 'house'));
   const house = at(''), zero = H.place(house);
-  /** its box in the house's axes, as analysis.md gives it @param {string} path */
+  /** its box in the house's axes, as doc/archon.md gives it @param {string} path */
   const box = path => H.box(at(path)).map((v, i) => Math.round((v - zero[i >> 1]) * 10) / 10).join();
   const geometry = house.geometry;
   /** under a room: what stands in it (room/assembly.js, its own tests) @param {HouseNode} n */
   const inRoom = n => H.chain(n).slice(0, -1).some(m => /** @type {HouseNode} */ (m).area);
 
-  /* --- use case: index.js assembles the site and its house: sound, its layers and floors known, every type known --- */
+  /* --- use case: app.js assembles the site and its house: sound, its layers and floors known, every type known --- */
   {
     check('assembleHouse: the site at the root, the house on it', H.root.id === 'site' && (H.root.children || []).map(n => n.id).join() === 'house' && !('format' in H.root));
     check('the house: its branches foundation, the two floors, facade, roof, stair', (house.children || []).map(n => n.id).join() === 'foundation,groundFloor,firstFloor,facade,roof,stair');
     const faults = H.checks(known).filter(c => !c.info && c.items.length);
-    check('checks: nothing to correct, every layer and floor in index.json' + (faults.length ? ': ' + faults.map(c => c.name + ' ' + c.items.slice(0, 3).join('; ')).join(' | ') : ''), faults.length === 0);
+    check('checks: nothing to correct, every layer and floor in app.json' + (faults.length ? ': ' + faults.map(c => c.name + ' ' + c.items.slice(0, 3).join('; ')).join(' | ') : ''), faults.length === 0);
     const types = geometry.types, GROUPS = ['site', 'house', 'assembly', 'floor'];
     /** @type {string[]} */
     const unknown = [];
@@ -59,7 +59,7 @@ export default async function (check) {
     check('the site: site', H.layer(H.root) === 'site');
   }
 
-  /* --- use case: the house in its own axes, against archon/analysis.md --- */
+  /* --- use case: the house in its own axes, against doc/archon.md --- */
   {
     check('the house on the site: its zero 15800, 14900, 520 from the site\'s corner', zero.join() === '15800,14900,520');
     check('§ 8.1: the garden wall, x 12760 – 13000, y 440 – 8660, h 0 → 2720', box('groundFloor/blockGarden') === '12760,13000,440,8660,0,2720');

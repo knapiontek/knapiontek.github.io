@@ -1,5 +1,5 @@
 {
- "format": "index", "version": 1,
+ "format": "app", "version": 1,
  "layers": {
    "floors": { "name": "Floors", "layers": { "groundFloor": "Ground Floor", "firstFloor": "First Floor", "attic": "Attic" } },
    "construction": { "name": "Construction", "layers": {
