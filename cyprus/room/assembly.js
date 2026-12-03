@@ -232,6 +232,9 @@ export async function assembleRooms(H, catalog, drafts = {}) {
       if (!(at.front in FRONT) || !(Array.isArray(at.offset) && at.offset.length === 3 && at.offset.every(Number.isFinite))) {
         throw new Error(`room: ${room.id}.scene.json: cabinets ${n}: front N, E, S or W and an offset [x, y, h]`);
       }
+      /* on a tiled floor a group stands on the tiles (the plasterboard on them, before the cabinets): its h their depth at least */
+      const tiled = scene.tiles?.floor?.depth;
+      if (tiled && at.offset[2] < tiled) problems.push({ room: room.id, index: null, text: `Group ${n} stands in the floor's tiles: its h ${at.offset[2]}, the tiles ${tiled} deep.`, skipped: false });
       H.add(room, Object.assign(group, { offset: at.offset, turn: FRONT[at.front] }));
       /* what reaches the ceiling (a hood's chimney): as tall as the room over it */
       H.walk(n => { if (n.ceiling && H.chain(n).includes(group)) n.size[2] = room.size[2] - H.fromRoot(room, H.place(n))[2]; });

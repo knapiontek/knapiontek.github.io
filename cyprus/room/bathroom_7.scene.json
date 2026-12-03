@@ -7,12 +7,12 @@
   "walls": {"product": "paradyz-authority-graphite", "size": [1198, 598], "depth": 12, "dir": "x", "pattern": "grid", "offset": [0, 0, 0], "grout": "#686a68"}
  },
  "cabinets": {
-  "1": {"front": "W", "offset": [2510, 2190, 12]}
+  "1": {"front": "W", "offset": [2498, 2190, 12]}
  },
  "fixtures": {
   "riser": {"product": "riser-pvc-160", "front": "W", "offset": [2480, 190, 0], "layer": "riser"},
   "hatch": {"product": "inspection-hatch-200", "front": "W", "offset": [2218, 270, 250], "layer": "casings"},
-  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "W", "offset": [2410, 835, 0], "layer": "wcFrame", "depth": 200},
+  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "W", "offset": [2430, 835, 0], "layer": "wcFrame", "depth": 200},
   "outlet": {"product": "pvc-pipe-90", "front": "W", "offset": [2375, 585, 185], "layer": "riser", "length": 475},
   "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "W", "offset": [2218, 765, 0], "layer": "wc"},
   "cabinet": {"product": "wall-cabinet-400x800x150", "front": "W", "offset": [2368, 785, 1200], "layer": "wallCabinet"},

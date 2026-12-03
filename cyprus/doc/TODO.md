@@ -61,7 +61,12 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] moving parts: a mover (types.js: a turn, or a slide; behind: what opens first) on a node or a shape, what names it moves with it (the nearest of its id round it: a hinge's cup with its door, a dishwasher's front with its door); the cabinets' doors by the hinge's angle (Blum 110°), the drawers out by their runners' length (TANDEMBOX 500), the drawers behind a door after it; the house's doors, the appliances' doors; `view3d.js` pivots, eased, toggle, toggleAll, moverAt
 - [ ] moving parts, the rest: the fridge's doors (the front on them: KIS86AFE0's opening angle, its maker's, to find); the windows; Häfele's ball runners out all the way (full extension?) to check
 - [ ] cameras, sun, walk
-- [ ] docs: the physical rules (cabinets, tiles, products); `project.svg`, `flow.svg`, `types.svg`
+- [x] docs: the physical rules in words (`doc/cabinets.md`, `doc/products.md`, `doc/tiles.md`)
+- [ ] docs: `project.svg`, `flow.svg`, `types.svg`
+- [x] no solid in another (`test/room/assembly.js`, every furnished room; but two plinths crossing, the parts of one product, a small cut's mark, what a casing hides): the cabinets on the floor's tiles (the scenes' h 12; the kitchen's casing 12 lower); a system drawer's runners drawn round their holes' row (they were drawn into the bottom board; the holes as before); the vanities, the shower corner, the WC frames off the tiles and in their casings
+- [ ] K13: its loose shelf (762 × 532, as the CNC's cut list) runs through its hinge post (80 deep): to decide (a shelf 80 shallower, a notch, the post shorter)
+- [ ] bathroom 7: the shower screen (1000) longer than its recess tiled (976): a screen that fits, or one with an adjustment range, to choose
+- [x] the carcasses' offset any whole mm (a negative one too)
 
 ## Generalisation (a review: mechanisms written twice, to make one)
 

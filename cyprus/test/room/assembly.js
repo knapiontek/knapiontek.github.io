@@ -2,12 +2,15 @@
 // test/room/assembly.js: room/assembly.js by use cases, as the house assembles its rooms (house/assembly.js calls
 // assembleRooms): the kitchen's scene places its groups (by their zero at the wall, the way their fronts face); the groups meet
 // as the designer drew them; the hood up to the ceiling; the other rooms' scenes; the lamps under the ceiling; Finish's metal;
-// the designer's tiles checked; the floor's and the walls' tiles laid and counted. In the house's axes. Every function in one.
+// the designer's tiles checked; the floor's and the walls' tiles laid and counted; every furnished room as built, no solid in another.
+// In the house's axes. Every function in one.
 
 import * as API from '../../room/assembly.js';
 import { assembleHouse } from '../../house/assembly.js';
 import { openCatalog } from '../../library/catalog.js';
 import { uses } from '../uses.js';
+import { hRange, prismIntersect, solidOf, volume } from '../../core/geometry.js';
+import { shapeOf } from '../../library/shapes.js';
 
 /** @typedef {import('../../house/assembly.js').HouseNode} HouseNode */
 
@@ -22,12 +25,12 @@ export default async function (check) {
   check('no problems' + (problems.length ? ': ' + problems.map(p => p.text).join(' | ') : ''), problems.length === 0);
   check('the room\'s groups, under it', (/** @type {HouseNode} */ (H.node(room.slice(0, -1))).children || []).filter(n => n.type === 'cabinetGroup').map(n => n.id).join() === 'g1,g2,g3');
   /* the room at x 4190, y 440 of the house; the kitchen's West wall at x 5980 (wall 5) */
-  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner: x 6044 – 9557, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9557,440,1068,0,'));
-  check('group 1: the sink under the kitchen window (x 6580 – 8480): K12 x 7262 – 8062', box('g1/worktop/K12') === '7262,8062,468,1018,150,870');
-  check('group 2: by the West wall, fronts East (turn 1): x 5980 – 6594 (its handles), y 440 – 3300', box('g2').startsWith('5980,6594,440,3300,0,'));
+  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner, on the floor\'s tiles (12): x 6044 – 9557, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9557,440,1068,12,'));
+  check('group 1: the sink under the kitchen window (x 6580 – 8480): K12 x 7262 – 8062', box('g1/worktop/K12') === '7262,8062,468,1018,162,882');
+  check('group 2: by the West wall, fronts East (turn 1): x 5980 – 6594 (its handles), y 440 – 3300; on the tiles, its casing up to the ceiling (2720)', box('g2') === '5980,6594,440,3300,12,2720');
   const [k21, k1x] = [box('g2/plasterboard_1/K21'), box('g1/worktop/K1X')].map(b => b.split(',').map(Number));
-  check('K21 of group 2 on the worktop of group 1 (908), over K1X, the carcass under it', k21[4] === 908 && k21[0] < k1x[1] && k1x[0] < k21[1] && k21[2] < k1x[3] && k1x[2] < k21[3]);
-  check('group 3, the island: fronts South (turn 0), its zero at the back of its worktop', box('g3/worktop').startsWith('7564,9300,2058,2958,870,'));
+  check('K21 of group 2 on the worktop of group 1 (920), over K1X, the carcass under it', k21[4] === 920 && k21[0] < k1x[1] && k1x[0] < k21[1] && k21[2] < k1x[3] && k1x[2] < k21[3]);
+  check('group 3, the island: fronts South (turn 0), its zero at the back of its worktop', box('g3/worktop').startsWith('7564,9300,2058,2958,882,'));
   /* --- use case: the groups meet as the designer drew them (their spaces stand in for each other): no body of one in another's;
      two plinths may cross in a corner, as the maker knows --- */
   /** @type {{ g: string, path: string, box: number[] }[]} */
@@ -45,6 +48,37 @@ export default async function (check) {
   const plinths = (/** @type {{ path: string }} */ a, /** @type {{ path: string }} */ b) => a.path.endsWith(' plinth') && b.path.endsWith(' plinth');
   for (const a of bodies) for (const b of bodies) if (a.g < b.g && !plinths(a, b) && [0, 1, 2].every(i => Math.min(a.box[2 * i + 1], b.box[2 * i + 1]) - Math.max(a.box[2 * i], b.box[2 * i]) > 0.5)) hits.add(a.path.split('room_356/')[1] + ' × ' + b.path.split('room_356/')[1]);
   check('groups: no body of one in another\'s (plinths may cross)' + (hits.size ? ': ' + [...hits].join(' | ') : ''), hits.size === 0);
+  /* --- use case: every furnished room as built: no solid in another, of whatever (boards, fronts, drawers, fittings,
+     appliances, worktops, fixtures, casings, the tiles); but the parts of one product (drawn as one), two plinths crossing in a
+     corner, a small cut's mark on its tile, and what a casing hides (the WC's frame, the riser: inside it, as built) --- */
+  for (const id of ['ground/room_356', 'ground/bathroom_7', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/bathroom_5', 'upper/bedroom_6', 'upper/wardrobe_8']) {
+    const R = /** @type {HouseNode} */ (H.node('house/' + id)), name = id.split('/')[1];
+    /** @type {{ S: any, b: number[], what: string, layer: string, product: string }[]} */ const solids = [];
+    H.walk(n => {
+      if (!H.chain(n).includes(R)) return;
+      const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts ? catalog.product(N.product) : null;
+      const parts = N.parts || (/** @type {any} */ (product)?.draw ? shapeOf(/** @type {any} */ (product), N.size.map(Math.abs), N.options).parts : []);
+      for (const p of parts) {
+        const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';
+        if (!S || layer === 'smallCuts') continue;
+        const ys = S.poly.map((/** @type {number[]} */ q) => q[0]), [h0, h1] = hRange(S);
+        solids.push({ S, b: [S.x1, S.x2, Math.min(...ys), Math.max(...ys), h0, h1], what: H.path(n).split(name + '/')[1] + ' ' + layer, layer, product: product ? H.path(n) : '' });
+      }
+    });
+    const HIDDEN = ['wcFrame', 'riser'];
+    /** @type {string[]} */ const clashes = [];
+    for (let i = 0; i < solids.length; i++) for (let j = i + 1; j < solids.length; j++) {
+      const a = solids[i], b = solids[j];
+      if ((a.product && a.product === b.product) || (a.layer === 'plinth' && b.layer === 'plinth')) continue;
+      if ((a.layer === 'casings' && HIDDEN.includes(b.layer)) || (b.layer === 'casings' && HIDDEN.includes(a.layer))) continue;
+      if (![0, 1, 2].every(k => Math.min(a.b[2 * k + 1], b.b[2 * k + 1]) - Math.max(a.b[2 * k], b.b[2 * k]) > 0.1)) continue;
+      const common = prismIntersect(a.S, b.S);
+      if (common && volume(common) > 1) clashes.push(`${a.what} × ${b.what}`);
+    }
+    const kinds = [...new Set(clashes)];
+    check(`${name}: no solid in another (${solids.length} solids)` + (kinds.length ? `: ${clashes.length}: ` + kinds.slice(0, 6).join(' | ') : ''), clashes.length === 0);
+  }
+
   /* --- use case: what reaches the ceiling: the hood's chimney --- */
   check('the hood\'s chimney up to the ceiling (2720)', H.box(/** @type {HouseNode} */ (H.node(room + 'g1/hood')))[5] - zero[2] === 2720);
   /* --- use case: the other rooms' scenes, as built (doc/archon.md § 13): their cabinets, fixtures, casings --- */

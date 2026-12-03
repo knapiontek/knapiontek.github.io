@@ -12,7 +12,7 @@ Served over HTTP (Caddy, `toggle-caddy.sh`): `http://localhost:8080/` the page, 
 | `types.js` | the contracts between modules (types only, never loaded by the browser) |
 | `globals.d.ts`, `jsconfig.json` | the type check (`tsc -p jsconfig.json`): Alpine's global, three.js's modules, strict checks of every `.js` |
 | `toggle-caddy.sh`, `Caddyfile` | Caddy on or off: this folder at port 8080, nothing cached |
-| `doc/` | the notes: `TODO.md` (what is left, step by step), `archon.md` (archon's drawings read) |
+| `doc/` | the notes: `TODO.md` (what is left, step by step), `archon.md` (archon's drawings read); the rules in words: `cabinets.md` (how the cabinets are made), `products.md` (how the products are fitted), `tiles.md` (how the tiles are laid) |
 | `archon/` | the source: archon's drawings (read in `doc/archon.md`) |
 | `core/` | general code, no project |
 | `house/` | the site and the house: their data (`model.json`) and their hierarchy (`assembly.js`) |

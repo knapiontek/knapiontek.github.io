@@ -6,9 +6,9 @@
   "floor": {"product": "paradyz-authority-graphite", "depth": 12, "dir": "x", "pattern": "grid", "offset": [9775, 7910], "grout": "#686a68"}
  },
  "cabinets": {
-  "1": {"front": "N", "offset": [5367, 0, 0]},
-  "2": {"front": "E", "offset": [1790, 0, 0]},
-  "3": {"front": "S", "offset": [3374, 2518, 0]}
+  "1": {"front": "N", "offset": [5367, 0, 12]},
+  "2": {"front": "E", "offset": [1790, 0, 12]},
+  "3": {"front": "S", "offset": [3374, 2518, 12]}
  },
  "lamps": {
   "pendant1": {"kind": "pendant", "at": [3854, 2068], "bottom": 1750},

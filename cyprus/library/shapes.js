@@ -362,7 +362,8 @@ function bumper(A, { gap = 2 }) {
 /** @param {any} A @param {ShapeOptions} options */
 function drawerSystem(A, { width = 564, depth = 550 }) {
   const D = describe([1, 1, 1]), s0 = A.sideFromCarcass, s1 = s0 + A.sideThickness, y0 = A.fromBack, y1 = depth - A.fromFront, top = A.box.sideHeight - 4;
-  for (const [a, b] of [[0, s0], [width - s0, width]]) D.add({ form: 'box', box: [a, b, y0, y1 + 2, -24, -6], material: 'zinc', layer: 'hardware' });   // the runners
+  const hb = A.holes.belowDrawer;   // the runners drawn round the row of their holes, under the drawer's bottom (no higher than it)
+  for (const [a, b] of [[0, s0], [width - s0, width]]) D.add({ form: 'box', box: [a, b, y0, y1 + 2, -hb - 6, Math.min(-hb + 6, 0)], material: 'zinc', layer: 'hardware' });   // the runners
   for (const [a, b] of [[s0, s1], [width - s1, width - s0]]) D.box([a, b, y0, y1, -4, top], 'drawerSide');   // the sides
   for (const x of [0, width]) for (const f of A.holes.fromFront) marker(D, 'runner', [x, depth - f, -A.holes.belowDrawer], A.holes.diameter, A.holes.depth, [x ? 1 : -1, 0, 0]);
   if (A.gallery) for (const [a, b] of [[28, 32], [width - 32, width - 28]]) D.box([a, b, 46, depth - 24, top, top + 64], 'drawerSide');   // gallery rails
@@ -453,14 +454,14 @@ function plinthGrille(A, { width = A.width }) {
 
 /**
  * Where the hinges of a door go: by the door's height its count (perDoor), fromEnd from its ends, evenly between; one at a
- * shelf moved over it, its plate clear of the board. null: the door is over the last row.
+ * shelf moved over it (half its board and aboveShelf over its middle). null: the door is over the last row.
  * @param {any} A  the hinge @param {number} h0 @param {number} h1  the door's bottom and top @param {number[]} shelves  their middles @param {number} t  their thickness
  * @returns {number[] | null}
  */
 export function hingeHeights(A, h0, h1, shelves, t) {
   const height = h1 - h0, row = A.perDoor.find((/** @type {any} */ r) => r.maxHeight === undefined || height <= r.maxHeight);
   if (!row) return null;
-  const reach = t / 2 + A.plate.height / 2, near = shelves.filter(s => s > h0 && s < h1);
+  const reach = t / 2 + A.aboveShelf, near = shelves.filter(s => s > h0 && s < h1);   // a hinge that meets a shelf: aboveShelf over it
   return Array.from({ length: row.count }, (_, j) => Math.round(h0 + A.fromEnd + ((height - 2 * A.fromEnd) * j) / (row.count - 1)))
     .map(h => { const hit = near.find(s => Math.abs(h - s) < reach); return hit === undefined ? h : Math.ceil(hit + reach); });
 }
@@ -569,7 +570,7 @@ const NEEDS = {
   kitchenTap: ['height', 'length', 'base.diameter', 'base.height', 'tube', 'bend', 'spout.height', 'spout.reach', 'lever.height', 'lever.length'],
   trap: ['drain.diameter', 'drop', 'reach', 'outlet.height', 'outlet.length', 'outlet.diameter', 'outlet.socket'],
   basin: ['body.width', 'body.depth', 'body.height', 'wall', 'shelf', 'material', 'holes'],
-  hinge: ['cup.diameter', 'cup.depth', 'cup.fromEdge', 'cup.inDoor', 'plate.height', 'plate.thickness', 'plate.fromFront', 'plate.holes.diameter', 'plate.holes.depth',
+  hinge: ['cup.diameter', 'cup.depth', 'cup.fromEdge', 'cup.inDoor', 'plate.height', 'plate.thickness', 'plate.fromFront', 'aboveShelf', 'plate.holes.diameter', 'plate.holes.depth',
     'plate.holes.fromFront', 'plate.holes.spacing', 'fromEnd', 'perDoor', 'post', 'angle'],
   bumper: ['hole.diameter', 'hole.depth'],
   drawerSystem: ['box.sideHeight', 'box.backHeight', 'box.bottom.inset', 'box.bottom.depth', 'box.bottom.fromBack', 'box.back.inset', 'box.lift.bottom', 'box.lift.above',

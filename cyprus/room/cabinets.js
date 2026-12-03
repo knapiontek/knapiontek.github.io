@@ -314,7 +314,7 @@ function stops(file, catalog) {
     if (seen.has(g.group)) problems.push(`groups: group ${g.group} twice.`);
     seen.add(g.group);
     const offset = g.carcass?.offset ?? settings.carcass?.offset, depth = g.carcass?.depth ?? settings.carcass?.depth;
-    if (!(Number.isInteger(offset) && offset >= 0)) problems.push(`groups: group ${g.group}: the carcasses' offset (carcass.offset, of the group or the settings) must be whole mm ≥ 0.`);
+    if (!Number.isInteger(offset)) problems.push(`groups: group ${g.group}: the carcasses' offset (carcass.offset, of the group or the settings) must be whole mm.`);
     if (!(Number.isInteger(depth) && depth > 0)) problems.push(`groups: group ${g.group}: the carcasses' depth must be whole mm > 0.`);
     if (!Array.isArray(g.columns)) problems.push(`groups: group ${g.group} needs its columns.`);
   }

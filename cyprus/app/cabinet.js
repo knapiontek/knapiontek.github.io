@@ -90,8 +90,8 @@ export function fileOf(base, rows) {
     flags.groups[i] = '';
     if (EMPTY.groups(r)) { flags.groups[i] = 'empty'; return; }
     const group = number(r.group), offset = blank(r.offset) ? null : number(r.offset), depth = blank(r.depth) ? null : number(r.depth);
-    if (!whole(group, 1) || (offset !== null && !whole(offset, 0)) || (depth !== null && !whole(depth, 1)) || groups.some(g => g.group === group)) {
-      flags.groups[i] = 'invalid'; warnings.push(`Groups, row ${i + 1}: the group a whole number ≥ 1 (each once); the offset and the depth empty or whole mm.`); return;
+    if (!whole(group, 1) || (offset !== null && !Number.isInteger(offset)) || (depth !== null && !whole(depth, 1)) || groups.some(g => g.group === group)) {
+      flags.groups[i] = 'invalid'; warnings.push(`Groups, row ${i + 1}: the group a whole number ≥ 1 (each once); the offset empty or whole mm, the depth empty or whole mm ≥ 1.`); return;
     }
     const carcass = { ...(depth !== null ? { depth } : {}), ...(offset !== null ? { offset } : {}) };
     groups.push({ group, name: r.name.trim(), ...(Object.keys(carcass).length ? { carcass } : {}), columns: [] });
@@ -260,7 +260,7 @@ const COLS = {
 };
 const del = (/** @type {string} */ list) => `<button type="button" class="del" title="Delete the row" aria-label="Delete the row" @click="${list}.splice(i, 1)"></button>`;
 const add = (/** @type {string} */ list) => `<button type="button" class="add" title="Insert a row below (a copy of this one)" @click="insert('${list}', i)">+</button>`;
-const num = (/** @type {string} */ field, min = 0, placeholder = '') => `<td class="n"><input type="number" min="${min}" step="1"${placeholder ? ` placeholder="${placeholder}"` : ''} x-model="r.${field}"></td>`;
+const num = (/** @type {string} */ field, /** @type {number | null} */ min = 0, placeholder = '') => `<td class="n"><input type="number"${min === null ? '' : ` min="${min}"`} step="1"${placeholder ? ` placeholder="${placeholder}"` : ''} x-model="r.${field}"></td>`;
 const pick = (/** @type {string} */ mode, /** @type {string} */ label, /** @type {string} */ title) => `<button type="button" class="pick" title="${title}" @click="openPicker(r, $event, '${mode}')" x-text="${label}"></button>`;
 part('cabinet', `<div id="design" aria-label="Cabinet" x-show="mode === 'cabinets'" x-cloak x-data="cabinetDesign(cabinetHost)" x-effect="mode === 'cabinets' && room && edit(room.id)">
   <p class="status" :class="{ error: status.error }" x-show="status.text" x-text="status.text"></p>
@@ -274,7 +274,7 @@ part('cabinet', `<div id="design" aria-label="Cabinet" x-show="mode === 'cabinet
       <div class="sheetwrap"><table class="sheet edit" x-ref="groups"><tr class="title"><td colspan="5">Groups</td></tr>
         <tr class="head"><td>Group</td><td>Name</td><td title="The carcasses' backs from the wall (empty: settings.carcass.offset); an island: from its worktop's back">Offset</td><td title="The carcasses' depth in this group (empty: settings.carcass.depth)">Depth</td><td></td></tr>
         <template x-for="(r, i) in groups" :key="r.id"><tr data-row :class="design.flags.groups[i]">
-          ${num('group', 1)}<td><input type="text" spellcheck="false" x-model="r.name"></td>${num('offset', 0, '—')}${num('depth', 1, '—')}<td class="actions">${del('groups')}</td></tr></template>
+          ${num('group', 1)}<td><input type="text" spellcheck="false" x-model="r.name"></td>${num('offset', null, '—')}${num('depth', 1, '—')}<td class="actions">${del('groups')}</td></tr></template>
       </table></div>
       <div class="sheetwrap tall" @scroll="picker.row = null"><table class="sheet edit" x-ref="columns"><tr class="title"><td colspan="3">Columns</td></tr>
         <tr class="head"><td>Group</td><td>Width</td><td></td></tr>

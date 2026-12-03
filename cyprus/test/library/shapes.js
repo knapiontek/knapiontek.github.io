@@ -107,7 +107,7 @@ export default async function (check) {
   {
     const hinge = P('blum-clip-top-blumotion-110-71b3550');
     const heights = $.hingeHeights(hinge, 0, 1197, [600], 18);
-    check('a door: where its hinges go: three by its height, 100 from its ends; the middle one over the shelf, its plate clear', JSON.stringify(heights) === '[100,631,1097]');
+    check('a door: where its hinges go: three by its height, 100 from its ends; the middle one over the shelf (its half and 30 above its middle)', JSON.stringify(heights) === '[100,639,1097]');
     check('a door over the last row of the hinge: none, the room warns', $.hingeHeights({ ...hinge, perDoor: [{ maxHeight: 900, count: 2 }] }, 0, 1197, [], 18) === null);
     const S = $.shapeOf(hinge, undefined, { hand: 'left', gap: 2, edge: 3 }), cup = S.parts.find(p => p.form === 'cylinder' && /** @type {number[]} */ (p.radius)[0] === 17);
     check('each hinge placed by its anchor (the side\'s face, the carcass\'s front, its height): its cup 22 in from the door\'s edge, 25 from the side', /** @type {number[]} */ (cup?.at)[0] - /** @type {number[]} */ (S.anchor)[0] === 25);
