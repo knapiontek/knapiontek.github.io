@@ -731,6 +731,7 @@ function groupNode(G, C, warn) {
       part([x0, x1, y0, y1, h1 - w, h1]); part([x0, x1, y0, y1, h0, h0 + w]); part([x0, x0 + w, y0, y1, h0 + w, h1 - w]); part([x1 - w, x1, y0, y1, h0 + w, h1 - w]);
       part([x0 + w, x1 - w, y0, (y0 + y1) / 2, h0 + w, h1 - w]);   // the panel, recessed
     }
+    for (const b of d.bodies) b.grain = 'h';   // a front's decor up it
     handle(d, i, x0, x1, h0, h1);
   };
   /** a front's handle (hardware.handle), by its edge (hardwareLayout.handle: axis from the edge; on a side, sideHeight up), its
@@ -831,7 +832,7 @@ function groupNode(G, C, warn) {
     if (i.type === 'worktop' && worktop) {
       const d = draft('worktop', 'Worktop', 'worktop', [x0, x1, worktop.y0, worktop.y1, h0, h1], i), use = G.island ? ISLAND_USE : 'worktop', P = topPiece(use, d.box, i);
       worktopBoards(d, use);
-      for (const b of d.bodies) b.piece = P;   // its boxes round the cut-outs: the worktop's edges, the cut-outs' walls bare
+      for (const b of d.bodies) Object.assign(b, { piece: P, grain: 'x' });   // its boxes round the cut-outs: the worktop's edges, the cut-outs' walls bare; its decor along its run
       P.holeFrom = { x: 'left', y: 'back' };
       for (const k of cutouts.filter(k => k.x0 >= x0 && k.x1 <= x1)) P.cutouts.push({ kind: k.kind, width: r1(k.x1 - k.x0), depth: r1(k.y1 - k.y0), x: r1(k.x0 - x0), y: r1(k.y0 - worktop.y0) });
       topPieces.push(P);
@@ -840,7 +841,7 @@ function groupNode(G, C, warn) {
     else if (i.type === 'endPanel') {
       if (!worktop) { warn(`Group ${G.group}: an end panel with no worktop on it.`, i.index); continue; }
       const y0 = worktop.y0 + (G.island ? settings.worktop.endPanelOverhang : 0), y1 = worktop.y1 - settings.worktop.endPanelOverhang, use = G.island ? ISLAND_END_PANEL_USE : 'endPanel';
-      const d = draft('endPanel', 'End panel', 'endPanel', [x0, x1, y0, y1, h0, h1], i); whole(d, use); const P = topPiece(use, d.box, i); for (const b of d.bodies) b.piece = P; along.push(d);
+      const d = draft('endPanel', 'End panel', 'endPanel', [x0, x1, y0, y1, h0, h1], i); whole(d, use); const P = topPiece(use, d.box, i); for (const b of d.bodies) Object.assign(b, { piece: P, grain: 'h' }); along.push(d);
     }
     else if (i.type === 'wallPanel') { const d = draft('wallPanel', 'Wall panel', 'wallPanel', [x0, x1, 0, thickness('wallPanel'), h0, h1], i); whole(d, 'wallPanel', { id: 'wallPanel', name: 'Wall panel ' + thickness('wallPanel'), item: i }); along.push(d); }
     else if (i.type === 'plasterboard') {
@@ -993,7 +994,7 @@ function groupNode(G, C, warn) {
     const P = hits.find(P => sizesOf(P.box).thin === axis) || hits[0];
     if (P) holeIn(P, o);
   }
-  holeProblems(pieces, warn);
+  holeProblems(pieces).forEach(t => warn(t));
   /** a draft as a node: its zero from its parent's, its size, in the model's axes @param {Draft} d @param {number[]} zero @returns {CabinetNode} */
   const node = (d, zero) => {
     const [x0, x1, y0, y1, h0, h1] = d.box, at = [x0, y0, h0];
@@ -1030,10 +1031,11 @@ function holeIn(P, o) {
 
 /**
  * The holes that clash: two in one place on a piece (once a pair of kinds and piece), a hole in a side or a post where a board
- * lying flat in its carcass meets it (once a kind and carcass).
- * @param {Piece[]} pieces @param {(text: string) => void} warn
+ * lying flat in its carcass meets it (once a kind and carcass): what to say of each.
+ * @param {Piece[]} pieces @returns {string[]}
  */
-function holeProblems(pieces, warn) {
+export function holeProblems(pieces) {
+  /** @type {string[]} */ const out = [], warn = (/** @type {string} */ t) => { out.push(t); };
   /** @type {Set<string>} */ const met = new Set();
   for (const P of pieces.filter(p => p.holes.length)) {
     const bands = pieces.filter(p => p.carcass && p.carcass === P.carcass && HORIZONTAL.includes(p.id)).map(p => [p.box[4], p.box[5]]);
@@ -1051,6 +1053,7 @@ function holeProblems(pieces, warn) {
       }
     });
   }
+  return out;
 }
 
 /** @type {Record<string, number[]>} a side of a board, the way it faces in the model's axes (the design's y mirrored: its front, -y) */

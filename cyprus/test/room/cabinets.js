@@ -6,7 +6,7 @@
 // function in one.
 
 import * as API from '../../room/cabinets.js';
-import { cabinetsOf } from '../../room/cabinets.js';
+import { cabinetsOf, holeProblems } from '../../room/cabinets.js';
 import { openCatalog } from '../../library/catalog.js';
 import { createHierarchy } from '../../core/hierarchy.js';
 import { shapeOf } from '../../library/shapes.js';
@@ -195,6 +195,23 @@ export default async function (check) {
     check('a place as written', API.placeLabel(1, 4) === 'G1[4]' && API.placeLabel(1, 1, 11) === 'G1[1-11]');
   }
 
+  /* --- use case: the holes checked: the kitchen's none clash; a side drilled where its bottom board lies, a plate's hole on a
+     shelf pin's: each said once --- */
+  {
+    const { pieces } = cabinetsOf(file, catalog);
+    check('the kitchen: no hole clashes', holeProblems(pieces).length === 0);
+    const side = pieces.find(P => P.carcass === 'K13' && P.id === 'side'), bottom = pieces.find(P => P.carcass === 'K13' && P.id === 'bottomBoard');
+    const pin = side?.holes.find(o => o.kind === 'shelfPin');
+    if (side && bottom && pin) {
+      const low = { ...side, holes: [...side.holes, { ...pin, kind: 'runner', y: 9, at: [pin.at[0], pin.at[1], bottom.box[4] + 9] }] };
+      const said = holeProblems(pieces.map(P => (P === side ? low : P)));
+      check('a runner\'s hole where the bottom board lies: said, once', said.length === 1 && said[0].startsWith('K13: side - a runner hole hits a board lying flat'));
+      const same = { ...side, holes: [...side.holes, { ...pin, kind: 'plate', x: pin.x + 2 }] };
+      const both = holeProblems(pieces.map(P => (P === side ? same : P)));
+      check('a plate\'s hole 2 from a shelf pin\'s: in one place, said', both.length === 1 && both[0].includes('a shelfPin hole and a plate hole in one place'));
+    } else check('K13: a side with shelf pins, a bottom board', false);
+  }
+
   /* every function of the API in a use case */
-  check('the API: cabinetsOf, and for an editing page parseTags, placeLabel', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,parseTags,placeLabel');
+  check('the API: cabinetsOf, holeProblems, and for an editing page parseTags, placeLabel', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,holeProblems,parseTags,placeLabel');
 }

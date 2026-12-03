@@ -190,11 +190,11 @@ export function createView3d({ catalog, canvas, light, edges }) {
   const MATERIALS = new Map();
   /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's @param {string} key  a board or a tile of the library @param {{ face: number, size: number[], turn: number }} [tile]  one tile: which image, its size on the face (mm), its quarter turns @returns {Record<string, any>} */
   function productLook(key, tile) {
-    const [k, bare] = key.split(':'), L = lookOf(catalog.product(k));
+    const [k0, bare] = key.split(':'), turn = k0.endsWith('~'), k = turn ? k0.slice(0, -1) : k0, L = lookOf(catalog.product(k));
     if (bare === 'core' && L.core) return L.core.surface === 'chipboard' ? { color: L.core.color, roughness: 0.95, reflect: 0.3, chipboard: { tile: 120 } }   // the chips of a bare edge, plain to see
       : { color: L.core.color, roughness: 0.92, reflect: 0.3, texture: { strength: 0.6, grain: 1, tile: 60 } };
     return {
-      decor: { color: '#ffffff', image: { key: L.texture }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },
+      decor: { color: '#ffffff', image: { key: L.texture, ...(turn ? { turn: 1 } : {}) }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },   // ~: its photo turned a quarter
       tile: { color: '#ffffff', image: { key: L.texture, ...(tile ? { face: tile.face, tile: tile.size, turn: tile.turn } : {}) }, roughness: 0.45, reflect: 0.6 },
       lacquer: { color: L.color, roughness: 0.42, clearcoat: 0.2, clearcoatRoughness: 0.45, reflect: 0.7 },
       matt: { color: L.color, roughness: 0.8, reflect: 0.45 }
@@ -346,16 +346,25 @@ export function createView3d({ catalog, canvas, light, edges }) {
     else redraw();
   }
   /**
-   * A board's faces (a part with banded): its two big faces and its banded edges in its board's look, the other faces its bare core
-   * (board:<key>:core); null: not such a part, or a board with no core.
+   * A board's faces: its two big faces and its finished edges (banded) in its board's look, the other faces its bare core
+   * (board:<key>:core; a part with no banded: none bare); a decor's photo with its grain along the part's grain (x: along its
+   * run, h: up), else along the longer side of the face (board:<key>~: the photo turned). null: not a board, or plain all over.
    * @param {Part} part @param {number} turn  its node's quarter turns in the branch's axes @returns {((n: Vec3) => string) | null}
    */
   function boardFaces(part, turn) {
-    if (!part.banded || !part.box || !part.material.startsWith('board:') || !lookOf(catalog.product(part.material.slice(6))).core) return null;
-    const b = part.box, size = [b[1] - b[0], b[3] - b[2], b[5] - b[4]], thin = size.indexOf(Math.min(...size)), core = part.material + ':core', banded = part.banded;
+    if (!part.box || !part.material.startsWith('board:')) return null;
+    const L = lookOf(catalog.product(part.material.slice(6))), bare = !!(part.banded && L.core), decor = L.finish === 'decor';
+    if (!bare && !decor) return null;
+    const b = part.box, size = [b[1] - b[0], b[3] - b[2], b[5] - b[4]], thin = size.indexOf(Math.min(...size)), core = part.material + ':core', banded = part.banded || [];
+    const odd = ((turn % 2) + 2) % 2 === 1, world = odd ? [size[1], size[0], size[2]] : size;   // its sizes along the branch's axes
+    const grain = part.grain === 'h' ? 2 : part.grain === 'x' ? (odd ? 1 : 0) : null;
     return n => {
       const v = turned(n, -turn), k = [0, 1, 2].reduce((a, i) => (Math.abs(v[i]) > Math.abs(v[a]) ? i : a), 0);
-      return k === thin || banded.some(e => e[k] !== 0 && Math.sign(e[k]) === Math.sign(v[k])) ? part.material : core;
+      if (bare && k !== thin && !banded.some(e => e[k] !== 0 && Math.sign(e[k]) === Math.sign(v[k]))) return core;
+      if (!decor) return part.material;
+      const w = [0, 1, 2].reduce((a, i) => (Math.abs(n[i]) > Math.abs(n[a]) ? i : a), 0), [ua, va] = w === 0 ? [1, 2] : w === 1 ? [0, 2] : [0, 1];   // the face's uv axes (core/surfaces.js)
+      const g = grain === ua || grain === va ? grain : world[ua] >= world[va] ? ua : va;
+      return g === va ? part.material + '~' : part.material;
     };
   }
   /** a face's material by its side @param {Record<string, string>} F @param {number[] | undefined} eaves @param {Vec3} n @param {Vec3[]} pts */

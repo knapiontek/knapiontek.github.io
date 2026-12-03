@@ -62,6 +62,7 @@
  * @property {string} [text]  text: what it shows
  * @property {number} [segments]  round forms: the facets round
  * @property {false} [edges]  false: drawn without its edges (the lawn)
+ * @property {'x' | 'h'} [grain]  a board in a decor: its photo's grain along x (a worktop's run) or up (a front); none: along the longer side of each face
  * @property {Vec[]} [banded]  a board cut from a sheet: its finished edges, the way each faces (its node's axes); its two big faces in
  *   its decor too, every other face its bare core (none: all of it in its decor)
  */

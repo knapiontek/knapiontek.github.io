@@ -70,6 +70,18 @@ export default async function (check) {
     check('drawn again where the camera is (keep): the same', faces('board:egger-u708-st9-18:core') === 3);
   }
 
+  /* --- use case: a decor's grain: a front 800 wide, 400 high: its photo up it (grain h: turned on its big faces); a shelf of
+     the same: along its longer side (not turned) --- */
+  {
+    const two = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [800, 18, 400], children: [
+      { id: 'front', type: 'board', offset: [0, 0, 0], size: [800, 18, 400], layer: 'a', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], material: 'board:egger-h1180-st37', grain: 'h' }] },
+      { id: 'shelf', type: 'board', offset: [0, 0, 1000], size: [800, 18, 400], layer: 'b', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], material: 'board:egger-h1180-st37' }] }] }));
+    scene.show(two, two.root);
+    const faces = (/** @type {string} */ layer, /** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.layer === layer && m.userData.material === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);
+    check('a front, grain up: its big faces turned (board:…~)', faces('a', 'board:egger-h1180-st37~') >= 2);
+    check('the same board, no grain: its big faces along their longer side (not turned)', faces('b', 'board:egger-h1180-st37') >= 2 && faces('b', 'board:egger-h1180-st37~') <= 2);
+  }
+
   /* --- use case: a turned node: a side of a carcass in a run by the East wall, fronts West (turn 3: x South, y East toward the wall);
      its zero at the wall, at its left end as one sees the fronts ---------- */
   {

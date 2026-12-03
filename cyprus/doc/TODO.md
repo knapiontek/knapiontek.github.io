@@ -24,7 +24,7 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] cabinets, stage 2: `room/cabinets.js` (the layout: columns, stack, carcasses, kinds; the tree: carcasses under the worktop or the plasterboard, measured from it), `room/assembly.js` (the scene places the groups), the kitchen's `room_356.cabinets.json` and `room_356.scene.json`; their tests
 - [x] cabinets, stage 3: the bodies: carcass boards (sides, rails, tops, backs, shelves, inset panels, the pull-out shelf), shaker fronts, worktop, end panels, wall panel, strips and back strips, plinth, plasterboard; the boards' looks in `view3d.js` (`board:`); the kitchen's scene corrected (group 2 by the West wall, the island before group 1); the kitchen in 3D
 - [x] cabinets: a board's bare edges, its core (a body's `banded`: its piece's finished edges; the view draws the rest in the core: chipboard's chips, MDF's fibre)
-- [ ] cabinets: the decor's grain (a wood decor along a board's length, up a front)
+- [x] cabinets: the decor's grain (a part's `grain`: a worktop along its run, a front and an end panel up; else along each face's longer side)
 - [x] Finish and Cabinet: the house drawn again with the camera where it is
 - [x] cabinets, stage 4a: the appliances as the library's products in their places (oven, microwave, fridge-freezer, dishwasher, coffee machine, sink and hob in the worktop's cut-outs, the hood up to the ceiling); handles (a bar), legs, plinth grilles, the tap, the trap; `view3d.js` draws every form (ring, disc, plane, text, sphere, torus, extrude, tube, mesh)
 - [x] cabinets, stage 4b: hinges (plate, arm, cup; over a shelf they meet), hinge posts, bumpers, shelf pins, the system drawers (bottom, back, sides, runners, gallery rails), bins, the inner drawer and its cutlery insert, drawers behind doors, drawers of board; the holes' markers (layer Holes)
@@ -36,7 +36,7 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] the library's API: the makers' rules asked of `library/shapes.js`, every fitting a product node placed by its anchor; `cabinets.js` reads no product's fields (the model unchanged, part for part)
 - [x] the view: a click with no drag opens or closes what is under it (the drag turns); Open / Close all in the menu
 - [ ] Space in Walk: the nearest door within reach (1500) on the walker's floor (with the walk)
-- [ ] cabinets: the holes' checks (a hole in a board lying flat, two holes in one place); moving fronts and drawers
+- [x] cabinets: the holes' checks (`holeProblems`: a hole in a side or a post where a board lies flat, two holes in one place on a piece, the fronts' cups and handles too), tested
 - [x] cabinets, stage 5: the other rooms (bathrooms 5 and 7, wardrobes 3, 4 and 8, bedroom 6): their cabinets and scenes (the prototype's placements through its turned room axes, checked against analysis.md § 13); fixtures (the library's products: WC, frame, mirror, shower, bath, radiator, riser), the casings less their cuts, the basin and its tap on the vanity's top; layers Bath and Wall cabinet
 - [x] the lamps in the scenes (`lamps`: downlights, pendants; from the prototype's lights, in the room's axes), under the ceiling over the room; `view3d.js` lights them at night (the lamps' and the products' lights: the hood's)
 - [x] tiles, stage 1: in the rooms' scenes (floor and walls, each its depth and grout), out of `house/model.json`; checked
