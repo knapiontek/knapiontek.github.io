@@ -13,7 +13,7 @@ import { lookOf, shapeOf } from '../library/shapes.js';
 import { edgesOf, hash01, put, solidOf } from '../core/geometry.js';
 import { createSurfaces, sub3, dot3, cross3 } from '../core/surfaces.js';
 import { turned } from '../core/hierarchy.js';
-import { WALKER, blockedAt, groundAt, walkMap } from '../core/walk.js';
+import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 
 /** @typedef {import('../core/geometry.js').Frame} Frame  a node's axes in the branch's */
 /** @typedef {import('../types.js').Catalog} Catalog */
@@ -25,6 +25,9 @@ import { WALKER, blockedAt, groundAt, walkMap } from '../core/walk.js';
 /** @typedef {import('../core/hierarchy.js').HierarchyNode & { parts?: Part[], product?: string, options?: object, children?: Node[], [field: string]: any }} Node  parts: what is drawn of it; else its product's shape, when the product has a drawing */
 /** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
 /** @typedef {{ az: number, el: number, k: number, clouds: number, night: boolean }} Sun  degrees (azimuth from East toward North); brightness; 0 clear to 1 overcast */
+/**
+ * @typedef {import('../core/walk.js').Walker & { speed: number, turn: number }} Walker  the walk's: a walker (core/walk.js), its pace (mm a second) and its turn (° a second)
+ */
 /**
  * @typedef {object} Light  the view's light (app.json: view.light)
  * @property {number} exposure
@@ -74,9 +77,9 @@ class Batch {
 
 /**
  * The 3D view.
- * @param {{ catalog: Catalog, canvas?: HTMLCanvasElement, light?: Light, edges?: Edges }} options
+ * @param {{ catalog: Catalog, canvas?: HTMLCanvasElement, light?: Light, edges?: Edges, walker?: Walker }} options  walker: the walk's (app.json: view.walk)
  */
-export function createView3d({ catalog, canvas, light, edges }) {
+export function createView3d({ catalog, canvas, light, edges, walker = { eye: 1600, low: 1200, step: 300, head: 100, reach: 150, speed: 1400, turn: 90 } }) {
   const scene = new THREE.Scene(), world = new THREE.Group();
   scene.backgroundRotation.set(Math.PI / 2, 0, 0); scene.environmentRotation.set(Math.PI / 2, 0, 0);   // the sky's pictures are made y up: turned to h up
   world.scale.setScalar(MM);
@@ -801,8 +804,8 @@ export function createView3d({ catalog, canvas, light, edges }) {
   }
   /** a step to a point, if one may stand there: where one stands then @param {number} x @param {number} y */
   function stepTo(x, y) {
-    const W = WALK, feet = groundAt(W.map, x, y, W.feet, isOpen);
-    if (feet === null || blockedAt(W.map, x, y, feet, feet + W.eye + WALKER.head, isOpen)) return false;
+    const W = WALK, feet = groundAt(W.map, walker, x, y, W.feet, isOpen);
+    if (feet === null || blockedAt(W.map, walker, x, y, feet, feet + W.eye + walker.head, isOpen)) return false;
     W.x = x; W.y = y; W.feet = feet; return true;
   }
   /** the door ahead within 1.5 m (its mover), else null */
@@ -825,7 +828,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
       return false;
     }
     const t = controls ? controls.target : new THREE.Vector3(), d = camera.getWorldDirection(new THREE.Vector3());
-    WALK = { map: walkMap(SOLIDS), x: t.x / MM, y: t.y / MM, feet: t.z / MM, eye: WALKER.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
+    WALK = { map: walkMap(SOLIDS), x: t.x / MM, y: t.y / MM, feet: t.z / MM, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
     /* where one may stand: at the camera's mark, else round it (up to 3 m), on the floor under it */
     const W = WALK, x0 = W.x, y0 = W.y, start = W.feet;
     let placed = false;
@@ -840,8 +843,8 @@ export function createView3d({ catalog, canvas, light, edges }) {
         e.preventDefault();
         const v = doorAhead();
         if (v) toggle(v);
-        else if (W.eye === WALKER.eye) W.eye = WALKER.low;
-        else if (!blockedAt(W.map, W.x, W.y, W.feet, W.feet + WALKER.eye + WALKER.head, isOpen)) W.eye = WALKER.eye;
+        else if (W.eye === walker.eye) W.eye = walker.low;
+        else if (!blockedAt(W.map, walker, W.x, W.y, W.feet, W.feet + walker.eye + walker.head, isOpen)) W.eye = walker.eye;
         return;
       }
       if (/^(Arrow|[wasdWASD]$)/.test(e.key)) { e.preventDefault(); W.keys.add(e.key.toLowerCase()); }
@@ -852,8 +855,8 @@ export function createView3d({ catalog, canvas, light, edges }) {
       if (WALK !== W) return;
       const dt = W.last ? Math.min((now - W.last) / 1000, 0.1) : 0, k = W.keys;
       W.last = now;
-      W.yaw += ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * 1.6 * dt;
-      const go = ((k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0)) * 1400 * dt, side = ((k.has('a') ? 1 : 0) - (k.has('d') ? 1 : 0)) * 1000 * dt;
+      W.yaw += ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * walker.turn * DEG * dt;
+      const go = ((k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0)) * walker.speed * dt, side = ((k.has('a') ? 1 : 0) - (k.has('d') ? 1 : 0)) * walker.speed * 0.7 * dt;
       const dx = Math.cos(W.yaw) * go - Math.sin(W.yaw) * side, dy = Math.sin(W.yaw) * go + Math.cos(W.yaw) * side;
       if (dx || dy) { if (!stepTo(W.x + dx, W.y + dy)) { if (!stepTo(W.x + dx, W.y)) stepTo(W.x, W.y + dy); } }
       walkCamera();

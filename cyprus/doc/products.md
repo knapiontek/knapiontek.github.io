@@ -4,7 +4,7 @@ Rules for the fitter, in words. No numbers: a product's sizes are in library/pro
 
 ## 1. A product and its place
 
-- **A product is bought** (shop, maker's sizes, link); nothing of it is made on site. The design places it: its front (N, S, E, W), its offset from the room's zero and, where the maker allows, its length, height or depth.
+- **A product is bought** (shop, maker's sizes, link); nothing of it is made on site. A product no maker sells in the size and metal needed is **made to measure** (`madeToMeasure`): its sizes the design's, its price a quote to get. The design places it: its front (N, S, E, W), its offset from the room's zero and, where the maker allows, its length, height or depth.
 - **On a tiled wall or floor** a product stands on the tiles' face (doc/tiles.md).
 - **What the owner builds round a product** (a casing of plasterboard round a riser or a WC's frame) is one solid with its openings (a niche, a hatch) cut out of it, tiled outside.
 - **Layers:** the fittings and the ceramics (Sanitary), what a casing hides (Installations: the riser, the WC's frame, its cistern), the lamps and their light (Lights). Pipes in walls are the installer's, not the design's.

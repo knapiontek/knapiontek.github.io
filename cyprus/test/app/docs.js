@@ -15,7 +15,7 @@ export default async function (check) {
   const room = /** @type {any} */ (H.node('house/ground/room_356'));
 
   /* --- use case: a room's Documents: Elements, Test --- */
-  const checks = [...H.checks(), { name: 'Cabinets: what is wrong in their files', items: ['room_356: a fault'] }];
+  const checks = [...H.checks(), { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component.', items: ['room_356: a fault'] }];
   const book = $.bookOf(H, room, '356. Room', checks);
   check('the book: Elements, then Test', book.sheets.map((/** @type {any} */ s) => s.name).join() === 'Elements,Test');
   const E = /** @type {any} */ (book.sheets[0]);
@@ -27,7 +27,7 @@ export default async function (check) {
     && T.rows.some((/** @type {any} */ r) => r.level === 1 && r.cells[0] === 'room_356: a fault') && T.rows.some((/** @type {any} */ r) => r.cells[2] === 'OK'));
   check('Test: to know, not a fault (i)', T.rows.some((/** @type {any} */ r) => r.cells[2] === 'i'));
   check('a sheet of its own, by itself: Elements of the house, Test of nothing to correct', $.elementsSheet(H, /** @type {any} */ (H.node('house')), 'The house').rows?.[2].cells[0] !== undefined
-    && $.testSheet('Test', [{ name: 'a', items: [] }]).rows?.[2].cells[2] === 'OK');
+    && $.testSheet('Test', [{ name: 'a', about: 'b', items: [] }]).rows?.[2].cells[2] === 'OK');
 
   /* the screen and the XLSX: a page's (a canvas, a download) */
   check('the API: every function in a use case' + (missing().filter(k => k !== 'saveXlsx').length ? ': not ' + missing().join(', ') : ''), missing().filter(k => k !== 'saveXlsx').length === 0);

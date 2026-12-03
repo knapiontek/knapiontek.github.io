@@ -7,7 +7,7 @@
 /** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
 /** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
 /** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
-/** @typedef {{ name: string, about: string, items: string[] }} Check */
+/** @typedef {import('../core/hierarchy.js').Check} Check */
 
 /**
  * The metals a finish may take: the library's materials that are a metal finish.

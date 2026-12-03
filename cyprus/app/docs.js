@@ -13,7 +13,7 @@ import { component, part, setColumns } from '../core/ui.js';
 /** @typedef {import('../core/sheet.js').Sheet} Sheet */
 /** @typedef {import('../core/sheet.js').Row} Row */
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} Node */
-/** @typedef {{ name: string, about?: string, items: string[], info?: boolean }} Check  OK when items is empty; info: to know, not to correct */
+/** @typedef {import('../core/hierarchy.js').Check} Check */
 /** @typedef {{ title: string, subtitle?: string, warnings?: string[], book: Book, ready?: (s: { set: (b: Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> }) => void }} Docs  what the screen shows; ready: its controls, once it is up */
 
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';   // SheetJS, pinned
@@ -40,7 +40,7 @@ export function testSheet(title, checks) {
   const sheet = /** @type {Sheet & { rows: Row[] }} */ ({ name: 'Test', tree: 'open', cols: [{ width: 44, share: 2 }, { width: 70, share: 4 }, { width: 10, fix: 8 }],
     rows: [{ kind: 'title', cells: [title] }, { kind: 'head', cells: ['Test', 'Details: what it checks', 'Result'] }] });
   for (const c of checks) {
-    sheet.rows.push({ level: 0, cells: [c.name, c.about || '', c.info ? 'i' : c.items.length ? String(c.items.length) : 'OK'] });
+    sheet.rows.push({ level: 0, cells: [c.name, c.about, c.info ? 'i' : c.items.length ? String(c.items.length) : 'OK'] });
     for (const i of c.items) sheet.rows.push({ level: 1, cells: [i, '', ''] });
   }
   sheet.rows.push({ cells: ['Result: OK, nothing to correct; a number, how many to correct (listed under it); i, to know, not a fault.'] });

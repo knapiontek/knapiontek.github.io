@@ -1,7 +1,8 @@
 // @ts-check
 // core/walk.js: a walk through solids (prisms along x, mm): where one stands at a point (the highest top within a step) and
 // whether one may stand there (nothing solid within reach between a step over one's feet and one's head). Every solid counts
-// whether it is shown or not; a moving part open (a door's leaf) does not. It knows prisms only: what they are, the view knows.
+// whether it is shown or not; a moving part open (a door's leaf) does not. It knows prisms only: what they are, the view knows;
+// the walker (its eye, its step, its reach) its caller's.
 
 import { sectionAt } from './geometry.js';
 
@@ -9,8 +10,7 @@ import { sectionAt } from './geometry.js';
 /** @typedef {{ S: Prism, mover?: string }} Solid  a solid; mover: the moving part it is of (its key) */
 /** @typedef {{ near: (x: number, y: number, r: number) => Solid[] }} WalkMap  the solids round a point */
 
-/** a walker: eye heights (standing, stooping), the highest step, the room over the eye, its reach round its point (mm) */
-export const WALKER = { eye: 1600, low: 1200, step: 300, head: 100, reach: 150 };
+/** @typedef {{ eye: number, low: number, step: number, head: number, reach: number }} Walker  a walker (mm): its eye standing and stooping, the highest step, the room over its eye, its reach round its point */
 const CELL = 1000;
 
 /**
@@ -49,15 +49,15 @@ function topAt(S, y) {
 /**
  * Where one stands at a point: the highest top under it no higher than a step over one's feet (a tile, a tread, a slab);
  * none: null.
- * @param {WalkMap} map @param {number} x @param {number} y @param {number} feet @param {(key: string) => boolean} open
+ * @param {WalkMap} map @param {Walker} w @param {number} x @param {number} y @param {number} feet @param {(key: string) => boolean} open
  * @returns {number | null}
  */
-export function groundAt(map, x, y, feet, open) {
+export function groundAt(map, w, x, y, feet, open) {
   let best = null;
   for (const s of map.near(x, y, 0)) {
     if (x < s.S.x1 || x > s.S.x2 || (s.mover && open(s.mover))) continue;
     const t = topAt(s.S, y);
-    if (t !== null && t <= feet + WALKER.step && (best === null || t > best)) best = t;
+    if (t !== null && t <= feet + w.step && (best === null || t > best)) best = t;
   }
   return best;
 }
@@ -65,11 +65,11 @@ export function groundAt(map, x, y, feet, open) {
 /**
  * Whether something solid is within reach of a point, from a step over the feet up to the head (at the step, half way, the
  * head): a wall, a window, a balustrade, a closed door, the furniture; under a slope, the roof where it is lower than the head.
- * @param {WalkMap} map @param {number} x @param {number} y @param {number} feet @param {number} head @param {(key: string) => boolean} open
+ * @param {WalkMap} map @param {Walker} w @param {number} x @param {number} y @param {number} feet @param {number} head @param {(key: string) => boolean} open
  * @returns {boolean}
  */
-export function blockedAt(map, x, y, feet, head, open) {
-  const r = WALKER.reach, hs = [feet + WALKER.step + 1, (feet + WALKER.step + head) / 2, head];
+export function blockedAt(map, w, x, y, feet, head, open) {
+  const r = w.reach, hs = [feet + w.step + 1, (feet + w.step + head) / 2, head];
   for (const s of map.near(x, y, r)) {
     if (s.S.x2 < x - r || s.S.x1 > x + r || (s.mover && open(s.mover))) continue;
     for (const h of hs) { const sec = sectionAt(s.S, h); if (sec && sec[1] >= y - r && sec[0] <= y + r) return true; }

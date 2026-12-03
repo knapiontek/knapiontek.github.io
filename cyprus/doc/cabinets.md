@@ -100,7 +100,7 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 - **Drawer runners and a pull-out shelf's runners:** in both sides (by a spacer board: in it), at a set distance under the drawer's bottom (an inner drawer's too) and under the pull-out shelf, at the positions from the front given in the data.
 - **A system drawer's height:** its bottom the maker's lift over the board under it; the lowest one's over the bottom board's top (the sides run past the bottom board, down to the carcass's foot).
 - **Board drawers' ball-bearing runners:** in the spacer board and in the side opposite it, at a set distance over the box's bottom, at the positions from the runner's front given in the data.
-- **A hinge at a shelf** moves above it.
+- **A hinge at a shelf** moves above it, until its plate's holes clear the shelf supports' holes.
 - Holes that overlap on one part, or hit a horizontal board, are reported.
 - **Cut-outs in the worktop:** for the sink and the hob, over a carcass with the tag sink or hob, in the middle of the carcass, at a set distance from the worktop's back edge; a cut-out fits in one worktop and inside the carcass. Over a carcass with the tag basin, the top has the tap's and the waste's round holes at set distances from its back edge.
 - The 3D view shows the holes in colours (the layer Holes): hinges and bumpers orange, shelves green, runners blue.

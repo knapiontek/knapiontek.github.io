@@ -1,7 +1,7 @@
 // @ts-check
 // test/app/app.js: app/app.js and its settings (app/app.json) by use cases. The settings: its layers, the panel's blocks at its
 // top level, a layer its name, or its name and the layers under it, every key once, the Floors block the floors, the others the
-// layers, as the nodes name them; its view: edges, light, the cameras of the house and its floors, the plans, the walk. The
+// layers, as the nodes name them; its view: edges, light, the plans, the walk. The
 // menu's places: each floor and its rooms as the model has them, a room with files of its own among them. Every function in one.
 
 import * as API from '../../app/app.js';
@@ -47,12 +47,11 @@ export default async function (check) {
   check('a layer or a floor the file has not: found', found?.items.join() === 'lamp: layer lamps,lamp: floor cellar');
   check('without them, not checked', !h.checks().some(c => c.name === 'Hierarchy: every layer and floor is known'));
 
-  /* the view: what it holds; a camera an eye and a target in mm; the cameras and the plans of the house and its floors */
-  const view = settings.view, point = (/** @type {any} */ p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
-  check('view: edges, light, cameras, plan, walk', Object.keys(view).join() === 'edges,light,cameras,plan,walk');
+  /* the view: what it holds; the plans of the floors; the walk */
+  const view = settings.view;
+  check('view: edges, light, plan, walk', Object.keys(view).join() === 'edges,light,plan,walk');
   check('view: the edges in their layer, edges', view.edges.layer === 'edges' && keys.includes('edges'));
-  check('view.cameras: the house\'s and the floors\'', Object.keys(view.cameras).join() === 'house,ground,upper' && Object.keys(view.cameras).slice(1).every(k => floors.includes(k)));
-  check('a camera: its name, an eye and a target', Object.values(view.cameras).flat().every((/** @type {any} */ c) => typeof c.name === 'string' && c.name && point(c.eye) && point(c.target)));
+  check('view.walk: the walker (mm: eye, stooping, step, head, reach; pace a second; turn ° a second)', ['eye', 'low', 'step', 'head', 'reach', 'speed', 'turn'].every(k => Number.isFinite(view.walk[k])) && view.walk.low < view.walk.eye);
   check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan.cut).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));
   check('view.plan: the clear heights under the roof, in mm, and the plan\'s note', view.plan.clearHeights.every(Number.isFinite) && typeof view.plan.note === 'string');
 
