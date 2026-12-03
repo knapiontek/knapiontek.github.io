@@ -157,7 +157,8 @@ export default async function (check) {
     check('the drain: the bowl\'s bottom under the sink\'s anchor (180)', drain[2] === -180);
     check('the trap: as short as its maker allows (250), its outlet at the wall: reach 234, no pipe', JSON.stringify(fit) === '{"drop":250,"reach":234,"toWall":0}');
     check('beyond its reach a pipe to the wall (drain 400 from it: 34); too near the wall: none', $.trapFit(trap, 400)?.toWall === 34 && $.trapFit(trap, 250) === null);
-    check('the trap placed by its anchor, the drain\'s axis at its rim', $.shapeOf(trap, undefined, /** @type {any} */ (fit)).anchor?.join() === '57,320,250');
+    const R = $.shapeOf(trap, undefined, /** @type {any} */ (fit)), tops = R.parts.filter(p => p.form === 'cylinder' && p.axis?.[2] === 1).map(p => /** @type {number[]} */ (p.at)[2] + /** @type {number} */ (p.length) / 2);
+    check('the trap placed by its anchor, the drain\'s axis on the bowl\'s bottom; its rim on it: no face in the bowl\'s plane (it flickers)', R.anchor?.join() === '57,320,250' && !tops.includes(250) && tops.some(t => t > 250));
   }
 
   /* --- use case: a basin on a vanity's top and its tap over its hole --- */

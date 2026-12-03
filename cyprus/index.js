@@ -97,12 +97,11 @@ page('sketch', {
     if (this.mode === 'documents') this.documents();
     if (this.mode === '2d') this.drawPlan();
   },
-  /* 2D: the plan of what is shown (view2d.js), the layers off in the panel not drawn */
+  /* 2D: the plan of what is shown (view2d.js) */
   plan: /** @type {{ svg: string, note: string } | null} */ (null),
   drawPlan() {
     if (!SITE || !CATALOG || !PLAN) return;
-    const catalog = CATALOG, materials = Object.fromEntries(catalog.materials().map(k => [k, catalog.material(k)]));
-    this.plan = planOf(/** @type {any} */ (SITE), { floor: this.state.floor, room: this.state.room, on: k => this.on(k) }, materials, PLAN);
+    this.plan = planOf(/** @type {any} */ (SITE), { floor: this.state.floor, room: this.state.room }, CATALOG, PLAN);
   },
   /* Documents: the book of what is shown (docs.js): the house, a floor, a room; its checks: the hierarchy's, the cabinets' files' */
   docs: /** @type {import('./docs.js').Docs | null} */ (null),
@@ -178,7 +177,6 @@ page('sketch', {
     if (!PLOT || !SITE) return;
     PLOT.visible(k => this.on(k));
     PLOT.edges(this.on('edges'));
-    if (this.mode === '2d') this.drawPlan();
   },
   /** @param {string} m */
   onMode(m) { if (m === '3d') PLOT?.resize(); if (m === '2d') this.drawPlan(); if (m === 'documents') this.documents(); }

@@ -44,8 +44,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] tiles: a slab per surface, a solid through the house's surfaces (as the EPS), the grout and each tile's face on it; a tile's photo the whole tile (its image and turn by chance); casings tiled (faces, top, a niche's reveals, floor and top), none under or behind them; corners: inner short, outer past
 - [x] the library's API, the rest: `lookOf` (`view3d.js` reads no product's fields); a hinge places its cup itself; the house gives a room its facts (`ceilingHeight`, `openings`: house/assembly.js `roomFacts`), `room/assembly.js` searches no house
 - [ ] the model as JSON output: the hierarchy (or a group) exported; its format to settle
-- [x] `view2d.js` (root): the 2D view (the menu's 2D): the house, a floor, a room cut at the floor's height (`index.json` `view.plan`), what stands seen, doors open, labels, rooms, dimensions, clear heights under the roof; Save SVG; drawn by `core/plan.js`
-- [ ] 2D: a prism turned a quarter (`solidOf` null: not drawn in the cut); a label over a dimension in a room's plan
+- [x] `view2d.js` (root): the 2D view (the menu's 2D): the house, a floor, a room: cut at the floor's height (`index.json` `view.plan`), the stair, the furniture seen, doors open, labels, rooms, dimensions, clear heights and windows under the roof; Save SVG; drawn by `core/plan.js`
+- [ ] 2D: a prism turned a quarter (`solidOf` null: not drawn in the cut)
 - [x] Documents, stage 1: `core/sheet.js` (the book, formulas, the XLSX's worksheets), `docs.js` (the mode: its screen, Save XLSX, Restore data; Elements, Test)
 - [x] Documents, stage 2: `house/docs.js` (Rooms, Tiles, Doors, Notes; the house's `source` and `notes` in `model.json`)
 - [x] Documents, stage 3a: the cabinets' pieces to cut (`room/cabinets.js`: names, sizes, banded and lacquered edges, the fittings' holes in the piece they land in (`library/shapes.js` `holesOf`), cut-outs, fronts, counts; as the prototype's, checked piece by piece); `core/estimate.js`; `room/docs.js` (Estimate, Cut list, Notes; no Assembly: what is built is the hierarchy's); the kitchen's `room_356.docs.json`

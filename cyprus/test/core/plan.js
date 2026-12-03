@@ -40,7 +40,7 @@ export default async function (check) {
     check('a label: width over height, out of the wall', l.includes('>6000<') && l.includes('>2400<') && l.includes(`cy="${-P.SIZE.label.push}"`));
     const r = P.rooms([{ rects: [[0, 4000, 0, 3000], [4000, 5000, 0, 1000]], number: 2, name: 'Bedroom' }]);
     check('a room: number, name, area of its rectangles', r.includes('>2<') && r.includes('>Bedroom<') && r.includes('13.00 m²'));
-    check('where two rooms meet with no wall: a dash-dot line', P.borders([[[4000, 0], [4000, 3000]]]).includes('120 50 20 50'));
+    check('where two rooms meet with no wall: a dash-dot line', P.borders([[[4000, 0], [4000, 3000]]]).includes('160 50 20 50'));
   }
 
   /* --- use case: dimensions: a chain along the top through the openings' ends, a box's overall sizes; two sheets --- */

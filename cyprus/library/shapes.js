@@ -110,8 +110,8 @@ function builtIn(type, A, { feet = 0 }) {
   return D.S;
 }
 
-/* ---------- a sink in its worktop cut-out: rim, bowl, drain. h: the bowl's bottom 0, the worktop's top at the bowl's
-   height + its wall, the rim on it ---------- */
+/* ---------- a sink in its worktop cut-out: rim, bowl (its drain: the trap's, as its maker draws it). h: the bowl's bottom 0,
+   the worktop's top at the bowl's height + its wall, the rim on it ---------- */
 /** @param {any} A */
 function sink(A) {
   const rim = A.rim, wall = A.wall, top = A.bowl.height + wall, sinkX = A.body.width / 2, sy = A.body.depth / 2;
@@ -124,9 +124,6 @@ function sink(A) {
   g([b0, b1, by0 - wall, by0, bottom, top + rim]); g([b0, b1, by1, by1 + wall, bottom, top + rim]);
   g([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, bottom]);   // the bowl bottom
   D.envelope([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, top], 'Sink – bowl ' + (b1 - b0 + 2 * wall) + ' × ' + (by1 - by0 + 2 * wall) + ' × ' + (top - bottom + wall));
-  const bc = (by0 + by1) / 2;
-  D.cylinder(45, 3, 'steelPolished', [sinkX, bc, bottom + 1.5], H, 32);             // drain
-  D.cylinder(30, 4, 'ovenInside', [sinkX, bc, bottom + 2], H, 32);
   return D.S;
 }
 
@@ -290,8 +287,9 @@ function trap(A, { drop = A.drop[0], reach = A.reach[0], toWall = 0 }) {
   const R = A.drain.diameter / 2, ro = A.outlet.diameter / 2, rs = A.outlet.socket / 2, rb = 30, x = R;
   const yr = toWall + A.outlet.length, yd = yr + reach, arm = drop - 45;
   const D = describe([2 * R, yd + R, drop]), { cylinder } = D;
-  D.S.anchor = [x, yd, drop];   // the drain's axis, at its rim
-  cylinder(R, 4, 'pipe', [x, yd, drop - 2], H, 32);   // the drain's rim, in the bowl
+  D.S.anchor = [x, yd, drop];   // the drain's axis, on the bowl's bottom
+  cylinder(R, 4, 'pipe', [x, yd, drop + 2], H, 32);   // the drain's rim, on the bowl's bottom (no face in its plane)
+  cylinder(35, 5, 'ovenInside', [x, yd, drop + 2.5], H, 24);   // its opening, over the rim
   cylinder(35, 60, 'pipe', [x, yd, drop - 34], H, 24);   // its body, under the bowl
   cylinder(ro, reach, 'pipe', [x, (yd + yr) / 2, arm], Y, 16);   // the arm, back to the trap
   cylinder(rb, arm + ro, 'pipe', [x, yr, (arm + ro) / 2], H, 24);   // the trap's body, down to its bottom

@@ -6,6 +6,7 @@
 // view (view2d.js) hands it plan coordinates.
 
 import { rectArea } from './geometry.js';
+import { fmt } from './tools.js';
 
 /** @typedef {number[]} UV  [u, v] mm */
 /** @typedef {number[]} Rect  [u0, u1, v0, v1] */
@@ -20,7 +21,7 @@ import { rectArea } from './geometry.js';
 export const PLAN_SIZE = {
   gap: 4200, margin: 2000, side: 2400, head: 600, foot: 1400,          // between the sheets, around them
   hatch: 80, title: 340, titleAt: 200,
-  line: { cut: 14, over: 12, dash: '70 50', clear: '100 80', window: '60 50', hole: '60 60', thin: 10, label: 8, seen: 6 },
+  line: { cut: 14, over: 12, dash: '70 50', clear: '100 80', window: '60 50', hole: '60 60', border: '160 50 20 50', thin: 10, label: 8, seen: 6 },
   clear: { font: 180, inset: 60, down: 260 },
   label: { push: 450, r: 240, font: 130, bar: 200, up: 40, down: 130 },   // fits mm labels of five digits (6000/3460)
   room: { number: 220, name: 150, area: 140, up: 60, nameDown: 180, areaDown: 360 },
@@ -64,7 +65,7 @@ export function planDrawer(materials) {
     const figure = (/** @type {Seen} */ sh) => (sh.pieces || []).map(q => `<polygon points="${pts(q.poly)}" fill="#fbfaf7" stroke="none"/>`).join('')
       + outline(sh.pieces || []).map(([a, b]) => line(a, b, `stroke="${SEEN}" stroke-width="${S.line.seen}"`)).join('');
     return under.map(sh => (sh.pieces ? figure(sh) : `<polygon points="${pts(sh.poly)}" fill="${sh.glass ? 'none' : '#fbfaf7'}" stroke="${sh.glass ? GLASS : SEEN}" stroke-width="${S.line.seen}"/>`)).join('')
-      + over.map(sh => `<polygon points="${pts(sh.poly)}" fill="none" stroke="${sh.glass ? GLASS : OVER}" stroke-width="${S.line.seen}" stroke-dasharray="${sh.glass ? S.line.window : S.line.dash}"/>`).join('');
+      + over.map(sh => `<polygon points="${pts(sh.poly)}" fill="none" stroke="${OVER}" stroke-width="${S.line.seen}" stroke-dasharray="${S.line.dash}"/>`).join('');
   }
   /** doors open: the leaf, its swing dashed @param {Door[]} list */
   const doors = list => list.map(d => {
@@ -87,10 +88,10 @@ export function planDrawer(materials) {
     const area = r.area ?? r.rects.reduce((s, q) => s + rectArea(q), 0) / 1e6;
     return text([u, v - R.up], String(r.number ?? ''), `text-anchor="middle" font-size="${R.number}" font-weight="700" fill="#9a6a2f"`)
       + text([u, v + R.nameDown], r.name, `text-anchor="middle" font-size="${R.name}" fill="${INK}"`)
-      + text([u, v + R.areaDown], area.toFixed(2) + ' m²', `text-anchor="middle" font-size="${R.area}" fill="#5f6a66"`);
+      + text([u, v + R.areaDown], fmt(area, 2) + ' m²', `text-anchor="middle" font-size="${R.area}" fill="#5f6a66"`);
   }).join('');
   /** where two rooms meet with no wall: a thin dash-dot line, neither a wall nor what is over the cut @param {UV[][]} lines */
-  const borders = lines => lines.map(([a, b]) => line(a, b, `stroke="${OVER}" stroke-width="${S.line.thin}" stroke-dasharray="120 50 20 50"`)).join('');
+  const borders = lines => lines.map(([a, b]) => line(a, b, `stroke="${OVER}" stroke-width="${S.line.thin}" stroke-dasharray="${S.line.border}"`)).join('');
   /**
    * A chain of dimensions, as in CAD: a line through the points, a slash at each, each span's size over it; outside box on
    * a side, row 0 the nearest; the points along that side (u for top and bottom, v for left and right).
@@ -129,8 +130,8 @@ export function planDrawer(materials) {
       return x;
     });
     const top = Math.min(...list.map(sh => sh.extent[2])) - S.margin, bottom = Math.max(...list.map(sh => sh.extent[3])) + S.margin, width = at - S.gap + 2 * S.side;
-    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-S.side} ${top - S.head} ${width} ${bottom - top + S.head + S.foot}" font-family="Barlow, Arial, sans-serif"><defs>${hatches()}</defs>`
-      + `<rect x="${-S.side}" y="${top - S.head}" width="${width}" height="${bottom - top + S.head + S.foot}" fill="#fff"/>`;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-S.side} ${top - S.head} ${width} ${bottom - top + S.foot}" font-family="Barlow, Arial, sans-serif"><defs>${hatches()}</defs>`
+      + `<rect x="${-S.side}" y="${top - S.head}" width="100%" height="100%" fill="#fff"/>`;
     list.forEach((sh, i) => {
       s += `<g transform="translate(${r1(shift[i])} 0)">` + text([(sh.extent[0] + sh.extent[1]) / 2, top - S.titleAt], sh.title, `text-anchor="middle" font-size="${S.title}" font-weight="700" fill="${INK}"`) + sh.draw() + '</g>';
     });
