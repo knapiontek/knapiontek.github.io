@@ -23,6 +23,7 @@ Open `index.html` over HTTP. One test per module, at the module's own path; each
 | `app/view2d.js` | `app/view2d.js` by use cases, as `app/app.js` uses it: the house's plan, a sheet a floor: its walls cut, stair, openings, doors, rooms, furniture, dimensions; under the roof its clear heights and windows; a detail's footprint: every function in one |
 | `core/sheet.js` | `core/sheet.js` by use cases: an estimate's sums as a price changes; a formula reading another sheet; a cycle named; numbers and links as the page shows them; a sheet as the XLSX's worksheet: every function in one |
 | `app/docs.js` | `app/docs.js` by use cases: a room's book (Elements: its hierarchy with its sizes; Test: the checks, what to correct under each); the screen and the XLSX need a page |
+| `app/cabinet.js` | `app/cabinet.js` by use cases, as the Cabinet mode uses it: every room's file into the tables and back (the same file, the same text); the kitchen drawn, a part in words; a row the tables cannot read, a component the cabinets skip, both flagged; the materials' table: every function in one |
 | `house/docs.js` | `house/docs.js` by use cases: the rooms' areas against archon's, the tiles laid with their prices and sums, the inner doors as bought (or to choose), the notes: every function in one |
 
 An API's test reads as its use cases: what a caller does, in the order it does it, each step checked; at its end, that every exported function is in one. A test's default export gets `check(what, ok)`. What the module imports and exports is left to ES modules and `tsc`.

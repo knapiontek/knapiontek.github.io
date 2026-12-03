@@ -9,6 +9,9 @@ import { assembleHouse } from '../house/assembly.js';
 import { createView3d } from './view3d.js';
 import { planOf } from './view2d.js';
 import { bookOf } from './docs.js';
+import './cabinet.js';
+import { readFormat } from '../core/tools.js';
+import { CABINETS } from '../room/cabinets.js';
 import { houseSheets } from '../house/docs.js';
 import { roomSheets } from '../room/docs.js';
 
@@ -42,6 +45,10 @@ let LAID = [];
 let PLAN = null;
 /** @type {{ set: (b: import('./docs.js').Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> } | null} the Documents screen, once it is up */
 let SHEETS = null;
+/** @type {import('./cabinet.js').Actions | null} the Cabinet screen's, once it is up */
+let CABINET = null;
+/** @type {Record<string, any>} a room's cabinets shown in place of its file (Show in 3D), until the page is loaded again */
+const DRAFTS = {};
 
 /**
  * The menu's places: each floor and its rooms, as the model has them (a floor's nodes with a floor area).
@@ -119,6 +126,29 @@ page('sketch', {
     if (SHEETS && this.docs) SHEETS.set(book, this.title, this.subtitle);
     else this.docs = { title: this.title, subtitle: this.subtitle, book, ready: (/** @type {NonNullable<typeof SHEETS>} */ s) => { SHEETS = s; } };
   },
+  /* Cabinet: the picked room's cabinets file, as the repo has it; Show in 3D: the house again, the draft in place of the file */
+  get cabinetHost() {
+    const page = this;
+    return /** @type {import('./cabinet.js').Host} */ ({
+      catalog: () => CATALOG,
+      ready: a => { CABINET = a; },
+      async open() {
+        const r = page.room;
+        if (!r || !r.files.includes('cabinets')) return null;
+        return { id: r.id, name: page.roomName(r), file: await readFormat(new URL(`../room/${r.id}.cabinets.json`, import.meta.url), 'cabinets', CABINETS, `room: ${r.id}.cabinets.json`) };
+      },
+      async show(id, file) {
+        if (!CATALOG || !PLOT) return 'The house is not read yet.';
+        try {
+          const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: file });
+          DRAFTS[id] = file; SITE = site; PROBLEMS = problems; LAID = laid;
+          PLOT.show(site, /** @type {any} */ (site.node('house')));
+          page.onLayers();
+          return '';
+        } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
+      }
+    });
+  },
   /* greyed where they do not apply: Cabinet, a room with its cabinets file only; Finish, a room only */
   /** @param {string} m */
   modeOff(m) { return m === 'cabinets' && !this.room?.files.includes('cabinets'); },
@@ -133,7 +163,7 @@ page('sketch', {
         [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front') }, { name: 'Garden', go: () => PLOT?.view('garden') }, { name: 'Above', go: () => PLOT?.view('above') }]],
       '2d': [[{ name: 'Save SVG', go: () => { if (this.plan) download(this.plan.svg, 'image/svg+xml', 'house.svg'); } }]],
       documents: [[{ name: 'Save XLSX', go: () => { SHEETS?.xlsx((this.state.room || 'house') + '.xlsx'); } }, { name: 'Restore data', go: () => SHEETS?.restore() }]],
-      cabinets: [[{ name: 'Import', go: none }, { name: 'Export', go: none }], [{ name: 'Show in 3D', go: none }]]
+      cabinets: [[{ name: 'Export', go: () => CABINET?.exportFile() }], [{ name: 'Show in 3D', go: () => CABINET?.showIn3d() }, { name: 'Back to the file', go: () => CABINET?.back() }]]
     };
   },
   /* the app's settings (app.json): the View's layers, a block of the panel at its top level, and the view; the house in 3D */

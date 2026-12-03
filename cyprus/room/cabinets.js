@@ -210,6 +210,10 @@ const REQUIRED_PRODUCTS = [
   [has => has.tag.basin, 'appliances', 'basin', 'basin']
 ];
 
+/** what a component may be, for a page that edits a file: its types, the tags each type takes (a tag: its types), the types
+    with a front, a handle's sides, a door's hinges' sides */
+export const VOCABULARY = Object.freeze({ types: TYPES, tags: TAGS, fronts: FRONT_TYPES, sides: SIDES, hingeSides: HINGE_SIDES });
+
 /* ================= small helpers ================= */
 
 /** a value by its dotted path; undefined where there is none @param {any} o @param {string} dotted */
@@ -217,7 +221,7 @@ const valueAt = (o, dotted) => dotted.split('.').reduce((v, k) => (v == null ? u
 /** @param {{ tags: string[] }} item @param {...string} tags */
 const hasTag = (item, ...tags) => tags.some(t => item.tags.includes(t));
 /** a place as written: G1[4] group 1, column 4; G1[1-11] @param {number | string} group @param {number} column @param {number} [span] */
-const placeLabel = (group, column, span = 1) => `G${group}[${column}${span > 1 ? '-' + (column + span - 1) : ''}]`;
+export const placeLabel = (group, column, span = 1) => `G${group}[${column}${span > 1 ? '-' + (column + span - 1) : ''}]`;
 /** @param {Item} item */
 const placeOf = item => placeLabel(item.group, item.column, item.span);
 const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
@@ -244,7 +248,7 @@ function openingOf(item) {
   return 'door';
 }
 /** the tags as written, known and not @param {unknown} tags */
-function parseTags(tags) {
+export function parseTags(tags) {
   const words = (Array.isArray(tags) ? tags : String(tags ?? '').split(/[\s,]+/)).map(w => String(w).trim()).filter(Boolean);
   return { tags: words.filter(w => TAG_NAMES.includes(w)), unknown: words.filter(w => !TAG_NAMES.includes(w)) };
 }

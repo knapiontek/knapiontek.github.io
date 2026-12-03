@@ -2,7 +2,8 @@
 // test/room/cabinets.js: room/cabinets.js by use cases, as the project uses it on the kitchen's file (room_356.cabinets.json):
 // the designer's file read and laid out; the tree the scene hangs in the room; the model's axes; the boards the maker cuts; the
 // appliances in their places; what goes inside (the hardware, products of the library); the same file, the same nodes; the
-// designer's mistakes: what stops the build, what is skipped. Every exported function in one.
+// designer's mistakes: what stops the build, what is skipped; the vocabulary a page that edits a file needs. Every exported
+// function in one.
 
 import * as API from '../../room/cabinets.js';
 import { cabinetsOf } from '../../room/cabinets.js';
@@ -176,6 +177,14 @@ export default async function (check) {
     check('components skipped, the rest built: an unknown type, beyond the columns, no such group', skipped.length === 3 && skipped.some(t => t.includes('unknown type "shelf"')) && skipped.some(t => t.includes('runs out')) && skipped.some(t => t.includes('no group 9')));
   }
 
+  /* --- use case: a page that edits a file (the Cabinet mode): what a component may be, its tags read, its place as written --- */
+  {
+    const V = API.VOCABULARY;
+    check('the vocabulary: the types, a tag\'s types, the fronts, the sides', V.types.includes('drawer') && V.tags.sink.join() === 'cabinet,drawer' && V.fronts.join() === 'cabinet,drawer' && V.sides.length === 4 && V.hingeSides.join() === 'left,right');
+    check('tags read, known and not', JSON.stringify(API.parseTags('sink  bins, glow')) === '{"tags":["sink","bins"],"unknown":["glow"]}');
+    check('a place as written', API.placeLabel(1, 4) === 'G1[4]' && API.placeLabel(1, 1, 11) === 'G1[1-11]');
+  }
+
   /* every function of the API in a use case */
-  check('the API: cabinetsOf, in every use case; nothing else exported', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').join() === 'cabinetsOf');
+  check('the API: cabinetsOf, and for an editing page parseTags, placeLabel', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,parseTags,placeLabel');
 }

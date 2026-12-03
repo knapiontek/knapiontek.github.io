@@ -16,17 +16,18 @@
     <template x-part="view"></template><template x-part="loading"></template><template x-part="modes"></template>
     <template x-part="plan"></template>
     <template x-part="docs"></template>
-    <div id="design" aria-label="Cabinet" x-show="mode === 'cabinets'" x-cloak><p class="note">Cabinet: Materials, Groups, Columns, Components, Drawing, Notes</p></div>
+    <template x-part="cabinet"></template>
     <template x-part="dock"></template><template x-part="sun"></template>
     <template x-part="help">
       <p>Turn: left button · move: right · zoom: the wheel.</p>
-      <p><b>House</b> or a floor (top left): what the view shows; a floor's list picks one of its rooms.</p>
-      <p><b>View</b> (the panel): the floors and the layers; a branch's name opens it. <b>Finish</b>: the floor or the room.</p>
+      <p><b>House</b>, or a room from a floor's list (top left; • a room with files of its own): what is shown. 2D: the whole house.</p>
+      <p><b>View</b> (the panel): the floors and the layers; a branch's name opens it. <b>Finish</b>: the room.</p>
+      <p><b>Cabinet</b>: the room's cabinets file in tables, its fronts drawn; <b>Export</b> downloads it (put it in room/ with git), <b>Show in 3D</b> shows it in place of the file until the page is loaded again.</p>
     </template>
     <template x-part="corner"></template>
   </div>
   <template x-part="panel"><template x-part="layers"></template>
-    <section x-show="tab === 'finish' && room?.furniture" x-cloak><h2>Furniture</h2><div class="lay">
+    <section x-show="tab === 'finish' && room?.files.includes('cabinets')" x-cloak><h2>Furniture</h2><div class="lay">
       <label>Metal<select><option>—</option></select></label><label>Carcass board<select><option>—</option></select></label>
       <label>Front board<select><option>—</option></select></label><label>Worktop<select><option>—</option></select></label></div></section>
     <section x-show="tab === 'finish'" x-cloak><h2>Floor tiles</h2><div class="lay">

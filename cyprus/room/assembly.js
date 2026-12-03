@@ -178,10 +178,11 @@ const read = (name, format, version) => readFormat(new URL(name, import.meta.url
 
 /**
  * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, and
- * the tiles laid, counted (what the documents count). A fault in a scene throws.
- * @param {Hierarchy} H @param {Catalog} catalog @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
+ * the tiles laid, counted (what the documents count). A fault in a scene throws. drafts: a room's cabinets in place of its
+ * file (the Cabinet mode's, shown in 3D until the page is loaded again).
+ * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, any>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
  */
-export async function assembleRooms(H, catalog) {
+export async function assembleRooms(H, catalog, drafts = {}) {
   /** @type {(HierarchyNode & Record<string, any>)[]} */
   const rooms = [];
   H.walk(n => { if (Array.isArray(n.files) && n.files.includes('scene')) rooms.push(n); });
@@ -223,7 +224,7 @@ export async function assembleRooms(H, catalog) {
       H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
     }
     if (!scene.cabinets) continue;
-    const built = cabinetsOf(await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), catalog);
+    const built = cabinetsOf(drafts[room.id] ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), catalog);
     problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
     for (const group of built.groups) {
       const n = group.id.slice(1), at = scene.cabinets[n];
