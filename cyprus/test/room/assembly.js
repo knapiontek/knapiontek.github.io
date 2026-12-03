@@ -89,7 +89,7 @@ export default async function (check) {
   check('rooms with a scene: each with what stands in it', ['ground/bathroom_7', 'upper/bathroom_5', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/wardrobe_8', 'upper/bedroom_6']
     .every(r => (/** @type {HouseNode} */ (H.node('house/' + r)).children || []).some(n => n.type === 'cabinetGroup')));
   const screen = at('ground/bathroom_7/screen');
-  check('bathroom 7: the shower\'s screen at the recess\'s glass line (x ≈ 4250), the recess y 440 – 1440', Math.abs(screen[1] - 4250) < 40 && screen[2] === 440 && screen[3] === 1440);
+  check('bathroom 7: the shower\'s screen, made to measure, at the recess\'s glass line (x ≈ 4250), between its tiles (y 452 – 1428)', Math.abs(screen[1] - 4250) < 40 && screen[2] === 452 && screen[3] === 1428);
   const corner = at('upper/bathroom_5/corner');
   check('bathroom 5: the shower 1000 × 1000 at its front end, by the door wall (x 5000 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5000) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
   check('bedroom 6: the shelving in the niche of the former shaft (x 4190 – 4880)', at('upper/bedroom_6/g1')[1] === 4880);

@@ -65,7 +65,7 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [ ] docs: `project.svg`, `flow.svg`, `types.svg`
 - [x] no solid in another (`test/room/assembly.js`, every furnished room; but two plinths crossing, the parts of one product, a small cut's mark, what a casing hides): the cabinets on the floor's tiles (the scenes' h 12; the kitchen's casing 12 lower); a system drawer's runners drawn round their holes' row (they were drawn into the bottom board; the holes as before); the vanities, the shower corner, the WC frames off the tiles and in their casings
 - [x] the lowest TANDEMBOX drawer: Blum's lift (35) over the bottom board's top, not over the sides' foot (it was 18 lower: its runner in the board); the runners' holes 18 higher (drilled by hand)
-- [ ] bathroom 7: the shower screen (1000, no maker's range known) longer than its recess tiled (976). Checked: Mexen's 100 doors adjust 985 – 1000 (Velar's manual; Pretoria's range not published), Hüppe X1 Flex 100 970 – 1000 (sliding, chrome only). To find: a door in the fittings' brass whose maker's range holds 976 (a 95 with +, or a made-to-measure)
+- [ ] bathroom 7: the shower screen made to measure (976, the recess tiled; glass 376 + door 600): to be quoted by a glazier (no stock door in brass whose maker's range holds 976)
 - [x] the carcasses' offset any whole mm (a negative one too)
 
 ## Generalisation (a review: mechanisms written twice, to make one)

@@ -65,7 +65,7 @@ export default async function (check) {
     check('Finish: the basin tap in the fittings\' metal', tap.parts.length === 4 && tap.parts.every(p => p.material === 'metal'));
 
     /* a shower screen opening in */
-    const screen = shapeOf(catalog.product('shower-screen-1000-door-600'), undefined, { opens: 'in', angle: 80 });
+    const screen = shapeOf(catalog.product('shower-screen-made-to-measure'), undefined, { opens: 'in', angle: 80 });
     check('shower screen: the door 600 opens in, 80°', screen.movers[0].sign === 1 && screen.movers[0].travel === 80 && screen.movers[0].pivot[0] === 595);
     /* the model's axes: zero at the back, x from the left, the front at negative y */
     check('axes: the oven\'s parts behind its back, none; before it, at negative y', oven.parts.every(p => p.form !== 'box' || /** @type {number[]} */ (p.box)[3] <= 0) && oven.parts.some(p => p.form === 'box' && /** @type {number[]} */ (p.box)[2] < -500));

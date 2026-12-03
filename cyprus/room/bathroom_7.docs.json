@@ -96,7 +96,7 @@
   {
    "name": "Shower",
    "items": [
-    {"id":"screen","product":"shower-screen-1000-door-600","use":"across the shower","qty":"=1"},
+    {"id":"screen","product":"shower-screen-made-to-measure","use":"across the shower","qty":"=1"},
     {"id":"drain","product":"linear-drain-vogi-duo-880","use":"at the shower's far wall","qty":"=1"},
     {"id":"showerSet","product":"shower-set-rain-thermostat","use":"on the shower's wall","qty":"=1"}
    ]
