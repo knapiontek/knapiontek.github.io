@@ -13,6 +13,7 @@ import { lookOf, shapeOf } from '../library/shapes.js';
 import { edgesOf, hash01, put, solidOf } from '../core/geometry.js';
 import { createSurfaces, sub3, dot3, cross3 } from '../core/surfaces.js';
 import { turned } from '../core/hierarchy.js';
+import { WALKER, blockedAt, groundAt, walkMap } from '../core/walk.js';
 
 /** @typedef {import('../core/geometry.js').Frame} Frame  a node's axes in the branch's */
 /** @typedef {import('../types.js').Catalog} Catalog */
@@ -249,7 +250,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
   function clear() {
     for (const o of [...world.children]) { world.remove(o); o.traverse((/** @type {any} */ x) => x.geometry?.dispose()); }
     for (const { light } of LIGHTS) { scene.remove(light); if (light.target) scene.remove(light.target); light.dispose(); }
-    MESHES = []; LINES = []; LIGHTS = []; GROUPS = new Map(); MOVERS = new Map(); skipped = 0; pieceCount = 0; into = world;
+    MESHES = []; LINES = []; LIGHTS = []; GROUPS = new Map(); MOVERS = new Map(); SOLIDS = []; skipped = 0; pieceCount = 0; into = world;
   }
   /** a group's key @param {string | undefined} layer @param {string | undefined} floor */
   const groupOf = (layer, floor) => { const k = (layer ?? '') + '|' + (floor ?? ''); if (!GROUPS.has(k)) GROUPS.set(k, { layer, floor }); return k; };
@@ -318,6 +319,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
             : bare ? { faceMaterial: bare } : { material: look }),
           ...(part.raw ? { raw: part.raw, finish: part.finish } : {}) };
         if (key) (moving.get(key) || moving.set(key, []).get(key))?.push(cell); else still.push(cell);
+        SOLIDS.push(key ? { S, mover: key } : { S });   // the walk's: every solid, shown or not
       }
       for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n)));
       (n.children || []).forEach(collect);
@@ -563,6 +565,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
    * @param {'front' | 'garden' | 'above'} name @param {string} [focus]
    */
   function view(name, focus) {
+    if (WALK) walk(false);
     const box = new THREE.Box3(), n = focus && H && DRAWN ? H.node(focus) : null;
     if (n && H && DRAWN) {
       const b = H.box(n), h = H, d = /** @type {Node} */ (DRAWN);
@@ -712,6 +715,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
     /** @type {HTMLElement} */ (canvas.parentElement).addEventListener('wheel', e => {   // before the controls
       if (e.target !== canvas) return;
       e.preventDefault(); e.stopPropagation();
+      if (WALK) return;   // the walk: no zoom
       const p = surfaceAt(ndcOf(e)) || ray.ray.at(camera.position.distanceTo(controls.target), new THREE.Vector3());
       const notches = Math.min(Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) / 100, 3);   // a mouse notch is 1, a touchpad many small ones
       const k = e.deltaY < 0 ? 1 - Math.pow(1 - ZOOM_IN, notches) : 1 - Math.pow(1 + ZOOM_OUT, notches);
@@ -746,7 +750,9 @@ export function createView3d({ catalog, canvas, light, edges }) {
     const pointers = new Set();
     /** @type {{ x: number, y: number } | null} */ let orbit = null;
     /** @type {any} */ let pivot = null;
+    /** @type {{ x: number, y: number } | null} */ let look = null;
     canvas.addEventListener('pointerdown', e => {
+      if (WALK) { look = { x: e.clientX, y: e.clientY }; return; }   // the walk: a drag looks round
       pointers.add(e.pointerId);
       if (pointers.size > 1) { orbit = null; ball.visible = false; redraw(); return; }   // two fingers: the controls zoom and move
       const p = surfaceAt(ndcOf(e));
@@ -757,6 +763,7 @@ export function createView3d({ catalog, canvas, light, edges }) {
       showBall(pivot);
     });
     canvas.addEventListener('pointermove', e => {
+      if (WALK) { if (look) { walkLook(e.clientX - look.x, e.clientY - look.y); look = { x: e.clientX, y: e.clientY }; } return; }
       if (!orbit) return;
       const h = canvas.clientHeight || 1, yaw = -SPEED * (e.clientX - orbit.x) / h, pitch = -SPEED * (e.clientY - orbit.y) / h;
       orbit.x = e.clientX; orbit.y = e.clientY;
@@ -772,9 +779,98 @@ export function createView3d({ catalog, canvas, light, edges }) {
       controls.target.copy(camera.position).addScaledVector(ahead, Math.max(camera.position.distanceTo(pivot), NEAREST));
       controls.update(); showBall(pivot);
     });
-    const end = (/** @type {PointerEvent} */ e) => { pointers.delete(e.pointerId); if (orbit) { orbit = null; ball.visible = false; redraw(); } };
+    const end = (/** @type {PointerEvent} */ e) => { look = null; pointers.delete(e.pointerId); if (orbit) { orbit = null; ball.visible = false; redraw(); } };
     for (const k of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(k, /** @type {any} */ (end));
   }
+  /* ================= THE WALK =================
+     The eye at 1.6 m (stooping: 1.2 m) over where one stands, the highest top within a step (core/walk.js); nothing solid within
+     reach from a step over the feet to the head, shown or not; a door's leaf open lets one by. W / ↑ and S / ↓ go, ← → turn,
+     A D step aside, a drag looks round; Space opens or closes the door ahead, else stoops or stands up (where the head clears);
+     Esc ends the walk. */
+  /** @type {import('../core/walk.js').Solid[]} the solids drawn, by their branch's axes (mm) */
+  let SOLIDS = [];
+  /** @type {any} */ let WALK = null;
+  const PAGE = typeof window !== 'undefined' && typeof requestAnimationFrame === 'function';   // keys and frames: in a page only
+  const isOpen = (/** @type {string} */ k) => (MOVERS.get(k)?.progress ?? 0) > 0.5;
+  /** the walker's eye where it stands, its sight by its turn and its look up or down */
+  function walkCamera() {
+    const W = WALK;
+    camera.position.set(W.x * MM, W.y * MM, (W.feet + W.eye) * MM);
+    const d = new THREE.Vector3(Math.cos(W.yaw) * Math.cos(W.pitch), Math.sin(W.yaw) * Math.cos(W.pitch), Math.sin(W.pitch));
+    camera.lookAt(camera.position.clone().add(d));
+  }
+  /** a step to a point, if one may stand there: where one stands then @param {number} x @param {number} y */
+  function stepTo(x, y) {
+    const W = WALK, feet = groundAt(W.map, x, y, W.feet, isOpen);
+    if (feet === null || blockedAt(W.map, x, y, feet, feet + W.eye + WALKER.head, isOpen)) return false;
+    W.x = x; W.y = y; W.feet = feet; return true;
+  }
+  /** the door ahead within 1.5 m (its mover), else null */
+  function doorAhead() {
+    const hit = new THREE.Raycaster(camera.position, camera.getWorldDirection(new THREE.Vector3()), 0, 1.5).intersectObjects(MESHES.map(g => g.mesh).concat([...MOVERS.values()].map(v => v.pivot)), true)[0];
+    for (let o = hit?.object; o; o = o.parent) if (o.userData.mover) return o.userData.mover;
+    return null;
+  }
+  /**
+   * The walk begun (on) where the camera looks, on the floor there; ended, the camera where the walker stood.
+   * @param {boolean} on @returns {boolean} walking
+   */
+  function walk(on) {
+    if (!on || WALK) {
+      if (WALK) {
+        if (PAGE) { removeEventListener('keydown', WALK.down); removeEventListener('keyup', WALK.up); cancelAnimationFrame(WALK.raf); }
+        if (controls) { controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 2); controls.enabled = true; controls.update(); }
+        camera.near = 0.1; camera.updateProjectionMatrix(); WALK = null; redraw();
+      }
+      return false;
+    }
+    const t = controls ? controls.target : new THREE.Vector3(), d = camera.getWorldDirection(new THREE.Vector3());
+    WALK = { map: walkMap(SOLIDS), x: t.x / MM, y: t.y / MM, feet: t.z / MM, eye: WALKER.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
+    /* where one may stand: at the camera's mark, else round it (up to 3 m), on the floor under it */
+    const W = WALK, x0 = W.x, y0 = W.y, start = W.feet;
+    let placed = false;
+    for (let r = 0; r <= 3000 && !placed; r += 250) for (let a = 0; a < 2 * Math.PI && !placed; a += r ? 250 / r : 7) { W.feet = start; placed = stepTo(x0 + r * Math.cos(a), y0 + r * Math.sin(a)); }
+    if (!placed) { WALK = null; return false; }
+    if (controls) controls.enabled = false;
+    camera.near = 0.05; camera.updateProjectionMatrix();
+    W.down = (/** @type {KeyboardEvent} */ e) => {
+      if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.key === 'Escape') { walk(false); return; }
+      if (e.key === ' ') {
+        e.preventDefault();
+        const v = doorAhead();
+        if (v) toggle(v);
+        else if (W.eye === WALKER.eye) W.eye = WALKER.low;
+        else if (!blockedAt(W.map, W.x, W.y, W.feet, W.feet + WALKER.eye + WALKER.head, isOpen)) W.eye = WALKER.eye;
+        return;
+      }
+      if (/^(Arrow|[wasdWASD]$)/.test(e.key)) { e.preventDefault(); W.keys.add(e.key.toLowerCase()); }
+    };
+    W.up = (/** @type {KeyboardEvent} */ e) => W.keys.delete(e.key.toLowerCase());
+    if (PAGE) { addEventListener('keydown', W.down); addEventListener('keyup', W.up); }
+    const tick = (/** @type {number} */ now) => {
+      if (WALK !== W) return;
+      const dt = W.last ? Math.min((now - W.last) / 1000, 0.1) : 0, k = W.keys;
+      W.last = now;
+      W.yaw += ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * 1.6 * dt;
+      const go = ((k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0)) * 1400 * dt, side = ((k.has('a') ? 1 : 0) - (k.has('d') ? 1 : 0)) * 1000 * dt;
+      const dx = Math.cos(W.yaw) * go - Math.sin(W.yaw) * side, dy = Math.sin(W.yaw) * go + Math.cos(W.yaw) * side;
+      if (dx || dy) { if (!stepTo(W.x + dx, W.y + dy)) { if (!stepTo(W.x + dx, W.y)) stepTo(W.x, W.y + dy); } }
+      walkCamera();
+      if (renderer) renderer.render(scene, camera);
+      W.raf = requestAnimationFrame(tick);
+    };
+    walkCamera(); redraw();
+    if (PAGE) W.raf = requestAnimationFrame(tick);
+    return true;
+  }
+  /** the walker's look turned by a drag (pixels) @param {number} dx @param {number} dy */
+  function walkLook(dx, dy) {
+    if (!WALK || !canvas) return;
+    const h = canvas.clientHeight || 1;
+    WALK.yaw -= 2 * dx / h; WALK.pitch = Math.max(-1.2, Math.min(1.2, WALK.pitch - 2 * dy / h));
+  }
+
   function resize() {
     if (!renderer || !canvas) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -819,6 +915,12 @@ export function createView3d({ catalog, canvas, light, edges }) {
     count: () => ({ pieces: pieceCount, meshes: MESHES.length, lines: LINES.length, skipped }),
     /** the moving parts drawn: each by its key (its owner's path # its id), how far open (0 … 1) and where it goes */
     movers: () => [...MOVERS.values()],
-    toggle, toggleAll, moverAt
+    toggle, toggleAll, moverAt,
+    /** the walk begun or ended (core/walk.js): walking */
+    walk,
+    /** walking now */
+    walking: () => !!WALK,
+    /** the solids drawn, for the walk (by the branch's axes, mm) */
+    solids: () => SOLIDS
   };
 }

@@ -140,18 +140,18 @@ export function houseShapes(H, HOUSE) {
     };
     const outline = alongX ? openingPrism(o).poly : rect2(o.b[0], o.b[1], o.b[4], o.b[5]);
     const span = alongX ? [o.b[2], o.b[3]] : [o.b[0], o.b[1]];
-    return { toPrism, outline, span };
+    return { toPrism, outline, span, along: alongX ? 1 : 0 };   // along: the axis along the wall (y on a wall facing x)
   };
   /* a solid leaf with evenly spaced grooves, and a handle if it has one; the grooves stop at the handle */
-  /* a leaf, and its handle where its panel puts it (at: along the wall; none: no handle) */
-  const leafFixtures = (/** @type {any} */ o, /** @type {any} */ plane, /** @type {Poly} */ P, /** @type {number | undefined} */ at) => {
+  /* a leaf (its node: n), and its handle where its node puts it (at: along the wall; none: no handle) */
+  const leafFixtures = (/** @type {any} */ o, /** @type {HouseNode} */ n, /** @type {any} */ plane, /** @type {Poly} */ P, /** @type {number | undefined} */ at) => {
     const D = F.leaves[TYPES[o.kind].leaf], h1 = o.b[4], h2 = o.b[5];
-    fixture(o.node, plane.toPrism(P, D.depth), D.material);
+    fixture(n, plane.toPrism(P, D.depth), D.material);
     const H2 = D.handle, handle = at === undefined || !H2 ? null : rect2(at - H2.width / 2, at + H2.width / 2, h1 + H2.centre - H2.length / 2, h1 + H2.centre + H2.length / 2);
-    if (handle) fixture(o.node, plane.toPrism(handle, H2.depth), H2.material);
+    if (handle) fixture(n, plane.toPrism(handle, H2.depth), H2.material);
     for (let i = 1; i <= D.grooves; i++) {
       const groove = bandOf(P, 1, h1 + (h2 - h1) * i / (D.grooves + 1), D.grooveHeight);
-      for (const piece of polysMinus([groove], handle ? [handle] : [])) fixture(o.node, plane.toPrism(piece, D.grooveDepth), D.groove);
+      for (const piece of polysMinus([groove], handle ? [handle] : [])) fixture(n, plane.toPrism(piece, D.grooveDepth), D.groove);
     }
   };
   /* the inner outline of a glazed frame: the frame inset follows every edge, the sill only if it has one */
@@ -173,20 +173,20 @@ export function houseShapes(H, HOUSE) {
     return mullions.concat(o.transoms.flatMap((/** @type {number} */ h) => polysMinus([bandOf(inner, 1, h, F.bar)], mullions)));
   };
   /* frame, bars and glass; the panes are the glass between the bars */
-  const glazedFixtures = (/** @type {any} */ o, /** @type {any} */ plane, /** @type {Poly} */ P) => {
+  const glazedFixtures = (/** @type {any} */ o, /** @type {HouseNode} */ n, /** @type {any} */ plane, /** @type {Poly} */ P) => {
     const inner = frameInner(P, TYPES[o.kind].glazed.sill), bars = frameBars(o, inner);
-    for (const piece of minus2(P, inner, SOLID_TOL).concat(bars)) fixture(o.node, plane.toPrism(piece, [0, F.depth]), F.material);
-    for (const pane of polysMinus([inner], bars)) fixture(o.node, plane.toPrism(pane, [(F.depth - F.glassDepth) / 2, (F.depth + F.glassDepth) / 2]), F.glass);
+    for (const piece of minus2(P, inner, SOLID_TOL).concat(bars)) fixture(n, plane.toPrism(piece, [0, F.depth]), F.material);
+    for (const pane of polysMinus([inner], bars)) fixture(n, plane.toPrism(pane, [(F.depth - F.glassDepth) / 2, (F.depth + F.glassDepth) / 2]), F.glass);
   };
   for (const o of OPENINGS) {
     const K = TYPES[o.kind];
     if (!K.glazed && !K.leaf) continue;     // an inner door: below
-    /* its panels where the model puts them (offset, width along the wall from its start); none given: glazed all over */
+    /* glazed: its glazing over it; its leaves: its child nodes, each drawn at its offset (a window beside a leaf: an opening of its own) */
     const plane = openingPlane(o), [u1, u2] = plane.span;
-    for (const p of o.panels || [{ kind: 'glazing', offset: 0, width: u2 - u1 }]) {
-      const strip = stripOf(plane.outline, u1 + p.offset, u1 + p.offset + p.width);
-      if (p.kind === 'leaf') leafFixtures(o, plane, strip, p.handle === undefined ? undefined : u1 + p.offset + p.handle);
-      else glazedFixtures(o, plane, strip);
+    if (K.glazed) glazedFixtures(o, o.node, plane, stripOf(plane.outline, u1, u2));
+    for (const c of /** @type {HouseNode[]} */ (o.node.children || []).filter(c => c.type === 'leaf')) {
+      const b = boxOf(c), a1 = b[2 * plane.along], a2 = b[2 * plane.along + 1];
+      leafFixtures(o, c, plane, stripOf(plane.outline, a1, a2), c.handle === undefined ? undefined : a1 + c.handle);
     }
   }
   /* the roof windows lie in the slope: four bars and the glass between lines parallel to it */

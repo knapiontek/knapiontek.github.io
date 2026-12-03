@@ -224,7 +224,7 @@ page('sketch', {
   menus() {
     const none = () => {};
     return {
-      '3d': [this.scope === 'house' ? [{ name: 'Walk', cls: 'walk', go: none }] : [],
+      '3d': [[{ name: 'Walk', cls: 'walk', go: () => { if (PLOT) PLOT.walk(!PLOT.walking()); } }],
         [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front', this.focus) }, { name: 'Garden', go: () => PLOT?.view('garden', this.focus) }, { name: 'Above', go: () => PLOT?.view('above', this.focus) }]],
       '2d': [[{ name: 'Save SVG', go: () => { if (this.plan) download(this.plan.svg, 'image/svg+xml', 'house.svg'); } }]],
       documents: [[{ name: 'Save XLSX', go: () => { SHEETS?.xlsx((this.state.room || 'house') + '.xlsx'); } }, { name: 'Restore data', go: () => SHEETS?.restore() }]],

@@ -85,6 +85,20 @@ export default async function (check) {
     check('the same board, no grain: its big faces along their longer side (not turned)', faces('b', 'board:egger-h1180-st37') >= 2 && faces('b', 'board:egger-h1180-st37~') <= 2);
   }
 
+  /* --- use case: the walk: every solid drawn kept for it; begun where the camera looks, on the floor there (its top 200), the
+     eye 1.6 m over it; ended --- */
+  {
+    const room = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [4000, 4000, 2600], children: [
+      { id: 'slab', type: 'slab', offset: [0, 0, 0], size: [4000, 4000, 200], layer: 'slab', parts: [{ form: 'box', box: [0, 4000, 0, 4000, 0, 200], material: 'concrete' }] },
+      { id: 'wall', type: 'wall', offset: [0, 3760, 0], size: [4000, 240, 2600], layer: 'blocks', parts: [{ form: 'box', box: [0, 4000, 0, 240, 0, 2600], material: 'concrete' }] }] }));
+    scene.show(room, room.root);
+    scene.camera.position.set(-3, 2, 3); scene.camera.lookAt(2, 2, 0);
+    check('the solids kept for the walk: the slab and the wall', scene.solids().length === 2);
+    const began = scene.walk(true), c = scene.camera.position;
+    check('the walk begun: on the slab, the eye 1.8 m up', began && scene.walking() && Math.abs(c.z - 1.8) < 1e-9 && c.x >= 0 && c.x <= 4 && c.y >= 0 && c.y <= 3.76);
+    check('the walk ended', !scene.walk(false) && !scene.walking());
+  }
+
   /* --- use case: a turned node: a side of a carcass in a run by the East wall, fronts West (turn 3: x South, y East toward the wall);
      its zero at the wall, at its left end as one sees the fronts ---------- */
   {

@@ -129,14 +129,16 @@ export default async function (check) {
     check('a room\'s openings, in its axes: bathroom 5\'s door (900, from its floor), the garden window of the kitchen', !!door && kitchen.openings.some((/** @type {number[]} */ b) => b[3] - b[2] === 6000));
   }
 
-  /* --- use case: the entrance's panels where the model puts them: its glazing 0 – 600, its leaf 600 – 1600 (seen from outside,
-     from the West: the leaf on the left, the glazing on the right) --- */
+  /* --- use case: the entrance's leaf and the window beside it: its child nodes, each drawn at its offset (the window 0 – 600
+     along its wall, the leaf 600 – 1600 with its handle 140 into it; seen from outside, from the West: the window on the right) --- */
   {
-    /** @type {any} */ let e = null;
-    H.walk((/** @type {any} */ n) => { if (n.id === 'entrance_vestibule_1') e = n; });
-    const along = (/** @type {string} */ m) => (e?.parts || []).filter((/** @type {any} */ p) => p.material === m).flatMap((/** @type {any} */ p) => p.poly.map((/** @type {number[]} */ q) => q[0]));
-    const leaf = along('graphite'), glass = along('glass');
-    check('the entrance: its leaf 600 – 1600 along its wall, its glass under 600, as its panels say', Math.min(...leaf) === 600 && Math.max(...leaf) === 1600 && Math.max(...glass) <= 600);
+    const along = (/** @type {string} */ id, /** @type {string} */ m) => {
+      const n = /** @type {any} */ (H.node(`house/ground/blockEntrance/entrance_vestibule_1/${id}`)), z = H.place(n), o = H.place(/** @type {any} */ (H.node('house/ground/blockEntrance/entrance_vestibule_1')));
+      return (n?.parts || []).filter((/** @type {any} */ p) => p.material === m).flatMap((/** @type {any} */ p) => p.poly.map((/** @type {number[]} */ q) => Math.round(q[0] + z[1] - o[1])));
+    };
+    const leaf = along('entrance_vestibule_1_leaf', 'graphite'), glass = along('entrance_vestibule_1_window', 'glass'), handle = along('entrance_vestibule_1_leaf', 'steel');
+    check('the entrance: its leaf 600 – 1600, its window\'s glass under 600, its handle 725 – 755 (140 into its leaf), each on its own node', Math.min(...leaf) === 600 && Math.max(...leaf) === 1600
+      && glass.length > 0 && Math.max(...glass) <= 600 && Math.min(...handle) === 725 && Math.max(...handle) === 755);
   }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);

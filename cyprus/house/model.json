@@ -234,9 +234,6 @@
      },
      "entrance": {
       "leaf": "entrance",
-      "glazed": {
-       "sill": true
-      },
       "passage": true,
       "layer": "outerDoors"
      },
@@ -254,6 +251,10 @@
      },
      "voidBox": {
       "name": "a box of a void"
+     },
+     "leaf": {
+      "name": "an opening's leaf, at its offset in it (handle: its handle's middle along it)",
+      "layer": "outerDoors"
      }
     },
     "frames": {
@@ -1111,11 +1112,20 @@
          ],
          "label": "2750/2250",
          "outer": "W",
-         "panels": [
+         "children": [
           {
-           "kind": "leaf",
-           "offset": 0,
-           "width": 2750
+           "id": "gate_garage_2_leaf",
+           "type": "leaf",
+           "offset": [
+            0,
+            0,
+            0
+           ],
+           "size": [
+            440,
+            2750,
+            2250
+           ]
           }
          ]
         }
@@ -1167,16 +1177,35 @@
          ],
          "label": "1600/2100",
          "outer": "W",
-         "panels": [
+         "children": [
           {
-           "kind": "glazing",
-           "offset": 0,
-           "width": 600
+           "id": "entrance_vestibule_1_window",
+           "type": "window",
+           "offset": [
+            0,
+            0,
+            0
+           ],
+           "size": [
+            440,
+            600,
+            2100
+           ],
+           "outer": "W"
           },
           {
-           "kind": "leaf",
-           "offset": 600,
-           "width": 1000,
+           "id": "entrance_vestibule_1_leaf",
+           "type": "leaf",
+           "offset": [
+            0,
+            600,
+            0
+           ],
+           "size": [
+            440,
+            1000,
+            2100
+           ],
            "handle": 140
           }
          ]
