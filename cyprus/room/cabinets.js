@@ -500,7 +500,7 @@ function countsOf(layout, pieces, fronts, partial) {
   /** @param {any} to @param {any} from */
   const add = (to, from) => { for (const [k, v] of Object.entries(from)) if (typeof v === 'number') to[k] = (to[k] || 0) + v; else add(to[k] = to[k] || {}, v); };
   for (const c of partial) add(counts, c);
-  counts.shelfPins = counts.fittings.shelfPin || 0;
+  counts.shelfPins = counts.fittings?.shelfPin || 0;   // none built (no groups): none
   return counts;
 }
 

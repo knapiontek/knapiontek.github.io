@@ -2,7 +2,8 @@
 // test/room/assembly.js: room/assembly.js by use cases, as the house assembles its rooms (house/assembly.js calls
 // assembleRooms): the kitchen's scene places its groups (by their zero at the wall, the way their fronts face); the groups meet
 // as the designer drew them; the hood up to the ceiling; the other rooms' scenes; the lamps under the ceiling; Finish's metal;
-// the designer's tiles checked; the floor's and the walls' tiles laid and counted; every furnished room as built, no solid in another.
+// the designer's tiles checked; the floor's and the walls' tiles laid and counted; every furnished room as built, no solid in another;
+// drafts in place of the files.
 // In the house's axes. Every function in one.
 
 import * as API from '../../room/assembly.js';
@@ -88,8 +89,11 @@ export default async function (check) {
   const at = (/** @type {string} */ path) => H.box(/** @type {HouseNode} */ (H.node('house/' + path))).map((v, i) => Math.round(v - zero[i >> 1]));
   check('rooms with a scene: each with what stands in it', ['ground/bathroom_7', 'upper/bathroom_5', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/wardrobe_8', 'upper/bedroom_6']
     .every(r => (/** @type {HouseNode} */ (H.node('house/' + r)).children || []).some(n => n.type === 'cabinetGroup')));
-  const screen = at('ground/bathroom_7/screen');
-  check('bathroom 7: the shower\'s screen, made to measure, at the recess\'s glass line (x ≈ 4250), between its tiles (y 452 – 1428)', Math.abs(screen[1] - 4250) < 40 && screen[2] === 452 && screen[3] === 1428);
+  {
+    const R = /** @type {HouseNode} */ (H.node('house/ground/bathroom_7')), z = H.place(R), b = H.box(/** @type {HouseNode} */ (H.node('house/ground/bathroom_7/screen'))).map((v, i) => Math.round(v - z[i >> 1]));
+    const window = /** @type {any} */ (R).openings.find((/** @type {number[]} */ o) => o[3] <= 0 && o[4] > 0);
+    check('bathroom 7: the shower\'s screen, made to measure, between the recess\'s tiles (y 12 – 988), on the window\'s wall 20 short of its opening (x 775 – 800, the window from 820)', b[2] === 12 && b[3] === 988 && b[0] === 775 && b[1] === 800 && window?.[0] === 820);
+  }
   const corner = at('upper/bathroom_5/corner');
   check('bathroom 5: the shower 1000 × 1000 at its front end, by the door wall (x 5000 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5000) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
   check('bedroom 6: the shelving in the niche of the former shaft (x 4190 – 4880)', at('upper/bedroom_6/g1')[1] === 4880);
@@ -167,5 +171,17 @@ export default async function (check) {
 
   /* every function in a use case: assembleRooms through the house (it assembles the rooms on the house's hierarchy) */
   const left = missing().filter(k => k !== 'assembleRooms');
+  /* --- use case: drafts in place of the repo's files (Finish's scene, Cabinet's cabinets): shown, the files not read --- */
+  {
+    const scene = await (await fetch(new URL('../../room/bathroom_5.scene.json', import.meta.url))).json();
+    const cabinets = await (await fetch(new URL('../../room/bathroom_5.cabinets.json', import.meta.url))).json();
+    const { hierarchy: D, laid: L } = await assembleHouse(catalog, { bathroom_5: { scene: { ...scene, metal: 'brass', tiles: { ...scene.tiles, floor: { ...scene.tiles.floor, grout: '#000000' } } }, cabinets: { ...cabinets, groups: [] } } });
+    const R = /** @type {any} */ (D.node('house/upper/bathroom_5'));
+    check('a draft scene: its metal and its floor\'s grout; a draft cabinets file: no groups, none placed', R.settings?.metal === 'brass' && L.some(l => l.room === 'bathroom_5' && l.where === 'floor' && l.tiles.grout === '#000000')
+      && !(R.children || []).some((/** @type {any} */ n) => n.type === 'cabinetGroup'));
+    const floor = L.find(l => l.room === 'bathroom_5' && l.where === 'floor');
+    check('a floor as laid: its tile and its surfaces (an origin fitted over them)', !!floor && floor.tile.len > 0 && floor.surfaces.length > 0 && floor.surfaces.every(f => f.rects.length > 0));
+  }
+
   check('the API: every function in a use case (assembleRooms through the house: its rooms built)' + (left.length ? ': not ' + left.join(', ') : ''), left.length === 0 && /** @type {any} */ (H.node(room + 'g1')).type === 'cabinetGroup');
 }

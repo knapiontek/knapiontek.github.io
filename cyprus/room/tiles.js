@@ -100,6 +100,31 @@ export function layTiles(rects, tile, lay) {
   return { pieces, count: { area: Math.round(area * 100) / 100, tiles: laid.size, whole, cut: laid.size - whole, small: pieces.filter(p => p.small).length } };
 }
 
+/**
+ * The grid's origin with the fewest and largest cuts over the surfaces (a floor's: its rectangles and the lines its tiles stay
+ * under): a small cut (under the tile's minCut) weighs most, then each cut tile; a coarse grid over one period of the tiles,
+ * then a finer one round the best; whole mm, within a period. Returns the laying's offset (x, y).
+ * @param {{ rects: Rect[], lines?: Line[] }[]} surfaces @param {TileSize} tile @param {{ dir: 'x' | 'y', pattern: string }} lay @returns {number[]}
+ */
+export function fitOrigin(surfaces, tile, lay) {
+  const A = lay.dir === 'x' ? 0 : 1, pa = tile.len + tile.joint, pb = tile.wid + tile.joint;
+  /** @param {number} oa @param {number} ob */
+  const score = (oa, ob) => surfaces.reduce((s, f) => {
+    const offset = A === 0 ? [oa, ob] : [ob, oa], { count } = layTiles(f.rects, tile, { dir: lay.dir, pattern: lay.pattern, offset, under: f.lines });
+    return s + count.small * 4 + count.cut * 0.03;
+  }, 0);
+  const sa = Math.max(20, Math.round(pa / 20)), sb = Math.max(10, Math.round(pb / 30));
+  let best = { oa: 0, ob: 0, s: Infinity };
+  /** @param {number} a0 @param {number} a1 @param {number} da @param {number} b0 @param {number} b1 @param {number} db */
+  const search = (a0, a1, da, b0, b1, db) => { for (let ob = b0; ob < b1; ob += db) for (let oa = a0; oa < a1; oa += da) { const s = score(oa, ob); if (s < best.s) best = { oa, ob, s }; } };
+  search(0, pa, sa, 0, pb, sb);
+  const c = { ...best };
+  search(c.oa - sa, c.oa + sa + 1e-6, Math.max(1, Math.round(sa / 4)), c.ob - sb, c.ob + sb + 1e-6, Math.max(1, Math.round(sb / 4)));
+  const wrap = (/** @type {number} */ v, /** @type {number} */ p) => Math.round(((v % p) + p) % p);
+  const oa = wrap(best.oa, pa), ob = wrap(best.ob, pb);
+  return A === 0 ? [oa, ob] : [ob, oa];
+}
+
 /** @typedef {{ axis: 0 | 1, at: number, inward: 1 | -1, from: number, to: number }} Wall  a wall of a floor: along x (0) or y (1), at its line, the room on its inward side, from … to along it */
 
 /**

@@ -1,0 +1,70 @@
+// @ts-check
+// test/room/finish.js: room/finish.js by use cases, as Finish uses it on the rooms' files: the metals; a board's stand-ins; a
+// bathroom in another metal (its taps and radiator of their family); the kitchen's boards swapped (the worktop as thick as its
+// board); the floor's tiles; the files as the repo has them pass the checks, and the files themselves are not changed. Every
+// function in one.
+
+import * as API from '../../room/finish.js';
+import { openCatalog } from '../../library/catalog.js';
+import { uses } from '../uses.js';
+
+/** @param {(what: string, ok: boolean) => void} check */
+export default async function (check) {
+  const { $, missing } = uses(API);
+  const catalog = await openCatalog();
+  const read = async (/** @type {string} */ path) => (await fetch(new URL(`../../room/${path}`, import.meta.url))).json();
+  const filesOf = async (/** @type {string} */ id) => ({ scene: await read(`${id}.scene.json`), cabinets: await read(`${id}.cabinets.json`) });
+
+  /* --- use case: the panel's metals: the library's metal finishes --- */
+  check('the metals: brass, nickel, black', $.metalsOf(catalog).map(m => m.k).join() === 'brass,nickel,black');
+
+  /* --- use case: a board's stand-ins: of its kind and thickness; a lacquered front its like; not a board: itself --- */
+  {
+    const carcass = $.standIns(catalog, 'egger-u708-st9-18');
+    check('a carcass board of 18 by the sheet: the 18 mm decors by the sheet (not 16, not 18.6, not the HDF)', carcass.includes('egger-u708-st9-18') && carcass.includes('egger-h1199-st12') && carcass.includes('white-melamine-18')
+      && !carcass.includes('egger-u708-st9-16') && !carcass.includes('hdf-grey-3') && !carcass.includes('shaker-english-navy-18'));
+    check('a lacquered shaker front (a frame): only itself', $.standIns(catalog, 'shaker-english-navy-18').join() === 'shaker-english-navy-18');
+    check('a worktop 650 deep: the worktops of its depth', $.standIns(catalog, 'egger-worktop-h1180-st37-38x650').join() === 'egger-worktop-h1180-st37-38x650');
+    check('not a board: itself', $.standIns(catalog, 'blum-clip-top-blumotion-110-71b3550').join() === 'blum-clip-top-blumotion-110-71b3550');
+  }
+
+  /* --- use case: bathroom 5 in brass: its radiator, bath tap and basin tap take their family's brass ones --- */
+  {
+    const files = await filesOf('bathroom_5'), was = JSON.stringify(files), done = $.finishOf(files, { metal: 'brass' }, catalog);
+    check('the scene in brass', done.scene.metal === 'brass');
+    check('its radiator and bath tap: the brass of their family', done.scene.fixtures.radiator.product === 'mexen-hades-1200x400-gold' && done.scene.fixtures.bathTap.product === 'hansgrohe-tecturis-e-73445140');
+    check('its basin tap (in the cabinets): the brass one', JSON.stringify(done.cabinets).includes('hansgrohe-tecturis-e-110-73010140') && !JSON.stringify(done.cabinets).includes('hansgrohe-tecturis-e-110-73010000'));
+    check('the files read: not changed', JSON.stringify(files) === was);
+    check('as finished: every product in the room\'s metal', $.finishChecks(done, catalog).every(c => c.items.length === 0));
+  }
+
+  /* --- use case: the kitchen in nickel: the handles (no family in nickel) and the sink's tap stay brass, the check says so --- */
+  {
+    const done = $.finishOf(await filesOf('room_356'), { metal: 'nickel' }, catalog), items = $.finishChecks(done, catalog)[0].items;
+    check('the kitchen in nickel: its brass handles and tap said, a product each', items.length === 2 && items.every(t => t.endsWith('Gold (brass), the room Silver (chrome, nickel)')));
+  }
+
+  /* --- use case: the kitchen's carcasses in another decor; its worktops in a board of another thickness: as thick as it --- */
+  {
+    const files = await filesOf('room_356'), done = $.finishOf(files, { boards: { 'egger-u708-st9-18': 'egger-h1199-st12', 'shaker-english-navy-18': 'egger-h1199-st12' } }, catalog);
+    check('the carcass board swapped, every use of it', done.cabinets.materials.carcass === 'egger-h1199-st12' && done.cabinets.materials.drawerBox === 'egger-u708-st9-16');
+    check('a board not among the stand-ins: not swapped', done.cabinets.materials.cabinet === 'shaker-english-navy-18');
+    const bath = await filesOf('bathroom_7'), thin = $.finishOf(bath, { boards: { 'egger-h1199-st12': 'egger-h1180-st37' } }, catalog);
+    const top = (/** @type {any} */ f) => f.cabinets.components.find((/** @type {any} */ c) => c.type === 'worktop')?.height;
+    check('bathroom 7\'s top in a board 18.6 thick: 19 high (whole mm), was 18', top(bath) === 18 && top(thin) === 19 && thin.cabinets.materials.worktop === 'egger-h1180-st37');
+  }
+
+  /* --- use case: the floor's tiles: what is chosen over the scene's, the rest as it is --- */
+  {
+    const files = await filesOf('room_356'), done = $.finishOf(files, { floor: { product: 'paradyz-authority-grey', offset: [100, 200] } }, catalog), f = done.scene.tiles.floor;
+    check('the floor: its tile and origin as chosen, its depth, way, pattern and grout as the scene has them', f.product === 'paradyz-authority-grey' && f.offset.join() === '100,200' && f.depth === 12 && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
+  }
+
+  /* --- use case: the rooms as the repo has them: nothing to say --- */
+  for (const id of ['room_356', 'bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']) {
+    const files = await filesOf(id);
+    check(`${id}: its files pass the checks; no choice, the same files`, $.finishChecks(files, catalog).every(c => c.items.length === 0) && JSON.stringify($.finishOf(files, {}, catalog)) === JSON.stringify(files));
+  }
+
+  check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
+}

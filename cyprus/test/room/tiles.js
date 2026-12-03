@@ -1,10 +1,10 @@
 // @ts-check
 // test/room/tiles.js: room/tiles.js by use cases, as a room asks for it: a floor of whole tiles; a floor laid from a point
 // inside it; rows shifted; along y; a small cut; an L-shaped floor; the floor running into a door; a bathroom's walls round an L,
-// a wall's face less its door. Every exported function in one.
+// a wall's face less its door; an origin fitted. Every exported function in one.
 
 import * as API from '../../room/tiles.js';
-import { doorHalves, layTiles, pointOf, rectsMinus, tiledSurfaces, under, wallsOf } from '../../room/tiles.js';
+import { doorHalves, fitOrigin, layTiles, pointOf, rectsMinus, tiledSurfaces, under, wallsOf } from '../../room/tiles.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
@@ -12,7 +12,7 @@ export default async function (check) {
   const used = new Set();
   /** @template {(...a: any[]) => any} F @param {string} name @param {F} f @returns {F} */
   const api = (name, f) => /** @type {F} */ ((...a) => { used.add(name); return f(...a); });
-  const $ = { layTiles: api('layTiles', layTiles), doorHalves: api('doorHalves', doorHalves), wallsOf: api('wallsOf', wallsOf), rectsMinus: api('rectsMinus', rectsMinus), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf), under: api('under', under) };
+  const $ = { fitOrigin: api('fitOrigin', fitOrigin), layTiles: api('layTiles', layTiles), doorHalves: api('doorHalves', doorHalves), wallsOf: api('wallsOf', wallsOf), rectsMinus: api('rectsMinus', rectsMinus), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf), under: api('under', under) };
   /* a tile as the library gives it (library/shapes.js tileOf): 600 long, 300 wide, joint 2, the smallest cut 100 × 100 */
   const tile = { len: 600, wid: 300, joint: 2, minCut: [100, 100] };
 
@@ -96,6 +96,15 @@ export default async function (check) {
     const inSlab = (/** @type {number[]} */ p) => all.some(b => [0, 1, 2].every(k => b[2 * k] - 1e-6 <= p[k] && p[k] <= b[2 * k + 1] + 1e-6));
     check('the corners closed: the inner (0, 0), the outer of the casing (2224, 856), the casing at the walls (2224, 6), (2504, 856)', [[6, 6, 1000], [2224, 856, 1000], [2224, 6, 1000], [2504, 856, 1000]].every(inSlab));
     check('a point of a surface: in the room\'s axes, off its face along its way', $.pointOf(front, [500, 1000]).join() === '2218,500,1000' && $.pointOf(front, [500, 1000], -12).join() === '2230,500,1000');
+  }
+
+  /* --- use case: Finish fits a floor's origin: 700 × 300 from its corner leaves a strip of 98 (under the smallest cut);
+     fitted, two cut tiles over 100 and no small cut, whole mm within a tile's pitch --- */
+  {
+    const floor = [{ rects: /** @type {import('../../room/tiles.js').Rect[]} */ ([[0, 700, 0, 300]]) }], lay = { dir: /** @type {'x'} */ ('x'), pattern: 'grid' };
+    const from0 = $.layTiles(floor[0].rects, tile, { ...lay, offset: [0, 0] }).count, o = $.fitOrigin(floor, tile, lay), fitted = $.layTiles(floor[0].rects, tile, { ...lay, offset: o }).count;
+    check('from its corner: a small cut (98)', from0.small === 1);
+    check('fitted: no small cut, the cut tiles over the smallest cut; whole mm, within a pitch (602, 302)', fitted.small === 0 && o.every(Number.isInteger) && o[0] >= 0 && o[0] < 602 && o[1] >= 0 && o[1] < 302);
   }
 
   /* every function of the API in a use case */

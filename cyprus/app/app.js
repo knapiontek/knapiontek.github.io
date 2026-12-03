@@ -10,6 +10,7 @@ import { createView3d } from './view3d.js';
 import { planOf } from './view2d.js';
 import { bookOf } from './docs.js';
 import './cabinet.js';
+import './finish.js';
 import { readFormat } from '../core/tools.js';
 import { CABINETS } from '../room/cabinets.js';
 import { houseSheets } from '../house/docs.js';
@@ -39,16 +40,34 @@ const ABOVE = {};
 let CATALOG = null;
 /** @type {import('../room/assembly.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
 let PROBLEMS = [];
-/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as laid, counted (the documents count them) */
+/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as the repo's files lay them, counted (the documents count them) */
 let LAID = [];
+/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as shown (Finish's drafts in place of the files) */
+let SHOWN = [];
 /** @type {import('./view2d.js').PlanSettings | null} app.json: view.plan */
 let PLAN = null;
 /** @type {{ set: (b: import('./docs.js').Book, title?: string, subtitle?: string) => void, restore: () => void, xlsx: (file: string) => Promise<void> } | null} the Documents screen, once it is up */
 let SHEETS = null;
 /** @type {import('./cabinet.js').Actions | null} the Cabinet screen's, once it is up */
 let CABINET = null;
-/** @type {Record<string, any>} a room's cabinets shown in place of its file (Show in 3D), until the page is loaded again */
+/** @type {Record<string, { cabinets?: any, scene?: any }>} a room's files shown in place of the repo's (Cabinet's Show in 3D, Finish), until the page is loaded again */
 const DRAFTS = {};
+/**
+ * The house shown again, a room's drafts changed (a file: in place of the repo's; null: the repo's again); its problems, its tiles.
+ * @param {string} id @param {{ cabinets?: any, scene?: any }} files @returns {Promise<string>} why not shown ('': shown)
+ */
+async function showDrafts(id, files) {
+  if (!CATALOG || !PLOT) return 'The house is not read yet.';
+  const next = { ...DRAFTS[id], ...files };
+  for (const k of /** @type {('cabinets' | 'scene')[]} */ (['cabinets', 'scene'])) if (next[k] === null) delete next[k];
+  try {
+    const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
+    if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];
+    SITE = site; PROBLEMS = problems; SHOWN = laid;
+    PLOT.show(site, /** @type {any} */ (site.node('house')));
+    return '';
+  } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
+}
 
 /**
  * The menu's places: each floor and its rooms, as the model has them (a floor's nodes with a floor area).
@@ -138,15 +157,30 @@ page('sketch', {
         return { id: r.id, name: page.roomName(r), file: await readFormat(new URL(`../room/${r.id}.cabinets.json`, import.meta.url), 'cabinets', CABINETS, `room: ${r.id}.cabinets.json`) };
       },
       async show(id, file) {
-        if (!CATALOG || !PLOT) return 'The house is not read yet.';
-        try {
-          const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: file });
-          DRAFTS[id] = file; SITE = site; PROBLEMS = problems; LAID = laid;
-          PLOT.show(site, /** @type {any} */ (site.node('house')));
-          page.onLayers();
-          return '';
-        } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
+        const said = await showDrafts(id, { cabinets: file });
+        if (!said) page.onLayers();
+        return said;
       }
+    });
+  },
+  /* Finish: the picked room's scene and cabinets as the repo has them; a finish shown in their place */
+  get finishHost() {
+    const page = this;
+    /** @param {string} id @param {string} role @param {string} format @param {number} version */
+    const read = (id, role, format, version) => readFormat(new URL(`../room/${id}.${role}.json`, import.meta.url), format, version, `room: ${id}.${role}.json`);
+    return /** @type {import('./finish.js').Host} */ ({
+      catalog: () => CATALOG,
+      async files(id) {
+        const r = page.room;
+        if (!r || r.id !== id || !r.files.includes('scene')) throw new Error('no scene');
+        return { scene: await read(id, 'scene', 'scene', 1), ...(r.files.includes('cabinets') ? { cabinets: await read(id, 'cabinets', 'cabinets', CABINETS) } : {}) };
+      },
+      async show(id, files) {
+        const said = await showDrafts(id, files ? { scene: files.scene, cabinets: files.cabinets ?? null } : { scene: null, cabinets: null });
+        if (!said) page.onLayers();
+        return said;
+      },
+      floor: id => SHOWN.find(l => l.room === id && l.where === 'floor') || null
     });
   },
   /* greyed where they do not apply: Cabinet, a room with its cabinets file only; Finish, a room only */
@@ -175,7 +209,7 @@ page('sketch', {
       for (const [k, l] of Object.entries(t)) { ABOVE[k] = up; if (typeof l !== 'string') above(l.layers, [...up, k]); }
     })(Object.fromEntries(Object.values(layers).flatMap(b => Object.entries(b.layers))), []);
     const catalog = await openCatalog(), { hierarchy: site, problems, laid } = await assembleHouse(catalog);
-    PROBLEMS = problems; CATALOG = catalog; LAID = laid; PLAN = view.plan;
+    PROBLEMS = problems; CATALOG = catalog; LAID = laid; SHOWN = laid; PLAN = view.plan;
     const house = /** @type {any} */ (site.node('house'));
     SITE = site; this.places = placesOf(site);
     if (!this.room) { this.state.room = null; this.state.floor = null; }   // a place the model has not: the house

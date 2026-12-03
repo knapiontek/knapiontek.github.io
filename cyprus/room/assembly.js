@@ -91,11 +91,11 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';
     H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], size: [room.size[0], room.size[1], k === 'floor' ? d : C], parts });
-    laid.push({ room: room.id, where: k, tiles: t, count: total });
+    laid.push({ room: room.id, where: k, tiles: t, count: total, tile: T, surfaces: surfaces.filter(x => x.layout === k).map(x => ({ rects: x.rects, lines: x.lines })) });
   }
   return laid;
 }
-/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number } }} Laid  a room's tiles as laid: the scene's (product, size …), counted */
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: import('./tiles.js').TileSize, surfaces: { rects: import('./tiles.js').Rect[], lines: import('./tiles.js').Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
 /** @type {Record<string, number>} the way a group's fronts face: its turn (its y, toward the wall, the other way) */
 const FRONT = { S: 0, E: 1, N: 2, W: 3 };
 /** @type {string[]} the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile, at random */
@@ -178,9 +178,9 @@ const read = (name, format, version) => readFormat(new URL(name, import.meta.url
 
 /**
  * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, and
- * the tiles laid, counted (what the documents count). A fault in a scene throws. drafts: a room's cabinets in place of its
- * file (the Cabinet mode's, shown in 3D until the page is loaded again).
- * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, any>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
+ * the tiles laid, counted (what the documents count). A fault in a scene throws. drafts: a room's files in place of the repo's
+ * (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
+ * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, { cabinets?: any, scene?: any }>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
  */
 export async function assembleRooms(H, catalog, drafts = {}) {
   /** @type {(HierarchyNode & Record<string, any>)[]} */
@@ -191,7 +191,7 @@ export async function assembleRooms(H, catalog, drafts = {}) {
   /** @type {Laid[]} */
   const laid = [];
   for (const room of rooms) {
-    const scene = await read(`${room.id}.scene.json`, 'scene', VERSION);
+    const scene = drafts[room.id]?.scene ?? await read(`${room.id}.scene.json`, 'scene', VERSION);
     if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
     /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
        one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
@@ -224,7 +224,7 @@ export async function assembleRooms(H, catalog, drafts = {}) {
       H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
     }
     if (!scene.cabinets) continue;
-    const built = cabinetsOf(drafts[room.id] ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), catalog);
+    const built = cabinetsOf(drafts[room.id]?.cabinets ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), catalog);
     problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
     for (const group of built.groups) {
       const n = group.id.slice(1), at = scene.cabinets[n];

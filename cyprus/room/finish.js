@@ -1,0 +1,88 @@
+// @ts-check
+// room/finish.js: a room's finish as the viewer chooses it over its files (its scene, its cabinets): the metal of every metal
+// part (handles, taps, profiles, radiators), a board in place of a board, the floor's tiles; the files as finished, and their
+// checks. It knows the files and the catalog only: what is shown, kept or exported is the app's.
+
+/** @typedef {import('../types.js').Catalog} Catalog */
+/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
+/** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
+/** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
+/** @typedef {{ name: string, about: string, items: string[] }} Check */
+
+/**
+ * The metals a finish may take: the library's materials that are a metal finish.
+ * @param {Catalog} catalog @returns {{ k: string, name: string }[]}
+ */
+export function metalsOf(catalog) {
+  return catalog.materials().map(k => ({ k, m: /** @type {any} */ (catalog.material(k)) })).filter(x => x.m.finish === 'metal').map(x => ({ k: x.k, name: x.m.name }));
+}
+
+/** @param {Catalog} catalog @param {string} key @returns {any} its product, none: null */
+const productOf = (catalog, key) => { try { return catalog.product(key); } catch { return null; } };
+
+/**
+ * The boards that may take a board's place: of its kind (by the sheet, the m² or the piece; lacquered or not; a frame or not;
+ * a worktop's depth) and within a millimetre of its thickness; itself among them. Not a board of the library: itself only.
+ * @param {Catalog} catalog @param {string} key @returns {string[]}
+ */
+export function standIns(catalog, key) {
+  const a = productOf(catalog, key);
+  if (!a || a.group !== 'boards') return [key];
+  return catalog.products('boards').filter(j => {
+    const b = /** @type {any} */ (catalog.product(j));
+    return b.unit === a.unit && !!b.lacquered === !!a.lacquered && !b.frameWidth === !a.frameWidth && b.depth === a.depth && Math.abs(b.thickness - a.thickness) < 1;
+  });
+}
+
+/**
+ * A product of a family in the metal and the decor asked for (codes: a board's decor code to the one in its place), if the
+ * family has it; else itself.
+ * @param {Catalog} catalog @param {string} key @param {string | null} metal @param {Record<string, string>} codes @returns {string}
+ */
+function variantOf(catalog, key, metal, codes) {
+  const p = productOf(catalog, key);
+  if (!p || !p.family) return key;
+  const metal1 = (p.metal && metal) || p.metal, code1 = (p.code && codes[p.code]) || p.code;
+  if (metal1 === p.metal && code1 === p.code) return key;
+  return catalog.variants(key).find(j => { const q = /** @type {any} */ (catalog.product(j)); return q.metal === metal1 && q.code === code1; }) || key;
+}
+
+/**
+ * The room's files as finished: every product of a family (a tap, a radiator) in the metal chosen and in the decor of the board
+ * in its board's place; the boards swapped in the cabinets' materials, a worktop of a board that board thick (whole mm, as the
+ * file has it); the scene's metal; the floor's tiles as chosen (a field not chosen: the file's). The files are not changed.
+ * @param {Files} files @param {Choice} choice @param {Catalog} catalog @returns {Files}
+ */
+export function finishOf(files, choice, catalog) {
+  const metal = choice.metal && metalsOf(catalog).some(m => m.k === choice.metal) ? choice.metal : null;
+  const swap = Object.fromEntries(Object.entries(choice.boards || {}).filter(([a, b]) => a !== b && standIns(catalog, a).includes(b)));
+  /** @type {Record<string, string>} */
+  const codes = {};
+  for (const [a, b] of Object.entries(swap)) { const A = productOf(catalog, a), B = productOf(catalog, b); if (A?.code && B?.code) codes[A.code] = B.code; }
+  const out = /** @type {Files} */ (JSON.parse(JSON.stringify(files), (_, x) => (typeof x === 'string' ? variantOf(catalog, x, metal, codes) : x)));
+  if (metal) out.scene.metal = metal;
+  if (choice.floor && out.scene.tiles?.floor) out.scene.tiles.floor = { ...out.scene.tiles.floor, ...choice.floor };
+  if (out.cabinets && Object.keys(swap).length) {
+    const was = out.cabinets.materials, materials = Object.fromEntries(Object.entries(was).map(([use, k]) => [use, swap[/** @type {string} */ (k)] || k]));
+    const whole = (/** @type {string} */ k) => Math.round(productOf(catalog, k)?.thickness || 0);
+    out.cabinets.materials = materials;
+    out.cabinets.components = (out.cabinets.components || []).map((/** @type {any} */ c) => {
+      const use = c.type === 'worktop' && ['worktop', 'islandWorktop'].find(u => materials[u] && materials[u] !== was[u] && c.height === whole(was[u]));
+      return use ? { ...c, height: whole(materials[use]) } : c;
+    });
+  }
+  return out;
+}
+
+/**
+ * The checks of a room's finish: its metal one of the library's; every product sold in a colour of metal in the room's.
+ * @param {Files} files  as finished @param {Catalog} catalog @returns {Check[]}
+ */
+export function finishChecks(files, catalog) {
+  const metal = files.scene.metal, metals = metalsOf(catalog), keys = new Set((JSON.stringify(files).match(/"[^"]+"/g) || []).map(s => s.slice(1, -1)));
+  const name = (/** @type {string} */ k) => metals.find(m => m.k === k)?.name || k;
+  const wrong = [...keys].filter(k => { const p = productOf(catalog, k); return p?.metal && p.metal !== metal; });
+  return [{ name: 'Finish: the products in the room\'s metal', about: 'The room\'s metal (its scene\'s, or the one chosen in Finish) is one of the library\'s; a product sold in a colour of metal (a tap, a radiator, a handle) is in that one: a product of a family takes the family\'s in the metal chosen; none: to choose.',
+    items: (metal === undefined || metals.some(m => m.k === metal) ? [] : [`the metal ${metal} is not a finish of the library`])
+      .concat(wrong.map(k => `${productOf(catalog, k).name} (${k}): ${name(productOf(catalog, k).metal)}, the room ${name(metal)}`)) }];
+}

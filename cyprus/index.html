@@ -21,20 +21,13 @@
     <template x-part="help">
       <p>Turn: left button · move: right · zoom: the wheel.</p>
       <p><b>House</b>, or a room from a floor's list (top left; • a room with files of its own): what is shown. 2D: the whole house.</p>
-      <p><b>View</b> (the panel): the floors and the layers; a branch's name opens it. <b>Finish</b>: the room.</p>
+      <p><b>View</b> (the panel): the floors and the layers; a branch's name opens it. <b>Finish</b>: the room's metal, boards and floor tiles, shown at once (a reload: the repo's files); <b>Export</b> downloads the files changed (put them in room/ with git).</p>
       <p><b>Cabinet</b>: the room's cabinets file in tables, its fronts drawn; <b>Export</b> downloads it (put it in room/ with git), <b>Show in 3D</b> shows it in place of the file until the page is loaded again.</p>
     </template>
     <template x-part="corner"></template>
   </div>
   <template x-part="panel"><template x-part="layers"></template>
-    <section x-show="tab === 'finish' && room?.files.includes('cabinets')" x-cloak><h2>Furniture</h2><div class="lay">
-      <label>Metal<select><option>—</option></select></label><label>Carcass board<select><option>—</option></select></label>
-      <label>Front board<select><option>—</option></select></label><label>Worktop<select><option>—</option></select></label></div></section>
-    <section x-show="tab === 'finish'" x-cloak><h2>Floor tiles</h2><div class="lay">
-      <label>Tile<select><option>—</option></select></label>
-      <div class="row"><label>Pattern<select><option>—</option></select></label><label>Direction<select><option>—</option></select></label></div>
-      <div class="row"><label>Origin along (mm)<input type="number" step="1"></label><label>Origin across (mm)<input type="number" step="1"></label></div>
-      <label>Grout<input type="color"></label></div></section>
+    <template x-part="finish"></template>
   </template>
 </div>
 <script type="module" src="app/app.js"></script>
