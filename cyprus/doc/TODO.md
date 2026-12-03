@@ -45,7 +45,8 @@ By the plan, one step at a time; each module: its API and examples first, then t
 - [x] the library's API, the rest: `lookOf` (`view3d.js` reads no product's fields); a hinge places its cup itself; the house gives a room its facts (`ceilingHeight`, `openings`: house/assembly.js `roomFacts`), `room/assembly.js` searches no house
 - [ ] the model as JSON output: the hierarchy (or a group) exported; its format to settle
 - [x] the layout: `index.html` (a shell) and `types.js` at the root; the app in `app/` (`app.js`, `app.json`, `docs.js`, `view2d.js`, `view3d.js`), its tests in `test/app/`; the notes in `doc/` (`TODO.md`, `archon.md`)
-- [x] `app/view2d.js`: the 2D view (the menu's 2D): the house, a floor, a room: cut at the floor's height (`app.json` `view.plan`), the stair, the furniture seen, doors open, labels, rooms, dimensions, clear heights and windows under the roof; Save SVG; drawn by `core/plan.js`
+- [x] two states, the house or a room: the menu's places from the model (a room with files marked •, every room picked; a floor's name opens its list); 2D the whole house always
+- [x] `app/view2d.js`: the 2D view (the menu's 2D): the house: cut at the floor's height (`app.json` `view.plan`), the stair, the furniture seen, doors open, labels, rooms, dimensions, clear heights and windows under the roof; Save SVG; drawn by `core/plan.js`
 - [ ] 2D: a prism turned a quarter (`solidOf` null: not drawn in the cut)
 - [x] Documents, stage 1: `core/sheet.js` (the book, formulas, the XLSX's worksheets), `docs.js` (the mode: its screen, Save XLSX, Restore data; Elements, Test)
 - [x] Documents, stage 2: `house/docs.js` (Rooms, Tiles, Doors, Notes; the house's `source` and `notes` in `model.json`)

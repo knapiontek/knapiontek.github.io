@@ -47,6 +47,7 @@ export const component = (name, make) => { COMPONENTS[name] = make; };
 
 /** the page's Alpine part, on its .app (x-data="name") @param {string} name @param {any} spec */
 export function page(name, spec) {
+  if (typeof document === 'undefined') return;   // no page (a worker, a test): nothing to start
   start();
   document.addEventListener('alpine:init', () => {
     Alpine.data(name, () => screen(spec));

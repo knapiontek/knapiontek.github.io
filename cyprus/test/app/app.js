@@ -1,12 +1,18 @@
 // @ts-check
-// test/app/settings.js: app/app.json, the app's settings: its layers, the panel's blocks at its top level, a layer its name, or its
-// name and the layers under it, every key once, the Floors block the floors, the others the layers, as the nodes name them;
-// its view: edges, light, the cameras of the house and its floors, the plans, the walk.
+// test/app/app.js: app/app.js and its settings (app/app.json) by use cases. The settings: its layers, the panel's blocks at its
+// top level, a layer its name, or its name and the layers under it, every key once, the Floors block the floors, the others the
+// layers, as the nodes name them; its view: edges, light, the cameras of the house and its floors, the plans, the walk. The
+// menu's places: each floor and its rooms as the model has them, a room with files of its own among them. Every function in one.
 
+import * as API from '../../app/app.js';
 import { createHierarchy } from '../../core/hierarchy.js';
+import { openCatalog } from '../../library/catalog.js';
+import { assembleHouse } from '../../house/assembly.js';
+import { uses } from '../uses.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
+  const { $, missing } = uses(API);
   /** @type {Record<string, any>} */
   const settings = await (await fetch(new URL('../../app/app.json', import.meta.url))).json(), blocks = settings.layers;
   check('app.json: format app, version 1; its layers and its view', settings.format === 'app' && settings.version === 1 && Object.keys(settings).join() === 'format,version,layers,view');
@@ -49,4 +55,16 @@ export default async function (check) {
   check('a camera: its name, an eye and a target', Object.values(view.cameras).flat().every((/** @type {any} */ c) => typeof c.name === 'string' && c.name && point(c.eye) && point(c.target)));
   check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan.cut).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));
   check('view.plan: the clear heights under the roof, in mm, and the plan\'s note', view.plan.clearHeights.every(Number.isFinite) && typeof view.plan.note === 'string');
+
+  /* --- use case: the menu's places, from the model: each floor and its rooms, every one of them picked; seven with files --- */
+  {
+    const { hierarchy } = await assembleHouse(await openCatalog()), places = $.placesOf(/** @type {any} */ (hierarchy));
+    check('the floors: the model\'s two, in order', places.map(f => f.id).join() === 'groundFloor,firstFloor');
+    check('the rooms: 5 and 8, numbered and named as the model', places.map(f => f.rooms.length).join() === '5,8' && places[0].rooms.some(r => r.id === 'room_356' && r.number === 356 && r.name === 'Room'));
+    const own = places.flatMap(f => f.rooms).filter(r => r.files.length).map(r => r.id);
+    check('a room with files of its own: the seven furnished', own.join() === 'room_356,bathroom_7,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,wardrobe_8');
+    check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
+  }
+
+  check('every function in a use case', missing().length === 0);
 }

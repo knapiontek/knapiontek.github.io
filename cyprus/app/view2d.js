@@ -1,8 +1,8 @@
 // @ts-check
 // app/view2d.js: the 2D view (the menu's 2D): the house's plan, one sheet per floor (core/plan.js draws), the garden at the top:
 // what the cut meets (a floor's cut, app.json: view.plan), the stair, the roof's clear heights and windows, the inner doors
-// open, the openings' labels, the rooms' areas and names, the dimensions. A room's view: its room cut out of the house (the
-// walls round it), its furniture seen from above. From the hierarchy the 3D view draws; the plan's u is the house's −y, its v
+// open, the openings' labels, the rooms' areas and names, the furniture seen from above, the dimensions. The whole house,
+// as the 3D view shows it, whatever is picked. From the hierarchy the 3D view draws; the plan's u is the house's −y, its v
 // the house's −x (a turn, not a mirror). Knows no house's file and no room's: what the nodes say. All of it, whatever the
 // panel shows.
 
@@ -25,7 +25,6 @@ const uv = (/** @type {number} */ x, /** @type {number} */ y) => [-y, -x];
 const rectOf = (/** @type {number[]} */ b) => /** @type {Rect} */ ([-b[3], -b[2], -b[1], -b[0]]);
 const polyOf = (/** @type {Rect} */ q) => [[q[0], q[2]], [q[1], q[2]], [q[1], q[3]], [q[0], q[3]]];
 const TOL = 1;   // mm
-const overlap = (/** @type {number} */ a1, /** @type {number} */ a2, /** @type {number} */ b1, /** @type {number} */ b2) => Math.min(a2, b2) - Math.max(a1, b1);
 const inBox = (/** @type {Rect} */ b, /** @type {number} */ u, /** @type {number} */ v) => u >= b[0] - TOL && u <= b[1] + TOL && v >= b[2] - TOL && v <= b[3] + TOL;
 /* the furniture in 2D, seen from above (about 1:50), not cut: a carcass one rectangle with its front; the tops (worktops,
    end panels) one figure, no joints, their openings left; an appliance its body; a sink, a hob, a sanitary fitting the
@@ -38,18 +37,15 @@ const BUILT = ['casings', 'plasterboard'];
 const TOPS = ['worktop', 'endPanels'];
 
 /**
- * The plan of what is shown: the house or a floor (a sheet a floor), a room (cut out of the house).
- * @param {Hierarchy} H @param {{ floor?: string | null, room?: string | null }} view
- * @param {Catalog} catalog @param {PlanSettings} settings
+ * The house's plan: a sheet a floor.
+ * @param {Hierarchy} H @param {Catalog} catalog @param {PlanSettings} settings
  * @returns {{ svg: string, note: string }}
  */
-export function planOf(H, view, catalog, settings) {
+export function planOf(H, catalog, settings) {
   const materials = Object.fromEntries(catalog.materials().map(k => [k, catalog.material(k)]));
   const P = planDrawer(materials), S = P.SIZE, house = /** @type {Node} */ (H.node('house')), zero = H.place(house);
   const FLOORS = /** @type {Node[]} */ ((house.children || []).filter(n => n.type === 'floor')), TOP = FLOORS[FLOORS.length - 1];
   const roof = /** @type {Node} */ (H.node('house/roof')), WIDTH = roof.width, TAN = Math.tan(roof.pitch * Math.PI / 180);
-  const room = view.room ? /** @type {Node} */ (H.node(`house/${view.floor}/${view.room}`)) : null, WHOLE = !room;
-  const floors = room ? FLOORS.filter(F => F.id === view.floor) : FLOORS.filter(F => !view.floor || F.id === view.floor);
   const level = (/** @type {Node} */ F) => H.place(F)[2], floorTop = (/** @type {Node} */ F) => level(F) + F.size[2];
   const cutOf = (/** @type {Node} */ F) => { const c = settings.cut[F.id]; if (!c) throw new Error(`${F.id}: no view.plan cut`); return c; };
   const floorAt = (/** @type {number} */ h) => (h - zero[2] < house.geometry.split ? FLOORS[0] : TOP);   // the floor a height is on
@@ -156,52 +152,32 @@ export function planOf(H, view, catalog, settings) {
       return P.chain(box, at, 0, ends.concat(openings)) + P.chain(box, at, 1, ends);
     }).join('');
   }
-  /** the room's box: its floor area and the walls round it, each reaching back by its thickness at most @param {Rect[]} rects @param {Rect[]} walls */
-  function partBox(rects, walls) {
-    const b = /** @type {Rect} */ ([0, 1, 2, 3].map(k => (k % 2 ? Math.max : Math.min)(...rects.map(q => q[k]))));
-    for (const e of walls) for (const r of rects) {
-      const t = Math.min(e[1] - e[0], e[3] - e[2]), alongV = overlap(e[2], e[3], r[2], r[3]) > TOL, alongU = overlap(e[0], e[1], r[0], r[1]) > TOL;
-      if (alongV && Math.abs(e[0] - r[1]) <= TOL) b[1] = Math.max(b[1], Math.min(e[1], r[1] + t));
-      if (alongV && Math.abs(e[1] - r[0]) <= TOL) b[0] = Math.min(b[0], Math.max(e[0], r[0] - t));
-      if (alongU && Math.abs(e[2] - r[3]) <= TOL) b[3] = Math.max(b[3], Math.min(e[3], r[3] + t));
-      if (alongU && Math.abs(e[3] - r[2]) <= TOL) b[2] = Math.min(b[2], Math.max(e[2], r[2] - t));
-    }
-    return b;
-  }
-
-  const sheets = floors.map(F => {
-    const L = level(F), h = L + cutOf(F), rooms = room ? [room] : ROOMS.filter(r => roomFloor(r) === F);
+  const sheets = FLOORS.map(F => {
+    const L = level(F), h = L + cutOf(F), rooms = ROOMS.filter(r => roomFloor(r) === F);
     const holes = voidsAt(L).map(rectOf), floorRects = rooms.flatMap(r => rectsOf(r).map(rectOf));
-    /* what the cut meets: the floor's solids (a room: the house's, round it) */
-    const met = SOLIDS.filter(c => (room || c.floor === F.floor) && cutBy(c.S, h)).flatMap(c => {
+    /* what the cut meets: the floor's solids */
+    const sections = SOLIDS.filter(c => c.floor === F.floor && cutBy(c.S, h)).flatMap(c => {
       const y = sectionAt(c.S, h);
-      return y ? [{ q: rectOf([c.S.x1, c.S.x2, y[0], y[1]]), cap: c.cap }] : [];
+      return y ? [{ poly: polyOf(rectOf([c.S.x1, c.S.x2, y[0], y[1]])), material: c.cap || '' }] : [];
     });
-    const box = WHOLE ? rectOf([...hRangeX(H, roof), zero[1], zero[1] + WIDTH]) : partBox(floorRects, met.map(m => m.q));
-    const clip = (/** @type {Rect} */ q) => /** @type {Rect} */ ([Math.max(q[0], box[0]), Math.min(q[1], box[1]), Math.max(q[2], box[2]), Math.min(q[3], box[3])]);
-    const sections = (WHOLE ? met : met.map(m => ({ q: clip(m.q), cap: m.cap })).filter(m => m.q[1] - m.q[0] > TOL && m.q[3] - m.q[2] > TOL))
-      .map(m => ({ poly: polyOf(m.q), material: m.cap || '' }));
+    const rb = H.box(roof), box = rectOf([rb[0], rb[1], zero[1], zero[1] + WIDTH]);   // the roof's length (its overhang with it), the house's width
     const furniture = rooms.flatMap(r => furnitureOf(H, r, catalog));
-    const doors = doorsOf(DOORS.filter(n => { const b = H.box(n); return floorAt((b[4] + b[5]) / 2) === F && (WHOLE || inBox(box, (rectOf(b)[0] + rectOf(b)[1]) / 2, (rectOf(b)[2] + rectOf(b)[3]) / 2)); }));
+    const doors = doorsOf(DOORS.filter(n => { const b = H.box(n); return floorAt((b[4] + b[5]) / 2) === F; }));
     const labels = OPENINGS.filter(o => o.b[4] <= h && o.b[5] >= h && floorAt((o.b[4] + o.b[5]) / 2) === F).flatMap(o => {
       const q = rectOf(o.b), at = [(q[0] + q[1]) / 2, (q[2] + q[3]) / 2];
-      if (!WHOLE && !inBox(box, at[0], at[1])) return [];
       const side = o.outer ? SIDES[/** @type {'E'} */ (o.outer)] : null;
       return [{ at, text: o.label, ...(side ? { push: side.axis === 0 ? [0, -side.sign] : [-side.sign, 0] } : {}) }];
     });
-    const borders = BORDERS.filter(b => b.floor === F && (WHOLE || b.rooms.includes(/** @type {Node} */ (room)))).map(b => b.line);
+    const borders = BORDERS.filter(b => b.floor === F).map(b => b.line);
     const labelled = rooms.map(r => ({ rects: rectsOf(r).map(rectOf), number: r.number, name: r.name || r.id }));
     return { extent: box, title: `${F.name} · cut ${cutOf(F)} mm`,
-      draw: () => P.floorArea(floorRects) + (WHOLE ? planStair(F, h, holes) : '') + P.cut(sections) + P.seen(furniture, h)
-        + (WHOLE && F === TOP ? planUnderRoof(F, holes) : '') + P.doors(doors) + P.labels(labels)
-        + P.borders(borders) + P.rooms(labelled) + (WHOLE ? planChains(F, box) : P.dims(box)) };
+      draw: () => P.floorArea(floorRects) + planStair(F, h, holes) + P.cut(sections) + P.seen(furniture, h)
+        + (F === TOP ? planUnderRoof(F, holes) : '') + P.doors(doors) + P.labels(labels)
+        + P.borders(borders) + P.rooms(labelled) + planChains(F, box) };
   });
   const note = `The cut over the floor: ${FLOORS.map(F => `${(F.name || F.id).toLowerCase()} ${cutOf(F)} mm`).join(', ')}. ${settings.note || ''}`.trim();
   return { svg: sheets.length ? P.sheets(sheets) : '', note };
 }
-
-/** a node's x range (the roof's, its overhang with it) @param {Hierarchy} H @param {Node} n */
-function hRangeX(H, n) { const b = H.box(n); return [b[0], b[1]]; }
 
 /**
  * The furniture of a room in 2D, seen from above.
