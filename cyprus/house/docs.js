@@ -41,7 +41,7 @@ export function roomsSheet(house) {
  * The tiles laid in the rooms (their scenes: the floor's, the walls'), each as laid: its product, its room, how many tiles
  * (whole, cut, small cuts), the area, the price a m² (the viewer may change it), the value; the sums. No reserve: the tiles
  * counted are the tiles bought.
- * @param {Node} house @param {Catalog} catalog @param {import('../room/assembly.js').Laid[]} laid  the rooms' tiles as laid (beside the tree) @returns {Sheet}
+ * @param {Node} house @param {Catalog} catalog @param {import('../types.js').Laid[]} laid  the rooms' tiles as laid (beside the tree) @returns {Sheet}
  */
 export function tilesSheet(house, catalog, laid) {
   const sheet = /** @type {Sheet & { rows: Row[] }} */ ({ name: 'Tiles', cols: [{ width: 40, share: 3 }, { width: 24, share: 2 }, { width: 10, share: 1 }, { width: 34, share: 2 },
@@ -92,5 +92,5 @@ export function doorsSheet(house, catalog, H) {
 export const notesSheet = house => ({ name: 'Notes', cols: [{ width: 120, share: 1, max: 140 }],
   rows: [{ kind: 'title', cells: [house.source || house.name] }, { kind: 'head', cells: ['Notes'] }, ...(house.notes || []).map((/** @type {string} */ n) => ({ cells: [n] }))] });
 
-/** the house's sheets: Rooms, Tiles, Doors, Notes @param {Node} house @param {Catalog} catalog @param {Hierarchy} H @param {import('../room/assembly.js').Laid[]} laid @returns {Sheet[]} */
+/** the house's sheets: Rooms, Tiles, Doors, Notes @param {Node} house @param {Catalog} catalog @param {Hierarchy} H @param {import('../types.js').Laid[]} laid @returns {Sheet[]} */
 export const houseSheets = (house, catalog, H, laid) => [roomsSheet(house), tilesSheet(house, catalog, laid), doorsSheet(house, catalog, H), notesSheet(house)];

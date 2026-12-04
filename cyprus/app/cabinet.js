@@ -5,8 +5,8 @@
 // downloads it, as the files are written, to be put in room/ with git; Show in 3D shows it in place of the room's file until
 // the page is loaded again; Back to the file reads the repo's again. A room's tables stay as left while the page is open.
 
-import { VOCABULARY, cabinetsOf, parseTags, placeLabel } from '../room/cabinets.js';
-import { component, download, part, setColumns } from '../core/ui.js';
+import { VOCABULARY, cabinetsOf, cabinetsText, parseTags, placeLabel } from '../room/cabinets.js';
+import { component, download, part, setColumns, words } from '../core/ui.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {Record<string, any>} Row  a table's row: its id, its cells as typed (text) */
@@ -19,8 +19,6 @@ import { component, download, part, setColumns } from '../core/ui.js';
 
 const { types: TYPES, tags: TAGS, fronts: FRONTS, sides: SIDES, hingeSides: HINGE_SIDES } = VOCABULARY;
 const TAG_NAMES = Object.keys(TAGS);
-/** a key in words: endPanel → end panel @param {string} k */
-export const words = k => k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 
 /* ================= rows and the file ================= */
 
@@ -183,7 +181,7 @@ const SHAPE = { cabinet: (s, y) => front(s, y) + handle(s, y), drawer: (s, y) =>
 /**
  * The fronts of built cabinets, the groups side by side: each part in its material's colour (an open module its carcass's),
  * a front with its rail and handle, an oven and a microwave as they look; each part's facts in its data-* (describe).
- * @param {import('../room/cabinets.js').Cabinets} built @param {any} file @param {Catalog} catalog @returns {string}  an SVG; '' nothing to draw
+ * @param {import('../types.js').Cabinets} built @param {any} file @param {Catalog} catalog @returns {string}  an SVG; '' nothing to draw
  */
 export function elevationOf(built, file, catalog) {
   const groups = built.layout.filter(g => g.length > 0), at = new Map();
@@ -215,24 +213,6 @@ export function describe(d) {
   if (d.gaps) parts.push(`gaps ${d.gaps}`);
   parts.push(d.note);
   return parts.filter(Boolean).join(' · ');
-}
-
-/* ================= the file as text, as the files are written ================= */
-
-/** a value on one line: ", " and ": " between @param {any} v @returns {string} */
-const line = v => Array.isArray(v) ? `[${v.map(line).join(', ')}]`
-  : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${line(x)}`).join(', ')}}` : JSON.stringify(v);
-/**
- * A cabinets file as its text: a field a line; settings, groups, components and notes an entry a line.
- * @param {any} file @returns {string}
- */
-export function cabinetsText(file) {
-  const out = Object.entries(file).map(([k, v]) => {
-    if (k === 'settings') return ` "settings": {\n${Object.entries(v).map(([s, x]) => `  ${JSON.stringify(s)}: ${line(x)}`).join(',\n')}\n }`;
-    if (Array.isArray(v) && ['groups', 'components', 'notes'].includes(k)) return ` ${JSON.stringify(k)}: [\n${v.map(x => '  ' + line(x)).join(',\n')}\n ]`;
-    return ` ${JSON.stringify(k)}: ${line(v)}`;
-  });
-  return `{\n${out.join(',\n')}\n}\n`;
 }
 
 /**

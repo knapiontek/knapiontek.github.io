@@ -4,9 +4,8 @@
 // checks. It knows the files and the catalog only: what is shown, kept or exported is the app's.
 
 /** @typedef {import('../types.js').Catalog} Catalog */
-/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
-/** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
-/** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
+/** @typedef {import('../types.js').Choice} Choice */
+/** @typedef {import('../types.js').Files} Files */
 /** @typedef {import('../core/hierarchy.js').Check} Check */
 
 /**

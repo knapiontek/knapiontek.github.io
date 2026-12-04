@@ -1,6 +1,6 @@
 // @ts-check
-// core/tools.js: short pieces that belong to no one file: how numbers are written (the same on every page); a file of a format
-// read and checked; from the design's axes to the model's. Knows no project.
+// core/tools.js: short pieces that belong to no one file: how numbers are written (the same on every page); a file of
+// a format read and checked, and written as the repo writes it; from the design's axes to the model's. Knows no project.
 //
 // The design's axes and the model's: a thing is designed (a product's shape, a run of cabinets) as a person sees it: zero at the
 // wall (its back), at its left end as one sees its front, at the bottom; x from the left, y from the wall toward the front, h up:
@@ -29,6 +29,22 @@ export async function readFormat(url, format, version, where) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${where}: ${response.status}`);
   return checkFormat(await response.json(), format, version, where);
+}
+
+/** a value on one line: ", " and ": " between @param {any} v @returns {string} */
+const line = v => Array.isArray(v) ? `[${v.map(line).join(', ')}]`
+  : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${line(x)}`).join(', ')}}` : JSON.stringify(v);
+/**
+ * A file's data as the repo writes it: a field a line; a field open (its format says which) an item or an entry a line.
+ * @param {Record<string, any>} data @param {(key: string, value: any) => boolean} open @returns {string}
+ */
+export function jsonText(data, open) {
+  const out = Object.entries(data).map(([k, v]) => {
+    if (!open(k, v)) return ` ${JSON.stringify(k)}: ${line(v)}`;
+    if (Array.isArray(v)) return ` ${JSON.stringify(k)}: [\n${v.map(x => '  ' + line(x)).join(',\n')}\n ]`;
+    return ` ${JSON.stringify(k)}: {\n${Object.entries(v).map(([s, x]) => `  ${JSON.stringify(s)}: ${line(x)}`).join(',\n')}\n }`;
+  });
+  return `{\n${out.join(',\n')}\n}\n`;
 }
 
 /** @typedef {import('../types.js').Vec} Vec */

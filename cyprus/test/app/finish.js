@@ -1,6 +1,5 @@
 // @ts-check
-// test/app/finish.js: app/finish.js by use cases, as the panel's Finish uses it: every room's scene written back as the repo
-// has it; nothing chosen, nothing to export; a metal and a board chosen, the files that change; the panel's rows of the
+// test/app/finish.js: app/finish.js by use cases, as the panel's Finish uses it: nothing chosen, nothing to export; a metal and a board chosen, the files that change; the panel's rows of the
 // kitchen and of a bathroom. Every function in one.
 
 import * as API from '../../app/finish.js';
@@ -13,10 +12,6 @@ export default async function (check) {
   const catalog = await openCatalog();
   const text = async (/** @type {string} */ path) => (await fetch(new URL(`../../room/${path}`, import.meta.url))).text();
   const filesOf = async (/** @type {string} */ id) => ({ scene: JSON.parse(await text(`${id}.scene.json`)), cabinets: JSON.parse(await text(`${id}.cabinets.json`)) });
-  const ROOMS = ['room_356', 'bathroom_7', 'wardrobe_3', 'wardrobe_4', 'bathroom_5', 'bedroom_6', 'wardrobe_8'];
-
-  /* --- use case: a scene as its text: the repo's, byte for byte --- */
-  for (const id of ROOMS) check(`${id}: its scene written as the files are`, $.sceneText(JSON.parse(await text(`${id}.scene.json`))) === await text(`${id}.scene.json`));
 
   /* --- use case: Export: nothing chosen, nothing; the metal, its scene and cabinets (a tap); a floor's tile, its scene only --- */
   {

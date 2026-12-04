@@ -15,6 +15,14 @@ export default async function (check) {
   /* --- use case: a number in a document: exactly the decimals asked, thousands grouped --- */
   check('a price, an area: the decimals asked, thousands grouped', $.fmt(12, 2) === '12.00' && $.fmt(1234.5, 1) === '1,234.5');
 
+  /* --- use case: a file written as the repo writes it: a field a line, an open one an item or an entry a line --- */
+  {
+    const data = { format: 'x', version: 1, list: [{ a: 1, b: [2, 3] }, 'c'], map: { p: { q: 'r' } }, shut: { s: 1 } };
+    const text = $.jsonText(data, k => k === 'list' || k === 'map');
+    check('fields a line; the open ones an item, an entry a line', text === '{\n "format": "x",\n "version": 1,\n "list": [\n  {"a": 1, "b": [2, 3]},\n  "c"\n ],\n "map": {\n  "p": {"q": "r"}\n },\n "shut": {"s": 1}\n}\n');
+    check('its text the same data', JSON.stringify(JSON.parse(text)) === JSON.stringify(data));
+  }
+
   /* --- use case: the designer draws a carcass 550 deep, 28 from the wall (y 28 – 578); the model has y toward the wall --- */
   check('a point: x and h kept, y the other way', $.pointToModel([100, 28, 900]).join() === '100,-28,900');
   check('a box: y 28 – 578 → −578 – −28, still from the lower to the higher', $.boxToModel([0, 600, 28, 578, 0, 720]).join() === '0,600,-578,-28,0,720');

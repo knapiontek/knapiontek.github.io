@@ -38,11 +38,11 @@ let SITE = null;
 const ABOVE = {};
 /** @type {import('../types.js').Catalog | null} */
 let CATALOG = null;
-/** @type {import('../room/assembly.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
+/** @type {import('../types.js').RoomProblem[]} what is wrong in the rooms' cabinets files */
 let PROBLEMS = [];
-/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as the repo's files lay them, counted (the documents count them) */
+/** @type {import('../types.js').Laid[]} the rooms' tiles as the repo's files lay them, counted (the documents count them) */
 let LAID = [];
-/** @type {import('../room/assembly.js').Laid[]} the rooms' tiles as shown (Finish's drafts in place of the files) */
+/** @type {import('../types.js').Laid[]} the rooms' tiles as shown (Finish's drafts in place of the files) */
 let SHOWN = [];
 /** @type {import('./view2d.js').PlanSettings | null} app.json: view.plan */
 let PLAN = null;

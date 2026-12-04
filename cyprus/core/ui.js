@@ -5,6 +5,9 @@
 
 import { fmt } from './tools.js';
 
+/** a key in words: endPanel → end panel @param {string} k */
+export const words = k => k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+
 /** @typedef {{ name: string, go: () => void, label?: string, cls?: string, pressed?: boolean }} MenuItem  a button of the bottom menu */
 /** @typedef {string | { name: string, layers: LayerTree }} Layer  a layer: its name, or its name and the layers under it */
 /** @typedef {Record<string, Layer>} LayerTree  a layer by its key */

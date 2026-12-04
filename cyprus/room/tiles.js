@@ -10,15 +10,17 @@ import { area2, clipHalf, hash01, rectMinus } from '../core/geometry.js';
 
 /** a polygon's area @param {number[][]} P */
 const areaOf = P => Math.abs(area2(/** @type {any} */ (P)));
-/** @typedef {[number, number, number, number]} Rect */
-/** @typedef {{ len: number, wid: number, joint: number, minCut: number[] }} TileSize  the tile as laid: len along dir, wid across */
-/** @typedef {{ p: number, q: number, c: number }} Line  a limit over a surface: p · u + q · v ≤ c (a sloped ceiling over a wall, over a casing's top) */
+/** @typedef {import('../types.js').Rect} Rect */
+/** @typedef {import('../types.js').TileSize} TileSize */
+/** @typedef {import('../types.js').Line} Line */
 /** @typedef {{ dir: 'x' | 'y', pattern: string, offset: number[], under?: Line[] }} Laying  under: the lines the tiles stay under */
 /** @typedef {{ rect: Rect, tile: string, at: number[], whole: boolean, small: boolean, poly?: number[][] }} TilePiece  tile: the tile it is cut from (its row and column); at: that tile's corner [u, v] (its photo from there); poly: its outline [u, v], counter-clockwise, where a line cuts it (rect: its box) */
 /** @typedef {{ area: number, tiles: number, whole: number, cut: number, small: number }} TileCount  area in m² */
 
 /** @type {Record<string, number | null>} a row's shift along the length, as a part of the tile; null: at random */
 export const SHIFT = { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4, random: null };
+/** the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile, at random */
+export const PATTERNS = Object.keys(SHIFT);
 const TOL = 0.5;   // mm: a thinner strip is no piece; a tile this short of its size is still whole
 
 /**

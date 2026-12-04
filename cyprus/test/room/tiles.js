@@ -51,7 +51,7 @@ export default async function (check) {
 
   /* --- use case: the floor runs into the doors: the tiles end at the middle of each (the expansion joint there) --- */
   {
-    const room = /** @type {import('../../room/tiles.js').Rect[]} */ ([[0, 3000, 0, 2000]]);
+    const room = /** @type {import('../../types.js').Rect[]} */ ([[0, 3000, 0, 2000]]);
     const halves = $.doorHalves(room, [[1000, 1900, -240, 0, 0, 2050], [3000, 3120, 500, 1400, 0, 2050], [5000, 5900, -240, 0, 0, 2050]]);
     check('a door in the wall along x: its half on the room\'s side (y −120 … 0); one in the wall along y (x 3000 … 3060); none for another room\'s', halves.map(h => h.join()).join(' | ') === '1000,1900,-120,0 | 3000,3060,500,1400');
   }
@@ -62,7 +62,7 @@ export default async function (check) {
     check('the walls round an L: its sides (seven: the long side in two, one per rectangle), none on the line between its rectangles', walls.length === 7 && !walls.some(w => w.axis === 0 && w.at === 1000 && w.from < 800)
       && walls.some(w => w.axis === 0 && w.at === 1000 && w.from === 800 && w.to === 2000 && w.inward === -1));
     const S = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], openings: [[1000, 1900, -240, 0, 0, 2050], [3000, 3240, 500, 1400, 0, 2050]], built: [] }, { depth: 12 }, { depth: 12, joint: 2 });
-    const w = S.find(s => s.axis === 0 && s.n[1] === 1), face = /** @type {import('../../room/tiles.js').Rect[]} */ (w?.rects);
+    const w = S.find(s => s.axis === 0 && s.n[1] === 1), face = /** @type {import('../../types.js').Rect[]} */ (w?.rects);
     check('a wall along x: 12 off the wall, from the floor\'s tiles and a joint (14) to the ceiling, less its door; to the corners (it covers the ends of those along y)', w?.at === 12 && face.length === 3 && face.every(r => r[2] >= 14 && r[0] >= 0 && r[1] <= 3000) && face.some(r => r[0] === 0) && !face.some(r => r[0] < 1900 && r[1] > 1000 && r[2] < 2050));
     const y = S.find(s => s.axis === 1 && s.n[0] === 1);
     check('a wall along y: at the inner corners short, at the face of those along x (12 … 1988)', !!y && y.rects.every(r => r[0] >= 12 && r[1] <= 1988) && y.rects.some(r => r[0] === 12));
@@ -101,7 +101,7 @@ export default async function (check) {
   /* --- use case: Finish fits a floor's origin: 700 × 300 from its corner leaves a strip of 98 (under the smallest cut);
      fitted, two cut tiles over 100 and no small cut, whole mm within a tile's pitch --- */
   {
-    const floor = [{ rects: /** @type {import('../../room/tiles.js').Rect[]} */ ([[0, 700, 0, 300]]) }], lay = { dir: /** @type {'x'} */ ('x'), pattern: 'grid' };
+    const floor = [{ rects: /** @type {import('../../types.js').Rect[]} */ ([[0, 700, 0, 300]]) }], lay = { dir: /** @type {'x'} */ ('x'), pattern: 'grid' };
     const from0 = $.layTiles(floor[0].rects, tile, { ...lay, offset: [0, 0] }).count, o = $.fitOrigin(floor, tile, lay), fitted = $.layTiles(floor[0].rects, tile, { ...lay, offset: o }).count;
     check('from its corner: a small cut (98)', from0.small === 1);
     check('fitted: no small cut, the cut tiles over the smallest cut; whole mm, within a pitch (602, 302)', fitted.small === 0 && o.every(Number.isInteger) && o[0] >= 0 && o[0] < 602 && o[1] >= 0 && o[1] < 302);

@@ -8,9 +8,9 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `<room>.scene.json` | where things stand: cabinet groups, fixtures, built-ins, lamps, the room's metal, its tiles. No scene: an empty room |
 | `<room>.cabinets.json` | the designer's cabinets for the maker: materials, settings, groups (columns), components, notes |
 | `<room>.docs.json` | what a room's Documents say beyond the model: estimate items, cut-list blocks, notes |
-| `assembly.js` | each room with a scene: its cabinets, fixtures, built-ins, lamps and tiles under its node |
-| `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults |
-| `tiles.js` | the surfaces to tile, the tiles laid on them, counted |
+| `assembly.js` | each room with a scene: its cabinets, fixtures, built-ins, lamps and tiles under its node; a scene written as the repo writes it |
+| `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults; a cabinets file written as the repo writes it |
+| `tiles.js` | the surfaces to tile, the tiles laid on them (by their patterns), counted |
 | `docs.js` | a room's Documents: Estimate, Cut list, Notes |
 | `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check |
 

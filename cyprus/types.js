@@ -74,4 +74,134 @@
 /** @typedef {{ size: Vec, parts: Part[], movers: Mover[], lights: Light[], envelopes: Envelope[], holes?: Hole[], anchor?: Vec }} Shape  a product as drawn: size, its outer box; holes: what it needs drilled; anchor: the point the room places it by (none: its zero) */
 /** @typedef {{ feet?: number, worktop?: number, opens?: 'in' | 'out', angle?: number, drop?: number, reach?: number, toWall?: number, hand?: 'left' | 'right' | 'lying', gap?: number, edge?: number, width?: number, depth?: number, left?: number, right?: number, front?: number, height?: number }} ShapeOptions  what the room decides: an oven's feet (mm), how far below a hood the worktop is, which way a shower door opens and how far (degrees); a trap's drop and reach (within its maker's ranges) and its pipe to the wall; a fitting's hand (the side it is on), the gap before a door, a hinge's door edge from the side, the room it fits in (width, depth, left, right), a front's thickness, a leg's height */
 
+/* ---------- a room: what its cabinets (room/cabinets.js), its tiles (room/tiles.js, room/assembly.js) and its finish
+   (room/finish.js) give the house, the documents and the modes ---------- */
+
+/* its cabinets: cabinetsOf's outcome; the file's components as read, laid out, their pieces to cut, their fronts */
+/** @typedef {{ index: number | null, text: string, skipped: boolean }} Problem  a fault in the file: its component's row (none: the file's), skipped: not built */
+/** @typedef {{ left: number, right: number, top: number, bottom: number }} Gaps  mm from the module's edges to its front */
+/**
+ * A component of the file, read; placed (x0 … h1) once stacked in its columns.
+ * @typedef {object} Item
+ * @property {number} index  its row in components
+ * @property {number} group
+ * @property {number} column
+ * @property {number} span
+ * @property {number} height
+ * @property {string} type
+ * @property {string[]} tags
+ * @property {string[]} unknownTags
+ * @property {string} carcass  its carcass's name; '' none
+ * @property {string} handle
+ * @property {string} hinge
+ * @property {Gaps | null} gaps
+ * @property {string} note
+ * @property {number} x0
+ * @property {number} x1
+ * @property {number} h0
+ * @property {number} h1
+ * @property {Fit} [fit]  how its appliance sits in it (heights from the floor)
+ */
+/** @typedef {{ feet?: number, bodyH0: number, bodyH1: number, fasciaH0?: number, fasciaH1?: number, doorH0?: number, doorH1?: number }} Fit  an appliance in its place (library/shapes.js: fitOf) */
+/**
+ * @typedef {object} Carcass
+ * @property {string} name
+ * @property {number} group
+ * @property {number} column
+ * @property {number} span
+ * @property {number} x0
+ * @property {number} x1
+ * @property {number} h0
+ * @property {number} h1
+ * @property {Item[]} boxes  its modules (types with a carcass), bottom up
+ * @property {Item[]} members  every component with its name
+ * @property {boolean} floor  on a plinth
+ * @property {boolean} base  a worktop on it
+ * @property {boolean} hung  on the wall, nothing under it
+ * @property {'base' | 'tall' | 'wall'} kind
+ * @property {string[]} flags  of CARCASS_FLAGS
+ * @property {number} legs
+ * @property {boolean} grille  in the plinth under it
+ */
+/**
+ * A group, laid out; y from the wall.
+ * @typedef {object} Group
+ * @property {number} group
+ * @property {string} name
+ * @property {number[]} widths
+ * @property {number[]} columnX  the columns' left ends and the group's end
+ * @property {number} length
+ * @property {Item[]} items
+ * @property {boolean} island
+ * @property {Carcass[]} carcasses
+ * @property {{ carcassBack: number, carcassFront: number, carcassDepth: number, frontFace: number, plinthFace: number, panelFace: number }} geometry
+ * @property {{ y0: number, y1: number, depth: number, h0: number, h1: number, use: string } | null} worktop  from the wall (an island: its back) to its front
+ */
+/** @typedef {{ side: string, length: number, along: 'a' | 'b' }} Edge  a finished edge of a piece: the side it is on (seen from the front; a lying piece: front, back, left, right), its length, the size it runs along */
+/** @typedef {{ kind: string, diameter: number, depth: number, x: number, y: number, at: number[], axis: number[], from?: string }} PieceHole  a hole in a piece: x, y from the edges its holeFrom names (a hole in an edge: x along it from its end from, y 0); at, axis: in the group's design axes */
+/** @typedef {{ kind: string, width: number, depth: number, x: number, y: number, round?: boolean }} Cutout  a cut-out in a worktop: its left back corner (a round one: its centre) from the piece's left end and its back */
+/**
+ * A part to cut (doc/cabinets.md § 8): what the cut list, the assembly cards and the estimate count; made where its body is.
+ * @typedef {object} Piece
+ * @property {string} id  its kind: side, bottomBoard, crossRail, topBoard, backPanel, fixedShelf, adjustableShelf, insetPanel, hobPanel, hingePost, spacer,
+ *   pullOutShelf, backStrip, drawerBottom, drawerBack, drawerSide, drawerEnd, doorDrawerFront, doorDrawerBottom, doorDrawerSide, doorDrawerBack, front, strip,
+ *   plinth, frontPanel, islandBackPanel, wallPanel, worktop, endPanel, plasterboard
+ * @property {string} name  as the maker reads it
+ * @property {string} use  its material's use ('' none: the plasterboard)
+ * @property {string} material  the library's board; '' none
+ * @property {number} a  its sizes, its thickness left out (0.1 mm)
+ * @property {number} b
+ * @property {number[]} box  in its group's design axes
+ * @property {number} group
+ * @property {string} carcass  its carcass's name (a front: its module's); '' none
+ * @property {string} place  where it is: its carcass's or its component's place (G1[4])
+ * @property {number} column
+ * @property {Item} [item]  its component
+ * @property {Edge[]} edges  banded
+ * @property {{ long: number, short: number } | null} lacquer  its lacquered edges: how many along its long and its short sides
+ * @property {string[]} lacqueredSides
+ * @property {string[]} factoryEdges  finished by the maker (a worktop's front)
+ * @property {'left' | 'right' | ''} hand  a side's, a hinge post's, a door's (its hinges' side), seen from the front
+ * @property {PieceHole[]} holes
+ * @property {{ x: string, y: string } | null} holeFrom  the edges the holes are given from: front | hinge | left, bottom | back
+ * @property {Cutout[]} cutouts
+ * @property {Front} [front]  a front's
+ * @property {number} [inner]  a drawer's board: 1 an inner drawer's
+ */
+/**
+ * A front, or an open drawer (no panel): how it opens, its hinges and bumpers, what is behind it.
+ * @typedef {object} Front
+ * @property {Item} item
+ * @property {number} group
+ * @property {string} carcass
+ * @property {number} x0
+ * @property {number} x1
+ * @property {number} h0
+ * @property {number} h1
+ * @property {number} width
+ * @property {number} height
+ * @property {string} opening  door, drawer, fixed, fridge, dishwasher
+ * @property {boolean} open  a drawer without a front
+ * @property {'left' | 'right' | ''} hand  a door's hinges' side
+ * @property {number[]} hinges  their heights
+ * @property {number} bumpers
+ * @property {{ system: string, bins: boolean, inner: boolean, runnerLength?: number, boxWidth?: number, boxHeight?: number } | null} drawer  system: the hardware's role (drawer, drawerM) or board
+ * @property {{ count: number, runnerLength: number, boxWidth: number, boxHeight: number } | null} doorDrawers
+ */
+/** @typedef {Record<string, any>} Counts  what the cabinets hold (doc/cabinets.md § 8): carcasses, fronts, hinges, drawersD … type.<type>, tag.<tag> */
+/** @typedef {Omit<import('./core/hierarchy.js').HierarchyNode, 'children'> & { children?: CabinetNode[], parts?: Part[] }} CabinetNode  a node of the furniture; parts: its bodies, in its axes */
+/** @typedef {{ groups: CabinetNode[], layout: Group[], problems: Problem[], pieces: Piece[], fronts: Front[], counts: Counts }} Cabinets */
+
+/* its tiles: as laid, beside the tree */
+/** @typedef {[number, number, number, number]} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
+/** @typedef {{ len: number, wid: number, joint: number, minCut: number[] }} TileSize  the tile as laid: len along dir, wid across */
+/** @typedef {{ p: number, q: number, c: number }} Line  a limit over a surface: p · u + q · v ≤ c (a sloped ceiling over a wall, over a casing's top) */
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: TileSize, surfaces: { rects: Rect[], lines: Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
+/** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
+
+/* its finish: what the viewer chooses (Finish), over the room's files */
+/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
+/** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
+/** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
+
 export {};

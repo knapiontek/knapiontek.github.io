@@ -1,9 +1,11 @@
 # To do
 
-One step at a time; each module: its API and examples first, then the code and its test. Open items by importance: what
-could go wrong in the workshop or on site first, then the model, then the viewing, then the code's own order.
+One step at a time; each module: its API and examples first, then the code and its test. Two lists: the app (what the house,
+the rooms and the screens still need: what could go wrong in the workshop or on site first, then the model, then the viewing)
+and the architecture (the code's own order: its modules, their contracts, their files). Every step ends with `tsc`, the tests
+in the browser and a look at the page (rule 11).
 
-## Open
+# The app
 
 ### 1. The kitchen, before ordering and fitting
 - [ ] The makers' data against their drawings: Blum's hinge plate outline and arm (Blum gives no sizes); Häfele's ball runners' holes (37, 229, 421) and whether they run out all the way; MOVENTO's holes; the bins' place in the drawer.
@@ -24,13 +26,40 @@ could go wrong in the workshop or on site first, then the model, then the viewin
 - [ ] The model exported as JSON (the hierarchy, or a branch); its format to settle.
 - [ ] 2D: a prism turned a quarter (`solidOf` gives null: not drawn in the cut). None in the model yet.
 
-### 5. Generalisation: mechanisms written twice, to make one
-Order: 3, 9, 6 (cheap); 2 and 1 (the lining, with the house); 7, 8, 5 (they change the data's format).
-- [ ] 1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
-- [ ] 2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.
-- [ ] 3. One 2D geometry: `core/geometry.js` (`clipHalf`, `rectMinus`, `mergeRects`, `area2`, `Line {a, s}`) beside `room/tiles.js`'s (`under`, `rectsMinus`, `areaOf`, `Line {p, q, c}`) and `room/assembly.js` `minus`. One geometry, one line (a half-plane).
-- [ ] 5. Two axes (the design's left-handed, the model's right-handed): `partToModel` mirrors y and turns the triangles; the data have mirrors of their own (the bath drawn inside out). One right-handed system, a mirror only where data come in. The biggest and riskiest.
-- [ ] 6. Two ways to place a product: cabinets by its `anchor`, the scenes' fixtures by its zero and `front`. One `place(product, point, front)`.
-- [ ] 7. Products drawn by code (`library/shapes.js`, some 25 functions) beside 13 shaped in their data; the lamps not products at all. A parametric shape in the data; code only for makers' rules (hinge, runners, trap).
-- [ ] 8. A material as a string language (`board:<key>`, `tile:<p>:<img>:<UxV>`, `grout:#hex`, `metal`), made everywhere, parsed by `view3d.js`. A material as an object, or one resolver.
-- [ ] 9. One check by a format's spec: the scene is checked by throwing in `assembleRooms`, beside `tilesFaults` and `faultsOf`. One list of faults per file.
+# The architecture
+
+The goal: one question, one place with its answer. A change is made in one place, and the test of that place checks it.
+The flow: the input (the JSON files) → the transformation (`assembleHouse`: the house, its rooms, their cabinets and tiles)
+→ the outputs (3D, 2D, the documents, the Cabinet and Finish editors). Computed when asked; what is computed is passed on, not
+thrown away and computed again; no state of the whole. A big file that is one thing, with one way in, stays whole
+(`room/cabinets.js`, `app/view3d.js`). The functions take data and give data: no getters, no setters.
+
+Done: the writers beside their readers (`cabinetsText`, `sceneText`, one `jsonText`, `PATTERNS` from `SHIFT`); the rooms'
+contracts in `types.js` (the cabinets' outcome, the tiles as laid, the finish's choice and files).
+
+### D. One answer to each question (first: the knowledge written twice, and the edges it makes)
+- [ ] D1. One reader of a room's files: their names, formats and versions in one function in `room/`. Today in four places: `room/assembly.js`, `room/docs.js`, `app/app.js` twice (Cabinet, Finish).
+- [ ] D2. The cabinets built once: `assembleRooms` builds them (`cabinetsOf`), keeps the problems and throws the rest away; `room/docs.js` reads the file and builds them again. Returned beside the problems; the documents take them.
+- [ ] D3. One `partsOf(node, catalog)`: the rule "its parts, else its product's shape" is written twice (`app/view2d.js` `partsOf`, `app/view3d.js` the shapes' map). Computed when drawn, as now.
+- [ ] D4. Finish through `room/finish.js`: today `app/finish.js` takes from four modules of `room/` (finish, tiles, assembly, cabinets).
+- [ ] D5. `turned` in `core/geometry.js`: geometry takes `core/hierarchy.js` for it alone (and `app/view3d.js` too); the hierarchy then takes it from the geometry.
+- [ ] D6. `doc/project.svg` as the flow: the inputs, the transformation, the outputs; `core` one band under them; the edges counted under it.
+- [ ] D7. The files' formats in `types.js` (the cabinets file, the scene, the docs file) in place of `any`; `Board` and `Tile`, taken by none: used (`boardOf`) or dropped. Names to agree.
+
+### L. The library: data and code
+- [ ] L1. The data give a product's parameters (sizes, holes, material); the code gives a family's form. `shaped` (solids in the data) for a few solids only: the inspection hatch, the pipes. The bath, the WC bowl, the shower, the shower set, the towel rail are lists of solids in `sanitary.json` (900 to 3,200 characters each): a function per family (as `basin`), their sizes in the data. No function holds one model's sizes.
+- [ ] L2. Variants share one shape: the Mexen Hades towel rail's shape is in the data three times (gold, chrome, black), the Tecturis tap's twice. A colour changes the material only.
+
+### M. Mechanisms written twice, and what the rules say
+- [ ] M1. One 2D geometry: `core/geometry.js` (`clipHalf`, `rectMinus`, `mergeRects`, `area2`, `Line {a, s}`) beside `room/tiles.js`'s (`under`, `rectsMinus`, `areaOf`, `Line {p, q, c}`) and `room/assembly.js` `minus`. One geometry, one line (a half-plane), in `core`. The vectors (`sub3`, `dot3`, `cross3`) from `core/surfaces.js` to `core/geometry.js`.
+- [ ] M2. No code for the tests only (rule 9). `geometry.volume` and `mergeRects` are called by tests alone; `Envelope`s are made by every shape and read by none. Some 30 exports are only for the tests (`tiles.wallsOf`, `doorHalves`, `rectsMinus`, `cabinet.designOf`, `fileOf`, `finish.panelOf` …): tested through the function that uses them, or rule 10 says that a test may take a module's inside.
+- [ ] M3. Rule 1 as written: data frozen once read. `assembleHouse` writes into what it read (`layer`, `floor`, `parts`, a room's facts); nothing is frozen. Those on nodes of its own, then `readFormat` freezes what it reads: a draft that changes the repo's data fails at once.
+
+### C. Generalisation (they change the data's format; after D, L and M)
+Order: C6 (cheap); C2 and C1 (the lining, with the house); C8, C5. Was §5: 3 is M1; 7 is L1.
+- [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
+- [ ] C2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.
+- [ ] C5. Two axes (the design's left-handed, the model's right-handed): `partToModel` mirrors y and turns the triangles; the data have mirrors of their own (the bath drawn inside out). One right-handed system, a mirror only where data come in. The biggest and riskiest.
+- [ ] C6. Two ways to place a product: cabinets by its `anchor`, the scenes' fixtures by its zero and `front`. One `place(product, point, front)`.
+- [ ] C8. A material as a string language (`board:<key>`, `tile:<p>:<img>:<UxV>`, `grout:#hex`, `metal`), made everywhere, parsed by `view3d.js`. A material as an object, or one resolver.
+- [ ] C9. One check by a format's spec: the scene is checked by throwing in `assembleRooms`, beside `tilesFaults` and `faultsOf`. One list of faults per file.

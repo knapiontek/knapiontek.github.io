@@ -11,15 +11,15 @@
 // chimney) is made as tall as the room over it.
 
 import { CABINETS, cabinetsOf } from './cabinets.js';
-import { layTiles, pointOf, tiledSurfaces, under } from './tiles.js';
+import { PATTERNS, layTiles, pointOf, tiledSurfaces, under } from './tiles.js';
 import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
 import { clipHalf, hash01 } from '../core/geometry.js';
-import { pointToModel, readFormat } from '../core/tools.js';
+import { jsonText, pointToModel, readFormat } from '../core/tools.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<HierarchyNode & Record<string, any>>>} Hierarchy */
-/** @typedef {import('./cabinets.js').Problem & { room: string }} RoomProblem */
+/** @typedef {import('../types.js').RoomProblem} RoomProblem */
 
 const VERSION = 1;   // of the format scene
 /** @typedef {import('./tiles.js').Surface} Surface */
@@ -92,11 +92,16 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   }
   return laid;
 }
-/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: import('./tiles.js').TileSize, surfaces: { rects: import('./tiles.js').Rect[], lines: import('./tiles.js').Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
+/** @typedef {import('../types.js').Laid} Laid */
 /** @type {Record<string, number>} the way a group's fronts face: its turn (its y, toward the wall, the other way) */
 const FRONT = { S: 0, E: 1, N: 2, W: 3 };
-/** @type {string[]} the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile, at random */
-export const PATTERNS = ['grid', 'half', 'third', 'quarter', 'random'];
+/**
+ * A scene file as its text, as the repo writes it: a field a line; tiles, cabinets, fixtures and lamps an entry a line, builtIns
+ * an item a line.
+ * @param {any} scene @returns {string}
+ */
+export const sceneText = scene => jsonText(scene, (k, v) => Array.isArray(v)
+  || (v && typeof v === 'object' && Object.values(v).every(x => x && typeof x === 'object' && !Array.isArray(x))));
 
 /**
  * A room's tiles from its scene: the floor's, the walls'. Each: a product of the tiles, its size (one of its formats; none:

@@ -11,7 +11,7 @@ import { openCatalog } from '../../library/catalog.js';
 import { createHierarchy } from '../../core/hierarchy.js';
 import { shapeOf } from '../../library/shapes.js';
 
-/** @typedef {import('../../room/cabinets.js').CabinetNode} CabinetNode */
+/** @typedef {import('../../types.js').CabinetNode} CabinetNode */
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
@@ -187,6 +187,12 @@ export default async function (check) {
     check('components skipped, the rest built: an unknown type, beyond the columns, no such group', skipped.length === 3 && skipped.some(t => t.includes('unknown type "shelf"')) && skipped.some(t => t.includes('runs out')) && skipped.some(t => t.includes('no group 9')));
   }
 
+  /* --- use case: Export (Cabinet, Finish): a cabinets file as its text, the repo's byte for byte --- */
+  for (const id of ['room_356', 'bathroom_7', 'wardrobe_3', 'wardrobe_4', 'bathroom_5', 'bedroom_6', 'wardrobe_8']) {
+    const text = await (await fetch(new URL(`../../room/${id}.cabinets.json`, import.meta.url))).text();
+    check(`${id}: its cabinets written as the files are`, API.cabinetsText(JSON.parse(text)) === text);
+  }
+
   /* --- use case: a page that edits a file (the Cabinet mode): what a component may be, its tags read, its place as written --- */
   {
     const V = API.VOCABULARY;
@@ -213,5 +219,5 @@ export default async function (check) {
   }
 
   /* every function of the API in a use case */
-  check('the API: cabinetsOf, holeProblems, and for an editing page parseTags, placeLabel', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,holeProblems,parseTags,placeLabel');
+  check('the API: cabinetsOf, holeProblems; for an editing page parseTags, placeLabel; for Export cabinetsText', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,cabinetsText,holeProblems,parseTags,placeLabel');
 }

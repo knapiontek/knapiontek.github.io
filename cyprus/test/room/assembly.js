@@ -169,6 +169,12 @@ export default async function (check) {
     check('no solid in another', !S.some((a, i) => S.slice(i + 1).some(b => meet(a.b, b.b))));
   }
 
+  /* --- use case: Export (Finish): a scene as its text, the repo's byte for byte --- */
+  for (const id of ['room_356', 'bathroom_7', 'wardrobe_3', 'wardrobe_4', 'bathroom_5', 'bedroom_6', 'wardrobe_8']) {
+    const text = await (await fetch(new URL(`../../room/${id}.scene.json`, import.meta.url))).text();
+    check(`${id}: its scene written as the files are`, $.sceneText(JSON.parse(text)) === text);
+  }
+
   /* every function in a use case: assembleRooms through the house (it assembles the rooms on the house's hierarchy) */
   const left = missing().filter(k => k !== 'assembleRooms');
   /* --- use case: drafts in place of the repo's files (Finish's scene, Cabinet's cabinets): shown, the files not read --- */

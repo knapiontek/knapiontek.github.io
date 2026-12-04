@@ -13,10 +13,10 @@ import { CABINETS, cabinetsOf } from './cabinets.js';
 /** @typedef {import('../core/sheet.js').Sheet} Sheet */
 /** @typedef {import('../core/sheet.js').Row} Row */
 /** @typedef {import('../types.js').Catalog} Catalog */
-/** @typedef {import('./cabinets.js').Cabinets} Cabinets */
-/** @typedef {import('./cabinets.js').Piece} Piece */
-/** @typedef {import('./cabinets.js').Front} Front */
-/** @typedef {import('./cabinets.js').Edge} Edge */
+/** @typedef {import('../types.js').Cabinets} Cabinets */
+/** @typedef {import('../types.js').Piece} Piece */
+/** @typedef {import('../types.js').Front} Front */
+/** @typedef {import('../types.js').Edge} Edge */
 /**
  * @typedef {object} DocsFile  what a room's Documents say beyond the model and the library (room/project.md: format docs)
  * @property {string} format
@@ -32,7 +32,7 @@ import { CABINETS, cabinetsOf } from './cabinets.js';
  */
 /** @typedef {{ m2: number, edge: number, cut: number, qty: number, length: number, rows: { m2: number, edge: number | null, cut: number | null }[] }} BlockTotals */
 /** @typedef {{ name: string, a: number, b: number, qty: number, where: string, edges: Edge[], lacquer: { long: number, short: number } | null, drillings: { drilling: Drilling, qty: number }[], key: string }} CutRow */
-/** @typedef {{ cutouts: import('./cabinets.js').Cutout[] }} Drilling  where to cut one part (a worktop's cut-outs; its holes the fittings' templates give, on site) */
+/** @typedef {{ cutouts: import('../types.js').Cutout[] }} Drilling  where to cut one part (a worktop's cut-outs; its holes the fittings' templates give, on site) */
 
 export const DOCS = 1;   // of the format docs
 
@@ -116,7 +116,7 @@ function cutListSheet(spec) {
 
 /**
  * A room's sheets from its files (its cabinets', its docs'), next to this module: the Estimate, the Cut list, the Notes. A fault in a file throws.
- * @param {{ id: string }} room @param {Catalog} catalog @param {import('./assembly.js').Laid[]} [laid]  the house's tiles as laid (beside the tree) @returns {Promise<Sheet[]>}
+ * @param {{ id: string }} room @param {Catalog} catalog @param {import('../types.js').Laid[]} [laid]  the house's tiles as laid (beside the tree) @returns {Promise<Sheet[]>}
  */
 export async function roomSheets(room, catalog, laid = []) {
   const read = (/** @type {string} */ name, /** @type {string} */ format, /** @type {number} */ version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
@@ -126,7 +126,7 @@ export async function roomSheets(room, catalog, laid = []) {
 
 /**
  * A room's Documents: its sheets, and fill (a text with its placeholders filled).
- * @param {{ cabinets: Cabinets, file: any, docs: DocsFile, catalog: Catalog, laid?: import('./assembly.js').Laid[] }} o  laid: the room's tiles as laid
+ * @param {{ cabinets: Cabinets, file: any, docs: DocsFile, catalog: Catalog, laid?: import('../types.js').Laid[] }} o  laid: the room's tiles as laid
  * @returns {{ sheets: Sheet[], fill: (text: string) => string }}
  */
 export function docsOf({ cabinets, file, docs, catalog, laid }) {

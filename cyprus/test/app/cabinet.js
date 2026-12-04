@@ -5,6 +5,8 @@
 
 import * as API from '../../app/cabinet.js';
 import { openCatalog } from '../../library/catalog.js';
+import { cabinetsText } from '../../room/cabinets.js';
+import { words } from '../../core/ui.js';
 import { uses } from '../uses.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
@@ -19,7 +21,7 @@ export default async function (check) {
     const text = await read(id), file = JSON.parse(text), rows = $.rowsOf(file);
     const back = $.fileOf(file, rows);
     check(`${id}: the tables give the file back`, JSON.stringify(back.file) === JSON.stringify(file) && back.warnings.length === 0);
-    check(`${id}: written as the files are`, $.cabinetsText(back.file) === text);
+    check(`${id}: written as the files are`, cabinetsText(back.file) === text);
   }
 
   /* --- use case: the kitchen drawn: every part of the cabinets, nothing wrong; a part in words --- */
@@ -30,7 +32,7 @@ export default async function (check) {
     check('its parts: one a component', (D.svg.match(/class="item"/g) || []).length === kitchen.components.length);
     const said = $.describe({ g: '1', c: '4', s: '1', k: 'K11', type: 'drawer', tags: 'sink bins', w: '800', h: '720', fw: '794', fh: '717', gaps: '3:3:3:0', note: 'bins' });
     check('a part in words: place, carcass, type and tags, module, front, gaps, note', said === 'G1[4] · K11 · drawer, sink, bins · 800 × 720 · front 794 × 717 · gaps 3:3:3:0 · bins');
-    check('a key in words', $.words('endPanel') === 'end panel');
+    check('a key in words (core/ui.js)', words('endPanel') === 'end panel' && words('frontPanel') === 'front panel');
   }
 
   /* --- use case: the designer's mistakes: a row the tables cannot read, a component the cabinets skip; empty rows left out --- */

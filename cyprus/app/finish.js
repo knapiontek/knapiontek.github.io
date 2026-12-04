@@ -3,37 +3,19 @@
 // place of its files; nothing kept in the browser (a reload shows the repo's files). Export downloads the files changed, as the
 // repo writes them, to put in room/ with git. The page gives a host: the catalog, the repo's files, a room shown, its floor laid.
 
-import { component, download, part } from '../core/ui.js';
+import { component, download, part, words } from '../core/ui.js';
 import { finishChecks, finishOf, metalsOf, standIns } from '../room/finish.js';
-import { fitOrigin } from '../room/tiles.js';
-import { PATTERNS } from '../room/assembly.js';
-import { cabinetsText, words } from './cabinet.js';
+import { PATTERNS, fitOrigin } from '../room/tiles.js';
+import { sceneText } from '../room/assembly.js';
+import { cabinetsText } from '../room/cabinets.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
-/** @typedef {import('../room/finish.js').Choice} Choice */
-/** @typedef {import('../room/finish.js').Files} Files */
+/** @typedef {import('../types.js').Choice} Choice */
+/** @typedef {import('../types.js').Files} Files */
 /**
  * @typedef {{ catalog: () => Catalog | null, files: (id: string) => Promise<Files>, show: (id: string, files: Files | null) => Promise<string>,
- *   floor: (id: string) => import('../room/assembly.js').Laid | null }} Host  files: the repo's; show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
+ *   floor: (id: string) => import('../types.js').Laid | null }} Host  files: the repo's; show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
  */
-
-/** a value on one line: ", " and ": " between @param {any} v @returns {string} */
-const line = v => Array.isArray(v) ? `[${v.map(line).join(', ')}]`
-  : v && typeof v === 'object' ? `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${line(x)}`).join(', ')}}` : JSON.stringify(v);
-
-/**
- * A scene file as its text: a field a line; tiles, cabinets, fixtures and lamps an entry a line, builtIns an item a line.
- * @param {any} scene @returns {string}
- */
-export function sceneText(scene) {
-  const out = Object.entries(scene).map(([k, v]) => {
-    if (Array.isArray(v)) return ` ${JSON.stringify(k)}: [\n${v.map(x => '  ' + line(x)).join(',\n')}\n ]`;
-    if (v && typeof v === 'object' && Object.values(v).every(x => x && typeof x === 'object' && !Array.isArray(x)))
-      return ` ${JSON.stringify(k)}: {\n${Object.entries(v).map(([s, x]) => `  ${JSON.stringify(s)}: ${line(x)}`).join(',\n')}\n }`;
-    return ` ${JSON.stringify(k)}: ${line(v)}`;
-  });
-  return `{\n${out.join(',\n')}\n}\n`;
-}
 
 /**
  * What Export downloads: each file of the room the finish changes, as its text, by its name in room/.
