@@ -101,7 +101,9 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
   const collect = n => { for (const e of n.edges || []) edgesOut.push(e); for (const c of n.children || []) collect(c); };
   collect(out);
   for (const e of edgesOut) {
-    const src = edges[+e.id.slice(1)], look = EDGES[src.kind || 'import'];
+    const src = edges[+e.id.slice(1)];
+    if (src.kind === 'order') continue;   // only an order for the layout (this above that): not drawn
+    const look = EDGES[src.kind || 'import'];
     const base = e.container && e.container !== 'root' ? abs.get(e.container) : { x: 0, y: 0 };
     for (const sec of e.sections || []) {
       const pts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint].map(p => `${(p.x + base.x).toFixed(1)},${(p.y + base.y).toFixed(1)}`);

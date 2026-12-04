@@ -24,12 +24,9 @@
  */
 /** @typedef {{ name: string, about: string, items: string[], info?: boolean }} Check  OK when items is empty; info: to know, not to correct */
 
+import { turned } from './geometry.js';
+
 const AXES = ['x', 'y', 'h'];
-/** a point turned about h by quarter turns, counterclockwise @param {number[]} v @param {number} t @returns {number[]} */
-export function turned([x, y, h], t) {
-  const k = ((t % 4) + 4) % 4;
-  return k === 0 ? [x, y, h] : k === 1 ? [-y, x, h] : k === 2 ? [-x, -y, h] : [y, -x, h];
-}
 const ID = /^[A-Za-z0-9_-]+$/;   // no spaces, no '/': an id is a step of a path
 
 /**

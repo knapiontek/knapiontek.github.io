@@ -9,10 +9,9 @@
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
-import { lookOf, shapeOf } from '../library/shapes.js';
-import { edgesOf, hash01, put, solidOf } from '../core/geometry.js';
+import { lookOf, shapeOfNode } from '../library/shapes.js';
+import { edgesOf, hash01, put, solidOf, turned } from '../core/geometry.js';
 import { createSurfaces, sub3, dot3, cross3 } from '../core/surfaces.js';
-import { turned } from '../core/hierarchy.js';
 import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 
 /** @typedef {import('../core/geometry.js').Frame} Frame  a node's axes in the branch's */
@@ -272,12 +271,12 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     const movingOther = new Map();
     /** @type {Map<Node, import('../types.js').Shape | null>} each product's shape, once */
     const SHAPES = new Map();
-    const shapeOfNode = (/** @type {Node} */ n) => {
-      if (!SHAPES.has(n)) { const product = n.product ? catalog.product(n.product) : null; SHAPES.set(n, product?.draw && !n.parts ? shapeOf(product, n.size.map(Math.abs), n.options) : null); }
+    const shapeOnce = (/** @type {Node} */ n) => {
+      if (!SHAPES.has(n)) SHAPES.set(n, shapeOfNode(n, catalog));
       return SHAPES.get(n) || null;
     };
     /** a node's movers: its own, its shape's @param {Node} n @returns {import('../types.js').Mover[]} */
-    const moversOf = n => [...(n.movers || []), ...(shapeOfNode(n)?.movers || [])];
+    const moversOf = n => [...(n.movers || []), ...(shapeOnce(n)?.movers || [])];
     /** the node that has the mover id, the nearest round n: n, else up its parents, in each the nearest below it; null: none @param {Node} n @param {string} id @returns {Node | null} */
     const owner = (n, id) => {
       for (let a = /** @type {Node | null} */ (n); a; a = h.parent(a)) {
@@ -300,7 +299,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     const NODE_MOVER = new Map();
     /** @param {Node} n */
     (function collect(n) {
-      const shape = shapeOfNode(n);
+      const shape = shapeOnce(n);
       const parts = n.parts || shape?.parts || null;
       const nodeMover = moverKey(n, n.mover, n === node ? undefined : NODE_MOVER.get(/** @type {Node} */ (h.parent(n))));
       NODE_MOVER.set(n, nodeMover);

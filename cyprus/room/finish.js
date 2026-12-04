@@ -1,7 +1,14 @@
 // @ts-check
 // room/finish.js: a room's finish as the viewer chooses it over its files (its scene, its cabinets): the metal of every metal
 // part (handles, taps, profiles, radiators), a board in place of a board, the floor's tiles; the files as finished, and their
-// checks. It knows the files and the catalog only: what is shown, kept or exported is the app's.
+// checks; the floor's patterns and its origin fitted; the files a finish changes, as the repo writes them (Export). Finish's one
+// way into room/. It knows the files and the catalog only: what is shown, kept or downloaded is the app's.
+
+import { PATTERNS, fitOrigin } from './tiles.js';
+import { sceneText } from './assembly.js';
+import { cabinetsText } from './cabinets.js';
+
+export { PATTERNS };
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').Choice} Choice */
@@ -85,3 +92,20 @@ export function finishChecks(files, catalog) {
     items: (metal === undefined || metals.some(m => m.k === metal) ? [] : [`the metal ${metal} is not a finish of the library`])
       .concat(wrong.map(k => `${productOf(catalog, k).name} (${k}): ${name(productOf(catalog, k).metal)}, the room ${name(metal)}`)) }];
 }
+
+/**
+ * What Export downloads: each file of the room the finish changes, as its text, by its name in room/.
+ * @param {string} id @param {Files} files  the repo's @param {Files} finished @returns {{ file: string, text: string }[]}
+ */
+export function exportsOf(id, files, finished) {
+  const out = [];
+  if (sceneText(finished.scene) !== sceneText(files.scene)) out.push({ file: `${id}.scene.json`, text: sceneText(finished.scene) });
+  if (files.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) out.push({ file: `${id}.cabinets.json`, text: cabinetsText(finished.cabinets) });
+  return out;
+}
+
+/**
+ * The floor's origin fitted to it as laid now: the fewest small cuts (room/tiles.js), for its direction and pattern.
+ * @param {import('../types.js').Laid} laid  the floor's tiles as laid @returns {number[]}
+ */
+export const originOf = laid => fitOrigin(laid.surfaces, laid.tile, { dir: laid.tiles.dir, pattern: laid.tiles.pattern });

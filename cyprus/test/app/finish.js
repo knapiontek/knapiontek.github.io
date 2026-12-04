@@ -1,6 +1,6 @@
 // @ts-check
-// test/app/finish.js: app/finish.js by use cases, as the panel's Finish uses it: nothing chosen, nothing to export; a metal and a board chosen, the files that change; the panel's rows of the
-// kitchen and of a bathroom. Every function in one.
+// test/app/finish.js: app/finish.js by use cases, as the panel's Finish uses it: the panel's rows of the kitchen and of a
+// bathroom (Export and the origin fitted: room/finish.js). Every function in one.
 
 import * as API from '../../app/finish.js';
 import { openCatalog } from '../../library/catalog.js';
@@ -12,18 +12,6 @@ export default async function (check) {
   const catalog = await openCatalog();
   const text = async (/** @type {string} */ path) => (await fetch(new URL(`../../room/${path}`, import.meta.url))).text();
   const filesOf = async (/** @type {string} */ id) => ({ scene: JSON.parse(await text(`${id}.scene.json`)), cabinets: JSON.parse(await text(`${id}.cabinets.json`)) });
-
-  /* --- use case: Export: nothing chosen, nothing; the metal, its scene and cabinets (a tap); a floor's tile, its scene only --- */
-  {
-    const { finishOf } = await import('../../room/finish.js');
-    const files = await filesOf('bathroom_5');
-    check('nothing chosen: nothing to export', $.exportsOf('bathroom_5', files, finishOf(files, {}, catalog)).length === 0);
-    const both = $.exportsOf('bathroom_5', files, finishOf(files, { metal: 'brass' }, catalog));
-    check('in brass: its scene and its cabinets (the basin\'s tap), as files of room/', both.map(e => e.file).join() === 'bathroom_5.scene.json,bathroom_5.cabinets.json'
-      && JSON.parse(both[0].text).metal === 'brass' && both[1].text.includes('hansgrohe-tecturis-e-110-73010140'));
-    const floor = $.exportsOf('bathroom_5', files, finishOf(files, { floor: { grout: '#000000' } }, catalog));
-    check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#000000"'));
-  }
 
   /* --- use case: the panel's rows: the kitchen (its metal, the boards with stand-ins, its floor); a choice shown in them --- */
   {

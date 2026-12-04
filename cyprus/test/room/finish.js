@@ -1,8 +1,8 @@
 // @ts-check
 // test/room/finish.js: room/finish.js by use cases, as Finish uses it on the rooms' files: the metals; a board's stand-ins; a
 // bathroom in another metal (its taps and radiator of their family); the kitchen's boards swapped (the worktop as thick as its
-// board); the floor's tiles; the files as the repo has them pass the checks, and the files themselves are not changed. Every
-// function in one.
+// board); the floor's tiles; the files as the repo has them pass the checks, and the files themselves are not changed; Export:
+// the files a finish changes; the floor's origin fitted. Every function in one.
 
 import * as API from '../../room/finish.js';
 import { openCatalog } from '../../library/catalog.js';
@@ -64,6 +64,26 @@ export default async function (check) {
   for (const id of ['room_356', 'bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']) {
     const files = await filesOf(id);
     check(`${id}: its files pass the checks; no choice, the same files`, $.finishChecks(files, catalog).every(c => c.items.length === 0) && JSON.stringify($.finishOf(files, {}, catalog)) === JSON.stringify(files));
+  }
+
+  /* --- use case: Export (Finish): what a finish changes, as the repo writes it: nothing chosen, nothing; the metal, its scene and cabinets (a tap); a floor's tile, its scene only --- */
+  {
+    const files = await filesOf('bathroom_5');
+    check('nothing chosen: nothing to export', $.exportsOf('bathroom_5', files, $.finishOf(files, {}, catalog)).length === 0);
+    const both = $.exportsOf('bathroom_5', files, $.finishOf(files, { metal: 'brass' }, catalog));
+    check('in brass: its scene and its cabinets (the basin\'s tap), as files of room/', both.map(e => e.file).join() === 'bathroom_5.scene.json,bathroom_5.cabinets.json'
+      && JSON.parse(both[0].text).metal === 'brass' && both[1].text.includes('hansgrohe-tecturis-e-110-73010140'));
+    const floor = $.exportsOf('bathroom_5', files, $.finishOf(files, { floor: { grout: '#000000' } }, catalog));
+    check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#000000"'));
+  }
+
+  /* --- use case: the floor's origin fitted (Finish's Fit): over the kitchen's floor as laid; its patterns, Finish's choice --- */
+  {
+    const { assembleHouse } = await import('../../house/assembly.js');
+    const { laid } = await assembleHouse(catalog), floor = laid.find(l => l.room === 'room_356' && l.where === 'floor');
+    const o = floor ? $.originOf(floor) : [];
+    check('the kitchen\'s floor: an origin of whole mm (x, y); the patterns Finish offers: grid, half, third, quarter, random', o.length === 2 && o.every(Number.isInteger)
+      && API.PATTERNS.join() === 'grid,half,third,quarter,random');
   }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);

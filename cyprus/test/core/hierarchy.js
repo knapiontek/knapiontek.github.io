@@ -5,7 +5,7 @@
 // refs); the test (what to correct, what to know). Every call in one.
 
 import * as API from '../../core/hierarchy.js';
-import { createHierarchy, turned } from '../../core/hierarchy.js';
+import { createHierarchy } from '../../core/hierarchy.js';
 
 /** @typedef {import('../../core/hierarchy.js').HierarchyNode} HierarchyNode */
 
@@ -58,8 +58,6 @@ export default async function (check) {
   /* --- use case: cabinets by each wall of a room 4000 × 3000: a run 1200 long, 600 deep, its zero at the wall at its left end
      as one sees its fronts, x along it, y toward the wall (the cabinets at negative y); the scene turns it by quarter turns --- */
   {
-    check('a quarter turn counterclockwise: x to y; four, none', turned([1, 0, 5], 1).join() === '0,1,5' && turned([0, 1, 5], 1).join() === '-1,0,5' && turned([3, 4, 5], 4).join() === '3,4,5' && turned([3, 4, 5], -1).join() === turned([3, 4, 5], 3).join());
-    used.add('turned');
     /** a run of cabinets @param {number} turn @param {number[]} offset */
     const group = (turn, offset) => ({ id: 'g' + turn, type: 'group', offset, turn, size: [1200, -600, 900] });
     /** @type {HierarchyNode} */

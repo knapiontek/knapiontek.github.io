@@ -9,7 +9,7 @@
 import { planDrawer } from '../core/plan.js';
 import { component, part } from '../core/ui.js';
 import { cutBy, hRange, put, sectionAt, solidOf, SIDES } from '../core/geometry.js';
-import { shapeOf } from '../library/shapes.js';
+import { shapeOfNode } from '../library/shapes.js';
 
 /** @typedef {import('../core/plan.js').UV} UV */
 /** @typedef {import('../core/plan.js').Rect} Rect */
@@ -188,7 +188,7 @@ function furnitureOf(H, room, catalog) {
   const frame = (/** @type {Node} */ n) => ({ at: H.place(n), turn: H.turnOf(n) });
   const seenOf = (/** @type {number[]} */ b, glass = false) => ({ poly: polyOf(rectOf(b)), bottom: b[4], top: b[5], glass });
   /** the parts of a node: its own, or its product's shape @param {Node} n @returns {import('../types.js').Part[]} */
-  const partsOf = n => n.parts || (n.product && catalog.product(n.product)?.draw ? shapeOf(catalog.product(n.product), n.size.map(Math.abs), n.options).parts : []);
+  const partsOf = n => n.parts || shapeOfNode(n, catalog)?.parts || [];
   /** the box round a carcass and its fronts, less what is past them or under them @param {Node} n */
   const carcassBox = n => {
     /** @type {number[][]} */ const boxes = [];

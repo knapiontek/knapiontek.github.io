@@ -67,7 +67,7 @@ const parse = (text, file) => {
     const [, body, name, about, rest] = m;
     const props = [...rest.matchAll(/@property \{[^}]*(?:\{[^}]*\}[^}]*)?\} \[?(\w+)\]?/g)].map(p => p[1]);
     const base = body.match(/^(\w+) &/)?.[1], inline = [...(base ? [base + ' &'] : []), ...[...body.matchAll(/(\w+)\??:/g)].map(p => p[1])];
-    defs.push({ name, file, about: about.trim(), fields: props.length ? props : inline, body: body + rest });
+    defs.push({ name, file, at: m.index, about: about.trim(), fields: props.length ? props : inline, body: body + rest });
   }
 };
 parse(src, 'types.js');
@@ -88,14 +88,26 @@ const typeNodes = defs.map(d => {
 });
 const refEdges = [];
 for (const d of defs) for (const n of names) if (n !== d.name && new RegExp(`\\b${n}\\b`).test(d.body.replace(d.about, ''))) refEdges.push({ from: 'd_' + d.name, to: 'd_' + n, kind: 'ref' });
-const contracts = { id: 'c_types', title: 'types.js: the contracts', note: 'what one module counts on from another; a module takes one by import(\'…/types.js\') in a comment', children: typeNodes };
+/* types.js's sections, one under another (a column, read by scrolling): where each typedef stands in the file */
+const SECTIONS = [
+  { id: 's_catalog', title: 'the library\'s catalog', starts: '/* ---------- the library\'s catalog' },
+  { id: 's_parts', title: 'parts: what is drawn of a node', starts: '/* ---------- parts:' },
+  { id: 's_cabinets', title: 'a room: its cabinets', starts: '/* its cabinets:' },
+  { id: 's_tiles', title: 'a room: its tiles and its finish', starts: '/* its tiles:' }
+].map(s => ({ ...s, from: src.indexOf(s.starts) })).filter(s => s.from >= 0);
+const sectionOf = d => d.file !== 'types.js' ? 's_hierarchy' : [...SECTIONS].reverse().find(s => d.at >= s.from)?.id ?? SECTIONS[0].id;
+const sections = [...SECTIONS, { id: 's_hierarchy', title: 'core/hierarchy.js: the node' }]
+  .map(s => ({ id: s.id, title: s.title, fill: '#ffffff', children: typeNodes.filter((t, i) => sectionOf(defs[i]) === s.id) }))
+  .filter(s => s.children.length);
+const order = sections.slice(1).map((s, i) => ({ from: sections[i].id, to: s.id, kind: 'order' }));
+const contracts = { id: 'c_types', title: 'types.js: the contracts', note: 'what one module counts on from another; a module takes one by import(\'…/types.js\') in a comment', children: sections };
 
 return draw({
   title: 'Cyprus: the types',
-  subtitle: 'Left: the hierarchy as assembleHouse builds it (a node type under its parent, how many; its layers). Right: the contracts of types.js and the hierarchy\'s node, their fields and who uses them.',
+  subtitle: 'Above: the hierarchy as assembleHouse builds it (a node type under its parent, how many; its layers). Below: the contracts of types.js and the hierarchy\'s node, their fields and who uses them.',
   legend: [{ kind: 'node', text: 'a node type: ×count · parts · layers' }, { edge: 'child', text: 'holds (×children)' }, { kind: 'type', text: 'a contract: its fields, used by' }, { edge: 'ref', text: 'refers to' }],
   children: [{ id: 'nodes', title: 'the hierarchy (core/hierarchy.js): node types', note: 'counted on the house as built; a room\'s types merged', fill: '#fbfbfc', children: nodeClusters }, contracts],
-  edges: [...childEdges, ...refEdges], direction: 'DOWN', spacing: 16, layer: 34,
+  edges: [...childEdges, ...refEdges, { from: 'nodes', to: 'c_types', kind: 'order' }, ...order], direction: 'DOWN', spacing: 16, layer: 34,   // the contracts under the hierarchy: one column, read by scrolling
   footer: 'Made by doc/svg/make.mjs from the repository: the tree by running assembleHouse, the contracts from the typedefs; laid out by ELK (elkjs, layered, orthogonal).'
 });
 }

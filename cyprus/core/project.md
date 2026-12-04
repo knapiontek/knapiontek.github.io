@@ -5,7 +5,7 @@ General code: it knows no house, no room, no product; every name and rule comes 
 | File | What |
 |---|---|
 | `hierarchy.js` | the tree of nodes: a child placed by its offset (and quarter turns) from its parent; settings, layers and floors inherited; the checks |
-| `geometry.js` | exact convex polygons and prisms along x (cut by lines h = a + s·y); rectangles |
+| `geometry.js` | quarter turns about h; exact convex polygons and prisms along x (cut by lines h = a + s·y); rectangles. The bottom of `core`: it takes nothing |
 | `surfaces.js` | solids to draw: welded points, faces against their own group gone, no T-junctions |
 | `walk.js` | where a walker stands and what is in its way, among prisms |
 | `tools.js` | numbers written; a file of a format read and checked, and written as the repo writes it; the design's axes into the model's |

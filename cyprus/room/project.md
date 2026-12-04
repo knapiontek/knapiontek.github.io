@@ -12,7 +12,7 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults; a cabinets file written as the repo writes it |
 | `tiles.js` | the surfaces to tile, the tiles laid on them (by their patterns), counted |
 | `docs.js` | a room's Documents: Estimate, Cut list, Notes; from the room as assembled and its docs file (their one reader) |
-| `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check |
+| `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check; the floor's patterns and origin fitted; the files a finish changes (Export). Finish's one way into `room/` |
 
 - **Axes:** a cabinets file is in the design's axes (`core/project.md`), per group: zero at the wall (an island: the back of its worktop), at its left end as one faces the fronts, on the floor. The scene's `offset` is that zero in the room, always the wall line; `front` its quarter turn (S 0, E 1, N 2, W 3).
 - **What a product's maker says** (a drawer's box, a hinge's drilling, a runner's lengths, a sink's cut-out) is the product's, in the library; a cabinets file only picks the product.

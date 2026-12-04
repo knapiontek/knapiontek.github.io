@@ -93,7 +93,8 @@ export default async function (check) {
     systemFor: api('systemFor', systemFor), systemDrawer: api('systemDrawer', systemDrawer), innerOver: api('innerOver', innerOver), runnerFor: api('runnerFor', runnerFor),
     runnerFit: api('runnerFit', runnerFit), pullOutFit: api('pullOutFit', pullOutFit), boardOf: api('boardOf', boardOf), cutoutOf: api('cutoutOf', cutoutOf),
     drainOf: api('drainOf', drainOf), holeOf: api('holeOf', holeOf), trapFit: api('trapFit', trapFit), lookOf: api('lookOf', lookOf), tileOf: api('tileOf', tileOf),
-    formatsOf: api('formatsOf', formatsOf), bodyOf: api('bodyOf', bodyOf), holesOf: api('holesOf', holesOf), fitOf: api('fitOf', fitOf)
+    formatsOf: api('formatsOf', formatsOf), bodyOf: api('bodyOf', bodyOf), holesOf: api('holesOf', holesOf), fitOf: api('fitOf', fitOf),
+    shapeOfNode: api('shapeOfNode', API.shapeOfNode)
   };
 
   /* --- use case: a product is chosen for a role; the room checks it has what its drawing needs --- */
@@ -213,6 +214,15 @@ export default async function (check) {
   }
   check('a hinge: its cup and its hole\'s marker in the door turn with it (the door\'s mover), its plate and arm stand', of('blum-clip-top-blumotion-110-71b3550').parts.filter(p => p.mover === 'door').length === 3
     && of('blum-clip-top-blumotion-110-71b3550').parts.some(p => !p.mover && p.form === 'box'));
+
+  /* --- use case: a view draws a node: its own parts, else its product's shape (the one rule, for the 2D and the 3D view) --- */
+  {
+    const oven = 'bosch-hba534bb3', size = [595, -548, 595];   // a node's size: its depth may run negative (toward the wall)
+    const drawn = $.shapeOfNode({ product: oven, size }, catalog), own = $.shapeOfNode({ product: oven, size, parts: [] }, catalog);
+    check('a node of a drawn product: its shape (as shapeOf); one with its own parts, or none of a product: none', !!drawn?.parts.length
+      && JSON.stringify(drawn) === JSON.stringify(shapeOf(P(oven), size.map(Math.abs))) && own === null && $.shapeOfNode({ size }, catalog) === null
+      && $.shapeOfNode({ product: 'egger-u708-st9-18', size: [1, 1, 1] }, catalog) === null);
+  }
 
   /* every function of the API in a use case: the module's exports, each */
   const missing = Object.keys(API).filter(k => !used.has(k));

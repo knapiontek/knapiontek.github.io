@@ -11,10 +11,15 @@
 /** @typedef {'E' | 'W' | 'N' | 'S'} Side  a side by the compass */
 /** @typedef {{ at: number[], turn: number }} Frame  a node's axes in another's: its zero, its quarter turns about h */
 
-import { turned } from './hierarchy.js';
-
 export const DEG = Math.PI / 180, INF = 1e7, EPS = 1e-6;
 export const SOLID_TOL = 1e-2;                    // mm: a thinner solid is no solid
+
+/* ================= TURNS ================= */
+/** a point turned about h by quarter turns, counterclockwise @param {number[]} v @param {number} t @returns {number[]} */
+export function turned([x, y, h], t) {
+  const k = ((t % 4) + 4) % 4;
+  return k === 0 ? [x, y, h] : k === 1 ? [-y, x, h] : k === 2 ? [-x, -y, h] : [y, -x, h];
+}
 
 /* ================= CONVEX POLYGONS (2D) ================= */
 export const area2 = (/** @type {Poly} */ P) => { let s = 0; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; s += P[i][0] * q[1] - q[0] * P[i][1]; } return s / 2; };

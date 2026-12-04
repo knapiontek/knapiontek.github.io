@@ -1,13 +1,10 @@
 // @ts-check
 // app/finish.js: the panel's Finish: a room's finish as the viewer chooses it (room/finish.js), shown in the 3D view at once in
 // place of its files; nothing kept in the browser (a reload shows the repo's files). Export downloads the files changed, as the
-// repo writes them, to put in room/ with git. The page gives a host: the catalog, the repo's files, a room shown, its floor laid.
+// repo writes them (room/finish.js: Finish's one way into room/), to put in room/ with git. The page gives a host: the catalog, the repo's files, a room shown, its floor laid.
 
 import { component, download, part, words } from '../core/ui.js';
-import { finishChecks, finishOf, metalsOf, standIns } from '../room/finish.js';
-import { PATTERNS, fitOrigin } from '../room/tiles.js';
-import { sceneText } from '../room/assembly.js';
-import { cabinetsText } from '../room/cabinets.js';
+import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, originOf, standIns } from '../room/finish.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').Choice} Choice */
@@ -16,17 +13,6 @@ import { cabinetsText } from '../room/cabinets.js';
  * @typedef {{ catalog: () => Catalog | null, files: (id: string) => Promise<Files>, show: (id: string, files: Files | null) => Promise<string>,
  *   floor: (id: string) => import('../types.js').Laid | null }} Host  files: the repo's; show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
  */
-
-/**
- * What Export downloads: each file of the room the finish changes, as its text, by its name in room/.
- * @param {string} id @param {Files} files  the repo's @param {Files} finished @returns {{ file: string, text: string }[]}
- */
-export function exportsOf(id, files, finished) {
-  const out = [];
-  if (sceneText(finished.scene) !== sceneText(files.scene)) out.push({ file: `${id}.scene.json`, text: sceneText(finished.scene) });
-  if (files.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) out.push({ file: `${id}.cabinets.json`, text: cabinetsText(finished.cabinets) });
-  return out;
-}
 
 /**
  * The panel's rows of a room: its metal, each board of its cabinets (the uses it has) with its stand-ins, its floor's tiles.
@@ -111,8 +97,8 @@ component('finishPanel', (/** @type {Host} */ host) => ({
   async fit() {
     const L = host.floor(this.id);
     if (!L || !this.files) return;
-    const c = /** @type {Choice} */ (JSON.parse(JSON.stringify(CHOICES.get(this.id) || {}))), t = L.tiles;
-    c.floor = { ...c.floor, offset: fitOrigin(L.surfaces, L.tile, { dir: t.dir, pattern: t.pattern }) };
+    const c = /** @type {Choice} */ (JSON.parse(JSON.stringify(CHOICES.get(this.id) || {})));
+    c.floor = { ...c.floor, offset: originOf(L) };
     if (JSON.stringify(c.floor.offset) === JSON.stringify(this.files.scene.tiles.floor.offset)) delete c.floor.offset;
     if (!Object.keys(c.floor).length) delete c.floor;
     await this.apply(c);
