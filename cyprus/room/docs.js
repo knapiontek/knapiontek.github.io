@@ -8,7 +8,6 @@
 import { estimate } from '../core/estimate.js';
 import { readFormat } from '../core/tools.js';
 import { boardOf } from '../library/shapes.js';
-import { CABINETS, cabinetsOf } from './cabinets.js';
 
 /** @typedef {import('../core/sheet.js').Sheet} Sheet */
 /** @typedef {import('../core/sheet.js').Row} Row */
@@ -115,13 +114,16 @@ function cutListSheet(spec) {
 }
 
 /**
- * A room's sheets from its files (its cabinets', its docs'), next to this module: the Estimate, the Cut list, the Notes. A fault in a file throws.
- * @param {{ id: string }} room @param {Catalog} catalog @param {import('../types.js').Laid[]} [laid]  the house's tiles as laid (beside the tree) @returns {Promise<Sheet[]>}
+ * A room's sheets: the Estimate, the Cut list, the Notes; from the room as assembled (its cabinets file, its cabinets built:
+ * room/assembly.js) and its docs file, read here (its one reader). A fault in the docs file throws; no cabinets: none.
+ * @param {{ id: string }} room @param {Catalog} catalog @param {import('../types.js').AssembledRoom} assembled  the room as assembled
+ * @param {import('../types.js').Laid[]} [laid]  the house's tiles as laid (beside the tree) @returns {Promise<Sheet[]>}
  */
-export async function roomSheets(room, catalog, laid = []) {
-  const read = (/** @type {string} */ name, /** @type {string} */ format, /** @type {number} */ version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
-  const file = await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), docs = await read(`${room.id}.docs.json`, 'docs', DOCS);
-  return docsOf({ cabinets: cabinetsOf(file, catalog), file, docs, catalog, laid: laid.filter(l => l.room === room.id) }).sheets;
+export async function roomSheets(room, catalog, assembled, laid = []) {
+  const { files: { cabinets: file }, cabinets } = assembled;
+  if (!file || !cabinets) throw new Error(`room: ${room.id}: no cabinets file`);
+  const docs = await readFormat(new URL(`${room.id}.docs.json`, import.meta.url), 'docs', DOCS, `room: ${room.id}.docs.json`);
+  return docsOf({ cabinets, file, docs, catalog, laid: laid.filter(l => l.room === room.id) }).sheets;
 }
 
 /**

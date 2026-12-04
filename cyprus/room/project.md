@@ -8,16 +8,16 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `<room>.scene.json` | where things stand: cabinet groups, fixtures, built-ins, lamps, the room's metal, its tiles. No scene: an empty room |
 | `<room>.cabinets.json` | the designer's cabinets for the maker: materials, settings, groups (columns), components, notes |
 | `<room>.docs.json` | what a room's Documents say beyond the model: estimate items, cut-list blocks, notes |
-| `assembly.js` | each room with a scene: its cabinets, fixtures, built-ins, lamps and tiles under its node; a scene written as the repo writes it |
+| `assembly.js` | each room with a scene: its cabinets, fixtures, built-ins, lamps and tiles under its node; the one reader of a room's scene and cabinets file, each room as assembled (its files, its cabinets built once); a scene written as the repo writes it |
 | `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults; a cabinets file written as the repo writes it |
 | `tiles.js` | the surfaces to tile, the tiles laid on them (by their patterns), counted |
-| `docs.js` | a room's Documents: Estimate, Cut list, Notes |
+| `docs.js` | a room's Documents: Estimate, Cut list, Notes; from the room as assembled and its docs file (their one reader) |
 | `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check |
 
 - **Axes:** a cabinets file is in the design's axes (`core/project.md`), per group: zero at the wall (an island: the back of its worktop), at its left end as one faces the fronts, on the floor. The scene's `offset` is that zero in the room, always the wall line; `front` its quarter turn (S 0, E 1, N 2, W 3).
 - **What a product's maker says** (a drawer's box, a hinge's drilling, a runner's lengths, a sink's cut-out) is the product's, in the library; a cabinets file only picks the product.
 - **The tree:** a group → what runs along it (worktop, panels, plasterboard, strips, plinth) → the carcasses → their modules and fronts. A group knows no other; where it meets one, its spaces stand in for it.
-- **Beside the tree, never on it** (the tree is what is drawn): the pieces, the counts, the faults, the tiles laid. The documents read those.
+- **Beside the tree, never on it** (the tree is what is drawn): the pieces, the counts, the faults, the tiles laid, each room as assembled. The documents read those.
 - **A piece** is a board to cut: its name as the maker reads it, its two sizes, its finished edges (where the room sees it), its holes (from the edges its maker names). Two holes in one place is a fault.
 - **A fault** in the materials, settings or products throws; one in a component is reported, the component skipped.
 

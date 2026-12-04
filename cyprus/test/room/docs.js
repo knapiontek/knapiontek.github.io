@@ -1,6 +1,6 @@
 // @ts-check
 // test/room/docs.js: room/docs.js by use cases, as the Documents of a furnished room use it, on the kitchen (room_356: its
-// cabinets' and its docs' files): the sheets; the estimate's quantities from the model (the fittings, the counts, the cut
+// cabinets as assembled, its docs' file): the sheets; the estimate's quantities from the model (the fittings, the counts, the cut
 // list's m² and banding) and its total; the cut list's blocks and labels; the placeholders filled from the model, the library
 // and the file; the notes. Every function in one.
 
@@ -15,10 +15,13 @@ import { uses } from '../uses.js';
 export default async function (check) {
   const { $, missing } = uses(module);
   const catalog = await openCatalog(), json = async (/** @type {string} */ f) => (await fetch(new URL('../../room/' + f, import.meta.url))).json();
+  const { laid, rooms } = await assembleHouse(catalog);
   const file = await json('room_356.cabinets.json'), docs = await json('room_356.docs.json'), cabinets = cabinetsOf(file, catalog);
 
-  /* --- use case: a room's sheets from its files --- */
-  const sheets = await $.roomSheets({ id: 'room_356' }, catalog);
+  /* --- use case: a room's sheets from the room as assembled (its cabinets built once) and its docs file --- */
+  check('the kitchen as assembled: its cabinets file as the repo has it, its cabinets built from it', JSON.stringify(rooms.room_356.files.cabinets) === JSON.stringify(file)
+    && JSON.stringify(rooms.room_356.cabinets?.pieces) === JSON.stringify(cabinets.pieces));
+  const sheets = await $.roomSheets({ id: 'room_356' }, catalog, rooms.room_356);
   check('the kitchen\'s sheets: Estimate, Cut list, Notes (what is built: the hierarchy\'s, in Elements)', sheets.map(s => s.name).join() === 'Estimate,Cut list,Notes');
   const { sheets: S, fill } = $.docsOf({ cabinets, file, docs, catalog }), [E, C, N] = S, v = evaluator({ sheets: S });
   check('the same from the model handed in', JSON.stringify(S) === JSON.stringify(sheets));
@@ -53,8 +56,10 @@ export default async function (check) {
 
   /* --- use case: every furnished room's documents, from its files and the tiles as laid (beside the tree) --- */
   {
-    const { laid } = await assembleHouse(catalog), rooms = ['bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'];
-    const books = await Promise.all(rooms.map(id => $.roomSheets({ id }, catalog, laid)));
+    const ids = ['bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'];
+    const books = await Promise.all(ids.map(id => $.roomSheets({ id }, catalog, rooms[id], laid)));
+    let none = ''; try { await $.roomSheets({ id: 'bedroom_6' }, catalog, { files: { scene: {} }, cabinets: null }); } catch (e) { none = String(e); }
+    check('a room without cabinets: no sheets, said', none.includes('no cabinets file'));
     check('the other furnished rooms: their sheets, every placeholder filled, every quantity a number', books.every(S => S.map(s => s.name).join() === 'Estimate,Cut list,Notes'
       && S.every(s => (s.rows || []).every(r => r.cells.every(c => !/…|undefined|NaN/.test(typeof c === 'string' ? c : c?.text ?? '')))))
       && books.every(S => { const v = evaluator({ sheets: S }); return (S[0].rows || []).every((r, i) => typeof r.cells[0] !== 'number' || Number.isFinite(v(S[0], 4, i + 1))); }));

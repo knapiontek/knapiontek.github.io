@@ -179,10 +179,11 @@ function minus(box, cuts) {
 const read = (name, format, version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
 
 /**
- * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, and
- * the tiles laid, counted (what the documents count). A fault in a scene throws. drafts: a room's files in place of the repo's
+ * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, the
+ * tiles laid, counted (what the documents count), and each room as assembled: its files as read here (their one reader) and its
+ * cabinets built once (what the documents and the editors take). A fault in a scene throws. drafts: a room's files in place of the repo's
  * (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
- * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, { cabinets?: any, scene?: any }>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[] }>}
+ * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, { cabinets?: any, scene?: any }>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[], rooms: Record<string, import('../types.js').AssembledRoom> }>}
  */
 export async function assembleRooms(H, catalog, drafts = {}) {
   /** @type {(HierarchyNode & Record<string, any>)[]} */
@@ -192,8 +193,11 @@ export async function assembleRooms(H, catalog, drafts = {}) {
   const problems = [];
   /** @type {Laid[]} */
   const laid = [];
+  /** @type {Record<string, import('../types.js').AssembledRoom>} */
+  const assembled = {};
   for (const room of rooms) {
     const scene = drafts[room.id]?.scene ?? await read(`${room.id}.scene.json`, 'scene', VERSION);
+    assembled[room.id] = { files: { scene }, cabinets: null };
     if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
     /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
        one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
@@ -226,7 +230,8 @@ export async function assembleRooms(H, catalog, drafts = {}) {
       H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
     }
     if (!scene.cabinets) continue;
-    const built = cabinetsOf(drafts[room.id]?.cabinets ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), catalog);
+    const file = drafts[room.id]?.cabinets ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), built = cabinetsOf(file, catalog);
+    assembled[room.id] = { files: { scene, cabinets: file }, cabinets: built };
     problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
     for (const group of built.groups) {
       const n = group.id.slice(1), at = scene.cabinets[n];
@@ -243,5 +248,5 @@ export async function assembleRooms(H, catalog, drafts = {}) {
     }
     for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
   }
-  return { problems, laid };
+  return { problems, laid, rooms: assembled };
 }

@@ -38,12 +38,12 @@ Done: the writers beside their readers (`cabinetsText`, `sceneText`, one `jsonTe
 contracts in `types.js` (the cabinets' outcome, the tiles as laid, the finish's choice and files).
 
 ### D. One answer to each question (first: the knowledge written twice, and the edges it makes)
-- [ ] D1. One reader of a room's files: their names, formats and versions in one function in `room/`. Today in four places: `room/assembly.js`, `room/docs.js`, `app/app.js` twice (Cabinet, Finish).
-- [ ] D2. The cabinets built once: `assembleRooms` builds them (`cabinetsOf`), keeps the problems and throws the rest away; `room/docs.js` reads the file and builds them again. Returned beside the problems; the documents take them.
+- [x] D1. One reader of a room's files: their names, formats and versions in one function in `room/`. Today in four places: `room/assembly.js`, `room/docs.js`, `app/app.js` twice (Cabinet, Finish). Done: `room/assembly.js` reads a room's scene and cabinets file, and gives them back (`rooms`, each an `AssembledRoom`); the editors take a copy; `docs.json`: `room/docs.js`, its one reader.
+- [x] D2. The cabinets built once: `assembleRooms` builds them (`cabinetsOf`), keeps the problems and throws the rest away; `room/docs.js` reads the file and builds them again. Returned beside the problems; the documents take them. Done: `roomSheets(room, catalog, assembled, laid)`.
 - [ ] D3. One `partsOf(node, catalog)`: the rule "its parts, else its product's shape" is written twice (`app/view2d.js` `partsOf`, `app/view3d.js` the shapes' map). Computed when drawn, as now.
 - [ ] D4. Finish through `room/finish.js`: today `app/finish.js` takes from four modules of `room/` (finish, tiles, assembly, cabinets).
 - [ ] D5. `turned` in `core/geometry.js`: geometry takes `core/hierarchy.js` for it alone (and `app/view3d.js` too); the hierarchy then takes it from the geometry.
-- [ ] D6. `doc/project.svg` as the flow: the inputs, the transformation, the outputs; `core` one band under them; the edges counted under it.
+- [ ] D6. One flow diagram per output, made from the code (`doc/svg/`): streams into rivers into the ocean. The ocean: the output (the 3D view, the 2D view, the documents, the Cabinet editor); the springs: the JSON files; the streams and rivers: the modules joining them; the tributaries: what the screen chooses and flows in with the files (the right panel's layers, Finish's finish, Cabinet's drafts); `core` one thin band. A file reaching the ocean by one river only (two: knowledge written twice). In place of one graph of everything.
 - [ ] D7. The files' formats in `types.js` (the cabinets file, the scene, the docs file) in place of `any`; `Board` and `Tile`, taken by none: used (`boardOf`) or dropped. Names to agree.
 
 ### L. The library: data and code

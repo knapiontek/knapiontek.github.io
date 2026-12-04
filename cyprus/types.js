@@ -203,5 +203,6 @@
 /** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
 /** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
 /** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
+/** @typedef {{ files: Files, cabinets: Cabinets | null }} AssembledRoom  a room as assembled: its files as read (or the drafts in their place), its cabinets built from them once (none: no cabinets file) */
 
 export {};

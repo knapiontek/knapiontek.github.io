@@ -18,7 +18,16 @@ import { shapeOf } from '../../library/shapes.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(API), tilesFaults = $.tilesFaults;
-  const catalog = await openCatalog(), { hierarchy: H, problems, laid } = await assembleHouse(catalog);
+  const catalog = await openCatalog(), { hierarchy: H, problems, laid, rooms } = await assembleHouse(catalog);
+
+  /* --- use case: each room as assembled, its files read once here: the documents and the editors take them --- */
+  {
+    /** @type {any[]} */
+    const withScene = []; H.walk(n => { if (Array.isArray(/** @type {any} */ (n).files) && /** @type {any} */ (n).files.includes('scene')) withScene.push(n); });
+    check('every room with a scene as assembled: its scene; its cabinets built where it has a cabinets file', withScene.length > 0
+      && Object.keys(rooms).sort().join() === withScene.map(n => n.id).sort().join()
+      && withScene.every(n => !!rooms[n.id].files.scene && (n.files.includes('cabinets') ? !!rooms[n.id].files.cabinets && !!rooms[n.id].cabinets?.pieces.length : rooms[n.id].cabinets === null)));
+  }
   const house = /** @type {HouseNode} */ (H.node('house')), zero = H.place(house), room = 'house/ground/room_356/';
   /** a node's box in the house's axes @param {string} path */
   const box = path => H.box(/** @type {HouseNode} */ (H.node(room + path))).map((v, i) => Math.round(v - zero[i >> 1])).join();
