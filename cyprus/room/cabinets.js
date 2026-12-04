@@ -82,7 +82,7 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
 /** @typedef {{ kind: string, diameter: number, depth: number, x: number, y: number, at: number[], axis: number[], from?: string }} PieceHole  a hole in a piece: x, y from the edges its holeFrom names (a hole in an edge: x along it from its end from, y 0); at, axis: in the group's design axes */
 /** @typedef {{ kind: string, width: number, depth: number, x: number, y: number, round?: boolean }} Cutout  a cut-out in a worktop: its left back corner (a round one: its centre) from the piece's left end and its back */
 /**
- * A part to cut (room/cabinets.md § 4): what the cut list, the assembly cards and the estimate count; made where its body is.
+ * A part to cut (doc/cabinets.md § 8): what the cut list, the assembly cards and the estimate count; made where its body is.
  * @typedef {object} Piece
  * @property {string} id  its kind: side, bottomBoard, crossRail, topBoard, backPanel, fixedShelf, adjustableShelf, insetPanel, hobPanel, hingePost, spacer,
  *   pullOutShelf, backStrip, drawerBottom, drawerBack, drawerSide, drawerEnd, doorDrawerFront, doorDrawerBottom, doorDrawerSide, doorDrawerBack, front, strip,
@@ -129,14 +129,14 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
  * @property {{ system: string, bins: boolean, inner: boolean, runnerLength?: number, boxWidth?: number, boxHeight?: number } | null} drawer  system: the hardware's role (drawer, drawerM) or board
  * @property {{ count: number, runnerLength: number, boxWidth: number, boxHeight: number } | null} doorDrawers
  */
-/** @typedef {Record<string, any>} Counts  what the cabinets hold (room/cabinets.md § 4): carcasses, fronts, hinges, drawersD … type.<type>, tag.<tag> */
+/** @typedef {Record<string, any>} Counts  what the cabinets hold (doc/cabinets.md § 8): carcasses, fronts, hinges, drawersD … type.<type>, tag.<tag> */
 /** @typedef {Omit<HierarchyNode, 'children'> & { children?: CabinetNode[], parts?: import('../types.js').Part[] }} CabinetNode  a node of the furniture; parts: its bodies, in its axes */
 /** @typedef {{ groups: CabinetNode[], layout: Group[], problems: Problem[], pieces: Piece[], fronts: Front[], counts: Counts }} Cabinets */
 /** @typedef {import('../types.js').Part & { layer: string, piece?: Piece }} Body  a body in the design's axes of its group (y from the wall): a box or a cylinder; piece: the piece it is cut as (its finished edges) */
 
 export const CABINETS = 1;   // of the format cabinets
 
-/* ================= the vocabulary (room/cabinets.md § 2) ================= */
+/* ================= the vocabulary (doc/cabinets.md § 2) ================= */
 
 /* what a component is: exactly one per component */
 const TYPES = ['space', 'plasterboard', 'plinth', 'worktop', 'endPanel', 'wallPanel', 'frontPanel', 'strip', 'cabinet', 'drawer', 'oven', 'microwave'];
@@ -478,7 +478,7 @@ export function cabinetsOf(file, catalog) {
 }
 
 /**
- * What the cabinets hold, counted (room/cabinets.md § 4): from the pieces, the fronts, the components and what each group
+ * What the cabinets hold, counted (doc/cabinets.md § 8): from the pieces, the fronts, the components and what each group
  * counted as it was built (the back strips' wall brackets and joints, the plasterboard's profiles, the runners by length,
  * the fittings by kind).
  * @param {Group[]} layout @param {Piece[]} pieces @param {Front[]} fronts @param {Counts[]} partial @returns {Counts}
@@ -559,10 +559,6 @@ function groupNode(G, C, warn) {
   const lacquer = (P, L, sides) => { P.lacquer = L; P.lacqueredSides = sides; P.edges = []; };
   /** a board of a use: its body; its piece to cut @param {Draft} d @param {string} use @param {number[]} box @param {string} [layer] @param {Cut} [cut] */
   const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
-  /** @param {Draft} d @param {number[]} box @param {string} material @param {string} layer */
-  const solid = (d, box, material, layer) => { d.bodies.push({ form: 'box', box, material, layer }); };
-  /** an upright cylinder, or along the axis given @param {Draft} d @param {number} radius @param {number} length @param {number[]} at @param {string} material @param {string} layer @param {number[]} [axis] */
-  const cylinder = (d, radius, length, at, material, layer, axis = [0, 0, 1]) => { d.bodies.push({ form: 'cylinder', radius: [radius, radius], length, at, axis, material, layer, segments: 24 }); };
   /**
    * A product, a node of its own drawn by the library: placed by its shape's anchor (its zero, where it has none).
    * @param {string} id @param {string} key  a product of the library @param {number[]} point  design's axes @param {string} layer @param {Record<string, any>} [options] @returns {Draft}
@@ -894,7 +890,7 @@ function groupNode(G, C, warn) {
     }
     /* the pull-out shelf's runners, between it and the side or the spacer; their holes */
     if (boards.pullOut) {
-      const [x0, x1, y0, y1, h0] = boards.pullOut, t = thickness('carcass'), spacer = boards.bodies.find(b => b.layer === 'boards' && b.box && b.box[4] < h0 && b.box[5] > h0 && b.box[1] - b.box[0] === t && b.box[0] > c.x0 + t / 2 && b.box[1] < c.x1 - t / 2);
+      const [x0, x1, , , h0] = boards.pullOut, t = thickness('carcass'), spacer = boards.bodies.find(b => b.layer === 'boards' && b.box && b.box[4] < h0 && b.box[5] > h0 && b.box[1] - b.box[0] === t && b.box[0] > c.x0 + t / 2 && b.box[1] < c.x1 - t / 2);
       const left = spacer && /** @type {number[]} */ (spacer.box)[1] <= x0 ? /** @type {number[]} */ (spacer.box)[1] : c.x0 + t, right = spacer && /** @type {number[]} */ (spacer.box)[0] >= x1 ? /** @type {number[]} */ (spacer.box)[0] : c.x1 - t;
       fit(node, 'pullOut', [x0, carcassFront, h0], 'hardware', { width: x1 - x0, left: x0 - left, right: right - x1 });
     }
@@ -1070,7 +1066,7 @@ function bandedOf(box, P) {
   return [...sides].filter(s => s in SIDE_AT && Math.abs(box[SIDE_AT[s]] - P.box[SIDE_AT[s]]) < 1e-6).map(s => FACING[s]);
 }
 /**
- * A carcass's boards (room/cabinets.md § 3), in its group's design axes: its sides and bottom; on top two rails (a base: flat, on
+ * A carcass's boards (doc/cabinets.md § 3), in its group's design axes: its sides and bottom; on top two rails (a base: flat, on
  * edge over a sink or a hob, with the panel under the hob) or a top board; its backs behind doors and open shelves; fixed shelves
  * at the joints of its modules (over an oven shallower, under one lower; a fridge's on the appliance); the inset panels of its
  * spaces; the shelves behind its doors (by the front's height, or on the room's grid); a coffee machine's pull-out shelf and
@@ -1082,9 +1078,9 @@ function bandedOf(box, P) {
  *   its boards; the clear space round a module; the pull-out shelf's box; its shelves' boxes (every one; the adjustable ones)
  */
 function carcassBoards(carcass, G, C, warn, piece) {
-  const { settings, materials, thickness } = C, { carcassBack, carcassFront, carcassDepth } = G.geometry;
+  const { settings, materials, thickness } = C, { carcassBack, carcassFront } = G.geometry;
   const board = thickness('carcass'), half = board / 2, boardDrawers = valueAt(settings, 'drawers.box') === 'board';
-  const { x0, x1, h0, h1 } = carcass, height = h1 - h0, innerX0 = x0 + board, innerX1 = x1 - board, innerWidth = innerX1 - innerX0;
+  const { x0, x1, h0, h1 } = carcass, height = h1 - h0, innerX0 = x0 + board, innerX1 = x1 - board;
   const rails = settings.crossRails, shelf = settings.shelf, backPanel = settings.backPanel;
   /** @type {(Body & { id: string })[]} */
   const out = [];

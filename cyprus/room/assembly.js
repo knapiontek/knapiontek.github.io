@@ -12,9 +12,6 @@
 
 import { CABINETS, cabinetsOf } from './cabinets.js';
 import { layTiles, pointOf, tiledSurfaces, under } from './tiles.js';
-
-const TOL = 0.5;   // mm
-
 import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
 import { clipHalf, hash01 } from '../core/geometry.js';
 import { pointToModel, readFormat } from '../core/tools.js';

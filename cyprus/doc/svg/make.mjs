@@ -1,4 +1,4 @@
-// doc/project.svg, doc/flow.svg, doc/types.svg made again from the repo: node doc/svg/make.mjs (doc/project.md: Diagrams)
+// doc/project.svg, doc/flow.svg, doc/types.svg made again from the repo: node doc/svg/make.mjs (project.md: Diagrams)
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

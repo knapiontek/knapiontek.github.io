@@ -222,7 +222,6 @@ page('sketch', {
 
   /** @returns {Record<string, MenuItem[][]>} the bottom menu by mode */
   menus() {
-    const none = () => {};
     return {
       '3d': [[{ name: 'Walk', cls: 'walk', go: () => { if (PLOT) PLOT.walk(!PLOT.walking()); } }],
         [{ name: this.opened ? 'Close' : 'Open', pressed: this.opened, go: () => { this.opened = !this.opened; PLOT?.toggleAll(this.opened); } }], [{ name: 'Front', go: () => PLOT?.view('front', this.focus) }, { name: 'Garden', go: () => PLOT?.view('garden', this.focus) }, { name: 'Above', go: () => PLOT?.view('above', this.focus) }]],

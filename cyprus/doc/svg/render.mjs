@@ -1,5 +1,5 @@
 // ELK layout and an SVG of it: nodes (boxes of lines), clusters (folders), edges (orthogonal, arrows, labels).
-// elkjs from npm, outside the repo: ELK names its elk.bundled.js (doc/project.md: Diagrams).
+// elkjs from npm, outside the repo: ELK names its elk.bundled.js (project.md: Diagrams).
 const ELK = (await import(process.env.ELK || 'elkjs/lib/elk.bundled.js')).default;
 const elk = new ELK();
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
