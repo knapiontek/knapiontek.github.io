@@ -176,7 +176,7 @@ export default async function (check) {
     check('no setting metal: it says where', error.includes('tap') && error.includes('metal'));
   }
 
-  /* --- use case: a product lofted through a mirroring matrix (the bath): its faces out, its inner floor seen from above --- */
+  /* --- use case: a product lofted (the bath): its faces out, its inner floor seen from above --- */
   {
     const R = createHierarchy(/** @type {Node} */ ({ id: 'room', type: 'room', offset: [0, 0, 0], size: [3000, 3000, 2500], settings: { metal: 'nickel' }, children: [
       { id: 'bath', type: 'product', offset: [2340, 230, 12], turn: 2, size: [1700, -750, 580], layer: 'bath', product: 'castorama-bath-freestanding-170x75' }] }));

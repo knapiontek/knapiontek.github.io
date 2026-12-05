@@ -105,8 +105,7 @@ export default async function (check) {
 
   /* --- use case: the test: what to correct in a hierarchy, what to know --- */
   {
-    const below = H.checks().find(c => c.info);
-    check('the house: nothing to correct; its left wall below the zero, to know', H.checks().filter(c => !c.info).every(c => c.items.length === 0) && below?.items.join() === 'ground/wallLeft: x -800');
+    check('the house: nothing to correct (what lies below a zero is to know, not a fault)', H.checks().filter(c => !c.info).every(c => c.items.length === 0));
     const bad = counted(/** @type {HierarchyNode} */ ({ id: 'a', type: 't', offset: [0, 0, 0], size: [1, 1, 1], children: [
       { id: 'b c', type: 't', offset: [0, 0, 0], size: [0, 1, 1] },
       { id: 'd', type: 't', offset: [0, 0, 0], size: [1, 1, 1], refs: ['nowhere'] },

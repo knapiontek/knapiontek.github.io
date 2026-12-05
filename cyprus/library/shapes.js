@@ -1,15 +1,12 @@
 // @ts-check
 // library/shapes.js: a product as parts (types.js: Shape), by its field draw: the sizes are the maker's; the shapes the maker
-// does not give (a knob, a spout, a handle) are described here. Described in the design's axes (zero at its back, its left end
-// as one sees its front, bottom; x from the left, y from its back toward its front, h up), given in the model's
-// (core/tools.js: y the other way). Draws nothing, knows no three.js, no room: the scene places the parts and gives them their
+// does not give (a knob, a spout, a handle) are described here. In the model's axes, right-handed: zero at its back, its left
+// end as one sees its front, its bottom; x from the left, h up, y toward its back (the wall): its front at negative y. Draws nothing, knows no three.js, no room: the scene places the parts and gives them their
 // look; a hole a fitting needs drilled is a marker of the layer holes. A shape's anchor: the point the room places it by (a
 // hinge at its side's face and the carcass's front, a sink at its middle on the worktop).
 // The makers' rules a room asks for are here too, by what it asks (where the hinges of a door go, the boards of a drawer of a
 // system, the longest runner that fits, how a trap fits under a sink): a room knows what a product does, not how it is made.
 // What each drawing needs of its product: faultsOf.
-
-import { shapeToModel } from '../core/tools.js';
 
 /** @typedef {import('../types.js').Product} Product */
 /** @typedef {import('../types.js').Shape} Shape */
@@ -17,7 +14,7 @@ import { shapeToModel } from '../core/tools.js';
 /** @typedef {import('../types.js').Vec} Vec */
 /** @typedef {import('../types.js').ShapeOptions} ShapeOptions */
 
-const X = [1, 0, 0], Y = [0, 1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];
+const X = [1, 0, 0], FRONT = [0, -1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];   // FRONT: out of a face toward the front
 
 /** a shape being described: its parts, moving parts, lights, the boxes documents give @param {Vec} size */
 function describe(size) {
@@ -32,80 +29,80 @@ function describe(size) {
     box: (box, material, mover) => add({ form: 'box', box, material }, mover),
     /** an upright cylinder, or along the axis given @param {number} radius @param {number} length @param {string} material @param {Vec} at @param {Vec} [axis] @param {number} [segments] @param {string} [mover] */
     cylinder: (radius, length, material, at, axis = H, segments = 20, mover) => add({ form: 'cylinder', radius: [radius, radius], length, material, at, axis, segments }, mover),
-    /** a box open at its front (y1): its sides, bottom, top and back, t thick @param {number[]} b @param {number} t @param {string} material @param {string} [mover] */
+    /** a box open at its front (y0): its sides, bottom, top and back (y1), t thick @param {number[]} b @param {number} t @param {string} material @param {string} [mover] */
     openFront([x0, x1, y0, y1, h0, h1], t, material, mover) {
-      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y0, y1, h0, h0 + t], [x0 + t, x1 - t, y0, y1, h1 - t, h1], [x0 + t, x1 - t, y0, y0 + t, h0 + t, h1 - t]]) this.box(b, material, mover);
+      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y0, y1, h0, h0 + t], [x0 + t, x1 - t, y0, y1, h1 - t, h1], [x0 + t, x1 - t, y1 - t, y1, h0 + t, h1 - t]]) this.box(b, material, mover);
     },
     /** a box open at its top @param {number[]} b @param {number} t @param {string} material @param {string} [mover] */
     openTop([x0, x1, y0, y1, h0, h1], t, material, mover) {
-      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y0, y0 + t, h0, h1], [x0 + t, x1 - t, y1 - t, y1, h0, h1], [x0 + t, x1 - t, y0 + t, y1 - t, h0, h0 + t]]) this.box(b, material, mover);
+      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y1 - t, y1, h0, h1], [x0 + t, x1 - t, y0, y0 + t, h0, h1], [x0 + t, x1 - t, y0 + t, y1 - t, h0, h0 + t]]) this.box(b, material, mover);
     },
     /** a display's text, facing the front @param {string} text @param {number} w @param {number} h @param {Vec} at @param {string} [mover] */
-    text: (text, w, h, at, mover) => add({ form: 'text', text, size: [w, h], at, axis: Y, material: 'glassBlack' }, mover),
+    text: (text, w, h, at, mover) => add({ form: 'text', text, size: [w, h], at, axis: FRONT, material: 'glassBlack' }, mover),
     /** @param {number[]} box @param {string} name */
     envelope: (box, name) => { S.envelopes.push({ box, name }); }
   };
 }
 
 /* ---------- an oven or a microwave built into a carcass: the body on its feet, the fascia in front of it, the door turning
-   on its hinge edge. y: the body 0 … its depth (the carcass front), the fascia in front. d = how far a detail stands out of
-   the appliance face: y = 2·face − d. options.feet: the feet under the body ---------- */
+   on its hinge edge. y: the body −its depth (the carcass front) … 0, the fascia in front (more negative). A detail out of the
+   fascia's face: out, how far in front of it, back, how far behind it. options.feet: the feet under the body ---------- */
 /** @param {'oven' | 'microwave'} type @param {any} A @param {ShapeOptions} options */
 function builtIn(type, A, { feet = 0 }) {
   const F = A.fascia, { width: bw, height: bh, depth: bd } = A.body, x0 = 0, x1 = F.width, xc = x1 / 2;
-  const front = bd, face = front + F.thickness, b0 = feet + Math.max(0, -(feet + F.bottom)), h0 = b0 + F.bottom, h1 = h0 + F.height, floor = b0 - feet;
+  const front = -bd, face = front - F.thickness, b0 = feet + Math.max(0, -(feet + F.bottom)), h0 = b0 + F.bottom, h1 = h0 + F.height, floor = b0 - feet;
   const bx0 = xc - bw / 2, bx1 = xc + bw / 2;
-  const D = describe([x1, face, Math.max(h1, b0 + bh)]), { box, cylinder, envelope, text } = D;
-  if (feet > 0) for (const fx of [bx0 + 30, bx1 - 30]) for (const fy of [30, front - 30]) cylinder(10, feet, 'blackMetal', [fx, fy, floor + feet / 2], H, 16);
-  envelope([bx0, bx1, 0, front, b0, b0 + bh], A.name + ' – body ' + bw + ' × ' + bh + ' × ' + bd + (feet > 0 ? ' on feet ' + Math.round(feet * 10) / 10 : ''));
-  envelope([x0, x1, front, face, h0, h1], A.name + ' – fascia ' + F.width + ' × ' + F.height);
+  const D = describe([x1, bd + F.thickness, Math.max(h1, b0 + bh)]), { box, cylinder, envelope, text } = D;
+  if (feet > 0) for (const fx of [bx0 + 30, bx1 - 30]) for (const fy of [-30, front + 30]) cylinder(10, feet, 'blackMetal', [fx, fy, floor + feet / 2], H, 16);
+  envelope([bx0, bx1, front, 0, b0, b0 + bh], A.name + ' – body ' + bw + ' × ' + bh + ' × ' + bd + (feet > 0 ? ' on feet ' + Math.round(feet * 10) / 10 : ''));
+  envelope([x0, x1, face, front, h0, h1], A.name + ' – fascia ' + F.width + ' × ' + F.height);
   /* the door: an oven's below its control panel, full width; a microwave's over the body opening, left of its control column */
   const door = type === 'oven' ? { x0, x1, h0, h1: h1 - A.controlPanelHeight } : { x0: bx0 + 2, x1: x1 - A.controlColumnWidth, h0: b0 + 4, h1: b0 + bh - 4 };
   const hinge = A.door.hinge, bottom = hinge === 'bottom';
-  D.S.movers.push({ id: 'door', pivot: bottom ? [0, face, door.h0] : [hinge === 'left' ? door.x0 : door.x1, face, 0], axis: bottom ? X : H, sign: hinge === 'left' ? 1 : -1, travel: 90 });
+  D.S.movers.push({ id: 'door', pivot: bottom ? [0, face, door.h0] : [hinge === 'left' ? door.x0 : door.x1, face, 0], axis: bottom ? X : H, sign: hinge === 'left' ? -1 : 1, travel: 90 });
   D.S.anchor = [xc, front, floor];   // the fascia's middle, at the carcass's front, on the board under it
   const fixedBox = (/** @type {number[]} */ b, /** @type {string} */ m) => box(b, m), doorBox = (/** @type {number[]} */ b, /** @type {string} */ m) => box(b, m, 'door');
-  /** @param {(b: number[], m: string) => void} put @param {number} d0 @param {number} d1 @param {number} lo @param {number} hi @param {number} a0 @param {number} a1 @param {string} m */
-  const outBox = (put, d0, d1, lo, hi, a0, a1, m) => put([a0, a1, 2 * face - d1, 2 * face - d0, lo, hi], m);
-  D.openFront([bx0, bx1, 0, front, b0, b0 + bh], 4, 'applianceBody');
-  fixedBox([bx0 + 4, bx1 - 4, 4, 6, b0 + 4, b0 + bh - 4], 'ovenInside');                    // the back of the cavity
-  const fascia = (/** @type {number} */ a0, /** @type {number} */ a1, /** @type {number} */ lo, /** @type {number} */ hi) => fixedBox([a0, a1, front, face - 6, lo, hi], 'blackMetal');
-  doorBox([door.x0, door.x1, front + 2, face - 6, door.h0, door.h1], 'blackMetal');           // the leaf, 2 off the carcass front
-  outBox(doorBox, face - 2, face + 6, door.h0, door.h1, door.x0, door.x1, 'blackMetal');      // its trim
+  /** @param {(b: number[], m: string) => void} put @param {number} out @param {number} back @param {number} lo @param {number} hi @param {number} a0 @param {number} a1 @param {string} m */
+  const outBox = (put, out, back, lo, hi, a0, a1, m) => put([a0, a1, face - out, face + back, lo, hi], m);
+  D.openFront([bx0, bx1, front, 0, b0, b0 + bh], 4, 'applianceBody');
+  fixedBox([bx0 + 4, bx1 - 4, -6, -4, b0 + 4, b0 + bh - 4], 'ovenInside');                  // the back of the cavity
+  const fascia = (/** @type {number} */ a0, /** @type {number} */ a1, /** @type {number} */ lo, /** @type {number} */ hi) => fixedBox([a0, a1, face + 6, front, lo, hi], 'blackMetal');
+  doorBox([door.x0, door.x1, face + 6, front - 2, door.h0, door.h1], 'blackMetal');           // the leaf, 2 off the carcass front
+  outBox(doorBox, 2, 6, door.h0, door.h1, door.x0, door.x1, 'blackMetal');                    // its trim
   if (type === 'oven') {
     fascia(x0, x1, door.h1, h1);
-    outBox(fixedBox, face - 2, face + 6, door.h1, h1, x0, x1, 'blackMetal');
+    outBox(fixedBox, 2, 6, door.h1, h1, x0, x1, 'blackMetal');
     const panel = door.h1 + 3, mid = (panel + h1 - 10) / 2;
-    outBox(fixedBox, face - 8, face - 2, panel, h1 - 10, x0 + 10, x1 - 10, 'glassBlack');
+    outBox(fixedBox, 8, -2, panel, h1 - 10, x0 + 10, x1 - 10, 'glassBlack');
     for (const a of [x0 + 85, x1 - 85]) {           // knobs
-      cylinder(19, 20, 'steelPolished', [a, face + 18, mid], Y, 32);
-      cylinder(21, 3, 'steelPolished', [a, face + 9, mid], Y, 32);
+      cylinder(19, 20, 'steelPolished', [a, face - 18, mid], FRONT, 32);
+      cylinder(21, 3, 'steelPolished', [a, face - 9, mid], FRONT, 32);
     }
-    text('12:30', 110, 34, [xc, face + 8.5, mid]);
-    for (const lift of [b0 + 150, b0 + 290]) cylinder(3, bw - 40, 'steelPolished', [xc, front - bd / 2, lift], X, 8);   // shelf rails
+    text('12:30', 110, 34, [xc, face - 8.5, mid]);
+    for (const lift of [b0 + 150, b0 + 290]) cylinder(3, bw - 40, 'steelPolished', [xc, front + bd / 2, lift], X, 8);   // shelf rails
     const d0 = door.h0 + 10, d1 = door.h1 - 3;
-    outBox(doorBox, face - 10, face - 8, d0 + 70, d1 - 80, x0 + 70, x1 - 70, 'smokedGlass');       // the door glass in a black border
-    outBox(doorBox, face - 12, face - 8, d1 - 80, d1, x0 + 10, x1 - 10, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, d0, d0 + 70, x0 + 10, x1 - 10, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, d0 + 70, d1 - 80, x0 + 10, x0 + 70, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, d0 + 70, d1 - 80, x1 - 70, x1 - 10, 'glassBlack');
-    cylinder(10, x1 - x0 - 140, 'steelPolished', [xc, face + 48, d1 - 40], X, 24, 'door');   // bar handle
-    for (const a of [x0 + 80, x1 - 80]) cylinder(7, 36, 'steelPolished', [a, face + 28, d1 - 40], Y, 16, 'door');
+    outBox(doorBox, 10, -8, d0 + 70, d1 - 80, x0 + 70, x1 - 70, 'smokedGlass');       // the door glass in a black border
+    outBox(doorBox, 12, -8, d1 - 80, d1, x0 + 10, x1 - 10, 'glassBlack');
+    outBox(doorBox, 12, -8, d0, d0 + 70, x0 + 10, x1 - 10, 'glassBlack');
+    outBox(doorBox, 12, -8, d0 + 70, d1 - 80, x0 + 10, x0 + 70, 'glassBlack');
+    outBox(doorBox, 12, -8, d0 + 70, d1 - 80, x1 - 70, x1 - 10, 'glassBlack');
+    cylinder(10, x1 - x0 - 140, 'steelPolished', [xc, face - 48, d1 - 40], X, 24, 'door');   // bar handle
+    for (const a of [x0 + 80, x1 - 80]) cylinder(7, 36, 'steelPolished', [a, face - 28, d1 - 40], FRONT, 16, 'door');
   } else {
     fascia(x0, door.x0 - 2, h0, h1); fascia(door.x1 + 2, x1, h0, h1); fascia(door.x0 - 2, door.x1 + 2, h0, door.h0 - 2); fascia(door.x0 - 2, door.x1 + 2, door.h1 + 2, h1);
     const panelLeft = door.x1 + 3;
     for (const [a0, a1, lo, hi] of [[x0, door.x0 - 2, h0, h1], [door.x1 + 2, x1, h0, h1], [door.x0 - 2, door.x1 + 2, h0, door.h0 - 2], [door.x0 - 2, door.x1 + 2, door.h1 + 2, h1]]) {
-      outBox(fixedBox, face - 4, face + 6, lo, hi, a0, a1, 'blackMetal');
+      outBox(fixedBox, 4, 6, lo, hi, a0, a1, 'blackMetal');
     }
-    outBox(fixedBox, face - 10, face - 4, h0 + 10, h1 - 10, panelLeft + 8, x1 - 10, 'glassBlack');
-    text('0:45', 90, 28, [(panelLeft + x1) / 2, face + 10.5, h1 - 70]);
-    cylinder(14, 4, 'steelPolished', [(panelLeft + x1) / 2, face + 12, h0 + 90], Y, 32);
+    outBox(fixedBox, 10, -4, h0 + 10, h1 - 10, panelLeft + 8, x1 - 10, 'glassBlack');
+    text('0:45', 90, 28, [(panelLeft + x1) / 2, face - 10.5, h1 - 70]);
+    cylinder(14, 4, 'steelPolished', [(panelLeft + x1) / 2, face - 12, h0 + 90], FRONT, 32);
     const { x0: a0, x1: a1, h0: lo, h1: hi } = door, f = 40;
-    outBox(doorBox, face - 10, face - 8, lo + f, hi - f, a0 + f, a1 - f, 'smokedGlass');
-    outBox(doorBox, face - 12, face - 8, hi - f, hi, a0, a1, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, lo, lo + f, a0, a1, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, lo + f, hi - f, a0, a0 + f, 'glassBlack');
-    outBox(doorBox, face - 12, face - 8, lo + f, hi - f, a1 - f, a1, 'glassBlack');
+    outBox(doorBox, 10, -8, lo + f, hi - f, a0 + f, a1 - f, 'smokedGlass');
+    outBox(doorBox, 12, -8, hi - f, hi, a0, a1, 'glassBlack');
+    outBox(doorBox, 12, -8, lo, lo + f, a0, a1, 'glassBlack');
+    outBox(doorBox, 12, -8, lo + f, hi - f, a0, a0 + f, 'glassBlack');
+    outBox(doorBox, 12, -8, lo + f, hi - f, a1 - f, a1, 'glassBlack');
   }
   return D.S;
 }
@@ -114,14 +111,14 @@ function builtIn(type, A, { feet = 0 }) {
    the worktop's top at the bowl's height + its wall, the rim on it ---------- */
 /** @param {any} A */
 function sink(A) {
-  const rim = A.rim, wall = A.wall, top = A.bowl.height + wall, sinkX = A.body.width / 2, sy = A.body.depth / 2;
+  const rim = A.rim, wall = A.wall, top = A.bowl.height + wall, sinkX = A.body.width / 2, sy = -A.body.depth / 2;
   const D = describe([A.body.width, A.body.depth, top + rim]), g = (/** @type {number[]} */ b) => D.box(b, 'granite');
   D.S.anchor = [sinkX, sy, top];   // its middle, on the worktop
-  const s0 = 0, s1 = A.body.width, sy0 = 0, sy1 = A.body.depth;
+  const s0 = 0, s1 = A.body.width, sy0 = -A.body.depth, sy1 = 0;   // its front, its back
   const b0 = sinkX - A.bowl.width / 2, b1 = sinkX + A.bowl.width / 2, by0 = sy - A.bowl.depth / 2, by1 = sy + A.bowl.depth / 2, bottom = top - A.bowl.height;
-  for (const [x0, x1, y0, y1] of [[s0, s1, sy0, by0 - wall], [s0, s1, by1 + wall, sy1], [s0, b0 - wall, by0 - wall, by1 + wall], [b1 + wall, s1, by0 - wall, by1 + wall]]) g([x0, x1, y0, y1, top, top + rim]);   // the rim
+  for (const [x0, x1, y0, y1] of [[s0, s1, by1 + wall, sy1], [s0, s1, sy0, by0 - wall], [s0, b0 - wall, by0 - wall, by1 + wall], [b1 + wall, s1, by0 - wall, by1 + wall]]) g([x0, x1, y0, y1, top, top + rim]);   // the rim
   g([b0 - wall, b0, by0 - wall, by1 + wall, bottom, top + rim]); g([b1, b1 + wall, by0 - wall, by1 + wall, bottom, top + rim]);   // the bowl walls
-  g([b0, b1, by0 - wall, by0, bottom, top + rim]); g([b0, b1, by1, by1 + wall, bottom, top + rim]);
+  g([b0, b1, by1, by1 + wall, bottom, top + rim]); g([b0, b1, by0 - wall, by0, bottom, top + rim]);
   g([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, bottom]);   // the bowl bottom
   D.envelope([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, top], 'Sink – bowl ' + (b1 - b0 + 2 * wall) + ' × ' + (by1 - by0 + 2 * wall) + ' × ' + (top - bottom + wall));
   return D.S;
@@ -133,19 +130,19 @@ function sink(A) {
 function hob(A) {
   const gw = A.glass.width, gd = A.glass.depth, bh = A.body.height, xc = gw / 2, h = bh;
   const D = describe([gw, gd, bh + 5]);
-  D.S.anchor = [xc, gd / 2, bh];   // its middle, on the worktop
-  const body = [xc - A.body.width / 2, xc + A.body.width / 2, gd / 2 - A.body.depth / 2, gd / 2 + A.body.depth / 2, 0, bh];
-  D.box([0, gw, 0, gd, h, h + 5], 'glassBlack');
+  D.S.anchor = [xc, -gd / 2, bh];   // its middle, on the worktop
+  const body = [xc - A.body.width / 2, xc + A.body.width / 2, -gd / 2 - A.body.depth / 2, -gd / 2 + A.body.depth / 2, 0, bh];
+  D.box([0, gw, -gd, 0, h, h + 5], 'glassBlack');
   D.box(body, 'applianceBody');
   D.envelope(body, 'Hob – body ' + A.body.width + ' × ' + A.body.depth + ' × ' + bh);
-  for (const [dx, y, radius] of [[-150, 140, 100], [150, 140, 85], [-150, 370, 85], [150, 370, 110]]) {
+  for (const [dx, y, radius] of [[-150, -140, 100], [150, -140, 85], [-150, -370, 85], [150, -370, 110]]) {
     D.add({ form: 'ring', radius: [radius - 3, radius], segments: 64, material: 'ringGrey', at: [xc + dx, y, h + 5.5], axis: H });   // cooking zones
   }
-  D.add({ form: 'plane', size: [220, 30], material: 'ringGrey', at: [xc, 490, h + 5.5], axis: H });   // the slider
+  D.add({ form: 'plane', size: [220, 30], material: 'ringGrey', at: [xc, -490, h + 5.5], axis: H });   // the slider
   return D.S;
 }
 
-/* ---------- a chimney hood on the wall: y from the wall; h: its lowest point 0, the chimney up to the size's top (the
+/* ---------- a chimney hood on the wall: y 0 at the wall, its front at negative y; h: its lowest point 0, the chimney up to the size's top (the
    ceiling). options.worktop: how far below its lowest point the worktop is, where its lights point ---------- */
 /** @param {any} A @param {Vec | undefined} size @param {ShapeOptions} options */
 function hood(A, size, { worktop }) {
@@ -153,15 +150,15 @@ function hood(A, size, { worktop }) {
   const bottom = 2, { width: w, height: bh, depth: d } = A.body, { width: cw, depth: cd } = A.chimney, xc = w / 2;
   const top = Math.max(size ? size[2] : 0, bottom + bh), D = describe([w, d, top]);
   D.S.anchor = [xc, 0, bottom];   // its middle, at the wall, its lowest point
-  const prof = [[0, bottom], [d, bottom], [d, bottom + 40], [110, bottom + bh], [0, bottom + bh]];   // (y, h): an angled glass front
+  const prof = [[0, bottom + bh], [-110, bottom + bh], [-d, bottom + 40], [-d, bottom], [0, bottom]];   // (y, h), counterclockwise seen along x: an angled glass front
   D.add({ form: 'extrude', outline: prof, at: [0, 0, 0], axis: X, length: w, material: 'glassBlack', ends: 'blackMetal' });
-  D.box([xc - w / 2 + 20, xc + w / 2 - 20, 20, d - 20, bottom - 1, bottom], 'ovenInside');   // the filter
-  if (top > bottom + bh) D.box([xc - cw / 2, xc + cw / 2, 0, cd, bottom + bh, top], 'blackMetal');   // the chimney
+  D.box([xc - w / 2 + 20, xc + w / 2 - 20, 20 - d, -20, bottom - 1, bottom], 'ovenInside');   // the filter
+  if (top > bottom + bh) D.box([xc - cw / 2, xc + cw / 2, -cd, 0, bottom + bh, top], 'blackMetal');   // the chimney
   const angle = Math.atan2(bh - 40, d - 110);
-  D.add({ form: 'plane', size: [200, 12], material: 'led', at: [xc, d - (d - 110) * 0.18 + Math.sin(angle) * 1.2, bottom + 40 + (bh - 40) * 0.18 + Math.cos(angle) * 1.2], axis: [0, Math.sin(angle), Math.cos(angle)] });
+  D.add({ form: 'plane', size: [200, 12], material: 'led', at: [xc, -(d - (d - 110) * 0.18 + Math.sin(angle) * 1.2), bottom + 40 + (bh - 40) * 0.18 + Math.cos(angle) * 1.2], axis: [0, -Math.sin(angle), Math.cos(angle)] });
   for (const x of [xc - 150, xc + 150]) {
-    D.add({ form: 'plane', size: [160, 12], material: 'led', at: [x, d - 90, bottom - 1.5], axis: DOWN });
-    D.S.lights.push({ kind: 'spot', color: '#fff0dc', intensity: 4.5, distance: 0, angle: 1.05, penumbra: 0.8, decay: 2, at: [x, d - 90, bottom - 5], target: [x, d - 170, -worktop], shadow: false });
+    D.add({ form: 'plane', size: [160, 12], material: 'led', at: [x, 90 - d, bottom - 1.5], axis: DOWN });
+    D.S.lights.push({ kind: 'spot', color: '#fff0dc', intensity: 4.5, distance: 0, angle: 1.05, penumbra: 0.8, decay: 2, at: [x, 90 - d, bottom - 5], target: [x, 170 - d, -worktop], shadow: false });
   }
   return D.S;
 }
@@ -170,23 +167,23 @@ function hood(A, size, { worktop }) {
    cabinet fronts they carry (movers 'freezer' and 'fridge': the room's) ---------- */
 /** @param {any} A */
 function fridgeFreezer(A) {
-  const { width: w, height: h1, depth: front } = A.body, doorPlane = front - A.doorDepth, x0 = 0, x1 = w, h0 = 0;
-  const D = describe([w, front, h1]), f = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m);
+  const { width: w, height: h1, depth } = A.body, front = -depth, doorPlane = front + A.doorDepth, x0 = 0, x1 = w, h0 = 0;
+  const D = describe([w, depth, h1]), f = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m);
   D.S.anchor = [w / 2, front, 0];   // its middle, at its front, on the board under it
-  D.envelope([x0, x1, 0, doorPlane, h0, h1], A.name + ' – body ' + w + ' × ' + h1 + ' (without the doors)');
-  D.openFront([x0, x1, 0, doorPlane, h0, h1], 24, 'fridgeWhite');
+  D.envelope([x0, x1, doorPlane, 0, h0, h1], A.name + ' – body ' + w + ' × ' + h1 + ' (without the doors)');
+  D.openFront([x0, x1, doorPlane, 0, h0, h1], 24, 'fridgeWhite');
   const split = h0 + (A.doors.freezer.top + A.doors.fridge.bottom) / 2, top = h1 - 24, lo = split + 14;
-  f([x0 + 24, x1 - 24, 42, doorPlane, split - 14, split + 14], 'fridgeWhite');
-  for (const k of [0.34, 0.56, 0.78]) { const lift = lo + (top - lo) * k; f([x0 + 26, x1 - 26, 44, front - 124, lift, lift + 5], 'glassShelf'); }
-  f([x0 + 40, x1 - 40, 60, front - 134, lo + 8, lo + 190], 'frost');
+  f([x0 + 24, x1 - 24, doorPlane, -42, split - 14, split + 14], 'fridgeWhite');
+  for (const k of [0.34, 0.56, 0.78]) { const lift = lo + (top - lo) * k; f([x0 + 26, x1 - 26, front + 124, -44, lift, lift + 5], 'glassShelf'); }
+  f([x0 + 40, x1 - 40, front + 134, -60, lo + 8, lo + 190], 'frost');
   const f0 = h0 + 24, f1 = split - 14, dh = (f1 - f0) / 3;
-  for (let j = 0; j < 3; j++) f([x0 + 34, x1 - 34, 50, front - 84, f0 + j * dh + 8, f0 + (j + 1) * dh - 8], 'frost');
-  f([x0 + 140, x1 - 140, 226, 316, top - 5, top], 'led');
+  for (let j = 0; j < 3; j++) f([x0 + 34, x1 - 34, front + 84, -50, f0 + j * dh + 8, f0 + (j + 1) * dh - 8], 'frost');
+  f([x0 + 140, x1 - 140, -316, -226, top - 5, top], 'led');
   for (const freezer of [true, false]) {
     const Dr = freezer ? A.doors.freezer : A.doors.fridge, d0 = h0 + Dr.bottom, d1 = h0 + Dr.top, m = freezer ? 'freezer' : 'fridge';
-    D.envelope([x0, x1, doorPlane, front, d0, d1], A.name + ' – ' + m + ' door ' + (Dr.top - Dr.bottom));
-    D.box([x0, x1, doorPlane, front - 2, d0, d1], 'fridgeWhite', m);
-    if (!freezer) for (const k of [0.25, 0.5, 0.75]) { const lift = d0 + (d1 - d0) * k; D.box([x0 + 55, x1 - 55, doorPlane - 54, doorPlane, lift, lift + 80], 'frost', m); }
+    D.envelope([x0, x1, front, doorPlane, d0, d1], A.name + ' – ' + m + ' door ' + (Dr.top - Dr.bottom));
+    D.box([x0, x1, front + 2, doorPlane, d0, d1], 'fridgeWhite', m);
+    if (!freezer) for (const k of [0.25, 0.5, 0.75]) { const lift = d0 + (d1 - d0) * k; D.box([x0 + 55, x1 - 55, doorPlane, doorPlane + 54, lift, lift + 80], 'frost', m); }
   }
   return D.S;
 }
@@ -195,42 +192,42 @@ function fridgeFreezer(A) {
    bottom, the body over it ---------- */
 /** @param {any} A */
 function dishwasher(A) {
-  const { width: w, height: bodyTop, depth: front } = A.body, db = bodyTop - A.door.height, xc = w / 2, t0 = db, t1 = bodyTop - 6;
-  const D = describe([w, front, bodyTop]);
+  const { width: w, height: bodyTop, depth } = A.body, front = -depth, db = bodyTop - A.door.height, xc = w / 2, t0 = db, t1 = bodyTop - 6;
+  const D = describe([w, depth, bodyTop]);
   D.S.anchor = [xc, front, 0];   // its middle, at its front, on the floor (its feet)
-  D.S.movers.push({ id: 'door', pivot: [0, front, db], axis: X, sign: -1, travel: 90 });
-  D.openFront([3, w - 3, 8, front - 24, t0, t1], 2, 'steelPolished');                  // the tub
-  for (const [lo, hi] of [[t0 + 80, t0 + 220], [t1 - 380, t1 - 250]]) D.openTop([29, w - 29, 40, front - 50, lo, hi], 3, 'wire');   // racks
+  D.S.movers.push({ id: 'door', pivot: [0, front, db], axis: X, sign: 1, travel: 90 });
+  D.openFront([3, w - 3, front + 24, -8, t0, t1], 2, 'steelPolished');                 // the tub
+  for (const [lo, hi] of [[t0 + 80, t0 + 220], [t1 - 380, t1 - 250]]) D.openTop([29, w - 29, front + 50, -40, lo, hi], 3, 'wire');   // racks
   D.box([xc - 200, xc + 200, front / 2 - 25, front / 2 + 25, t0 + 63, t0 + 71], 'steelPolished');   // spray arm
-  D.box([0, w, front - 22, front, db, bodyTop - 6], 'steelPolished', 'door');           // the appliance door
-  D.box([0, w, front - 22, front, bodyTop - 6, bodyTop], 'glassBlack', 'door');         // its control strip
-  D.envelope([0, w, 0, front, db, bodyTop], A.name + ' – ' + w + ' × ' + bodyTop + ' × ' + front + ', door ' + A.door.height);
-  D.envelope([0, w, 0, front - A.baseSetback, 0, db], A.name + ' – base, ' + A.baseSetback + ' behind the front');
+  D.box([0, w, front, front + 22, db, bodyTop - 6], 'steelPolished', 'door');           // the appliance door
+  D.box([0, w, front, front + 22, bodyTop - 6, bodyTop], 'glassBlack', 'door');         // its control strip
+  D.envelope([0, w, front, 0, db, bodyTop], A.name + ' – ' + w + ' × ' + bodyTop + ' × ' + depth + ', door ' + A.door.height);
+  D.envelope([0, w, front + A.baseSetback, 0, 0, db], A.name + ' – base, ' + A.baseSetback + ' behind the front');
   return D.S;
 }
 
 /* ---------- a coffee machine standing on a shelf ---------- */
 /** @param {any} A */
 function coffeeMachine(A) {
-  const { width: w, height: bh, depth: d } = A.body, x0 = 0, x1 = w, xc = w / 2, y0 = 0, y1 = d, h = 0, top = h + bh, head = top - 115, fp = y1 - 45;
+  const { width: w, height: bh, depth: d } = A.body, x0 = 0, x1 = w, xc = w / 2, y0 = -d, y1 = 0, h = 0, top = h + bh, head = top - 115, fp = y0 + 45;   // y0 its front, y1 its back
   const D = describe([w, d, bh]), c = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m), { cylinder } = D;
-  D.S.anchor = [xc, y1, h];   // its middle, at its front, on the shelf
+  D.S.anchor = [xc, y0, h];   // its middle, at its front, on the shelf
   D.envelope([x0, x1, y0, y1, h, top], A.name + ' ' + w + ' × ' + bh + ' × ' + d);
-  c([x0, x1, y0, fp, h, top], 'blackMetal');                                        // body
-  c([x0, x0 + 28, fp, y1, h, head], 'steelPolished'); c([x1 - 28, x1, fp, y1, h, head], 'steelPolished');   // front side columns
-  c([x0, x1, fp, y1, head, top], 'steelPolished');                                  // head with the controls
-  c([x0 + 18, x1 - 18, y1, y1 + 2, head + 28, top - 14], 'glassBlack');
-  D.text('ESPRESSO', 110, 30, [xc, y1 + 2.5, top - 40]);
-  for (let i = 0; i < 4; i++) cylinder(6, 3, 'steelPolished', [x0 + 50 + i * (w - 100) / 3, y1 + 3, head + 40], Y, 16);
-  c([x0 + 28, x1 - 28, fp, fp + 3, h + 32, head], 'ovenInside');                    // brew recess
-  c([xc - 32, xc + 32, fp, y1 - 8, head - 34, head], 'steelPolished');              // spout unit
-  for (const dx of [-12, 12]) cylinder(5, 16, 'steelPolished', [xc + dx, y1 - 24, head - 42], H, 12);
-  c([x0 + 6, x1 - 6, fp - 60, y1 + 6, h, h + 30], 'steelPolished');                 // drip tray
-  c([x0 + 22, x1 - 22, fp - 40, y1 - 4, h + 30, h + 32], 'zinc');
-  cylinder(32, 62, 'fridgeWhite', [xc, y1 - 26, h + 63], H, 28);                    // a cup
-  c([xc - 70, xc + 70, y0 + 30, y0 + 190, top, top + 6], 'blackMetal');             // bean container lid
-  cylinder(5, 150, 'steelPolished', [x1 + 10, y1 - 40, head - 60], H, 12);          // steam wand
-  cylinder(8, 20, 'blackMetal', [x1 + 10, y1 - 40, head + 20], H, 16);
+  c([x0, x1, fp, y1, h, top], 'blackMetal');                                        // body
+  c([x0, x0 + 28, y0, fp, h, head], 'steelPolished'); c([x1 - 28, x1, y0, fp, h, head], 'steelPolished');   // front side columns
+  c([x0, x1, y0, fp, head, top], 'steelPolished');                                  // head with the controls
+  c([x0 + 18, x1 - 18, y0 - 2, y0, head + 28, top - 14], 'glassBlack');
+  D.text('ESPRESSO', 110, 30, [xc, y0 - 2.5, top - 40]);
+  for (let i = 0; i < 4; i++) cylinder(6, 3, 'steelPolished', [x0 + 50 + i * (w - 100) / 3, y0 - 3, head + 40], FRONT, 16);
+  c([x0 + 28, x1 - 28, fp - 3, fp, h + 32, head], 'ovenInside');                    // brew recess
+  c([xc - 32, xc + 32, y0 + 8, fp, head - 34, head], 'steelPolished');              // spout unit
+  for (const dx of [-12, 12]) cylinder(5, 16, 'steelPolished', [xc + dx, y0 + 24, head - 42], H, 12);
+  c([x0 + 6, x1 - 6, y0 - 6, fp + 60, h, h + 30], 'steelPolished');                 // drip tray
+  c([x0 + 22, x1 - 22, y0 + 4, fp + 40, h + 30, h + 32], 'zinc');
+  cylinder(32, 62, 'fridgeWhite', [xc, y0 + 26, h + 63], H, 28);                    // a cup
+  c([xc - 70, xc + 70, y1 - 190, y1 - 30, top, top + 6], 'blackMetal');             // bean container lid
+  cylinder(5, 150, 'steelPolished', [x1 + 10, y0 + 40, head - 60], H, 12);          // steam wand
+  cylinder(8, 20, 'blackMetal', [x1 + 10, y0 + 40, head + 20], H, 16);
   return D.S;
 }
 
@@ -240,24 +237,24 @@ function basin(A) {
   const { width: w, depth: d, height: h } = A.body, t = A.wall, key = A.material, s1 = A.shelf;
   const D = describe([w, d, h]), g = (/** @type {number[]} */ b) => D.box(b, key);
   D.S.anchor = [w / 2, 0, 0];   // its middle, at its back, on the top
-  g([0, w, 0, s1, 0, h]);                            // the shelf at the back, the tap's
-  g([0, w, d - t, d, 0, h]);                         // the front wall
-  g([0, t, s1, d - t, 0, h]); g([w - t, w, s1, d - t, 0, h]);   // the side walls
-  g([t, w - t, s1, d - t, 0, t]);                    // the bottom
-  D.envelope([0, w, 0, d, 0, h], A.name + ' ' + w + ' × ' + d + ' × ' + h);
-  D.cylinder(21, 3, key, [w / 2, (s1 + d) / 2, t + 1.5], H, 32);   // the plug, in the basin's colour
+  g([0, w, -s1, 0, 0, h]);                           // the shelf at the back, the tap's
+  g([0, w, -d, t - d, 0, h]);                        // the front wall
+  g([0, t, t - d, -s1, 0, h]); g([w - t, w, t - d, -s1, 0, h]);   // the side walls
+  g([t, w - t, t - d, -s1, 0, t]);                   // the bottom
+  D.envelope([0, w, -d, 0, 0, h], A.name + ' ' + w + ' × ' + d + ' × ' + h);
+  D.cylinder(21, 3, key, [w / 2, -(s1 + d) / 2, t + 1.5], H, 32);   // the plug, in the basin's colour
   return D.S;
 }
 
 /* ---------- a basin tap: its body, the spout toward the front, the lever toward the back; in the fittings' metal ---------- */
 /** @param {any} A */
 function basinTap(A) {
-  const x = 25, y = 65, D = describe([50, y + A.spout, A.height]), { cylinder } = D;
+  const x = 25, y = -65, D = describe([50, -y + A.spout, A.height]), { cylinder } = D;
   D.S.anchor = [x, y, 0];   // its axis, on the basin
   cylinder(25, 6, 'metal', [x, y, 3], H, 32);
   cylinder(18, A.height - 30, 'metal', [x, y, (A.height - 30) / 2], H, 32);
-  cylinder(9, A.spout, 'metal', [x, y + A.spout / 2, A.height - 40], Y, 20);
-  cylinder(6, 70, 'metal', [x, y - 30, A.height - 10], Y, 16);   // the lever
+  cylinder(9, A.spout, 'metal', [x, y - A.spout / 2, A.height - 40], FRONT, 20);
+  cylinder(6, 70, 'metal', [x, y + 30, A.height - 10], FRONT, 16);   // the lever
   return D.S;
 }
 
@@ -266,35 +263,35 @@ function basinTap(A) {
    on the worktop ---------- */
 /** @param {any} A */
 function kitchenTap(A) {
-  const r = A.base.diameter / 2, rt = A.tube / 2, back = A.length - A.spout.reach, x = r, y = back, top = A.height - rt;
+  const r = A.base.diameter / 2, rt = A.tube / 2, back = A.length - A.spout.reach, x = r, y = -back, top = A.height - rt;
   const D = describe([A.base.diameter + 12, A.length, A.height]), { cylinder } = D;
   D.S.anchor = [x, y, 0];   // its axis, on the worktop
   cylinder(r, A.base.height, 'metal', [x, y, A.base.height / 2], H, 32);   // the body
   const dy = A.bend, dh = top - A.base.height, l = Math.hypot(dy, dh);
-  cylinder(rt, l, 'metal', [x, y + dy / 2, A.base.height + dh / 2], [0, dy / l, dh / l], 24);   // the tube, leaning to its bend
-  cylinder(rt, A.spout.reach - dy, 'metal', [x, y + (dy + A.spout.reach) / 2, top], Y, 24);   // the spout
-  cylinder(rt * 0.8, top - A.spout.height, 'metal', [x, y + A.spout.reach, (top + A.spout.height) / 2], H, 24);   // its head, down to the outlet
-  D.box([2 * r, 2 * r + 12, y - 9, y + A.lever.length - 9, A.lever.height - 18, A.lever.height], 'metal');   // the lever, at the side
+  cylinder(rt, l, 'metal', [x, y - dy / 2, A.base.height + dh / 2], [0, -dy / l, dh / l], 24);   // the tube, leaning to its bend
+  cylinder(rt, A.spout.reach - dy, 'metal', [x, y - (dy + A.spout.reach) / 2, top], FRONT, 24);   // the spout
+  cylinder(rt * 0.8, top - A.spout.height, 'metal', [x, y - A.spout.reach, (top + A.spout.height) / 2], H, 24);   // its head, down to the outlet
+  D.box([2 * r, 2 * r + 12, y - A.lever.length + 9, y + 9, A.lever.height - 18, A.lever.height], 'metal');   // the lever, at the side
   return D.S;
 }
 
 /* ---------- a sink's trap, as its maker draws it: the drain in the bowl, the arm back to the trap, the trap's body down to its
-   bottom, the outlet toward the wall and the pipe into it. Its zero: the trap's bottom, at the wall (y 0), at its left.
+   bottom, the outlet toward the wall and the pipe into it. Its zero: the trap's bottom, at the wall (y 0, the drain at negative y), at its left.
    options.drop: from the drain's rim to the trap's bottom, options.reach: from the drain's axis to the trap's, both within the
    maker's ranges; options.toWall: the pipe from the outlet to the wall ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function trap(A, { drop = A.drop[0], reach = A.reach[0], toWall = 0 }) {
   const R = A.drain.diameter / 2, ro = A.outlet.diameter / 2, rs = A.outlet.socket / 2, rb = 30, x = R;
-  const yr = toWall + A.outlet.length, yd = yr + reach, arm = drop - 45;
-  const D = describe([2 * R, yd + R, drop]), { cylinder } = D;
+  const yr = -(toWall + A.outlet.length), yd = yr - reach, arm = drop - 45;
+  const D = describe([2 * R, -yd + R, drop]), { cylinder } = D;
   D.S.anchor = [x, yd, drop];   // the drain's axis, on the bowl's bottom
   cylinder(R, 4, 'pipe', [x, yd, drop + 2], H, 32);   // the drain's rim, on the bowl's bottom (no face in its plane)
   cylinder(35, 5, 'ovenInside', [x, yd, drop + 2.5], H, 24);   // its opening, over the rim
   cylinder(35, 60, 'pipe', [x, yd, drop - 34], H, 24);   // its body, under the bowl
-  cylinder(ro, reach, 'pipe', [x, (yd + yr) / 2, arm], Y, 16);   // the arm, back to the trap
+  cylinder(ro, reach, 'pipe', [x, (yd + yr) / 2, arm], FRONT, 16);   // the arm, back to the trap
   cylinder(rb, arm + ro, 'pipe', [x, yr, (arm + ro) / 2], H, 24);   // the trap's body, down to its bottom
-  cylinder(ro, A.outlet.length, 'pipe', [x, yr - A.outlet.length / 2, A.outlet.height], Y, 16);   // the outlet
-  if (toWall > 0) cylinder(rs, toWall, 'pipe', [x, toWall / 2, A.outlet.height], Y, 16);   // the pipe into the wall
+  cylinder(ro, A.outlet.length, 'pipe', [x, yr + A.outlet.length / 2, A.outlet.height], FRONT, 16);   // the outlet
+  if (toWall > 0) cylinder(rs, toWall, 'pipe', [x, -toWall / 2, A.outlet.height], FRONT, 16);   // the pipe into the wall
   return D.S;
 }
 
@@ -306,16 +303,17 @@ function extent(p) {
   const at = /** @type {number[]} */ (p.at), r = /** @type {number[]} */ (p.radius)[0], half = /** @type {number} */ (p.length) / 2, axis = /** @type {number[]} */ (p.axis);
   return [0, 1, 2].flatMap(i => { const d = Math.abs(axis[i]) > 0.5 ? half : r; return [at[i] - d, at[i] + d]; });
 }
-/** a shape drawn round its anchor: moved to its zero, its size its parts' box @param {Shape} S @returns {Shape} */
+/** a shape drawn round its anchor: moved to its zero (its left, its back, its bottom: the least x and h, the most y), its size its parts' box @param {Shape} S @returns {Shape} */
 function settle(S) {
   const boxes = S.parts.map(extent), lo = [0, 1, 2].map(i => Math.min(0, ...boxes.map(b => b[2 * i]))), hi = [0, 1, 2].map(i => Math.max(0, ...boxes.map(b => b[2 * i + 1])));
+  const zero = [lo[0], hi[1], lo[2]];
   for (const p of S.parts) {
-    if (p.box) p.box = p.box.map((v, k) => v - lo[k >> 1]);
-    if (p.at) p.at = p.at.map((v, k) => v - lo[k]);
+    if (p.box) p.box = p.box.map((v, k) => v - zero[k >> 1]);
+    if (p.at) p.at = p.at.map((v, k) => v - zero[k]);
   }
-  for (const o of S.holes || []) o.at = o.at.map((v, k) => v - lo[k]);
+  for (const o of S.holes || []) o.at = o.at.map((v, k) => v - zero[k]);
   S.size = [0, 1, 2].map(i => Math.max(hi[i] - lo[i], 1));
-  S.anchor = lo.map(v => -v);
+  S.anchor = zero.map(v => -v);
   return S;
 }
 /** @type {Record<string, string>} a hole's marker, by its kind */
@@ -339,12 +337,12 @@ const marker = (D, kind, at, diameter, depth, axis, mover) => {
 function hinge(A, { hand = 'left', gap = 2, edge = 0 }) {
   const D = describe([1, 1, 1]), s = hand === 'right' ? -1 : 1, x = (/** @type {number} */ a, /** @type {number} */ b) => s > 0 ? [a, b] : [-b, -a];
   const P = A.plate, ph = P.height / 2, rc = A.cup.diameter / 2, cx = s * (edge + A.cup.fromEdge);
-  D.box([...x(0, P.thickness), -P.fromFront[1], -P.fromFront[0], -ph, ph], 'zinc');   // the mounting plate
-  D.box([...x(3, 20), -70, -2, -9, 9], 'zinc');                                    // the arm
-  D.cylinder(rc - 0.5, A.cup.inDoor, 'zinc', [cx, gap + A.cup.inDoor / 2, 0], Y, 20, 'door');  // the cup, in the door: it turns with it (the door's mover, round the hinge)
-  D.cylinder(24, 1.5, 'zinc', [cx, -1, 0], Y, 20, 'door');
-  for (const dh of [-P.holes.spacing / 2, P.holes.spacing / 2]) marker(D, 'plate', [0, -P.holes.fromFront, dh], P.holes.diameter, P.holes.depth, [-s, 0, 0]);
-  marker(D, 'cup', [cx, gap, 0], A.cup.diameter, A.cup.depth, Y, 'door');
+  D.box([...x(0, P.thickness), P.fromFront[0], P.fromFront[1], -ph, ph], 'zinc');     // the mounting plate, behind the carcass's front
+  D.box([...x(3, 20), 2, 70, -9, 9], 'zinc');                                      // the arm
+  D.cylinder(rc - 0.5, A.cup.inDoor, 'zinc', [cx, -(gap + A.cup.inDoor / 2), 0], FRONT, 20, 'door');  // the cup, in the door: it turns with it (the door's mover, round the hinge)
+  D.cylinder(24, 1.5, 'zinc', [cx, 1, 0], FRONT, 20, 'door');
+  for (const dh of [-P.holes.spacing / 2, P.holes.spacing / 2]) marker(D, 'plate', [0, P.holes.fromFront, dh], P.holes.diameter, P.holes.depth, [-s, 0, 0]);
+  marker(D, 'cup', [cx, -gap, 0], A.cup.diameter, A.cup.depth, FRONT, 'door');
   return settle(D.S);
 }
 /* ---------- a door's bumper in the carcass's front edge, up to the door; its hole. Anchor: its axis at the carcass's front.
@@ -352,8 +350,8 @@ function hinge(A, { hand = 'left', gap = 2, edge = 0 }) {
 /** @param {any} A @param {ShapeOptions} options */
 function bumper(A, { gap = 2 }) {
   const D = describe([1, 1, 1]), r = A.hole.diameter / 2;
-  D.cylinder(r + 1.5, gap - 0.2, 'gasket', [0, (gap - 0.2) / 2, 0], Y);
-  marker(D, 'bumper', [0, 0, 0], A.hole.diameter, A.hole.depth, [0, -1, 0]);
+  D.cylinder(r + 1.5, gap - 0.2, 'gasket', [0, -(gap - 0.2) / 2, 0], FRONT);
+  marker(D, 'bumper', [0, 0, 0], A.hole.diameter, A.hole.depth, [0, 1, 0]);
   return settle(D.S);
 }
 /* ---------- a drawer system's metal: its runners on the carcass's sides, its sides, a D drawer's gallery rails, an inner drawer's
@@ -361,15 +359,15 @@ function bumper(A, { gap = 2 }) {
    options.width: between the carcass's sides; depth: the carcass's inside, back to front ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function drawerSystem(A, { width = 564, depth = 550 }) {
-  const D = describe([1, 1, 1]), s0 = A.sideFromCarcass, s1 = s0 + A.sideThickness, y0 = A.fromBack, y1 = depth - A.fromFront, top = A.box.sideHeight - 4;
+  const D = describe([1, 1, 1]), s0 = A.sideFromCarcass, s1 = s0 + A.sideThickness, y0 = A.fromFront - depth, y1 = -A.fromBack, top = A.box.sideHeight - 4;   // y0 its front, y1 its back
   const hb = A.holes.belowDrawer;   // the runners drawn round the row of their holes, under the drawer's bottom (no higher than it)
-  for (const [a, b] of [[0, s0], [width - s0, width]]) D.add({ form: 'box', box: [a, b, y0, y1 + 2, -hb - 6, Math.min(-hb + 6, 0)], material: 'zinc', layer: 'hardware' });   // the runners
+  for (const [a, b] of [[0, s0], [width - s0, width]]) D.add({ form: 'box', box: [a, b, y0 - 2, y1, -hb - 6, Math.min(-hb + 6, 0)], material: 'zinc', layer: 'hardware' });   // the runners
   for (const [a, b] of [[s0, s1], [width - s1, width - s0]]) D.box([a, b, y0, y1, -4, top], 'drawerSide');   // the sides
-  for (const x of [0, width]) for (const f of A.holes.fromFront) marker(D, 'runner', [x, depth - f, -A.holes.belowDrawer], A.holes.diameter, A.holes.depth, [x ? 1 : -1, 0, 0]);
-  if (A.gallery) for (const [a, b] of [[28, 32], [width - 32, width - 28]]) D.box([a, b, 46, depth - 24, top, top + 64], 'drawerSide');   // gallery rails
+  for (const x of [0, width]) for (const f of A.holes.fromFront) marker(D, 'runner', [x, f - depth, -A.holes.belowDrawer], A.holes.diameter, A.holes.depth, [x ? 1 : -1, 0, 0]);
+  if (A.gallery) for (const [a, b] of [[28, 32], [width - 32, width - 28]]) D.box([a, b, 24 - depth, -46, top, top + 64], 'drawerSide');   // gallery rails
   if (A.inner) {   /* an inner drawer: its front and the cutlery insert in it */
-    D.box([s1, width - s1, y1 - 16, y1 - 2, -4, top], 'drawerSide');
-    const x0 = 40, x1 = width - 40, ya = 76, yb = depth - 44, inset = s1 - 40;
+    D.box([s1, width - s1, y0 + 2, y0 + 16, -4, top], 'drawerSide');
+    const x0 = 40, x1 = width - 40, ya = 44 - depth, yb = -76, inset = s1 - 40;   // the insert, its front to its back
     for (let j = 1; j < 5; j++) { const x = x0 + inset + (x1 - x0 - 2 * inset) * j / 5; D.box([x - 3, x + 3, ya, yb, 16, 66], 'insertGrey'); }
     D.box([x0, x1, ya, yb, 16, 20], 'insertGrey');
   }
@@ -379,10 +377,10 @@ function drawerSystem(A, { width = 564, depth = 550 }) {
    back, the drawer's bottom board's top. options.width, depth: the carcass's inside ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function bins(A, { width = 564, depth = 550 }) {
-  const D = describe([1, 1, 1]), x0 = 45, x1 = width - 45, ya = 66, yb = depth - 40, h1 = A.height, bw = (x1 - x0 - 10 * (A.count - 1)) / A.count;
+  const D = describe([1, 1, 1]), x0 = 45, x1 = width - 45, yf = 40 - depth, yk = -66, h1 = A.height, bw = (x1 - x0 - 10 * (A.count - 1)) / A.count;   // yf its front, yk its back
   for (let j = 0; j < A.count; j++) {
     const a = x0 + j * (bw + 10), b = a + bw;
-    for (const q of [[a, a + 4, ya, yb, 0, h1], [b - 4, b, ya, yb, 0, h1], [a + 4, b - 4, ya, ya + 4, 0, h1], [a + 4, b - 4, yb - 4, yb, 0, h1], [a + 4, b - 4, ya + 4, yb - 4, 0, 4]]) D.box(q, 'binGrey');
+    for (const q of [[a, a + 4, yf, yk, 0, h1], [b - 4, b, yf, yk, 0, h1], [a + 4, b - 4, yk - 4, yk, 0, h1], [a + 4, b - 4, yf, yf + 4, 0, h1], [a + 4, b - 4, yf + 4, yk - 4, 0, 4]]) D.box(q, 'binGrey');
   }
   return settle(D.S);
 }
@@ -392,8 +390,8 @@ function bins(A, { width = 564, depth = 550 }) {
 /** @param {any} A @param {ShapeOptions} options */
 function ballRunners(A, { width = 500 }) {
   const D = describe([1, 1, 1]), h = A.holes.aboveBottom;
-  for (const [a, b] of [[-A.clearance, 0], [width, width + A.clearance]]) D.box([a, b, 0, A.length, h - A.height / 2, h + A.height / 2], 'zinc');
-  for (const [x, s] of [[-A.clearance, -1], [width + A.clearance, 1]]) for (const f of A.holes.fromFront.filter((/** @type {number} */ f) => f < A.length)) marker(D, 'runner', [x, A.length - f, h], A.holes.diameter, A.holes.depth, [s, 0, 0]);
+  for (const [a, b] of [[-A.clearance, 0], [width, width + A.clearance]]) D.box([a, b, -A.length, 0, h - A.height / 2, h + A.height / 2], 'zinc');
+  for (const [x, s] of [[-A.clearance, -1], [width + A.clearance, 1]]) for (const f of A.holes.fromFront.filter((/** @type {number} */ f) => f < A.length)) marker(D, 'runner', [x, f - A.length, h], A.holes.diameter, A.holes.depth, [s, 0, 0]);
   return settle(D.S);
 }
 /* ---------- a pull-out shelf's runners, between it and the sides (or a spacer); their holes. Anchor: the shelf's left, the
@@ -402,8 +400,8 @@ function ballRunners(A, { width = 500 }) {
 function pullOutRunners(A, { width = 500, left = 5, right = 5 }) {
   const D = describe([1, 1, 1]);
   for (const [a, b, side] of [[-left, 0, -left], [width, width + right, width + right]]) {
-    D.box([a, b, -A.length, 0, -14, 0], 'zinc');
-    for (const f of A.holes.fromFront) marker(D, 'runner', [side, -f, -A.holes.belowShelf], A.holes.diameter, A.holes.depth, [side > 0 ? 1 : -1, 0, 0]);
+    D.box([a, b, 0, A.length, -14, 0], 'zinc');   // behind the carcass's front
+    for (const f of A.holes.fromFront) marker(D, 'runner', [side, f, -A.holes.belowShelf], A.holes.diameter, A.holes.depth, [side > 0 ? 1 : -1, 0, 0]);
   }
   return settle(D.S);
 }
@@ -422,14 +420,14 @@ function shelfPin(A, { hand = 'left' }) {
 /** @param {any} A @param {ShapeOptions} options */
 function cupHandle(A, { hand = 'lying', front = 19 }) {
   const D = describe([1, 1, 1]), L = A.length / 2, W = A.width / 2, d = A.depth, s = 3;
-  /** a box in the handle's axes (u along it, w out of the front, v across it, the shell's open side at −v) @param {number[]} b */
-  const at3 = ([u0, u1, w0, w1, v0, v1]) => hand === 'lying' ? [u0, u1, w0, w1, v0, v1] : hand === 'left' ? [v0, v1, w0, w1, u0, u1] : [-v1, -v0, w0, w1, u0, u1];
+  /** a box in the handle's axes (u along it, w out of the front: −y, v across it, the shell's open side at −v) @param {number[]} b */
+  const at3 = ([u0, u1, w0, w1, v0, v1]) => hand === 'lying' ? [u0, u1, -w1, -w0, v0, v1] : hand === 'left' ? [v0, v1, -w1, -w0, u0, u1] : [-v1, -v0, -w1, -w0, u0, u1];
   const shell = (/** @type {number[]} */ b) => D.box(at3(b), 'metal');
   shell([-L, L, 0, s, -W, W]);              // the flange, on the front
   shell([-L, L, s, d, W - s, W]);           // the shell's back, over the hand
   shell([-L, L, d - s, d, -W, W]);          // its face
   for (const u of [-L, L - s]) shell([u, u + s, s, d - s, -W, W - s]);   // its ends
-  for (const u of [-A.holes.spacing / 2, A.holes.spacing / 2]) { const [hx, , , , hh] = at3([u, u, 0, 0, 0, 0]); marker(D, 'handle', [hx, -front, hh], A.holes.diameter, front, Y); }
+  for (const u of [-A.holes.spacing / 2, A.holes.spacing / 2]) { const [hx, , , , hh] = at3([u, u, 0, 0, 0, 0]); marker(D, 'handle', [hx, front, hh], A.holes.diameter, front, FRONT); }
   return settle(D.S);
 }
 /* ---------- a leg under a carcass: its column and its foot. Anchor: its axis on the floor. options.height: the carcass's bottom ---------- */
@@ -445,8 +443,8 @@ function leg(A, { height = 150 }) {
 /** @param {any} A @param {ShapeOptions} options */
 function plinthGrille(A, { width = A.width }) {
   const D = describe([1, 1, 1]), w = Math.min(A.width, width), g0 = -w / 2, t = A.height, z = (/** @type {number[]} */ q) => D.box(q, 'zinc');
-  z([g0, g0 + w, 0, 3, 0, 5]); z([g0, g0 + w, 0, 3, t - 5, t]); z([g0, g0 + 5, 0, 3, 5, t - 5]); z([g0 + w - 5, g0 + w, 0, 3, 5, t - 5]);
-  for (let x = g0 + 17; x < g0 + w - 8; x += 12) z([x - 2, x + 2, 0, 2, 5, t - 5]);
+  z([g0, g0 + w, -3, 0, 0, 5]); z([g0, g0 + w, -3, 0, t - 5, t]); z([g0, g0 + 5, -3, 0, 5, t - 5]); z([g0 + w - 5, g0 + w, -3, 0, 5, t - 5]);
+  for (let x = g0 + 17; x < g0 + w - 8; x += 12) z([x - 2, x + 2, -2, 0, 5, t - 5]);
   return settle(D.S);
 }
 
@@ -530,8 +528,8 @@ export function fitOf(A, { feet = 0 } = {}) {
 export const cutoutOf = A => A.cutout;
 /** a sink's drain, from its anchor (its middle on the worktop) @param {any} A @returns {Vec} */
 export const drainOf = A => [0, 0, -A.bowl.height];
-/** a basin's hole (tap, drain), from its anchor (its middle at its back, on the top): over it, on the basin @param {any} A @param {string} kind @returns {Vec | undefined} */
-export function holeOf(A, kind) { const h = A.holes.find((/** @type {any} */ o) => o.for === kind); return h && [h.along, h.fromBack, A.body.height]; }
+/** a basin's hole (tap, drain), from its anchor (its middle at its back, on the top): over it, on the basin (before its back: −y) @param {any} A @param {string} kind @returns {Vec | undefined} */
+export function holeOf(A, kind) { const h = A.holes.find((/** @type {any} */ o) => o.for === kind); return h && [h.along, -h.fromBack, A.body.height]; }
 /**
  * How a trap fits under a drain y from the wall: as short as its maker allows; its outlet at the wall, a pipe to it beyond its
  * reach. null: the drain is too near the wall.
@@ -601,32 +599,32 @@ export function faultsOf(product) {
   return (NEEDS[A.draw] || []).filter(path => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), A) === undefined);
 }
 
-/* ---------- the fixtures of a bathroom: x along the wall, y out of it ---------- */
+/* ---------- the fixtures of a bathroom: x along the wall, y 0 at it, the fixture before it at negative y ---------- */
 /* a mirror with its light: the glass on a frame of light */
 /** @param {any} A @param {Vec} size */
 function mirror(A, [w, d, h]) {
   const D = describe([w, d, h]);
-  D.box([0, w, 0, d - 8, 0, h], 'led');
-  D.box([15, w - 15, d - 8, d, 15, h - 15], 'mirror');
+  D.box([0, w, 8 - d, 0, 0, h], 'led');
+  D.box([15, w - 15, -d, 8 - d, 15, h - 15], 'mirror');
   return D.S;
 }
 /* a wall cabinet: its carcass, open at the front, and its door */
 /** @param {any} A @param {Vec} size */
 function wallCabinet(A, [w, d, h]) {
   const D = describe([w, d, h]);
-  D.openFront([0, w, 0, d - 18, 0, h], 16, A.material);
-  D.box([1, w - 1, d - 18, d, 1, h - 1], A.material);
+  D.openFront([0, w, 18 - d, 0, 0, h], 16, A.material);
+  D.box([1, w - 1, -d, 18 - d, 1, h - 1], A.material);
   return D.S;
 }
 /* a walk-in screen across the shower: a fixed pane at the end (x = w − fixed … w) and a door on it, turning about its inner
    edge; the profiles in the fittings' metal. options: opens 'in' or 'out', angle (degrees, 90 if none) */
 /** @param {any} A @param {Vec} size @param {ShapeOptions} options */
 function showerScreen(A, [w, d, h], { opens, angle }) {
-  const D = describe([w, d, h]), t = 8, y0 = d / 2 - t / 2, y1 = d / 2 + t / 2, fx = w - A.fixed;
+  const D = describe([w, d, h]), t = 8, y0 = -d / 2 - t / 2, y1 = -d / 2 + t / 2, fx = w - A.fixed;
   D.box([fx, w, y0, y1, 0, h], 'glass');
-  D.box([w - 12, w, 0, d, 0, h], 'metal');          // the wall profile
-  D.box([fx, w, 0, d, 0, 12], 'metal');             // the bottom profile
-  D.S.movers.push({ id: 'door', pivot: [fx - 5, d / 2, 0], axis: H, sign: opens === 'in' ? -1 : 1, travel: angle || 90 });
+  D.box([w - 12, w, -d, 0, 0, h], 'metal');         // the wall profile
+  D.box([fx, w, -d, 0, 0, 12], 'metal');            // the bottom profile
+  D.S.movers.push({ id: 'door', pivot: [fx - 5, -d / 2, 0], axis: H, sign: opens === 'in' ? 1 : -1, travel: angle || 90 });
   D.box([5, fx - 5, y0, y1, 5, h], 'glass', 'door');
   D.box([20, 40, y0 - 6, y1 + 6, 840, 1260], 'metal', 'door');   // the handle
   return D.S;
@@ -635,12 +633,12 @@ function showerScreen(A, [w, d, h], { opens, angle }) {
 /** @param {any} A @param {Vec} size */
 function linearDrain(A, [w, d, h]) {
   const D = describe([w, d, h]);
-  D.box([0, w, 0, d, 0, h], 'steelPolished');
+  D.box([0, w, -d, 0, 0, h], 'steelPolished');
   return D.S;
 }
 
-/* ---------- a product drawn by its shape (its field shape: its parts in its own axes, u along it, v out of the wall, h up from
-   its bottom). A part's m: a material, or metal (the fittings'), or ceramic (the product's material); fit: a part that runs
+/* ---------- a product drawn by its shape (its field shape: its parts in its own axes, right-handed: u along it, v 0 at the wall,
+   the product before it at negative v, h up from its bottom; a door's sign as the model turns it). A part's m: a material, or metal (the fittings'), or ceramic (the product's material); fit: a part that runs
    the size's length (u) or height (h). Its l (a layer) is the tree's business, not read here ---------- */
 const SEG = 72;   // the points of a loft's section
 /** @param {number} t @param {number} n */
@@ -684,7 +682,7 @@ function shaped(A, [w, d, h]) {
       D.add({ form: 'mesh', positions: L.positions, index, matrix: M.flat(), material: key(p.m) }, mover);
     }
   }
-  D.envelope([0, w, 0, d, 0, h], A.name);
+  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -708,10 +706,10 @@ export function shapeOfNode(n, catalog) {
  * @returns {Shape}
  */
 export function shapeOf(product, size, options = {}) {
-  return shapeToModel(described(product, size, options));
+  return described(product, size, options);
 }
 /**
- * The holes a fitting needs drilled, placed as the room places it: in the design's axes, from its anchor.
+ * The holes a fitting needs drilled, placed as the room places it: from its anchor.
  * @param {Product} product @param {ShapeOptions} [options] @returns {import('../types.js').Hole[]}
  */
 export function holesOf(product, options = {}) {

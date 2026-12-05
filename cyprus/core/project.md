@@ -8,12 +8,14 @@ General code: it knows no house, no room, no product; every name and rule comes 
 | `geometry.js` | quarter turns about h; exact convex polygons and prisms along x (cut by lines h = a + s·y); rectangles. The bottom of `core`: it takes nothing |
 | `surfaces.js` | solids to draw: welded points, faces against their own group gone, no T-junctions |
 | `walk.js` | where a walker stands and what is in its way, among prisms |
-| `tools.js` | numbers written; a file of a format read and checked, and written as the repo writes it; the design's axes into the model's |
+| `tools.js` | numbers written; a file of a format read and checked, and written as the repo writes it |
 | `plan.js` | a 2D plan as SVG |
 | `sheet.js` | the spreadsheet of Documents: cells, formulas as in Excel, the XLSX's sheets |
 | `estimate.js` | the sheet Estimate: items, sums, reserve, total |
 | `ui.js`, `ui.css` | the screen on Alpine: nav, modes, dock, panel, layers, sun, help; light and dark; a key in words |
 
-**Axes.** The model: x East, y North, h up (right-handed). The design (what a person measures from a wall): zero at the wall,
-x from the left as one faces it, y from the wall into the room, h up (left-handed). One mirror between them, y → −y
-(`tools.js`), where design data comes in.
+**Axes.** One system, right-handed, everywhere: x East, y North, h up. A thing stood against a wall (a product, a group of
+cabinets) has its zero at the wall (its back), at its left end as one faces it, at its bottom: x from the left, h up, y
+toward the wall, so what stands before the wall is at negative y. Where it stands: an offset and quarter turns
+(`hierarchy.js`); never a mirror. A depth measured from the wall (a carcass's offset and depth) is a distance, positive; as a
+coordinate it is negative.

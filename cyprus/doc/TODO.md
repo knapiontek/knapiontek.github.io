@@ -56,10 +56,10 @@ contracts in `types.js` (the cabinets' outcome, the tiles as laid, the finish's 
 - [ ] M3. Rule 1 as written: data frozen once read. `assembleHouse` writes into what it read (`layer`, `floor`, `parts`, a room's facts); nothing is frozen. Those on nodes of its own, then `readFormat` freezes what it reads: a draft that changes the repo's data fails at once.
 
 ### C. Generalisation (they change the data's format; after D, L and M)
-Order: C6 (cheap); C2 and C1 (the lining, with the house); C8, C5. Was §5: 3 is M1; 7 is L1.
+Order: C6 (cheap); C2 and C1 (the lining, with the house); C8. Was §5: 3 is M1; 7 is L1.
 - [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
 - [ ] C2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.
-- [ ] C5. Two axes (the design's left-handed, the model's right-handed): `partToModel` mirrors y and turns the triangles; the data have mirrors of their own (the bath drawn inside out). One right-handed system, a mirror only where data come in. The biggest and riskiest.
+- [x] C5. One right-handed system everywhere: products drawn with their back at y 0 and their front at −y (`library/shapes.js`, the shaped products' data converted once); the cabinets engine gives its boxes, pieces' holes and movers right-handed, depths in `cabinets.json` kept as distances from the wall (`fromWall`). The mirror (`pointToModel`, `partToModel`, `moverToModel`, `shapeToModel`) gone from `core/tools.js`; no reflection anywhere, the hierarchy only offsets and quarter turns. Checked: the whole output identical to before but the pieces' y (flipped, as meant).
 - [ ] C6. Two ways to place a product: cabinets by its `anchor`, the scenes' fixtures by its zero and `front`. One `place(product, point, front)`.
 - [ ] C8. A material as a string language (`board:<key>`, `tile:<p>:<img>:<UxV>`, `grout:#hex`, `metal`), made everywhere, parsed by `view3d.js`. A material as an object, or one resolver.
 - [ ] C9. One check by a format's spec: the scene is checked by throwing in `assembleRooms`, beside `tilesFaults` and `faultsOf`. One list of faults per file.

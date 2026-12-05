@@ -153,21 +153,21 @@ export default async function (check) {
     const sink = P('ikea-kilsviken'), tap = P('deante-silia-bqs-z73m'), trap = P('deante-space-saver-zxy-9917');
     check('the worktop\'s cut-out: the sink maker\'s, 680 × 420', JSON.stringify($.cutoutOf(sink)) === '{"width":680,"depth":420}');
     const S = $.shapeOf(sink);
-    check('the sink placed by its anchor, its middle on the worktop: its rim on the top', zeroAt(S, [0, 320, 870])[2] === 870 - (sink.bowl.height + sink.wall));
+    check('the sink placed by its anchor, its middle on the worktop: its rim on the top', zeroAt(S, [0, -320, 870])[2] === 870 - (sink.bowl.height + sink.wall));
     const T = $.shapeOf(tap);
-    check('the tap by its anchor, its axis on the worktop: its zero 39 behind (272 − 233)', zeroAt(T, [0, 45, 870])[1] === 6);
+    check('the tap by its anchor, its axis on the worktop: its zero 39 behind (272 − 233)', zeroAt(T, [0, -45, 870])[1] === -6);
     const drain = $.drainOf(sink), fit = $.trapFit(trap, 320);
     check('the drain: the bowl\'s bottom under the sink\'s anchor (180)', drain[2] === -180);
     check('the trap: as short as its maker allows (250), its outlet at the wall: reach 234, no pipe', JSON.stringify(fit) === '{"drop":250,"reach":234,"toWall":0}');
     check('beyond its reach a pipe to the wall (drain 400 from it: 34); too near the wall: none', $.trapFit(trap, 400)?.toWall === 34 && $.trapFit(trap, 250) === null);
     const R = $.shapeOf(trap, undefined, /** @type {any} */ (fit)), tops = R.parts.filter(p => p.form === 'cylinder' && p.axis?.[2] === 1).map(p => /** @type {number[]} */ (p.at)[2] + /** @type {number} */ (p.length) / 2);
-    check('the trap placed by its anchor, the drain\'s axis on the bowl\'s bottom; its rim on it: no face in the bowl\'s plane (it flickers)', R.anchor?.join() === '57,320,250' && !tops.includes(250) && tops.some(t => t > 250));
+    check('the trap placed by its anchor, the drain\'s axis on the bowl\'s bottom; its rim on it: no face in the bowl\'s plane (it flickers)', R.anchor?.join() === '57,-320,250' && !tops.includes(250) && tops.some(t => t > 250));
   }
 
   /* --- use case: a basin on a vanity's top and its tap over its hole --- */
   {
     const basin = P('catalano-green-lux-60x40-white'), hole = $.holeOf(basin, 'tap');
-    check('the tap\'s hole, from the basin\'s anchor (its middle at its back, on the top): 55 in, on its rim (140)', hole?.join() === '0,55,140');
+    check('the tap\'s hole, from the basin\'s anchor (its middle at its back, on the top): 55 before its back (−y), on its rim (140)', hole?.join() === '0,-55,140');
     check('no such hole: none', $.holeOf(basin, 'overflow') === undefined);
   }
 
@@ -196,18 +196,18 @@ export default async function (check) {
     check('a dishwasher: its body 815 from its feet, its door the top 719 of it; a fridge its body; a sink no fit',
       !!dish && dish.bodyH1 === 815 && dish.doorH0 === 96 && dish.feet === 55 && $.fitOf(catalog.product('bosch-kis86afe0'))?.bodyH1 === 1772 && $.fitOf(catalog.product('ikea-kilsviken')) === null);
   }
-  /* --- use case: the holes a fitting needs drilled, placed as the room places it (from its anchor, the design's axes) --- */
+  /* --- use case: the holes a fitting needs drilled, placed as the room places it (from its anchor; behind the carcass's front: +y) --- */
   {
     const hinge = $.holesOf(catalog.product('blum-clip-top-blumotion-110-71b3550'), { hand: 'left', gap: 2, edge: 1 });
     const plate = hinge.filter(o => o.kind === 'plate'), cup = hinge.find(o => o.kind === 'cup');
     check('a hinge on the left: 2 plate holes Ø2.5 × 10 in the side (into it: −x), 37 behind the carcass\'s front, 32 apart; the cup Ø35 × 13 in the door, 2 + 1 + 22 from the side, with the door',
-      plate.length === 2 && plate.every(o => o.diameter === 2.5 && o.depth === 10 && o.at[0] === 0 && o.at[1] === -37 && o.axis[0] === -1) && Math.abs(plate[0].at[2] - plate[1].at[2]) === 32
-      && !!cup && cup.diameter === 35 && cup.depth === 13 && cup.at[0] === 23 && cup.at[1] === 2 && cup.axis[1] === 1 && cup.mover === 'door');
+      plate.length === 2 && plate.every(o => o.diameter === 2.5 && o.depth === 10 && o.at[0] === 0 && o.at[1] === 37 && o.axis[0] === -1) && Math.abs(plate[0].at[2] - plate[1].at[2]) === 32
+      && !!cup && cup.diameter === 35 && cup.depth === 13 && cup.at[0] === 23 && cup.at[1] === -2 && cup.axis[1] === -1 && cup.mover === 'door');
     const right = $.holesOf(catalog.product('blum-clip-top-blumotion-110-71b3550'), { hand: 'right', gap: 2, edge: 1 });
     check('… on the right: mirrored (the plate into +x, the cup at −23)', right.filter(o => o.kind === 'plate').every(o => o.axis[0] === 1) && right.some(o => o.kind === 'cup' && o.at[0] === -23));
     const runners = $.holesOf(catalog.product('hafele-ball-runners-494-02-183'), { width: 500 });
     check('ball runners 400 under a box 500 wide: the holes within the runner (37, 229 from its front; 421 not), each side 13 out, 23 over the box\'s bottom',
-      runners.length === 4 && runners.every(o => o.at[2] === 23 && (o.at[0] === -13 || o.at[0] === 513)) && runners.filter(o => o.at[0] === -13).map(o => o.at[1]).sort((a, b) => a - b).join() === '171,363');
+      runners.length === 4 && runners.every(o => o.at[2] === 23 && (o.at[0] === -13 || o.at[0] === 513)) && runners.filter(o => o.at[0] === -13).map(o => o.at[1]).sort((a, b) => a - b).join() === '-363,-171');
     const pin = $.holesOf(catalog.product('shelf-pins-5-zinc'), { hand: 'right' });
     check('a shelf pin on the right side: its hole Ø5 × 10, 3 under the shelf, into +x', pin.length === 1 && pin[0].diameter === 5 && pin[0].depth === 10 && pin[0].at[2] === -3 && pin[0].axis[0] === 1);
     check('a fitting with no holes: none', $.holesOf(catalog.product('hafele-axilo-h150'), { height: 150 }).length === 0);

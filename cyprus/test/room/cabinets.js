@@ -41,7 +41,7 @@ export default async function (check) {
   check('a carcass\'s modules bottom up: the oven, the microwave in K25', (at(g2, 'plasterboard_1/K25')?.children || []).filter(c => c.type !== 'product').map(c => c.id).join() === 'cabinet_1,oven,microwave,cabinet_2');
   check('what runs along a group, its layer', at(g1, 'plinth')?.layer === 'plinth' && at(g1, 'strip_1')?.layer === 'strips' && at(g1, 'worktop')?.layer === 'worktop' && k11?.layer === 'boards');
 
-  /* --- use case: the model's axes: the designer measures from the wall, the model has y the other way --- */
+  /* --- use case: right-handed: the designer measures depths from the wall; before the wall is negative y --- */
   /** @param {CabinetNode} n @returns {CabinetNode[]} */
   const sizes = n => [n, ...(n.children || []).flatMap(sizes)];
   check('every node from its zero at its back toward the room: a negative y', groups.flatMap(sizes).every(n => n.size[1] < 0 && n.size[0] > 0 && n.size[2] > 0));

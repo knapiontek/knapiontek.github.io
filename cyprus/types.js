@@ -124,7 +124,7 @@
  * @property {boolean} grille  in the plinth under it
  */
 /**
- * A group, laid out; y from the wall.
+ * A group, laid out; its geometry and its worktop's y0, y1: distances from the wall (as the maker measures), not coordinates.
  * @typedef {object} Group
  * @property {number} group
  * @property {string} name
@@ -138,7 +138,7 @@
  * @property {{ y0: number, y1: number, depth: number, h0: number, h1: number, use: string } | null} worktop  from the wall (an island: its back) to its front
  */
 /** @typedef {{ side: string, length: number, along: 'a' | 'b' }} Edge  a finished edge of a piece: the side it is on (seen from the front; a lying piece: front, back, left, right), its length, the size it runs along */
-/** @typedef {{ kind: string, diameter: number, depth: number, x: number, y: number, at: number[], axis: number[], from?: string }} PieceHole  a hole in a piece: x, y from the edges its holeFrom names (a hole in an edge: x along it from its end from, y 0); at, axis: in the group's design axes */
+/** @typedef {{ kind: string, diameter: number, depth: number, x: number, y: number, at: number[], axis: number[], from?: string }} PieceHole  a hole in a piece: x, y from the edges its holeFrom names (a hole in an edge: x along it from its end from, y 0); at, axis: in the group's axes */
 /** @typedef {{ kind: string, width: number, depth: number, x: number, y: number, round?: boolean }} Cutout  a cut-out in a worktop: its left back corner (a round one: its centre) from the piece's left end and its back */
 /**
  * A part to cut (doc/cabinets.md § 8): what the cut list, the assembly cards and the estimate count; made where its body is.
@@ -151,7 +151,7 @@
  * @property {string} material  the library's board; '' none
  * @property {number} a  its sizes, its thickness left out (0.1 mm)
  * @property {number} b
- * @property {number[]} box  in its group's design axes
+ * @property {number[]} box  in its group's axes (before the wall: negative y)
  * @property {number} group
  * @property {string} carcass  its carcass's name (a front: its module's); '' none
  * @property {string} place  where it is: its carcass's or its component's place (G1[4])

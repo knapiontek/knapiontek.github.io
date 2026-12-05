@@ -14,7 +14,7 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `docs.js` | a room's Documents: Estimate, Cut list, Notes; from the room as assembled and its docs file (their one reader) |
 | `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check; the floor's patterns and origin fitted; the files a finish changes (Export). Finish's one way into `room/` |
 
-- **Axes:** a cabinets file is in the design's axes (`core/project.md`), per group: zero at the wall (an island: the back of its worktop), at its left end as one faces the fronts, on the floor. The scene's `offset` is that zero in the room, always the wall line; `front` its quarter turn (S 0, E 1, N 2, W 3).
+- **Axes:** right-handed (`core/project.md`). A cabinets file gives x and h as the designer draws them and depths from the wall; per group: zero at the wall (an island: the back of its worktop), at its left end as one faces the fronts, on the floor, the cabinets before it at negative y. The scene's `offset` is that zero in the room, always the wall line; `front` its quarter turn (S 0, E 1, N 2, W 3).
 - **What a product's maker says** (a drawer's box, a hinge's drilling, a runner's lengths, a sink's cut-out) is the product's, in the library; a cabinets file only picks the product.
 - **The tree:** a group → what runs along it (worktop, panels, plasterboard, strips, plinth) → the carcasses → their modules and fronts. A group knows no other; where it meets one, its spaces stand in for it.
 - **Beside the tree, never on it** (the tree is what is drawn): the pieces, the counts, the faults, the tiles laid, each room as assembled. The documents read those.
