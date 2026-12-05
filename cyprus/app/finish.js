@@ -103,7 +103,7 @@ component('finishPanel', (/** @type {Host} */ host) => ({
     if (JSON.stringify(c.floor.offset) === JSON.stringify(this.files.scene.tiles.floor.offset)) delete c.floor.offset;
     if (!Object.keys(c.floor).length) delete c.floor;
     await this.apply(c);
-    this.note = 'The origin fitted: ' + (finishOf(this.files, c, /** @type {Catalog} */ (host.catalog())).scene.tiles.floor.offset.join(', ')) + '.';
+    this.note = 'The origin fitted: ' + (finishOf(this.files, c, /** @type {Catalog} */ (host.catalog())).scene.tiles?.floor?.offset.join(', ')) + '.';
   },
   /** the choice shown (none: the repo's files) @this {any} @param {Choice} c */
   async apply(c) {

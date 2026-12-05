@@ -9,13 +9,14 @@ import { VOCABULARY, cabinetsOf, cabinetsText, parseTags, placeLabel, readCabine
 import { component, download, part, setColumns, words } from '../core/ui.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
+/** @typedef {import('../types.js').CabinetsFile} CabinetsFile */
 /** @typedef {Record<string, any>} Row  a table's row: its id, its cells as typed (text) */
 /** @typedef {{ groups: Row[], columns: Row[], components: Row[], notes: Row[] }} Rows */
 /** @typedef {{ groups: string[], columns: string[], components: string[] }} Flags  a row: '' sound, 'empty' or 'invalid' */
-/** @typedef {{ file: any, flags: Flags, warnings: string[], svg: string }} Design */
-/** @typedef {{ id: string, name: string, file: any }} Opened  the room, its file as the repo has it (read here: room/cabinets.js) */
+/** @typedef {{ file: CabinetsFile | null, flags: Flags, warnings: string[], svg: string }} Design */
+/** @typedef {{ id: string, name: string, file: CabinetsFile }} Opened  the room, its file as the repo has it (read here: room/cabinets.js) */
 /** @typedef {{ exportFile: () => void, showIn3d: () => Promise<void>, back: () => void }} Actions  what the page's menu does here */
-/** @typedef {{ open: () => Promise<{ id: string, name: string } | null>, show: (id: string, file: any) => Promise<string>, catalog: () => Catalog | null, ready: (actions: Actions) => void }} Host  open: the picked room (one with a cabinets file); show: '' shown, or why not; ready: the menu's actions, once */
+/** @typedef {{ open: () => Promise<{ id: string, name: string } | null>, show: (id: string, file: CabinetsFile) => Promise<string>, catalog: () => Catalog | null, ready: (actions: Actions) => void }} Host  open: the picked room (one with a cabinets file); show: '' shown, or why not; ready: the menu's actions, once */
 
 const { types: TYPES, tags: TAGS, fronts: FRONTS, sides: SIDES, hingeSides: HINGE_SIDES } = VOCABULARY;
 const TAG_NAMES = Object.keys(TAGS);
@@ -46,7 +47,7 @@ export const EMPTY = {
 
 /**
  * A cabinets file as the tables' rows.
- * @param {any} file @returns {Rows}
+ * @param {CabinetsFile} file @returns {Rows}
  */
 export function rowsOf(file) {
   return {
@@ -76,8 +77,8 @@ function componentOf(r) {
 /**
  * The tables as a cabinets file: the base's format, version, materials and settings kept; a row that cannot be read is left
  * out and flagged (empty, invalid), what is wrong said.
- * @param {any} base  the file as read @param {Rows} rows
- * @returns {{ file: any, flags: Flags, warnings: string[], rowOf: number[] }}  rowOf: a component of the file, its row
+ * @param {CabinetsFile} base  the file as read @param {Rows} rows
+ * @returns {{ file: CabinetsFile, flags: Flags, warnings: string[], rowOf: number[] }}  rowOf: a component of the file, its row
  */
 export function fileOf(base, rows) {
   /** @type {Flags} */ const flags = { groups: [], columns: [], components: [] };
@@ -181,7 +182,7 @@ const SHAPE = { cabinet: (s, y) => front(s, y) + handle(s, y), drawer: (s, y) =>
 /**
  * The fronts of built cabinets, the groups side by side: each part in its material's colour (an open module its carcass's),
  * a front with its rail and handle, an oven and a microwave as they look; each part's facts in its data-* (describe).
- * @param {import('../types.js').Cabinets} built @param {any} file @param {Catalog} catalog @returns {string}  an SVG; '' nothing to draw
+ * @param {import('../types.js').Cabinets} built @param {CabinetsFile} file @param {Catalog} catalog @returns {string}  an SVG; '' nothing to draw
  */
 export function elevationOf(built, file, catalog) {
   const groups = built.layout.filter(g => g.length > 0), at = new Map();
@@ -217,7 +218,7 @@ export function describe(d) {
 
 /**
  * The materials of a file for its table: each use's product, its size, colour, lacquer; the thickest first.
- * @param {any} file @param {Catalog} catalog
+ * @param {CabinetsFile} file @param {Catalog} catalog
  * @returns {{ use: string, key: string, name: string, size: string, color: string, lacquered: boolean }[]}
  */
 export function materialsOf(file, catalog) {
@@ -292,7 +293,7 @@ part('cabinet', `<div id="design" aria-label="Cabinet" x-show="mode === 'cabinet
   </div>
 </div>`);
 
-/** @type {Map<string, any>} a room's file as its tables left it, while the page is open */
+/** @type {Map<string, CabinetsFile>} a room's file as its tables left it, while the page is open */
 const DRAFTS = new Map();
 /** @type {Record<string, string[]>} a picker's sides: none, then the sides */
 const PICK_SIDES = { handle: ['', ...SIDES], hinge: ['', ...HINGE_SIDES] };

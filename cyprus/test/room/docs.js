@@ -58,7 +58,7 @@ export default async function (check) {
   {
     const ids = ['bathroom_5', 'bathroom_7', 'bedroom_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'];
     const books = await Promise.all(ids.map(id => $.roomSheets({ id }, catalog, rooms[id], laid)));
-    let none = ''; try { await $.roomSheets({ id: 'bedroom_6' }, catalog, { files: { scene: {} }, cabinets: null }); } catch (e) { none = String(e); }
+    let none = ''; try { await $.roomSheets({ id: 'bedroom_6' }, catalog, { files: { scene: { format: 'scene', version: 1 } }, cabinets: null }); } catch (e) { none = String(e); }
     check('a room without cabinets: no sheets, said', none.includes('no cabinets file'));
     check('the other furnished rooms: their sheets, every placeholder filled, every quantity a number', books.every(S => S.map(s => s.name).join() === 'Estimate,Cut list,Notes'
       && S.every(s => (s.rows || []).every(r => r.cells.every(c => !/…|undefined|NaN/.test(typeof c === 'string' ? c : c?.text ?? '')))))

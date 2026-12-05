@@ -20,6 +20,7 @@ import { checkFormat, jsonText, readFormat } from '../core/tools.js';
 import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, pullOutFit, runnerFit, runnerFor, shapeOf, systemDrawer, systemFor, trapFit, travelOf } from '../library/shapes.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
+/** @typedef {import('../types.js').CabinetsFile} CabinetsFile */
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {import('../types.js').Problem} Problem */
 /** @typedef {import('../types.js').Gaps} Gaps */
@@ -38,7 +39,7 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
 const CABINETS = 1;   // of the format cabinets
 /**
  * A cabinets file as its text, as the repo writes it: a field a line; settings, groups, components and notes an entry a line.
- * @param {any} file @returns {string}
+ * @param {CabinetsFile} file @returns {string}
  */
 export const cabinetsText = file => jsonText(file, (k, v) => k === 'settings' || (Array.isArray(v) && ['groups', 'components', 'notes'].includes(k)));
 
@@ -160,7 +161,7 @@ export function parseTags(tags) {
   const words = (Array.isArray(tags) ? tags : String(tags ?? '').split(/[\s,]+/)).map(w => String(w).trim()).filter(Boolean);
   return { tags: words.filter(w => TAG_NAMES.includes(w)), unknown: words.filter(w => !TAG_NAMES.includes(w)) };
 }
-/** what a file holds: its types and tags, a door, a drawer, the drawer system, a shelf grid @param {any} file */
+/** what a file holds: its types and tags, a door, a drawer, the drawer system, a shelf grid @param {CabinetsFile} file */
 function featuresOf(file) {
   const settings = file.settings || {}, /** @type {any} */ has = { type: {}, tag: {} };
   for (const c of file.components || []) {
@@ -176,7 +177,7 @@ function featuresOf(file) {
   has.grid = valueAt(settings, 'shelf.grid') !== undefined;
   return has;
 }
-/** the uses a file needs a material for @param {any} file */
+/** the uses a file needs a material for @param {CabinetsFile} file */
 function usesNeeded(file) {
   const has = featuresOf(file), island = has.tag.island;
   return USES.filter(use => use === 'carcass' || use === 'backPanel' || (use === 'drawerBox' && (has.drawer || has.tag.doorDrawers)) || (use === 'hobPanel' && has.tag.hob)
@@ -186,7 +187,7 @@ function usesNeeded(file) {
 
 /* ================= what stops the build: the materials, the settings, the groups ================= */
 
-/** @param {any} file @param {Catalog} catalog @returns {string[]} */
+/** @param {CabinetsFile} file @param {Catalog} catalog @returns {string[]} */
 function stops(file, catalog) {
   const problems = [], materials = file.materials || {}, settings = file.settings || {}, has = featuresOf(file);
   for (const [use, key] of Object.entries(materials)) {
@@ -275,13 +276,13 @@ function stack(widths, pieces) {
   return { items, skipped, columnX };
 }
 
-/** a room's cabinets file (room/<id>.cabinets.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<any>} */
+/** a room's cabinets file (room/<id>.cabinets.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<CabinetsFile>} */
 export const readCabinets = id => readFormat(new URL(`${id}.cabinets.json`, import.meta.url), 'cabinets', CABINETS, `room: ${id}.cabinets.json`);
 
 /**
  * The cabinets of a file as the furniture's nodes, one per group, in the model's axes; what is wrong in it. A fault in the
  * materials, the settings or the groups stops the build (throws); a fault in a component is a problem (skipped: not built).
- * @param {any} file  the cabinets file (format cabinets, version 1)
+ * @param {CabinetsFile} file
  * @param {Catalog} catalog
  * @returns {Cabinets}  its groups' nodes, their layout, what is wrong; the pieces to cut, the fronts, the counts
  */
@@ -298,11 +299,11 @@ export function cabinetsOf(file, catalog) {
   const warn = (/** @type {string} */ text, /** @type {number | null} */ index = null, skipped = false) => { problems.push({ index, text, skipped }); };
 
   /* ---- the components, read; what cannot be placed is skipped ---- */
-  /** @type {Record<string, any>} */
-  const groupData = Object.fromEntries(file.groups.map((/** @type {any} */ g) => [String(g.group), g]));
+  /** @type {Record<string, CabinetsFile["groups"][number]>} */
+  const groupData = Object.fromEntries(file.groups.map(g => [String(g.group), g]));
   /** @type {Item[]} */
   const pieces = [];
-  (file.components || []).forEach((/** @type {any} */ c, /** @type {number} */ index) => {
+  (file.components || []).forEach((c, index) => {
     const piece = readComponent(c, index), at = placeOf(piece);
     if (!(String(c.group) in groupData)) return warn(`${at}: no group ${c.group} - skipped.`, index, true);
     if (!Number.isInteger(piece.height)) return warn(`${at}: the height "${c.height}" must be whole mm - skipped.`, index, true);
@@ -382,7 +383,7 @@ export function cabinetsOf(file, catalog) {
   /** the runners of the family of hardware.runner, shortest first */
   const runners = () => settings.hardware?.runner ? catalog.variants(settings.hardware.runner).map(k => /** @type {any} */ (catalog.product(k))) : [];
   /** a runner's key, in hardware.runner's family @param {any} R */
-  const runnerKey = R => /** @type {string} */ (catalog.variants(settings.hardware.runner).find(k => catalog.product(k) === R));
+  const runnerKey = R => /** @type {string} */ (catalog.variants(/** @type {string} */ (settings.hardware?.runner)).find(k => catalog.product(k) === R));
   const built = layout.map(G => groupNode(G, { catalog, settings, materials, thickness, frameWidth, appliance, hardware, runners, runnerKey, frontThickness }, warn));
   const cut = built.flatMap(b => b.pieces), fronts = built.flatMap(b => b.fronts);
   return { groups: built.map(b => b.node), layout, problems, pieces: cut, fronts, counts: countsOf(layout, cut, fronts, built.map(b => b.counts)) };

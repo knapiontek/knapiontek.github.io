@@ -86,8 +86,8 @@ export function finishOf(files, choice, catalog) {
  */
 export function finishChecks(files, catalog) {
   const metal = files.scene.metal, metals = metalsOf(catalog), keys = new Set((JSON.stringify(files).match(/"[^"]+"/g) || []).map(s => s.slice(1, -1)));
-  const name = (/** @type {string} */ k) => metals.find(m => m.k === k)?.name || k;
-  const wrong = [...keys].filter(k => { const p = productOf(catalog, k); return p?.metal && p.metal !== metal; });
+  const name = (/** @type {string | undefined} */ k) => metals.find(m => m.k === k)?.name || k;
+  const wrong = [...keys].filter(k => { const p = productOf(catalog, k); return metal !== undefined && p?.metal && p.metal !== metal; });
   return [{ name: 'Finish: the products in the room\'s metal', about: 'The room\'s metal (its scene\'s, or the one chosen in Finish) is one of the library\'s; a product sold in a colour of metal (a tap, a radiator, a handle) is in that one: a product of a family takes the family\'s in the metal chosen; none: to choose.',
     items: (metal === undefined || metals.some(m => m.k === metal) ? [] : [`the metal ${metal} is not a finish of the library`])
       .concat(wrong.map(k => `${productOf(catalog, k).name} (${k}): ${name(productOf(catalog, k).metal)}, the room ${name(metal)}`)) }];
@@ -100,7 +100,7 @@ export function finishChecks(files, catalog) {
 export function exportsOf(id, files, finished) {
   const out = [];
   if (sceneText(finished.scene) !== sceneText(files.scene)) out.push({ file: `${id}.scene.json`, text: sceneText(finished.scene) });
-  if (files.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) out.push({ file: `${id}.cabinets.json`, text: cabinetsText(finished.cabinets) });
+  if (files.cabinets && finished.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) out.push({ file: `${id}.cabinets.json`, text: cabinetsText(finished.cabinets) });
   return out;
 }
 

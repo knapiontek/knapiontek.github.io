@@ -21,6 +21,8 @@ import { jsonText, readFormat } from '../core/tools.js';
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<HierarchyNode & Record<string, any>>>} Hierarchy */
 /** @typedef {import('../types.js').RoomProblem} RoomProblem */
+/** @typedef {import('../types.js').SceneFile} SceneFile */
+/** @typedef {import('../types.js').CabinetsFile} CabinetsFile */
 
 const VERSION = 1;   // of the format scene
 /** @typedef {import('./tiles.js').Surface} Surface */
@@ -35,7 +37,7 @@ const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2
  * joints; a tile's photo the whole tile from its corner (one of the product's images, turned, by chance: tile:<product>:<image>:
  * <u>x<v>:<turn>), no lines of its own; a small cut marked over it (layer smallCuts). Two nodes under the room:
  * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too); what was laid, counted, beside them (Laid).
- * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {any} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
+ * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {NonNullable<SceneFile['tiles']>} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
  * @param {number[][]} inFloor  what is set into the floor, its box in the room's axes: the floor's tiles end round it @param {Catalog} catalog
  * @returns {Laid[]}
  */
@@ -43,7 +45,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
   const slopes = /** @type {{ a: number, s: number }[]} */ (room.slopes?.length ? [{ a: C, s: 0 }, ...room.slopes] : []);   // the roof's underside over y, and the ceiling (none: a flat ceiling)
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
-  for (const k of ['floor', 'walls']) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
+  for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built, inFloor },
     tiles.floor ? { depth: tiles.floor.depth } : null, tiles.walls ? { depth: tiles.walls.depth, joint: tile.walls.joint } : null);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
@@ -99,7 +101,7 @@ const FRONT = { S: 0, E: 1, N: 2, W: 3 };
 /**
  * A scene file as its text, as the repo writes it: a field a line; tiles, cabinets, fixtures and lamps an entry a line, builtIns
  * an item a line.
- * @param {any} scene @returns {string}
+ * @param {SceneFile} scene @returns {string}
  */
 export const sceneText = scene => jsonText(scene, (k, v) => Array.isArray(v)
   || (v && typeof v === 'object' && Object.values(v).every(x => x && typeof x === 'object' && !Array.isArray(x))));
@@ -176,7 +178,7 @@ function minus(box, cuts) {
   return pieces;
 }
 
-/** a room's scene (room/<id>.scene.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<any>} */
+/** a room's scene (room/<id>.scene.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<SceneFile>} */
 export const readScene = id => readFormat(new URL(`${id}.scene.json`, import.meta.url), 'scene', VERSION, `room: ${id}.scene.json`);
 
 /**
@@ -185,7 +187,7 @@ export const readScene = id => readFormat(new URL(`${id}.scene.json`, import.met
  * the tiles laid, counted (what the documents count), and the room as assembled: its files as read (or the drafts in their
  * place) and its cabinets built once (what the documents take). A fault in a scene throws. draft: the room's files in place of
  * the repo's (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
- * @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @param {{ cabinets?: any, scene?: any }} [draft]
+ * @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @param {{ cabinets?: CabinetsFile, scene?: SceneFile }} [draft]
  * @returns {Promise<{ problems: RoomProblem[], laid: Laid[], assembled: import('../types.js').AssembledRoom }>}
  */
 export async function assembleRoom(room, catalog, draft = {}) {

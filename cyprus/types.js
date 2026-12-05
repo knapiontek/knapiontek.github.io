@@ -196,13 +196,60 @@
 /** @typedef {[number, number, number, number]} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
 /** @typedef {{ len: number, wid: number, joint: number, minCut: number[] }} TileSize  the tile as laid: len along dir, wid across */
 /** @typedef {{ p: number, q: number, c: number }} Line  a limit over a surface: p · u + q · v ≤ c (a sloped ceiling over a wall, over a casing's top) */
-/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: any, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: TileSize, surfaces: { rects: Rect[], lines: Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: TileSize, surfaces: { rects: Rect[], lines: Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
 /** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
 
 /* its finish: what the viewer chooses (Finish), over the room's files */
 /** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
 /** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
-/** @typedef {{ scene: any, cabinets?: any }} Files  a room's files, as read */
+/* its files: their formats (room/project.md; doc/cabinets.md), as read */
+/**
+ * @typedef {object} CabinetsFile  room/<room>.cabinets.json: the designer's cabinets for the maker. x and h as drawn, depths from
+ * the wall (distances, positive)
+ * @property {'cabinets'} format
+ * @property {number} version
+ * @property {Record<string, string>} materials  a use (carcass, cabinet, worktop …): its product in the library
+ * @property {{ hardware?: Record<string, string>, appliances?: Record<string, { product: string } & Record<string, any>> } & Record<string, Record<string, any>>} settings
+ *   hardware: a kind, its product; appliances: a role, its product and how it is built in; the rest by section (carcass,
+ *   shelf, worktop …: doc/cabinets.md)
+ * @property {{ group: number, name: string, carcass?: { offset?: number, depth?: number }, columns: number[] }[]} groups  a run: its
+ *   carcasses' offset from the wall and depth (none: the settings'), its columns' widths from the left
+ * @property {{ group: number, column: number, span: number, type: string, height: number, carcass?: string, tags?: string[],
+ *   handle?: string, hinge?: string, gaps?: Partial<Gaps>, note?: string }[]} components  stacked in the columns, from the floor
+ * @property {{ name: string, description: string, details: string }[]} [notes]  the designer's
+ */
+/**
+ * @typedef {object} SceneFile  room/<room>.scene.json: where things stand in the room, in its axes
+ * @property {'scene'} format
+ * @property {number} version
+ * @property {string} [metal]  the room's one metal
+ * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], depth: number, dir: 'x' | 'y', pattern: string,
+ *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the depth it lies, the way it runs, its
+ *   pattern, the point it is laid from, the grout's colour
+ * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
+ *   number): its zero in the room (at the wall), the way its fronts face
+ * @property {Record<string, { product: string, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
+ *   depth?: number, height?: number, inFloor?: boolean }>} [fixtures]  a product of the library by its zero, the way it faces;
+ *   its sizes as built here; inFloor: set into the floor
+ * @property {{ name: string, box: number[], cuts?: number[][], material: string }[]} [builtIns]  what the owner builds: a box less
+ *   its cuts
+ * @property {Record<string, { kind: 'downlight' | 'pendant', at: number[], bottom?: number }>} [lamps]  at [x, y]; bottom: a
+ *   pendant's, from the floor
+ */
+/**
+ * @typedef {object} DocsFile  room/<room>.docs.json: what a room's Documents say beyond the model and the library
+ * @property {'docs'} format
+ * @property {number} version
+ * @property {{ title: string, heading: string, info: string, excluded: string[] }} page
+ * @property {Record<string, number | string>} params  waste, sheet, reserve: a number or a formula
+ * @property {Record<string, any>} values
+ * @property {Record<string, any>} labels
+ * @property {{ id: string, code: string, title: string, columns?: string[], cut?: boolean }[]} blocks
+ * @property {{ name: string, appliances?: boolean, items: Record<string, any>[] }[]} categories
+ * @property {Record<string, string>} [formulas]
+ * @property {{ name: string, notes: Record<string, any>[] }[]} notes
+ */
+/** @typedef {{ scene: SceneFile, cabinets?: CabinetsFile }} Files  a room's files, as read */
 /** @typedef {{ files: Files, cabinets: Cabinets | null }} AssembledRoom  a room as assembled: its files as read (or the drafts in their place), its cabinets built from them once (none: no cabinets file); what the documents take */
 
 export {};

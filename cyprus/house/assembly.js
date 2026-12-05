@@ -21,7 +21,7 @@ const VERSION = 1;   // of model.json's format, house
  * of their cabinets. The house is the node house; its geometry (types, frames, finishes) stays on it; its axes are
  * doc/archon.md's: x East, y North, h up (right-handed), zero at its front-right (South-West) corner at ±0.00. drafts: a room's
  * files in place of the repo's: its cabinets, its scene (room/assembly.js).
- * @param {import('../types.js').Catalog} catalog @param {Record<string, { cabinets?: any, scene?: any }>} [drafts]
+ * @param {import('../types.js').Catalog} catalog @param {Record<string, { cabinets?: import('../types.js').CabinetsFile, scene?: import('../types.js').SceneFile }>} [drafts]
  * @returns {Promise<{ hierarchy: ReturnType<typeof createHierarchy<HouseNode>>, problems: import('../types.js').RoomProblem[], laid: import('../types.js').Laid[], rooms: Record<string, import('../types.js').AssembledRoom> }>}  laid: the rooms' tiles, counted; rooms: each as assembled (its files, its cabinets built)
  */
 export async function assembleHouse(catalog, drafts = {}) {

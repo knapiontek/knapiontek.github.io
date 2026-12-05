@@ -109,9 +109,9 @@ export default async function (check) {
     const sinkDrawer = under(at(g1, 'worktop/K12/drawer_1')), cutlery = under(at(g3, 'worktop/K31/drawer_2'));
     check('a drawer of the system: its metal sides and gallery rails (D); the sink\'s with bins (3)', sinkDrawer.filter(p => p.material === 'drawerSide').length === 2 + 2 && sinkDrawer.filter(p => p.material === 'binGrey').length === 3 * 5);
     check('an inner drawer for cutlery: its sides and front, the insert', cutlery.filter(p => p.material === 'insertGrey').length === 5 && cutlery.filter(p => p.material === 'drawerSide').length === 2 + 2 + 1);
-    const runner = /** @type {any} */ (catalog.product(file.settings.hardware.runner));
+    const runner = /** @type {any} */ (catalog.product(/** @type {string} */ (file.settings.hardware?.runner)));
     check('drawers behind a door on the runner\'s family, as high as the runner (' + runner.height + ')', under(at(g2, 'plasterboard_1/K25')).some(p => p.material === 'zinc' && p.box && p.box[5] - p.box[4] === runner.height));
-    const handles = groups.flatMap(under).filter(p => p.layer === 'handles' && p.box).map(p => /** @type {number[]} */ (p.box)), eneryda = /** @type {any} */ (catalog.product(file.settings.hardware.handle)).length;
+    const handles = groups.flatMap(under).filter(p => p.layer === 'handles' && p.box).map(p => /** @type {number[]} */ (p.box)), eneryda = /** @type {any} */ (catalog.product(/** @type {Record<string, string>} */ (file.settings.hardware).handle)).length;
     check('a cup handle as its maker gives it (ENERYDA, ' + eneryda + ' long, 30 deep), on every front with one, its two holes', handles.some(b => b[1] - b[0] === eneryda || b[5] - b[4] === eneryda) && handles.some(b => Math.abs(b[3] - b[2]) === 30 || Math.abs(b[3] - b[2]) === 27)
       && under(g1).filter(p => p.layer === 'handles' && p.material === 'metal').length === 5 * 6 && under(g2).filter(p => p.layer === 'handles').length === 5 * 14 && under(g1).filter(p => p.material === 'markerHandle').length === 2 * 6);
     check('legs: four under a carcass on the plinth; a grille before the oven\'s and the fridge\'s', under(g1).filter(p => p.layer === 'legs').length === 2 * 4 * 4

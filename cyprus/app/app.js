@@ -50,16 +50,16 @@ let PLAN = null;
 let SHEETS = null;
 /** @type {import('./cabinet.js').Actions | null} the Cabinet screen's, once it is up */
 let CABINET = null;
-/** @type {Record<string, { cabinets?: any, scene?: any }>} a room's files shown in place of the repo's (Cabinet's Show in 3D, Finish), until the page is loaded again */
+/** @type {Record<string, { cabinets?: import('../types.js').CabinetsFile, scene?: import('../types.js').SceneFile }>} a room's files shown in place of the repo's (Cabinet's Show in 3D, Finish), until the page is loaded again */
 const DRAFTS = {};
 /**
  * The house shown again, a room's drafts changed (a file: in place of the repo's; null: the repo's again); its problems, its tiles.
- * @param {string} id @param {{ cabinets?: any, scene?: any }} files @returns {Promise<string>} why not shown ('': shown)
+ * @param {string} id @param {{ cabinets?: import('../types.js').CabinetsFile | null, scene?: import('../types.js').SceneFile | null }} files @returns {Promise<string>} why not shown ('': shown)
  */
 async function showDrafts(id, files) {
   if (!CATALOG || !PLOT) return 'The house is not read yet.';
-  const next = { ...DRAFTS[id], ...files };
-  for (const k of /** @type {('cabinets' | 'scene')[]} */ (['cabinets', 'scene'])) if (next[k] === null) delete next[k];
+  /** @type {{ cabinets?: import('../types.js').CabinetsFile, scene?: import('../types.js').SceneFile }} a file null: the repo's again */
+  const next = Object.fromEntries(Object.entries({ ...DRAFTS[id], ...files }).filter(([, v]) => v !== null));
   try {
     const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
     if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];

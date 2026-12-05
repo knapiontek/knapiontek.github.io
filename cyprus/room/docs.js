@@ -16,19 +16,7 @@ import { boardOf } from '../library/shapes.js';
 /** @typedef {import('../types.js').Piece} Piece */
 /** @typedef {import('../types.js').Front} Front */
 /** @typedef {import('../types.js').Edge} Edge */
-/**
- * @typedef {object} DocsFile  what a room's Documents say beyond the model and the library (room/project.md: format docs)
- * @property {string} format
- * @property {number} version
- * @property {{ title: string, heading: string, info: string, excluded: string[] }} page
- * @property {Record<string, number | string>} params  waste, sheet, reserve: a number or a formula
- * @property {Record<string, any>} values
- * @property {Record<string, any>} labels
- * @property {{ id: string, code: string, title: string, columns?: string[], cut?: boolean }[]} blocks
- * @property {{ name: string, appliances?: boolean, items: Record<string, any>[] }[]} categories
- * @property {Record<string, string>} [formulas]
- * @property {{ name: string, notes: Record<string, any>[] }[]} notes
- */
+/** @typedef {import('../types.js').DocsFile} DocsFile */
 /** @typedef {{ m2: number, edge: number, cut: number, qty: number, length: number, rows: { m2: number, edge: number | null, cut: number | null }[] }} BlockTotals */
 /** @typedef {{ name: string, a: number, b: number, qty: number, where: string, edges: Edge[], lacquer: { long: number, short: number } | null, drillings: { drilling: Drilling, qty: number }[], key: string }} CutRow */
 /** @typedef {{ cutouts: import('../types.js').Cutout[] }} Drilling  where to cut one part (a worktop's cut-outs; its holes the fittings' templates give, on site) */
@@ -128,7 +116,7 @@ export async function roomSheets(room, catalog, assembled, laid = []) {
 
 /**
  * A room's Documents: its sheets, and fill (a text with its placeholders filled).
- * @param {{ cabinets: Cabinets, file: any, docs: DocsFile, catalog: Catalog, laid?: import('../types.js').Laid[] }} o  laid: the room's tiles as laid
+ * @param {{ cabinets: Cabinets, file: import('../types.js').CabinetsFile, docs: DocsFile, catalog: Catalog, laid?: import('../types.js').Laid[] }} o  laid: the room's tiles as laid
  * @returns {{ sheets: Sheet[], fill: (text: string) => string }}
  */
 export function docsOf({ cabinets, file, docs, catalog, laid }) {
