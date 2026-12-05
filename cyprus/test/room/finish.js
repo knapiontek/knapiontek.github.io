@@ -13,7 +13,7 @@ export default async function (check) {
   const { $, missing } = uses(API);
   const catalog = await openCatalog();
   /* --- use case: the panel reads a room's files itself, through room/'s readers (each its file's one reader) --- */
-  const filesOf = async (/** @type {string} */ id) => ({ scene: await $.readScene(id), cabinets: await $.readCabinets(id) });
+  const filesOf = (/** @type {string} */ id) => $.readFiles(id);
 
   /* --- use case: the panel's metals: the library's metal finishes --- */
   check('the metals: brass, nickel, black', $.metalsOf(catalog).map(m => m.k).join() === 'brass,nickel,black');

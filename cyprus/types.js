@@ -101,6 +101,8 @@
  * @property {number} h0
  * @property {number} h1
  * @property {Fit} [fit]  how its appliance sits in it (heights from the floor)
+ * @property {{ bottom: number, top: number }} [space]  the clear space round it in its carcass: the nearest boards lying flat
+ *   under and over its middle (NaN: none)
  */
 /** @typedef {{ feet?: number, bodyH0: number, bodyH1: number, fasciaH0?: number, fasciaH1?: number, doorH0?: number, doorH1?: number }} Fit  an appliance in its place (library/shapes.js: fitOf) */
 /**

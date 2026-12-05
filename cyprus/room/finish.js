@@ -5,10 +5,10 @@
 // way into room/. It knows the files and the catalog only: what is shown, kept or downloaded is the app's.
 
 import { PATTERNS, fitOrigin } from './tiles.js';
-import { readScene, sceneText } from './assembly.js';
-import { cabinetsText, readCabinets } from './cabinets.js';
+import { readFiles, sceneText } from './assembly.js';
+import { cabinetsText } from './cabinets.js';
 
-export { PATTERNS, readCabinets, readScene };
+export { PATTERNS, readFiles };
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').Choice} Choice */

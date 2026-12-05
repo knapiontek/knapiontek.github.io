@@ -29,7 +29,6 @@ const LABELS = {
   cutout: { sink: 'sink cut-out', hob: 'hob cut-out', basin: 'basin hole' },
   cutoutCode: { sink: 'CS', hob: 'CH', basin: 'CB' }   // in the cut list (its legend says them)
 };
-const HORIZONTAL = ['bottomBoard', 'topBoard', 'crossRail', 'fixedShelf', 'hobPanel'];
 /** @type {Record<string, string>} a piece's block of the cut list by its kind; the rest: by its board (its use's) */
 const BLOCK = { front: 'fronts', strip: 'strips', plinth: 'plinths', frontPanel: 'frontPanels', islandBackPanel: 'frontPanels', wallPanel: 'wallPanels', plasterboard: 'plaster', worktop: 'worktops', endPanel: 'endPanels' };
 const DEFAULT_COLUMNS = ['Part', 'Length', 'Width', 'Qty'];
@@ -213,12 +212,6 @@ export function docsOf({ cabinets, file, docs, catalog, laid }) {
     }
     return totals;
   }
-  /* the clear space round a module: the nearest boards lying flat in its carcass under and over its middle */
-  const spaceAround = (/** @type {string} */ carcass, /** @type {number} */ h0, /** @type {number} */ h1) => {
-    const mid = (h0 + h1) / 2, flat = pieces.filter(P => P.carcass === carcass && HORIZONTAL.includes(P.id)).map(P => [P.box[4], P.box[5]]);
-    const below = flat.filter(([a, b]) => (a + b) / 2 <= mid).map(([, b]) => b), above = flat.filter(([a, b]) => (a + b) / 2 > mid).map(([a]) => a);
-    return { bottom: below.length ? Math.max(...below) : NaN, top: above.length ? Math.min(...above) : NaN };
-  };
   /* a carcass by name: width, height, innerWidth, h0, h1 */
   function carcassValue(/** @type {string} */ rest) {
     const [name, field] = rest.split('.'), c = carcasses.find(k => k.name === name);
@@ -234,7 +227,7 @@ export function docsOf({ cabinets, file, docs, catalog, laid }) {
     const dot = rest.indexOf('.'), field = rest.slice(dot + 1), [at, what = ''] = rest.slice(0, dot).split('/'), [kind, n] = what.split('#');
     const item = items.filter(i => (i.carcass === at || placeLabel(i.group, i.column, i.span) === at) && (i.type === kind || i.tags.includes(kind))).sort((a, b) => a.h0 - b.h0)[(Number(n) || 1) - 1];
     if (!item) return NaN;
-    const f = frontOf.get(item), { bottom: spaceBottom, top: spaceTop } = item.carcass ? spaceAround(item.carcass, item.h0, item.h1) : { bottom: NaN, top: NaN };
+    const f = frontOf.get(item), { bottom: spaceBottom, top: spaceTop } = item.space ?? { bottom: NaN, top: NaN };
     const panel = pieces.find(P => P.id === 'frontPanel' && P.item === item);
     const v = {
       width: item.x1 - item.x0, height: item.h1 - item.h0, h0: item.h0, h1: item.h1,

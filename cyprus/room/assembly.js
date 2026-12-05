@@ -179,7 +179,16 @@ function minus(box, cuts) {
 }
 
 /** a room's scene (room/<id>.scene.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<SceneFile>} */
-export const readScene = id => readFormat(new URL(`${id}.scene.json`, import.meta.url), 'scene', VERSION, `room: ${id}.scene.json`);
+const readScene = id => readFormat(new URL(`${id}.scene.json`, import.meta.url), 'scene', VERSION, `room: ${id}.scene.json`);
+
+/**
+ * A room's files: its scene; its cabinets file when the scene places cabinets. draft: a file in place of the repo's.
+ * @param {string} id @param {{ cabinets?: CabinetsFile, scene?: SceneFile }} [draft] @returns {Promise<import('../types.js').Files>}
+ */
+export async function readFiles(id, draft = {}) {
+  const scene = draft.scene ?? await readScene(id);
+  return scene.cabinets ? { scene, cabinets: draft.cabinets ?? await readCabinets(id) } : { scene };
+}
 
 /**
  * What stands in a room, from its scene, added under its node (the room knows only its node: its size, its area, and what the
@@ -196,9 +205,9 @@ export async function assembleRoom(room, catalog, draft = {}) {
   const problems = [];
   /** @type {Laid[]} */
   const laid = [];
-  const scene = draft.scene ?? await readScene(room.id);
+  const files = await readFiles(room.id, draft), { scene } = files;
   /** @type {import('../types.js').AssembledRoom} */
-  let assembled = { files: { scene }, cabinets: null };
+  let assembled = { files, cabinets: null };
   if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
   /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
      one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
@@ -230,9 +239,9 @@ export async function assembleRoom(room, catalog, draft = {}) {
     if (!['downlight', 'pendant'].includes(l.kind) || !(Array.isArray(l.at) && l.at.length === 2)) throw new Error(`room: ${room.id}.scene.json: lamp ${id}: kind downlight or pendant, at [x, y]`);
     H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
   }
-  if (!scene.cabinets) return { problems, laid, assembled };
-  const file = draft.cabinets ?? await readCabinets(room.id), built = cabinetsOf(file, catalog);
-  assembled = { files: { scene, cabinets: file }, cabinets: built };
+  if (!scene.cabinets || !files.cabinets) return { problems, laid, assembled };
+  const built = cabinetsOf(files.cabinets, catalog);
+  assembled = { files, cabinets: built };
   problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
   for (const group of built.groups) {
     const n = group.id.slice(1), at = scene.cabinets[n];

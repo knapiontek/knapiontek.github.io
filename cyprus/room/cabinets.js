@@ -560,7 +560,7 @@ function groupNode(G, C, warn) {
     if (!(right ? m.x1 === c.x1 : m.x0 === c.x0)) { warn(`${placeOf(m)}: drawers behind the door: the door must reach the carcass's side on its hinges' side.`, m.index); return; }
     const y1 = carcassFront - hingePost(C.hardware('hinge')), R = runnerFor(C.runners(), y1 - carcassBack);   // y0, y1: from the wall
     if (!R) { warn(`${placeOf(m)}: no runner of ${settings.hardware.runner}'s family fits in ${y1 - carcassBack}.`, m.index); return; }
-    const { lo, hi } = boards.spaceAround(m.h0, m.h1);
+    const { bottom: lo, top: hi } = /** @type {{ bottom: number, top: number }} */ (m.space);
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) { warn(`${placeOf(m)}: drawers behind the door: no board over or under it.`, m.index); return; }
     const spacer = right ? [c.x1 - 2 * t, c.x1 - t] : [c.x0 + t, c.x0 + 2 * t];
     board(k, 'carcass', [spacer[0], spacer[1], ...fromWall(carcassBack, y1), lo, hi], 'boards', { id: 'spacer', name: 'Spacer', carcass: c, edges: ['front'] });
@@ -592,7 +592,7 @@ function groupNode(G, C, warn) {
     if (!R) { warn(`${placeOf(m)}: no runner of ${settings.hardware.runner}'s family fits in ${depth - B.setback - B.backClearance}.`, m.index); return; }
     const { length, gap } = runnerFit(R), x0 = c.x0 + t + gap, x1 = c.x1 - t - gap, y1 = carcassFront - B.setback, y0 = y1 - length;   // y0, y1: from the wall
     const h = m.h0 + (m.h0 === c.h0 ? t : 0) + B.lift, top = h + tb + B.sideHeight;
-    if (top > boards.spaceAround(m.h0, m.h1).hi) warn(`${placeOf(m)}: the drawer's box reaches ${top}, over the board above it.`, m.index);
+    if (top > /** @type {{ bottom: number, top: number }} */ (m.space).top) warn(`${placeOf(m)}: the drawer's box reaches ${top}, over the board above it.`, m.index);
     slides(d, travelOf(R));
     F.drawer = { system: 'board', bins: false, inner: false, runnerLength: length, boxWidth: x1 - x0, boxHeight: tb + B.sideHeight };
     counts.runners[length] = (counts.runners[length] || 0) + 1;
@@ -795,6 +795,7 @@ function groupNode(G, C, warn) {
     const node = draft(c.name, 'Carcass ' + c.name, 'carcass', [c.x0, c.x1, ...fromWall(carcassBack, carcassFront), c.h0, c.h1]);
     const boards = carcassBoards(c, G, C, warn, piece), xc = (c.x0 + c.x1) / 2;
     node.bodies.push(...boards.bodies);
+    for (const m of c.members) { const { lo, hi } = boards.spaceAround(m.h0, m.h1); m.space = { bottom: lo, top: hi }; }
     /* shelf pins under the adjustable shelves, at the front and the back of both sides; their holes */
     const at = settings.shelf.pins;
     for (const b of boards.adjustable) for (const [hand, side] of [['left', c.x0 + thickness('carcass')], ['right', c.x1 - thickness('carcass')]]) {
@@ -813,7 +814,7 @@ function groupNode(G, C, warn) {
         inside(c, m, d, node, boards);
         /* an oven, a microwave: on the board under it (on its feet), its fascia before the carcass */
         if ((m.type === 'oven' || m.type === 'microwave') && C.appliance(m.type)) {
-          const feet = settings.appliances[m.type].feet || 0, floor = boards.spaceAround(m.h0, m.h1).lo;
+          const feet = settings.appliances[m.type].feet || 0, floor = /** @type {{ bottom: number, top: number }} */ (m.space).bottom;
           if (!Number.isFinite(floor)) warn(`${placeOf(m)}: the ${m.type} has no board under it.`, m.index);
           else { d.children.push(appliance(m.type, [(m.x0 + m.x1) / 2, -carcassFront, floor], m.type, { feet })); m.fit = fitAt(C.appliance(m.type), floor, { feet }); }
         }
@@ -1054,7 +1055,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
   const adjustableShelf = centre => { part('adjustableShelf', 'Adjustable shelf', 'carcass', [innerX0 + shelf.clearance, innerX1 - shelf.clearance, ...fromWall(carcassBack, carcassFront - shelf.setback), centre - half, centre + half], 'shelves', FRONT); };
   /** the clear space round a module: the nearest boards lying flat under and over its middle @param {number} a @param {number} b */
   const spaceAround = (a, b) => {
-    const mid = (a + b) / 2, flat = out.filter(p => ['bottomBoard', 'topBoard', 'crossRail', 'fixedShelf', 'hobPanel'].includes(p.id)).map(p => { const b = /** @type {number[]} */ (p.box); return [b[4], b[5]]; });
+    const mid = (a + b) / 2, flat = out.filter(p => HORIZONTAL.includes(p.id)).map(p => { const b = /** @type {number[]} */ (p.box); return [b[4], b[5]]; });
     const below = flat.filter(([p, q]) => (p + q) / 2 <= mid).map(([, q]) => q), above = flat.filter(([p, q]) => (p + q) / 2 > mid).map(([p]) => p);
     return { lo: below.length ? Math.max(...below) : NaN, hi: above.length ? Math.min(...above) : NaN };
   };

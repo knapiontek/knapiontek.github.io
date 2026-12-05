@@ -189,8 +189,8 @@ export default async function (check) {
   {
     const inHouse = /** @type {any} */ (H.node(room.slice(0, -1)));
     const { children, ...own } = inHouse, alone = /** @type {any} */ (JSON.parse(JSON.stringify(own)));
-    const scene = await $.readScene('room_356');
-    check('its scene, read: the repo\'s', JSON.stringify(scene) === JSON.stringify(await (await fetch(new URL('../../room/room_356.scene.json', import.meta.url))).json()));
+    const { scene, cabinets } = await $.readFiles('room_356');
+    check('its files, read: the repo\'s scene, its cabinets (the scene places them)', !!cabinets && JSON.stringify(scene) === JSON.stringify(await (await fetch(new URL('../../room/room_356.scene.json', import.meta.url))).json()));
     const R = await $.assembleRoom(alone, catalog);
     check('the kitchen alone: what stands in it, under its node, as in the house; no problems; its cabinets built', R.problems.length === 0 && !!R.assembled.cabinets?.pieces.length
       && alone.children.some((/** @type {any} */ n) => n.id === 'g1') && JSON.stringify(alone.children) === JSON.stringify(inHouse.children));
