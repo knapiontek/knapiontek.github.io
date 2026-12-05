@@ -38,7 +38,7 @@ export default async function (check) {
     const eps = $.prism([13000, 13200, 440, 8660, -920, 9000]), floors = $.splitH(eps, 2720);
     check('split at 2720: below and above, the same volume', floors.length === 2 && $.hRange(floors[0])[1] === 2720 && $.hRange(floors[1])[0] === 2720 && near(volume(floors[0]) + volume(floors[1]), volume(eps)));
     check('a storey\'s middle height', $.centreH($.prism([0, 1, 0, 1, 0, 2720])) === 1360);
-    check('a sliver thinner than the tolerance is nothing', $.emptyPrism($.prism([0, $.SOLID_TOL / 2, 0, 1000, 0, 1000])) && !$.emptyPrism(eps));
+    check('a sliver thinner than a millimetre is nothing', $.emptyPrism($.prism([0, $.MM / 2, 0, 1000, 0, 1000])) && !$.emptyPrism(eps));
   }
 
   /* --- use case: a wall's face in its plane (y, h): clipped by a line, its window taken out --- */
@@ -49,8 +49,8 @@ export default async function (check) {
     check('a point left of a line a → b: positive', $.leftOf([0, 0], [1, 0])([0, 1]) > 0 && $.leftOf([0, 0], [1, 0])([0, -1]) < 0);
     check('clipped where y ≤ 2000: half of it', near($.area2($.clipHalf(R, p => 2000 - p[0])), 6e6));
     const W = $.rect2(1000, 3000, 1000, 2000);
-    check('its window: what they share; nothing with one beside it', near($.area2(/** @type {number[][]} */ ($.intersect2(R, W, $.SOLID_TOL))), 2e6) && $.intersect2(R, $.rect2(5000, 6000, 0, 1), $.SOLID_TOL) === null);
-    const pieces = $.minus2(R, W, $.SOLID_TOL);
+    check('its window: what they share; nothing with one beside it', near($.area2(/** @type {number[][]} */ ($.intersect2(R, W))), 2e6) && $.intersect2(R, $.rect2(5000, 6000, 0, 1)) === null);
+    const pieces = $.minus2(R, W);
     check('the face less its window: convex pieces, the area less the window\'s', pieces.length > 1 && near(pieces.reduce((v, P) => v + $.area2(P), 0), 10e6));
   }
 

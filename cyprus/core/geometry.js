@@ -12,8 +12,9 @@
 /** @typedef {'E' | 'W' | 'N' | 'S'} Side  a side by the compass */
 /** @typedef {{ at: number[], turn: number }} Frame  a node's axes in another's: its zero, its quarter turns about h */
 
-export const DEG = Math.PI / 180, INF = 1e7, EPS = 1e-6;
-export const SOLID_TOL = 1e-2;                    // mm: a thinner solid is no solid
+export const DEG = Math.PI / 180, INF = 1e7;
+export const MM = 1;   // mm, the least size there is: a thinner piece is none, two points nearer are one
+const EPS = 1e-6;   // no size: the zero of a computed product (a side of a line), past the computer's rounding
 
 /* ================= TURNS ================= */
 /** a point turned about h by quarter turns, counterclockwise @param {number[]} v @param {number} t @returns {number[]} */
@@ -49,20 +50,20 @@ export const leftOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/**
 const rightOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/** @type {Point2} */ p) => -leftOf(a, b)(p);
 /** the edges of a polygon, each [p, q] @template T @param {T[]} P @returns {T[][]} */
 export const edgesOf = P => P.map((p, i) => [p, P[(i + 1) % P.length]]);
-/* a polygon counts only if it is wider than the tolerance, so slivers never become faces */
-const solidPoly = (/** @type {Poly} */ P, /** @type {number} */ tol) => P.length >= 3 && area2(P) > tol * perimeter(P);
+/* a polygon counts only if it is wider than a millimetre, so slivers never become faces */
+const solidPoly = (/** @type {Poly} */ P) => P.length >= 3 && area2(P) > MM * perimeter(P);
 const perimeter = (/** @type {Poly} */ P) => edgesOf(P).reduce((s, [p, q]) => s + Math.hypot(q[0] - p[0], q[1] - p[1]), 0);
 
-/** @param {Poly} A @param {Poly} B @param {number} tol @returns {Poly | null} */
-export function intersect2(A, B, tol) { let P = A; for (const [a, b] of edgesOf(B)) { if (P.length < 3) break; P = clipHalf(P, leftOf(a, b)); } return solidPoly(P, tol) ? P : null; }
+/** @param {Poly} A @param {Poly} B @returns {Poly | null} */
+export function intersect2(A, B) { let P = A; for (const [a, b] of edgesOf(B)) { if (P.length < 3) break; P = clipHalf(P, leftOf(a, b)); } return solidPoly(P) ? P : null; }
 /** convex A minus convex B: convex pieces, both counter-clockwise
-    @param {Poly} A @param {Poly} B @param {number} tol @returns {Poly[]} */
-export function minus2(A, B, tol) {
+    @param {Poly} A @param {Poly} B @returns {Poly[]} */
+export function minus2(A, B) {
   /** @type {Poly[]} */ const pieces = []; let rest = A;
   for (const [a, b] of edgesOf(B)) {
     if (rest.length < 3) break;
     const outside = clipHalf(rest, rightOf(a, b));
-    if (solidPoly(outside, tol)) pieces.push(outside);
+    if (solidPoly(outside)) pieces.push(outside);
     rest = clipHalf(rest, leftOf(a, b));
   }
   return pieces;
@@ -71,15 +72,15 @@ export function minus2(A, B, tol) {
 /** on a line's side: ≥ 0 @param {Line} l */
 const side = l => (/** @type {Point2} */ p) => l.c - l.p * p[0] - l.q * p[1];
 /**
- * A rectangle [u0, u1, v0, v1] on the side of lines: its outline, counter-clockwise; null: nothing there (thinner than tol);
+ * A rectangle [u0, u1, v0, v1] on the side of lines: its outline, counter-clockwise; null: nothing there (under a millimetre);
  * the rectangle's own corners when no line cuts it.
- * @param {Rect} r @param {Line[]} lines @param {number} [tol] @returns {Poly | null}
+ * @param {Rect} r @param {Line[]} lines @returns {Poly | null}
  */
-export function under(r, lines, tol = 0.5) {
+export function under(r, lines) {
   let P = rect2(r[0], r[1], r[2], r[3]);
   for (const l of lines) {
     P = clipHalf(P, side(l));
-    if (P.length < 3 || Math.abs(area2(P)) < tol) return null;
+    if (P.length < 3 || Math.abs(area2(P)) < MM * MM) return null;
   }
   return P;
 }
@@ -114,33 +115,33 @@ export function prism(b, below = []) {
   for (const l of below) poly = clipHalf(poly, side(l));
   return { x1: b[0], x2: b[1], poly };
 }
-export const emptyPrism = (/** @type {Prism} */ S) => S.x2 - S.x1 < SOLID_TOL || !solidPoly(S.poly, SOLID_TOL);
+export const emptyPrism = (/** @type {Prism} */ S) => S.x2 - S.x1 < MM || !solidPoly(S.poly);
 export const hRange = (/** @type {Prism} */ S) => [Math.min(...S.poly.map(p => p[1])), Math.max(...S.poly.map(p => p[1]))];
 export const centreH = (/** @type {Prism} */ S) => S.poly.reduce((s, p) => s + p[1], 0) / S.poly.length;
 
 /** @param {Prism} S @param {Prism} H @returns {Prism | null} */
 export function prismIntersect(S, H) {
   const x1 = Math.max(S.x1, H.x1), x2 = Math.min(S.x2, H.x2);
-  if (x2 - x1 < SOLID_TOL) return null;
-  const poly = intersect2(S.poly, H.poly, SOLID_TOL);
+  if (x2 - x1 < MM) return null;
+  const poly = intersect2(S.poly, H.poly);
   return poly && { x1, x2, poly };
 }
 /** S minus H: convex prisms
     @param {Prism} S @param {Prism} H @returns {Prism[]} */
 export function prismMinus(S, H) {
   const x1 = Math.max(S.x1, H.x1), x2 = Math.min(S.x2, H.x2);
-  if (x2 - x1 < SOLID_TOL || !intersect2(S.poly, H.poly, SOLID_TOL)) return [S];
+  if (x2 - x1 < MM || !intersect2(S.poly, H.poly)) return [S];
   /** @type {Prism[]} */ const out = [];
   if (S.x1 < x1) out.push({ x1: S.x1, x2: x1, poly: S.poly });
   if (S.x2 > x2) out.push({ x1: x2, x2: S.x2, poly: S.poly });
-  for (const poly of minus2(S.poly, H.poly, SOLID_TOL)) out.push({ x1, x2, poly });
+  for (const poly of minus2(S.poly, H.poly)) out.push({ x1, x2, poly });
   return out;
 }
 /** the parts of S on each side of the plane at height h
     @param {Prism} S @param {number} h @returns {Prism[]} */
 export function splitH(S, h) {
   const lo = clipHalf(S.poly, p => h - p[1]), hi = clipHalf(S.poly, p => p[1] - h);
-  return [lo, hi].filter(P => solidPoly(P, SOLID_TOL)).map(poly => ({ x1: S.x1, x2: S.x2, poly }));
+  return [lo, hi].filter(P => solidPoly(P)).map(poly => ({ x1: S.x1, x2: S.x2, poly }));
 }
 /** the y interval of S at height h, or null
     @param {Prism} S @param {number} h @returns {number[] | null} */
@@ -151,7 +152,7 @@ export function sectionAt(S, h) {
     const ys = a[1] === b[1] ? [a[0], b[0]] : [a[0] + (h - a[1]) / (b[1] - a[1]) * (b[0] - a[0])];
     for (const y of ys) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
   }
-  return hi - lo > SOLID_TOL ? [lo, hi] : null;
+  return hi - lo > MM ? [lo, hi] : null;
 }
 /* a section at h belongs to a solid whose h range holds it, its top included: a cut on a cell's top still caps it */
 export const cutBy = (/** @type {Prism} */ S, /** @type {number} */ h) => { const [lo, hi] = hRange(S); return h > lo && h <= hi; };
@@ -161,33 +162,33 @@ export const subtractAll = (/** @type {Prism[]} */ cells, /** @type {Prism[]} */
 export const rectArea = (/** @type {Rect} */ q) => (q[1] - q[0]) * (q[3] - q[2]);
 /**
  * Rectangles less holes, as rectangles: one a hole cuts split along x (what lies before the hole, after it), then the rest,
- * narrowed to it, along y. A piece thinner than tol: none.
- * @param {Rect[]} rects @param {Rect[]} holes @param {number} [tol] @returns {Rect[]}
+ * narrowed to it, along y. A piece thinner than a millimetre: none.
+ * @param {Rect[]} rects @param {Rect[]} holes @returns {Rect[]}
  */
-export function rectsMinus(rects, holes, tol = EPS) {
+export function rectsMinus(rects, holes) {
   return holes.reduce((rest, c) => rest.flatMap(r => {
-    if (Math.min(r[1], c[1]) - Math.max(r[0], c[0]) < EPS || Math.min(r[3], c[3]) - Math.max(r[2], c[2]) < EPS) return [r];
+    if (Math.min(r[1], c[1]) - Math.max(r[0], c[0]) < MM || Math.min(r[3], c[3]) - Math.max(r[2], c[2]) < MM) return [r];
     const x0 = Math.max(r[0], c[0]), x1 = Math.min(r[1], c[1]), y0 = Math.max(r[2], c[2]), y1 = Math.min(r[3], c[3]);
     /** @type {Rect[]} */
     const pieces = [[r[0], x0, r[2], r[3]], [x1, r[1], r[2], r[3]], [x0, x1, r[2], y0], [x0, x1, y1, r[3]]];
-    return pieces.filter(q => q[1] - q[0] > tol && q[3] - q[2] > tol);
+    return pieces.filter(q => q[1] - q[0] >= MM && q[3] - q[2] >= MM);
   }), rects);
 }
 
 /**
  * Boxes less holes, as boxes: one a hole cuts split along x (what lies before the hole, after it), then the slab between,
- * across (y, h), as its rectangle less the hole's. A piece thinner than tol: none.
- * @param {Box[]} boxes @param {Box[]} holes @param {number} [tol] @returns {Box[]}
+ * across (y, h), as its rectangle less the hole's. A piece thinner than a millimetre: none.
+ * @param {Box[]} boxes @param {Box[]} holes @returns {Box[]}
  */
-export function boxesMinus(boxes, holes, tol = EPS) {
+export function boxesMinus(boxes, holes) {
   return holes.reduce((rest, c) => rest.flatMap(b => {
     const x0 = Math.max(b[0], c[0]), x1 = Math.min(b[1], c[1]);
-    if (x1 - x0 < EPS || Math.min(b[3], c[3]) - Math.max(b[2], c[2]) < EPS || Math.min(b[5], c[5]) - Math.max(b[4], c[4]) < EPS) return [b];
+    if (x1 - x0 < MM || Math.min(b[3], c[3]) - Math.max(b[2], c[2]) < MM || Math.min(b[5], c[5]) - Math.max(b[4], c[4]) < MM) return [b];
     /** @type {Box[]} */
     const ends = [[b[0], x0, b[2], b[3], b[4], b[5]], [x1, b[1], b[2], b[3], b[4], b[5]]];
     /** @type {Box[]} */
-    const across = rectsMinus([[b[2], b[3], b[4], b[5]]], [[c[2], c[3], c[4], c[5]]], tol).map(q => [x0, x1, q[0], q[1], q[2], q[3]]);
-    return [...ends.filter(e => e[1] - e[0] > tol), ...across];
+    const across = rectsMinus([[b[2], b[3], b[4], b[5]]], [[c[2], c[3], c[4], c[5]]]).map(q => [x0, x1, q[0], q[1], q[2], q[3]]);
+    return [...ends.filter(e => e[1] - e[0] >= MM), ...across];
   }), boxes);
 }
 

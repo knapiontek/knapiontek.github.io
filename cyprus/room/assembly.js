@@ -13,7 +13,7 @@
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
-import { boxesMinus, clipHalf, hash01, under } from '../core/geometry.js';
+import { MM, boxesMinus, clipHalf, hash01, under } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -85,7 +85,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
         const poly = p.poly || [[p.rect[0], p.rect[2]], [p.rect[1], p.rect[2]], [p.rect[1], p.rect[3]], [p.rect[0], p.rect[3]]];
         const h = hashOf(k + s.id + p.tile), turn = T.len === T.wid ? h % 4 : 2 * (h % 2);
         put(solid(p.rect, poly, -FACE, 0, { material: `tile:${t.product}:${(h >>> 4) % 8}:${U}x${V}:${turn}`, uvAt: pointOf(s, p.at), edges: false }));
-        if (p.small) put(solid(p.rect, poly, 0, 0.5, { material: 'smallCut', layer: 'smallCuts', edges: false }));
+        if (p.small) put(solid(p.rect, poly, 0, MM, { material: 'smallCut', layer: 'smallCuts', edges: false }));
       }
     }
     total.area = Math.round(total.area * 100) / 100;

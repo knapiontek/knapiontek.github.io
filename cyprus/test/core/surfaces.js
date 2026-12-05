@@ -59,8 +59,8 @@ export default async function (check) {
   {
     const { weld } = createSurfaces();
     const a = weld([100, 200, 300]);
-    check('weld: a point within 0.05 mm is the same point', weld([100.04, 200, 299.96]) === a);
-    check('weld: further, another point', weld([100.2, 200, 300]) !== a);
+    check('weld: a point within a millimetre is the same point', weld([100.9, 200, 299.1]) === a);
+    check('weld: a millimetre or further, another point', weld([101, 200, 300]) !== a);
     check('a drawing of its own: another createSurfaces welds apart', createSurfaces().weld([100, 200, 300]) !== a);
   }
 

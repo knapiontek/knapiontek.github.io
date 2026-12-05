@@ -678,7 +678,7 @@ function wcFrame(A, [w, d, h]) {
   /** @type {[number, number]} */
   const fy = [-frame.fromWall[1], -frame.fromWall[0]];
   D.box([c - plate.width / 2, c + plate.width / 2, -plate.fromWall, plate.thickness - plate.fromWall, plate.centre - plate.height / 2, plate.centre + plate.height / 2], 'metal');
-  D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -plate.fromWall, 0.5 - plate.fromWall, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');
+  D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -plate.fromWall, 1 - plate.fromWall, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');
   D.box([0, t, ...fy, 0, h], 'frameSteel');
   D.box([w - t, w, ...fy, 0, h], 'frameSteel');
   D.box([0, w, ...fy, h - t, h], 'frameSteel');

@@ -73,7 +73,7 @@ page('sketch', {
   tabNames: { view: 'View', finish: 'Finish' },
   /** @type {{ rects: number[][], sun: any, change: () => void } | null} the sun's box: the house's outline, once read */
   sun: null,
-  house: { name: '', subtitle: '' },
+  house: { name: '' },
 
   /* what the view shows: the house, or a room of it; the menu's places, once the model is read */
   places: /** @type {Floor[]} */ ([]),
@@ -83,7 +83,7 @@ page('sketch', {
   /** @param {Room} r */
   roomName: r => `${r.number}. ${r.name}`,
   get title() { return this.room ? this.roomName(this.room) : this.house.name; },
-  get subtitle() { return this.room ? `${this.floor?.name} · ${this.room.id}` : this.house.subtitle; },
+  get subtitle() { return this.room ? `${this.floor?.name} · ${this.room.id}` : 'archon.pl, as built'; },   // the house's: where it comes from
 
   /* House, then each floor: its name opens its list of rooms; a room with files of its own marked • */
   get nav() {
@@ -200,7 +200,7 @@ page('sketch', {
     PROBLEMS = problems; CATALOG = catalog; LAID = laid; SHOWN = laid; ROOMS = rooms; PLAN = view.plan;
     const house = /** @type {any} */ (site.node('house'));
     const sun = sunStore(view.sun);   // app.json's, or the one stored over it
-    this.house = { name: house.name, subtitle: view.subtitle };
+    this.house = { name: house.name };
     this.sun = { rects: [[0, house.size[0], 0, house.size[1]]], sun: sun.state, change: () => { sun.save(); PLOT?.sun(sun.state); } };
     SITE = site; this.places = placesOf(site);
     if (!this.room) { this.state.room = null; this.state.floor = null; }   // a place the model has not: the house

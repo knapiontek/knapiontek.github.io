@@ -32,9 +32,7 @@ What is left; the rules that keep it: `project.md`, Rules.
 
 ### T. Types and merges (first; one step at a time, each agreed)
 - [ ] T5. The room's slopes as slopes (`{a, s}`: h = a + s·y), the house's to say; the geometry makes its lines where it cuts.
-- [ ] T6. `under`: no tolerance of the tiles' in `core/` (each caller gives its own).
 - [ ] T7. The diagrams' notes: not read from the `.md` files (rule 17); a type's maker not found by searching the code for its name.
-- [ ] T8. `view.subtitle` ("archon.pl, as built"): the model's (where the house comes from), not the app's settings.
 - [ ] T9. A function that asks what type it was given: `parseTags` (the tags an array, from a file, or a text, from the editor's cell); `room/docs.js` columns (a width a number, or a string coded `s2n9m36`: a share, its least, its most); `core/ui.js` menus (groups, or groups by mode). Not counted: a value in a sheet a number or a formula (`core/estimate.js`), the JSON writer (`core/tools.js`).
 
 ### C. Generalisation (they change the data's format)

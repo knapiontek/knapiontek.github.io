@@ -5,7 +5,7 @@
 // (frames, glass, leaves), the inner doors (frame, leaf, handles); the stair's treads. Worked in the house's axes, each part
 // given to its node in the node's own axes.
 
-import { DEG, INF, EPS, SOLID_TOL, SIDES, ccw, rect2, clipHalf, leftOf, edgesOf, intersect2, minus2, prism, emptyPrism, centreH,
+import { DEG, INF, MM, SIDES, ccw, rect2, clipHalf, leftOf, edgesOf, intersect2, minus2, prism, emptyPrism, centreH,
   prismIntersect, prismMinus, splitH, subtractAll } from '../core/geometry.js';
 
 /** @typedef {import('../core/geometry.js').Prism} Prism */
@@ -20,7 +20,7 @@ import { DEG, INF, EPS, SOLID_TOL, SIDES, ccw, rect2, clipHalf, leftOf, edgesOf,
 /** a missing range or end: no limit @param {(number | null)[] | undefined} r */
 const range = r => [r && r[0] !== null ? r[0] : -INF, r && r[1] !== null ? r[1] : INF];
 /** convex polygons A minus every polygon of B, in turn: convex pieces @param {Poly[]} A @param {Poly[]} B */
-const polysMinus = (A, B) => B.reduce((pieces, b) => pieces.flatMap(p => intersect2(p, b, SOLID_TOL) ? minus2(p, b, SOLID_TOL) : [p]), A);
+const polysMinus = (A, B) => B.reduce((pieces, b) => pieces.flatMap(p => intersect2(p, b) ? minus2(p, b) : [p]), A);
 /** the part of polygon P between u = a and u = b @param {Poly} P @param {number} a @param {number} b */
 const stripOf = (P, a, b) => clipHalf(clipHalf(P, p => p[0] - a), p => b - p[0]);
 /** the part of polygon P within w of c along coordinate k: a bar through c @param {Poly} P @param {number} k @param {number} c @param {number} w */
@@ -159,7 +159,7 @@ export function houseShapes(H, HOUSE) {
     const bottom = Math.min(...P.map(p => p[1]));
     let inner = P;
     for (const [a, b] of edgesOf(P)) {
-      if (Math.abs(a[1] - bottom) < EPS && Math.abs(b[1] - bottom) < EPS && !sill) continue;
+      if (Math.abs(a[1] - bottom) < MM && Math.abs(b[1] - bottom) < MM && !sill) continue;
       inner = clipHalf(inner, p => leftOf(a, b)(p) - F.width * Math.hypot(b[0] - a[0], b[1] - a[1]));
     }
     return inner;
@@ -175,7 +175,7 @@ export function houseShapes(H, HOUSE) {
   /* frame, bars and glass; the panes are the glass between the bars */
   const glazedFixtures = (/** @type {any} */ o, /** @type {HouseNode} */ n, /** @type {any} */ plane, /** @type {Poly} */ P) => {
     const inner = frameInner(P, TYPES[o.kind].glazed.sill), bars = frameBars(o, inner);
-    for (const piece of minus2(P, inner, SOLID_TOL).concat(bars)) fixture(n, plane.toPrism(piece, [0, F.depth]), F.material);
+    for (const piece of minus2(P, inner).concat(bars)) fixture(n, plane.toPrism(piece, [0, F.depth]), F.material);
     for (const pane of polysMinus([inner], bars)) fixture(n, plane.toPrism(pane, [(F.depth - F.glassDepth) / 2, (F.depth + F.glassDepth) / 2]), F.glass);
   };
   for (const o of OPENINGS) {

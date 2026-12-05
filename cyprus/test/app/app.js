@@ -47,7 +47,7 @@ export default async function (check) {
 
   /* the view: what it holds; the plans of the floors; the walk */
   const view = settings.view;
-  check('view: the header\'s subtitle, the sun (as it starts), edges, light, plan, walk', Object.keys(view).join() === 'subtitle,sun,edges,light,plan,walk' && typeof view.subtitle === 'string' && ['az', 'el', 'k', 'clouds'].every(k => Number.isFinite(view.sun[k])));
+  check('view: the sun (as it starts), edges, light, plan, walk', Object.keys(view).join() === 'sun,edges,light,plan,walk' && ['az', 'el', 'k', 'clouds'].every(k => Number.isFinite(view.sun[k])));
   check('view: the edges in their layer, edges', view.edges.layer === 'edges' && keys.includes('edges'));
   check('view.walk: the walker (mm: eye, stooping, step, head, reach; pace a second; turn ° a second)', ['eye', 'low', 'step', 'head', 'reach', 'speed', 'turn'].every(k => Number.isFinite(view.walk[k])) && view.walk.low < view.walk.eye);
   check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan.cut).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));

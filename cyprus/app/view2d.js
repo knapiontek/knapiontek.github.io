@@ -8,7 +8,7 @@
 
 import { planDrawer } from '../core/plan.js';
 import { component, part } from '../core/ui.js';
-import { cutBy, hRange, put, sectionAt, solidOf, SIDES } from '../core/geometry.js';
+import { MM, cutBy, hRange, put, sectionAt, solidOf, SIDES } from '../core/geometry.js';
 import { shapeOfNode } from '../library/shapes.js';
 
 /** @typedef {import('../core/plan.js').UV} UV */
@@ -24,8 +24,7 @@ const uv = (/** @type {number} */ x, /** @type {number} */ y) => [-y, -x];
 /** a box's footprint [x0, x1, y0, y1] on the plan, as a rectangle and a polygon */
 const rectOf = (/** @type {number[]} */ b) => /** @type {Rect} */ ([-b[3], -b[2], -b[1], -b[0]]);
 const polyOf = (/** @type {Rect} */ q) => [[q[0], q[2]], [q[1], q[2]], [q[1], q[3]], [q[0], q[3]]];
-const TOL = 1;   // mm
-const inBox = (/** @type {Rect} */ b, /** @type {number} */ u, /** @type {number} */ v) => u >= b[0] - TOL && u <= b[1] + TOL && v >= b[2] - TOL && v <= b[3] + TOL;
+const inBox = (/** @type {Rect} */ b, /** @type {number} */ u, /** @type {number} */ v) => u >= b[0] - MM && u <= b[1] + MM && v >= b[2] - MM && v <= b[3] + MM;
 /* the furniture in 2D, seen from above (about 1:50), not cut: a carcass one rectangle with its front; the tops (worktops,
    end panels) one figure, no joints, their openings left; an appliance its body; a sink, a hob, a sanitary fitting the
    outlines of its details; what is built its own outlines; what is over the cut dashed. Left out: the boards, drawers,
@@ -92,8 +91,8 @@ export function planOf(H, catalog, settings) {
     for (const p of rectsOf(a).map(rectOf)) for (const q of rectsOf(b).map(rectOf)) {
       const vs = [Math.max(p[2], q[2]), Math.min(p[3], q[3])], us = [Math.max(p[0], q[0]), Math.min(p[1], q[1])];
       const add = (/** @type {UV[]} */ line) => BORDERS.push({ floor: roomFloor(a), rooms: [a, b], line });
-      for (const u of [Math.abs(p[1] - q[0]) < TOL ? p[1] : null, Math.abs(p[0] - q[1]) < TOL ? p[0] : null]) if (u !== null && vs[1] - vs[0] > TOL) add([[u, vs[0]], [u, vs[1]]]);
-      for (const v of [Math.abs(p[3] - q[2]) < TOL ? p[3] : null, Math.abs(p[2] - q[3]) < TOL ? p[2] : null]) if (v !== null && us[1] - us[0] > TOL) add([[us[0], v], [us[1], v]]);
+      for (const u of [Math.abs(p[1] - q[0]) < MM ? p[1] : null, Math.abs(p[0] - q[1]) < MM ? p[0] : null]) if (u !== null && vs[1] - vs[0] > MM) add([[u, vs[0]], [u, vs[1]]]);
+      for (const v of [Math.abs(p[3] - q[2]) < MM ? p[3] : null, Math.abs(p[2] - q[3]) < MM ? p[2] : null]) if (v !== null && us[1] - us[0] > MM) add([[us[0], v], [us[1], v]]);
     }
   }
 
@@ -103,7 +102,7 @@ export function planOf(H, catalog, settings) {
     let s = '';
     for (const c of STAIR) {
       const top = hRange(c.S)[1], q = planRect(c.S);
-      const own = top > level(F) && top <= floorTop(F) + TOL, seen = top < h && holes.some(b => inBox(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2));
+      const own = top > level(F) && top <= floorTop(F) + MM, seen = top < h && holes.some(b => inBox(b, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2));
       if (!own && !seen) continue;
       const stroke = top <= h ? `stroke="#5f6a66" stroke-width="${S.line.cut}"` : `stroke="#8a8d88" stroke-width="${S.line.over}" stroke-dasharray="${S.line.dash}"`;
       s += P.rect(q, `fill="none" ${stroke}`);
