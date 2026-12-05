@@ -39,21 +39,25 @@ export async function openCatalog() {
   /* the files, each as it is written: catalog.json lists the groups, a group's file its products by key */
   /** @type {{ groups: string[] }} */
   const index = await read('catalog.json', 'catalog');
-  /** @type {[{ materials: Record<string, Material> }, { shops: Record<string, Shop> }, ...{ products: Record<string, object> }[]]} */
+  /** @type {[{ materials: Record<string, Material> }, { shops: Record<string, Shop> }, ...{ products: Record<string, { family?: string }>, families?: Record<string, object> }[]]} */
   const [materials, shops, ...lists] = await Promise.all([read('materials.json', 'materials'), read('shops.json', 'shops'),
     ...index.groups.map(g => read(`products/${g}.json`, 'products'))]);
 
-  /* every product with its group in it, by key; a key in two groups is an error */
+  /* every product with its group in it, by key; a key in two groups is an error. A product of a family has what its family's
+     members share (its file's families: a shape, a size, a shop), its own fields over them (a colour, a price) */
   /** @type {Record<string, Product>} */
   const products = {};
   /** @type {Record<string, string[]>} */
   const keys = {};
   index.groups.forEach((group, i) => {
-    keys[group] = Object.keys(lists[i].products);
+    const { products: own, families = {} } = lists[i];
+    keys[group] = Object.keys(own);
     for (const key of keys[group]) {
       if (products[key]) throw new Error(`library: product ${key} in ${products[key].group} and in ${group}`);
-      products[key] = frozen(/** @type {Product} */ ({ ...lists[i].products[key], group }));
+      const family = own[key].family, shared = family && Object.hasOwn(families, family) ? families[family] : {};
+      products[key] = frozen(/** @type {Product} */ ({ ...shared, ...own[key], group }));
     }
+    for (const f of Object.keys(families)) if (!keys[group].some(k => own[k].family === f)) throw new Error(`library: products/${group}.json: family ${f} has no product`);
   });
   frozen(materials); frozen(shops); frozen(keys);
 

@@ -1,7 +1,9 @@
 # library/products
 
 One file per product group, its products by key: as the shop sells them (name, price, unit, shop, links) and as the maker
-sizes them.
+sizes them. A family (`family`: the same product in another colour, length or decor) has what its members share written once,
+in the file's `families` (a shape, a size, a shop); a member gives only its own (its metal, name, price, links), its own over
+the family's.
 
 | File | What |
 |---|---|

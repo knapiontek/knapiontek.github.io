@@ -50,7 +50,7 @@ contracts in `types.js` (the cabinets' outcome, the tiles as laid, the finish's 
 
 ### L. The library: data and code
 - [ ] L1. The data give a product's parameters (sizes, holes, material); the code gives a family's form. `shaped` (solids in the data) for a few solids only: the inspection hatch, the pipes. The bath, the WC bowl, the shower, the shower set, the towel rail are lists of solids in `sanitary.json` (900 to 3,200 characters each): a function per family (as `basin`), their sizes in the data. No function holds one model's sizes.
-- [ ] L2. Variants share one shape: the Mexen Hades towel rail's shape is in the data three times (gold, chrome, black), the Tecturis tap's twice. A colour changes the material only.
+- [x] L2. Variants share one shape: what a family's members share is written once, in their file's `families` (the towel rail's shape, once for gold, chrome and black; the bath tap's; the basin taps', the runners', the edge banding's common fields); a member gives its own (metal, name, price, links). The catalog gives each product its family's fields under its own. Checked: the whole output identical.
 
 ### M. Mechanisms written twice, and what the rules say
 - [ ] M1. One 2D geometry: `core/geometry.js` (`clipHalf`, `rectMinus`, `mergeRects`, `area2`, `Line {a, s}`) beside `room/tiles.js`'s (`under`, `rectsMinus`, `areaOf`, `Line {p, q, c}`) and `room/assembly.js` `minus`. One geometry, one line (a half-plane), in `core`. The vectors (`sub3`, `dot3`, `cross3`) from `core/surfaces.js` to `core/geometry.js`.

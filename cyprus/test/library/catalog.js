@@ -65,6 +65,15 @@ export default async function (check) {
     check('variants: all of a family\'s products, itself among them', inFamily.length > 0 && inFamily.every(k =>
       L.variants(k).join() === all.filter(j => L.product(j).family === L.product(k).family).join()));
     check('variants: no family, only itself', all.filter(k => !L.product(k).family).every(k => L.variants(k).join() === k));
+    /* a family: what its members share written once (its file's families), a member's own fields over it: the towel rail in
+       three colours, one shape */
+    const familiesOf = index.groups.map(g => /** @type {{ families?: Record<string, Record<string, unknown>> }} */ (/** @type {unknown} */ (lists[g])).families || {});
+    check('a family\'s shared fields: in each of its products, its own over them', index.groups.every((g, i) => Object.entries(familiesOf[i]).every(([f, shared]) => {
+      const members = L.products(g).filter(k => L.product(k).family === f);
+      return members.length > 1 && members.every(k => Object.keys(shared).every(x => x in lists[g].products[k] || JSON.stringify(/** @type {any} */ (L.product(k))[x]) === JSON.stringify(shared[x])));
+    })));
+    const rails = all.filter(k => L.product(k).family === 'mexen-hades-1200x400').map(k => /** @type {any} */ (L.product(k)));
+    check('the towel rail in gold, chrome, black: one shape, its own metal each', rails.length === 3 && rails.every(r => r.shape === rails[0].shape) && new Set(rails.map(r => r.metal)).size === 3);
 
     /* materials, shops */
     /** @type {{ materials: Record<string, Record<string, unknown>> }} */
