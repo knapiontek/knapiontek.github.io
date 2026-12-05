@@ -14,7 +14,7 @@ import { area2, hRange, prismIntersect, solidOf } from '../../core/geometry.js';
 
 /** a prism's volume: the test's own measure @param {any} S */
 const volume = S => (S.x2 - S.x1) * area2(S.poly);
-import { shapeOf } from '../../library/shapes.js';
+import { shapeOfNode } from '../../library/shapes.js';
 
 /** @typedef {import('../../house/assembly.js').HouseNode} HouseNode */
 
@@ -69,8 +69,8 @@ export default async function (check) {
     /** @type {{ S: any, b: number[], what: string, layer: string, product: string }[]} */ const solids = [];
     H.walk(n => {
       if (!H.chain(n).includes(R)) return;
-      const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts ? catalog.product(N.product) : null;
-      const parts = N.parts || (/** @type {any} */ (product)?.draw ? shapeOf(/** @type {any} */ (product), N.size.map(Math.abs), N.options).parts : []);
+      const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts;
+      const parts = N.parts || shapeOfNode(N, catalog)?.parts || [];
       for (const p of parts) {
         const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';
         if (!S || layer === 'smallCuts') continue;

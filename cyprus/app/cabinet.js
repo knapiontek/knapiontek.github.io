@@ -29,7 +29,7 @@ const text = (/** @type {any} */ v) => (v === undefined || v === null ? '' : Str
 let nextId = 1;
 /** @type {Record<string, (x?: any, y?: any) => Row>} a table's row, from the file's entry */
 const ROW = {
-  groups: (g = {}) => ({ id: nextId++, group: text(g.group), name: text(g.name), offset: text(g.carcass?.offset), depth: text(g.carcass?.depth) }),
+  groups: (g = {}) => ({ id: nextId++, group: text(g.group), name: text(g.name), offset: text(g.carcass?.offset), depth: text(g.carcass?.depth), ...(g.carcass?.runner ? { runner: g.carcass.runner } : {}) }),   // its runner kept, not a cell
   columns: (group = '', width = '') => ({ id: nextId++, group: text(group), width: text(width) }),
   components: (c = {}) => {
     const gaps = c.gaps || {};
@@ -92,7 +92,7 @@ export function fileOf(base, rows) {
     if (!whole(group, 1) || (offset !== null && !Number.isInteger(offset)) || (depth !== null && !whole(depth, 1)) || groups.some(g => g.group === group)) {
       flags.groups[i] = 'invalid'; warnings.push(`Groups, row ${i + 1}: the group a whole number ≥ 1 (each once); the offset empty or whole mm, the depth empty or whole mm ≥ 1.`); return;
     }
-    const carcass = { ...(depth !== null ? { depth } : {}), ...(offset !== null ? { offset } : {}) };
+    const carcass = { ...(depth !== null ? { depth } : {}), ...(offset !== null ? { offset } : {}), ...(r.runner ? { runner: r.runner } : {}) };
     groups.push({ group, name: r.name.trim(), ...(Object.keys(carcass).length ? { carcass } : {}), columns: [] });
   });
   rows.columns.forEach((r, i) => {

@@ -190,7 +190,7 @@
     },
     {
      "id": "ballRunners",
-     "product": "hafele-ball-runners-494-02-184",
+     "product": "hafele-ball-runners-494-02", "chosen": {"length": "450"},
      "spec": "L = {i:K29/doorDrawers.runnerLength}",
      "use": "the drawers behind doors, {h:runner.clearance} clearance each side",
      "qty": "={n:doorDrawers}",

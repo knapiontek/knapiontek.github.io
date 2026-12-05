@@ -73,8 +73,8 @@
   {
    "name": "Hardware",
    "items": [
-    {"id":"runners250","product":"gtv-pk-pro-h45-250","use":"the drawers of the shallow carcasses (300)","qty":"={n:runners.250}","refs":["drawers"]},
-    {"id":"runners350","product":"gtv-pk-pro-h45-350","use":"the drawers of the deep carcasses (400)","qty":"={n:runners.350}","refs":["drawers"]},
+    {"id":"runners250","product":"gtv-pk-pro-h45","chosen":{"length":"250"},"use":"the drawers of the shallow carcasses (300)","qty":"={n:runners.250}","refs":["drawers"]},
+    {"id":"runners350","product":"gtv-pk-pro-h45","chosen":{"length":"350"},"use":"the drawers of the deep carcasses (400)","qty":"={n:runners.350}","refs":["drawers"]},
     {"id":"legs","product":"leveling-feet-50","use":"{s:carcass.legs} under every carcass","qty":"={nodes:leg}","refs":["prices"]},
     {
      "id": "plinth",

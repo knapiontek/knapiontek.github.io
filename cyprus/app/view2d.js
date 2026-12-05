@@ -17,7 +17,7 @@ import { shapeOfNode } from '../library/shapes.js';
 /** @typedef {import('../core/hierarchy.js').HierarchyNode & { parts?: import('../types.js').Part[], children?: Node[], [field: string]: any }} Node */
 /** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
 /** @typedef {{ cut: Record<string, number>, clearHeights?: number[], note?: string }} PlanSettings  app.json: view.plan; cut: a floor's, over its level */
-/** @typedef {{ product: (key: string) => any, materials: () => string[], material: (key: string) => any }} Catalog */
+/** @typedef {{ product: (key: string, chosen?: Record<string, string>) => any, materials: () => string[], material: (key: string) => any }} Catalog */
 
 /** the house's point [x, y] on the plan */
 const uv = (/** @type {number} */ x, /** @type {number} */ y) => [-y, -x];

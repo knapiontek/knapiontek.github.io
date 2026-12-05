@@ -101,7 +101,7 @@
   {
    "name": "Hardware",
    "items": [
-    {"id":"runners750","product":"gtv-pk-pro-h45-750","use":"the drawers of the niche (810)","qty":"={n:runners.750}","refs":["drawers"]},
+    {"id":"runners750","product":"gtv-pk-pro-h45","chosen":{"length":"750"},"use":"the drawers of the niche (810)","qty":"={n:runners.750}","refs":["drawers"]},
     {
      "id": "hinges",
      "product": "blum-clip-top-blumotion-110-71b3550",

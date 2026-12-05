@@ -17,7 +17,7 @@
 // how a trap fits) and checks that each product it needs is chosen and has what its drawing needs (faultsOf).
 
 import { checkFormat, jsonText, readFormat } from '../core/tools.js';
-import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, pullOutFit, runnerFit, runnerFor, shapeOf, systemDrawer, systemFor, trapFit, travelOf } from '../library/shapes.js';
+import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, pullOutFit, runnerFit, shapeOf, systemDrawer, systemFor, trapFit, travelOf } from '../library/shapes.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').CabinetsFile} CabinetsFile */
@@ -81,6 +81,12 @@ const SLIDING = ['drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'doorD
 /** @type {Record<string, number>} */
 const FACES = { left: 0, right: 0, back: 1, front: 1, bottom: 2, top: 2 };   // a side of a box: the axis it faces along
 
+/** @typedef {import('../types.js').ChosenProduct} ChosenProduct */
+/**
+ * @template T
+ * @typedef {{ [K in keyof T]-?: NonNullable<T[K]> extends unknown[] ? NonNullable<T[K]> : NonNullable<T[K]> extends object ? Complete<NonNullable<T[K]>> : NonNullable<T[K]> }} Complete  every field of T there, through (a list as it is)
+ */
+/** @typedef {Complete<import('../types.js').CabinetSettings>} CabinetComplete  the settings past the stops: every field its cabinets read there (REQUIRED_SETTINGS, REQUIRED_PRODUCTS) */
 /* the settings a file needs, by what it holds (has): [when, dotted paths] */
 /** @type {[(has: any) => boolean, string[]][]} */
 const REQUIRED_SETTINGS = [
@@ -189,6 +195,18 @@ function usesNeeded(file) {
 
 /* ================= what stops the build: the materials, the settings, the groups ================= */
 
+/**
+ * What a product chosen for a role lacks: in the library as chosen, of the drawing the role needs, with what that needs of it
+ * (the library's faultsOf).
+ * @param {string} at @param {{ product: string, chosen?: Record<string, string> }} ref @param {string} draw @param {Catalog} catalog @returns {string[]}
+ */
+function productFaults(at, { product: key, chosen }, draw, catalog) {
+  let p;
+  try { p = /** @type {any} */ (catalog.product(String(key), chosen)); } catch { return [`${at}: no product ${key}${chosen ? ' ' + JSON.stringify(chosen) : ''} in the library.`]; }
+  if (p.draw !== draw) return [`${at}: ${key} is no ${draw}.`];
+  return faultsOf(p).map(path => `${at}: ${key}${chosen ? ' ' + JSON.stringify(chosen) : ''} has no ${path}.`);
+}
+
 /** @param {CabinetsFile} file @param {Catalog} catalog @returns {string[]} */
 function stops(file, catalog) {
   const problems = [], materials = file.materials || {}, settings = file.settings || {}, has = featuresOf(file);
@@ -207,14 +225,12 @@ function stops(file, catalog) {
   /* the products: each needed one chosen, in the library, of the drawing its role needs, with what that needs of it (the library's faultsOf) */
   for (const [need, where, role, draw] of REQUIRED_PRODUCTS) {
     if (!need(has)) continue;
-    const at = `settings.${where}.${role}`, key = where === 'hardware' ? settings.hardware?.[role] : settings.appliances?.[role]?.product;
-    if (!key) { problems.push(`${at}: none.`); continue; }
-    let p;
-    try { p = /** @type {any} */ (catalog.product(String(key))); } catch { problems.push(`${at}: no product ${key} in the library.`); continue; }
-    if (p.draw !== draw) { problems.push(`${at}: ${key} is no ${draw}.`); continue; }
-    const family = role === 'runner' ? catalog.variants(key) : [key];
-    for (const k of family) for (const path of faultsOf(catalog.product(k))) problems.push(`${at}: ${k} has no ${path}.`);
+    const at = `settings.${where}.${role}`, ref = settings[where]?.[role];
+    if (!ref) { problems.push(`${at}: none.`); continue; }
+    problems.push(...productFaults(at, ref, draw, catalog));
   }
+  /* a group's own runner (its carcasses of another depth) */
+  for (const g of Array.isArray(file.groups) ? file.groups : []) if (g?.carcass?.runner) problems.push(...productFaults(`groups: group ${g.group}: carcass.runner`, g.carcass.runner, 'ballRunners', catalog));
   const row = (/** @type {any} */ r, /** @type {boolean} */ last) => r && Number.isInteger(r.count) && (last ? r.maxHeight === undefined : r.maxHeight > 0);
   const table = valueAt(settings, 'shelf.perDoor');
   if (table !== undefined && !(Array.isArray(table) && table.length && table.every((r, i) => row(r, i === table.length - 1)))) problems.push(`settings: shelf.perDoor must be [{maxHeight, count}, …, {count}].`);
@@ -292,7 +308,8 @@ export function cabinetsOf(file, catalog) {
   checkFormat(file, 'cabinets', CABINETS, 'cabinets');
   const stop = stops(file, catalog);
   if (stop.length) throw new Error('cabinets: ' + stop.join(' '));
-  const settings = file.settings, materials = file.materials;
+  /* past the stops: every section its cabinets need is there */
+  const settings = /** @type {CabinetComplete} */ (file.settings), materials = file.materials;
   /** @param {string} use */
   const thickness = use => boardOf(catalog.product(materials[use])).thickness;
   const frontThickness = materials.cabinet ? thickness('cabinet') : materials.drawer ? thickness('drawer') : 0;
@@ -376,17 +393,15 @@ export function cabinetsOf(file, catalog) {
     layout.push(G);
   }
 
-  /** @param {string} role */
-  const appliance = role => settings.appliances?.[role] ? /** @type {any} */ (catalog.product(settings.appliances[role].product)) : null;
+  /** an appliance of the file, the library's product as chosen; null none @param {string} role */
+  const appliance = role => settings.appliances?.[role] ? /** @type {any} */ (catalog.product(settings.appliances[role].product, settings.appliances[role].chosen)) : null;
   /** @param {string} use */
   const frameWidth = use => boardOf(catalog.product(materials[use])).frameWidth;
-  /** a piece of hardware of the file, the library's product; null none @param {string} kind */
-  const hardware = kind => settings.hardware?.[kind] ? /** @type {any} */ (catalog.product(settings.hardware[kind])) : null;
-  /** the runners of the family of hardware.runner, shortest first */
-  const runners = () => settings.hardware?.runner ? catalog.variants(settings.hardware.runner).map(k => /** @type {any} */ (catalog.product(k))) : [];
-  /** a runner's key, in hardware.runner's family @param {any} R */
-  const runnerKey = R => /** @type {string} */ (catalog.variants(/** @type {string} */ (settings.hardware?.runner)).find(k => catalog.product(k) === R));
-  const built = layout.map(G => groupNode(G, { catalog, settings, materials, thickness, frameWidth, appliance, hardware, runners, runnerKey, frontThickness }, warn));
+  /** a piece of hardware of the file, the library's product as chosen; null none @param {string} kind */
+  const hardware = kind => settings.hardware?.[kind] ? /** @type {any} */ (catalog.product(settings.hardware[kind].product, settings.hardware[kind].chosen)) : null;
+  /** a group's runner: its carcasses' own, or hardware.runner (past the stops: one there, as its drawers need) @param {number} group */
+  const runner = group => /** @type {ChosenProduct} */ (file.groups.find(g => g.group === group)?.carcass?.runner ?? settings.hardware.runner);
+  const built = layout.map(G => groupNode(G, { catalog, settings, materials, thickness, frameWidth, appliance, hardware, runner, frontThickness }, warn));
   const cut = built.flatMap(b => b.pieces), fronts = built.flatMap(b => b.fronts);
   return { groups: built.map(b => b.node), layout, problems, pieces: cut, fronts, counts: countsOf(layout, cut, fronts, built.map(b => b.counts)) };
 }
@@ -420,14 +435,13 @@ function countsOf(layout, pieces, fronts, partial) {
 
 /**
  * @typedef {object} Context  what a group's bodies are made of
- * @property {any} settings
+ * @property {CabinetComplete} settings
  * @property {Record<string, string>} materials  a use → a board of the library
  * @property {(use: string) => number} thickness
  * @property {(use: string) => number} frameWidth  a shaker front's frame; 0 a plain board
- * @property {(role: string) => any} appliance  an appliance of the file, the library's product; null none
- * @property {(kind: string) => any} hardware  a piece of hardware of the file, the library's product; null none
- * @property {() => any[]} runners  the runners of hardware.runner's family
- * @property {(runner: any) => string} runnerKey  a runner's key
+ * @property {(role: string) => any} appliance  an appliance of the file, the library's product as chosen; null none
+ * @property {(kind: string) => any} hardware  a piece of hardware of the file, the library's product as chosen; null none
+ * @property {(group: number) => ChosenProduct} runner  a group's runner: its carcasses' own, or hardware.runner
  * @property {Catalog} catalog
  * @property {number} frontThickness
  */
@@ -443,7 +457,7 @@ function countsOf(layout, pieces, fronts, partial) {
 function groupNode(G, C, warn) {
   const { settings, materials, thickness } = C;
   const { carcassBack, carcassFront, frontFace, plinthFace, panelFace } = G.geometry;
-  /** @typedef {{ id: string, name: string, type: string, box: Box, layer?: string, item?: Item, children: Draft[], bodies: Body[], product?: string, options?: Record<string, any>, ceiling?: boolean, movers?: import('../types.js').Mover[], mover?: string, holes?: import('../types.js').Hole[] }} Draft  movers: its moving parts (from its zero: its left, its back, its bottom); mover: it moves, all of it, with this one; holes: a fitting's, in the group's axes */
+  /** @typedef {{ id: string, name: string, type: string, box: Box, layer?: string, item?: Item, children: Draft[], bodies: Body[], product?: string, chosen?: Record<string, string>, options?: Record<string, any>, ceiling?: boolean, movers?: import('../types.js').Mover[], mover?: string, holes?: import('../types.js').Hole[] }} Draft  movers: its moving parts (from its zero: its left, its back, its bottom); mover: it moves, all of it, with this one; holes: a fitting's, in the group's axes */
   /** @param {string} id @param {string} name @param {string} type @param {Box} box @param {Item} [item] @returns {Draft} */
   const draft = (id, name, type, box, item) => ({ id, name, type, box, ...(LAYER[type] ? { layer: LAYER[type] } : {}), ...(item ? { item } : {}), children: [], bodies: [] });
   /** @type {Piece[]} */ const pieces = [];
@@ -475,18 +489,18 @@ function groupNode(G, C, warn) {
   const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
   /**
    * A product, a node of its own drawn by the library: placed by its shape's anchor (its zero, where it has none).
-   * @param {string} id @param {string} key  a product of the library @param {number[]} point  in the group's axes @param {string} layer @param {Record<string, any>} [options] @returns {Draft}
+   * @param {string} id @param {string} key  a product of the library @param {number[]} point  in the group's axes @param {string} layer @param {Record<string, any>} [options] @param {Record<string, string>} [chosen]  its options chosen @returns {Draft}
    */
-  const product = (id, key, point, layer, options) => {
-    const A = /** @type {any} */ (C.catalog.product(key)), S = shapeOf(A, undefined, options), anchor = S.anchor || [0, 0, 0], [x, y, h] = point.map((v, k) => v - anchor[k]);
+  const product = (id, key, point, layer, options, chosen) => {
+    const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), anchor = S.anchor || [0, 0, 0], [x, y, h] = point.map((v, k) => v - anchor[k]);
     const holes = holesOf(A, options).map(o => ({ ...o, at: o.at.map((v, k) => v + point[k]) }));
     counts.fittings[id] = (counts.fittings[id] || 0) + 1;
-    return { id, name: A.name, type: 'product', box: [x, x + S.size[0], y - S.size[1], y, h, h + S.size[2]], layer, children: [], bodies: [], product: key, ...(options ? { options } : {}), ...(holes.length ? { holes } : {}) };   // its zero at its back
+    return { id, name: A.name, type: 'product', box: [x, x + S.size[0], y - S.size[1], y, h, h + S.size[2]], layer, children: [], bodies: [], product: key, ...(chosen ? { chosen } : {}), ...(options ? { options } : {}), ...(holes.length ? { holes } : {}) };   // its zero at its back
   };
   /** a piece of hardware placed (settings.hardware: its product) @param {Draft} d @param {string} kind @param {number[]} point @param {string} layer @param {Record<string, any>} [options] */
-  const fit = (d, kind, point, layer, options) => { d.children.push(product(kind, settings.hardware[kind], point, layer, options)); };
+  const fit = (d, kind, point, layer, options) => { d.children.push(product(kind, settings.hardware[kind].product, point, layer, options, settings.hardware[kind].chosen)); };
   /** an appliance placed (settings.appliances: its product) @param {string} role @param {number[]} point @param {string} layer @param {Record<string, any>} [options] */
-  const appliance = (role, point, layer, options) => product({ fridgeFreezer: 'fridge' }[role] || role, settings.appliances[role].product, point, layer, options);
+  const appliance = (role, point, layer, options) => product({ fridgeFreezer: 'fridge' }[role] || role, settings.appliances[role].product, point, layer, options, settings.appliances[role].chosen);
   /** a drawer: all of it slides out toward the front by travel (its runners' length); behind: what opens first (its door, the drawer before an inner one); id: its mover's @param {Draft} d @param {number} travel @param {string} [behind] @param {string} [id] */
   const slides = (d, travel, behind, id = 'drawer') => { d.movers = [{ id, pivot: [0, 0, 0], axis: [0, 1, 0], sign: -1, travel, slide: true, ...(behind ? { behind } : {}) }]; d.mover = id; };   // toward the front: −y
   /** its own box, as one board of its use @param {Draft} d @param {string} use @param {Cut} [cut] */
@@ -513,7 +527,7 @@ function groupNode(G, C, warn) {
       const P = C.hardware('shelfPin'), depth = carcassFront - carcassBack;
       const pins = boards.adjustable.flatMap(b => [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBack].map(x => ({ x, y: b[4] - P.belowShelf, d: P.hole.diameter })));
       const hinges = hingeHeights(Hg, f.h0, f.h1, boards.shelves.map(b => (b[4] + b[5]) / 2), t, pins);
-      if (!hinges) { warn(`${placeOf(m)}: the front's height ${f.h1 - f.h0} is over the last row of the hinge's perDoor (${settings.hardware.hinge}).`, m.index); return; }
+      if (!hinges) { warn(`${placeOf(m)}: the front's height ${f.h1 - f.h0} is over the last row of the hinge's perDoor (${settings.hardware.hinge.product}).`, m.index); return; }
       const right = m.hinge === 'right', side = right ? m.x1 - t : m.x0 + t, edge = right ? side - f.x1 : f.x0 - side;
       const other = right ? c.x0 + t / 2 : c.x1 - t / 2, bumpers = right ? m.x0 === c.x0 : m.x1 === c.x1;
       F.hinges = hinges;
@@ -528,7 +542,7 @@ function groupNode(G, C, warn) {
     if (valueAt(settings, 'drawers.box') === 'board') return boardDrawer(c, m, d, boards, F);
     /* a drawer of a system (hardware.drawer, D; a front up to drawers.frontAbove: hardware.drawerM, M): its bottom and back of
        drawerBox board, on the system's metal, as its maker gives them */
-    const S = systemFor(C.hardware('drawer'), C.hardware('drawerM'), f.h1 - f.h0, settings.drawers.frontAbove), kind = S === C.hardware('drawer') ? 'drawer' : 'drawerM';
+    const kind = systemFor('drawer', 'drawerM', f.h1 - f.h0, settings.drawers.frontAbove), S = C.hardware(kind);
     const tb = thickness('drawerBox'), innerX0 = c.x0 + t, width = c.x1 - c.x0 - 2 * t, depth = carcassFront - carcassBack;
     /** @type {Record<string, string>} */
     const SIZE = { drawer: 'D', drawerM: 'M' };
@@ -554,14 +568,15 @@ function groupNode(G, C, warn) {
   };
   /**
    * Drawers behind a door (doorDrawers): a spacer on the hinges' side, boxes of drawerBox board on ball runners, as deep as the
-   * longest runner of the family of hardware.runner that fits before the hinge's post.
+   * group's runner (C.runner), before the hinge's post.
    * @param {Carcass} c @param {Item} m @param {Draft} d @param {Draft} k @param {ReturnType<typeof carcassBoards>} boards
    */
   const doorDrawers = (c, m, d, k, boards) => {
     const S = settings.doorDrawers, t = thickness('carcass'), tb = thickness('drawerBox'), right = m.hinge === 'right';
     if (!(right ? m.x1 === c.x1 : m.x0 === c.x0)) { warn(`${placeOf(m)}: drawers behind the door: the door must reach the carcass's side on its hinges' side.`, m.index); return; }
-    const y1 = carcassFront - hingePost(C.hardware('hinge')), R = runnerFor(C.runners(), y1 - carcassBack);   // y0, y1: from the wall
-    if (!R) { warn(`${placeOf(m)}: no runner of ${settings.hardware.runner}'s family fits in ${y1 - carcassBack}.`, m.index); return; }
+    const ref = C.runner(G.group), R = /** @type {any} */ (C.catalog.product(ref.product, ref.chosen));
+    const y1 = carcassFront - hingePost(C.hardware('hinge'));   // y0, y1: from the wall
+    if (R.length > y1 - carcassBack) { warn(`${placeOf(m)}: the runner ${ref.product} ${R.length} does not fit in ${y1 - carcassBack}.`, m.index); return; }
     const { bottom: lo, top: hi } = /** @type {{ bottom: number, top: number }} */ (m.space);
     if (!Number.isFinite(lo) || !Number.isFinite(hi)) { warn(`${placeOf(m)}: drawers behind the door: no board over or under it.`, m.index); return; }
     const spacer = right ? [c.x1 - 2 * t, c.x1 - t] : [c.x0 + t, c.x0 + 2 * t];
@@ -579,19 +594,19 @@ function groupNode(G, C, warn) {
       board(b, 'drawerBox', [x0 + tb, x1 - tb, ...fromWall(y0, y1 - tb), h, h + tb], 'drawers', cut('doorDrawerBottom', 'Bottom'));
       for (const sx of [x0, x1 - tb]) board(b, 'drawerBox', [sx, sx + tb, ...fromWall(y0, y1 - tb), h, top], 'drawers', cut('doorDrawerSide', 'Side'));
       board(b, 'drawerBox', [x0 + tb, x1 - tb, ...fromWall(y0, y0 + tb), h + tb, top], 'drawers', cut('doorDrawerBack', 'Back'));
-      b.children.push(product('runner', C.runnerKey(R), [x0, -y0, h], 'hardware', { width: x1 - x0 }));
+      b.children.push(product('runner', ref.product, [x0, -y0, h], 'hardware', { width: x1 - x0 }, ref.chosen));
       d.children.push(b);
     }
   };
   /**
-   * A drawer of board (settings.drawers.box 'board'): a box of drawerBox board on ball runners, as long as the longest runner
-   * of the family of hardware.runner that fits, lift over the board under it.
+   * A drawer of board (settings.drawers.box 'board'): a box of drawerBox board on the group's runner (C.runner), as long as it,
+   * lift over the board under it.
    * @param {Carcass} c @param {Item} m @param {Draft} d @param {ReturnType<typeof carcassBoards>} boards @param {Front} F
    */
   const boardDrawer = (c, m, d, boards, F) => {
     const B = settings.drawers.board, t = thickness('carcass'), tb = thickness('drawerBox'), depth = carcassFront - carcassBack;
-    const R = runnerFor(C.runners(), depth - B.setback - B.backClearance);
-    if (!R) { warn(`${placeOf(m)}: no runner of ${settings.hardware.runner}'s family fits in ${depth - B.setback - B.backClearance}.`, m.index); return; }
+    const ref = C.runner(G.group), R = /** @type {any} */ (C.catalog.product(ref.product, ref.chosen));
+    if (R.length > depth - B.setback - B.backClearance) { warn(`${placeOf(m)}: the runner ${ref.product} ${R.length} does not fit in ${depth - B.setback - B.backClearance}.`, m.index); return; }
     const { length, gap } = runnerFit(R), x0 = c.x0 + t + gap, x1 = c.x1 - t - gap, y1 = carcassFront - B.setback, y0 = y1 - length;   // y0, y1: from the wall
     const h = m.h0 + (m.h0 === c.h0 ? t : 0) + B.lift, top = h + tb + B.sideHeight;
     if (top > /** @type {{ bottom: number, top: number }} */ (m.space).top) warn(`${placeOf(m)}: the drawer's box reaches ${top}, over the board above it.`, m.index);
@@ -602,7 +617,7 @@ function groupNode(G, C, warn) {
     board(d, 'drawerBox', [x0, x1, ...fromWall(y0, y1), h, h + tb], 'drawers', { id: 'drawerBottom', name: 'Drawer bottom', carcass: c, edges: seen });
     for (const sx of [x0, x1 - tb]) board(d, 'drawerBox', [sx, sx + tb, ...fromWall(y0, y1), h + tb, top], 'drawers', { id: 'drawerSide', name: 'Drawer side', carcass: c, edges: seen });
     for (const [b0, b1] of [[y1 - tb, y1], [y0, y0 + tb]]) board(d, 'drawerBox', [x0 + tb, x1 - tb, ...fromWall(b0, b1), h + tb, top], 'drawers', { id: 'drawerEnd', name: 'Drawer front and back', carcass: c });
-    d.children.push(product('runner', C.runnerKey(R), [x0, -y0, h], 'hardware', { width: x1 - x0 }));
+    d.children.push(product('runner', ref.product, [x0, -y0, h], 'hardware', { width: x1 - x0 }, ref.chosen));
   };
   /**
    * A module's front, less its gaps, in the plane of the fronts: a node of its own (front), a shaker's frame round a recessed
@@ -704,7 +719,7 @@ function groupNode(G, C, warn) {
      settings.cutouts.<kind>.fromBack from the worktop's back (y0, y1: from the wall) */
   /** @type {{ kind: string, carcass: Carcass, x0: number, x1: number, y0: number, y1: number }[]} */
   const cutouts = [];
-  if (worktop) for (const c of G.carcasses.filter(k => k.base)) for (const kind of ['sink', 'hob'].filter(f => c.flags.includes(f))) {
+  if (worktop) for (const c of G.carcasses.filter(k => k.base)) for (const kind of /** @type {const} */ (['sink', 'hob']).filter(f => c.flags.includes(f))) {
     const at = settings.cutouts?.[kind], A = C.appliance(kind), xc = (c.x0 + c.x1) / 2;
     if (!at || !A) { warn(`${c.name}: no ${kind} (settings.appliances.${kind}) or no settings.cutouts.${kind}.fromBack.`); continue; }
     const cut = cutoutOf(A);
@@ -914,7 +929,7 @@ function groupNode(G, C, warn) {
     const parts = d.bodies.map(({ layer, piece, ...b }) => ({ ...b, ...(b.box ? { box: own(b.box) } : {}), ...(b.at ? { at: b.at.map((v, k) => v - at[k]) } : {}),
       ...(layer !== d.layer ? { layer } : {}), ...(piece && b.box ? { banded: bandedOf(b.box, piece) } : {}) }));
     return { id: d.id, name: d.name, type: d.type, offset: at.map((v, k) => v - zero[k]), size: [x1 - x0, y0 - y1, h1 - h0],
-      ...(d.layer ? { layer: d.layer } : {}), ...(d.product ? { product: d.product } : {}), ...(d.options ? { options: d.options } : {}), ...(d.ceiling ? { ceiling: true } : {}),
+      ...(d.layer ? { layer: d.layer } : {}), ...(d.product ? { product: d.product } : {}), ...(d.chosen ? { chosen: d.chosen } : {}), ...(d.options ? { options: d.options } : {}), ...(d.ceiling ? { ceiling: true } : {}),
       ...(d.movers ? { movers: d.movers } : {}), ...(d.mover ? { mover: d.mover } : {}),
       ...(parts.length ? { parts } : {}), ...(d.children.length ? { children: d.children.map(c => node(c, at)) } : {}) };
   };

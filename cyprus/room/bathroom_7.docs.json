@@ -48,7 +48,7 @@
     {"id":"cutting","product":"m-hm-board-cutting","use":"every part, by the cut list","qty":"={carcass.cut}+{drawerBox.cut}+{fronts.cut}"},
     {
      "id": "edging",
-     "product": "edge-banding-h1199-pur",
+     "product": "edge-banding-22-pur", "chosen": {"code": "H1199 ST12"},
      "use": "the edges seen of the carcasses, the fronts all round, the top all round + {v:edgeAllowance|%}",
      "qty": "=({carcass.edge}+{fronts.edge}+{worktops.edge}+{drawerBox.edge})*(1+{v:edgeAllowance})"
     }
@@ -78,9 +78,9 @@
   {
    "name": "Basin",
    "items": [
-    {"id":"basin","product":"catalano-green-lux-60x40-nero","use":"on the vanity's top","qty":"=1"},
+    {"id":"basin","product":"catalano-green-lux-60x40","chosen":{"material":"ceramicBlack"},"use":"on the vanity's top","qty":"=1"},
     {"id":"plug","product":"catalano-plug-5poslns-nero","use":"the basin's drain","qty":"=1"},
-    {"id":"tap","product":"hansgrohe-tecturis-e-110-73010140","use":"on the basin's shelf","qty":"=1"},
+    {"id":"tap","product":"hansgrohe-tecturis-e-110","chosen":{"metal":"brass"},"use":"on the basin's shelf","qty":"=1"},
     {"id":"siphon","product":"geberit-siphon-space-saving","use":"flat, under the top, into the wall","qty":"=1"},
     {"id":"gasket","product":"epdm-gasket-3-black","use":"under the basin's foot, no silicone","qty":"=1"}
    ]
@@ -104,7 +104,7 @@
   {
    "name": "Radiator and mirror",
    "items": [
-    {"id":"radiator","product":"mexen-hades-1200x400-gold","use":"by the door","qty":"=1"},
+    {"id":"radiator","product":"mexen-hades-1200x400","chosen":{"metal":"brass"},"use":"by the door","qty":"=1"},
     {"id":"valves","product":"radiator-valves-pair-bottom","use":"the radiator's connections","qty":"=1"},
     {"id":"mirror","product":"mirror-led-600x800","use":"over the basin","qty":"=1"}
    ]

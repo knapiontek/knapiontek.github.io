@@ -41,21 +41,22 @@ export function standIns(catalog, key) {
 }
 
 /**
- * A product of a family in the metal and the decor asked for (codes: a board's decor code to the one in its place), if the
- * family has it; else itself.
- * @param {Catalog} catalog @param {string} key @param {string | null} metal @param {Record<string, string>} codes @returns {string}
+ * A reference to a product ({product, chosen}) in the metal and the decor asked for (codes: a board's decor code to the one in
+ * its place): its option chosen, if the product has it; else as it is.
+ * @param {Catalog} catalog @param {any} ref @param {string | null} metal @param {Record<string, string>} codes @returns {any}
  */
-function variantOf(catalog, key, metal, codes) {
-  const p = productOf(catalog, key);
-  if (!p || !p.family) return key;
-  const metal1 = (p.metal && metal) || p.metal, code1 = (p.code && codes[p.code]) || p.code;
-  if (metal1 === p.metal && code1 === p.code) return key;
-  return catalog.variants(key).find(j => { const q = /** @type {any} */ (catalog.product(j)); return q.metal === metal1 && q.code === code1; }) || key;
+function chosenOf(catalog, ref, metal, codes) {
+  const options = productOf(catalog, ref.product)?.options;
+  if (!options) return ref;
+  const chosen = { ...ref.chosen };
+  if (metal && options.metal?.[metal]) chosen.metal = metal;
+  if (chosen.code && options.code?.[codes[chosen.code]]) chosen.code = codes[chosen.code];
+  return JSON.stringify(chosen) === JSON.stringify(ref.chosen || {}) ? ref : { ...ref, chosen };
 }
 
 /**
- * The room's files as finished: every product of a family (a tap, a radiator) in the metal chosen and in the decor of the board
- * in its board's place; the boards swapped in the cabinets' materials, a worktop of a board that board thick (whole mm, as the
+ * The room's files as finished: every product with options (a tap, a radiator) chosen in the metal chosen and in the decor of the
+ * board in its board's place; the boards swapped in the cabinets' materials, a worktop of a board that board thick (whole mm, as the
  * file has it); the scene's metal; the floor's tiles as chosen (a field not chosen: the file's). The files are not changed.
  * @param {Files} files @param {Choice} choice @param {Catalog} catalog @returns {Files}
  */
@@ -65,7 +66,7 @@ export function finishOf(files, choice, catalog) {
   /** @type {Record<string, string>} */
   const codes = {};
   for (const [a, b] of Object.entries(swap)) { const A = productOf(catalog, a), B = productOf(catalog, b); if (A?.code && B?.code) codes[A.code] = B.code; }
-  const out = /** @type {Files} */ (JSON.parse(JSON.stringify(files), (_, x) => (typeof x === 'string' ? variantOf(catalog, x, metal, codes) : x)));
+  const out = /** @type {Files} */ (JSON.parse(JSON.stringify(files), (_, x) => (x && typeof x === 'object' && typeof x.product === 'string' ? chosenOf(catalog, x, metal, codes) : x)));
   if (metal) out.scene.metal = metal;
   if (choice.floor && out.scene.tiles?.floor) out.scene.tiles.floor = { ...out.scene.tiles.floor, ...choice.floor };
   if (out.cabinets && Object.keys(swap).length) {
@@ -85,12 +86,19 @@ export function finishOf(files, choice, catalog) {
  * @param {Files} files  as finished @param {Catalog} catalog @returns {Check[]}
  */
 export function finishChecks(files, catalog) {
-  const metal = files.scene.metal, metals = metalsOf(catalog), keys = new Set((JSON.stringify(files).match(/"[^"]+"/g) || []).map(s => s.slice(1, -1)));
+  const metal = files.scene.metal, metals = metalsOf(catalog);
   const name = (/** @type {string | undefined} */ k) => metals.find(m => m.k === k)?.name || k;
-  const wrong = [...keys].filter(k => { const p = productOf(catalog, k); return metal !== undefined && p?.metal && p.metal !== metal; });
-  return [{ name: 'Finish: the products in the room\'s metal', about: 'The room\'s metal (its scene\'s, or the one chosen in Finish) is one of the library\'s; a product sold in a colour of metal (a tap, a radiator, a handle) is in that one: a product of a family takes the family\'s in the metal chosen; none: to choose.',
+  /** @type {Map<string, any>} every product the files name, as chosen (a key alone: as it is), by what names it */
+  const named = new Map();
+  JSON.stringify(files, (_, x) => {
+    if (typeof x === 'string' && productOf(catalog, x)) named.set(x, productOf(catalog, x));
+    else if (x && typeof x === 'object' && typeof x.product === 'string' && x.chosen) named.set(`${x.product} ${JSON.stringify(x.chosen)}`, catalog.product(x.product, x.chosen));
+    return x;
+  });
+  const wrong = [...named].filter(([, p]) => metal !== undefined && p.metal && p.metal !== metal);
+  return [{ name: 'Finish: the products in the room\'s metal', about: 'The room\'s metal (its scene\'s, or the one chosen in Finish) is one of the library\'s; a product sold in a colour of metal (a tap, a radiator, a handle) is in that one: a product with metals to choose is chosen in it; none: to choose.',
     items: (metal === undefined || metals.some(m => m.k === metal) ? [] : [`the metal ${metal} is not a finish of the library`])
-      .concat(wrong.map(k => `${productOf(catalog, k).name} (${k}): ${name(productOf(catalog, k).metal)}, the room ${name(metal)}`)) }];
+      .concat(wrong.map(([k, p]) => `${p.name} (${k}): ${name(p.metal)}, the room ${name(metal)}`)) }];
 }
 
 /**

@@ -1,6 +1,6 @@
 // @ts-check
 // test/room/finish.js: room/finish.js by use cases, as Finish uses it on the rooms' files: the metals; a board's stand-ins; a
-// bathroom in another metal (its taps and radiator of their family); the kitchen's boards swapped (the worktop as thick as its
+// bathroom in another metal (its taps and radiator: their metal chosen); the kitchen's boards swapped (the worktop as thick as its
 // board); the floor's tiles; the files as the repo has them pass the checks, and the files themselves are not changed; Export:
 // the files a finish changes; the floor's origin fitted. Every function in one.
 
@@ -28,17 +28,17 @@ export default async function (check) {
     check('not a board: itself', $.standIns(catalog, 'blum-clip-top-blumotion-110-71b3550').join() === 'blum-clip-top-blumotion-110-71b3550');
   }
 
-  /* --- use case: bathroom 5 in brass: its radiator, bath tap and basin tap take their family's brass ones --- */
+  /* --- use case: bathroom 5 in brass: its radiator, bath tap and basin tap chosen in brass --- */
   {
     const files = await filesOf('bathroom_5'), was = JSON.stringify(files), done = /** @type {any} */ ($.finishOf(files, { metal: 'brass' }, catalog));
     check('the scene in brass', done.scene.metal === 'brass');
-    check('its radiator and bath tap: the brass of their family', done.scene.fixtures.radiator.product === 'mexen-hades-1200x400-gold' && done.scene.fixtures.bathTap.product === 'hansgrohe-tecturis-e-73445140');
-    check('its basin tap (in the cabinets): the brass one', JSON.stringify(done.cabinets).includes('hansgrohe-tecturis-e-110-73010140') && !JSON.stringify(done.cabinets).includes('hansgrohe-tecturis-e-110-73010000'));
+    check('its radiator and bath tap: their brass chosen', done.scene.fixtures.radiator.chosen.metal === 'brass' && done.scene.fixtures.bathTap.chosen.metal === 'brass' && done.scene.fixtures.radiator.product === 'mexen-hades-1200x400');
+    check('its basin tap (in the cabinets): its brass chosen; the basin, of no metal, as it is', done.cabinets.settings.appliances.basinTap.chosen.metal === 'brass' && done.cabinets.settings.appliances.basin.chosen.material === 'ceramicWhite');
     check('the files read: not changed', JSON.stringify(files) === was);
     check('as finished: every product in the room\'s metal', $.finishChecks(done, catalog).every(c => c.items.length === 0));
   }
 
-  /* --- use case: the kitchen in nickel: the handles (no family in nickel) and the sink's tap stay brass, the check says so --- */
+  /* --- use case: the kitchen in nickel: the handles (none in nickel) and the sink's tap stay brass, the check says so --- */
   {
     const done = /** @type {any} */ ($.finishOf(await filesOf('room_356'), { metal: 'nickel' }, catalog)), items = $.finishChecks(done, catalog)[0].items;
     check('the kitchen in nickel: its brass handles and tap said, a product each', items.length === 2 && items.every(t => t.endsWith('Gold (brass), the room Silver (chrome, nickel)')));
@@ -72,7 +72,7 @@ export default async function (check) {
     check('nothing chosen: nothing to export', $.exportsOf('bathroom_5', files, $.finishOf(files, {}, catalog)).length === 0);
     const both = $.exportsOf('bathroom_5', files, $.finishOf(files, { metal: 'brass' }, catalog));
     check('in brass: its scene and its cabinets (the basin\'s tap), as files of room/', both.map(e => e.file).join() === 'bathroom_5.scene.json,bathroom_5.cabinets.json'
-      && JSON.parse(both[0].text).metal === 'brass' && both[1].text.includes('hansgrohe-tecturis-e-110-73010140'));
+      && JSON.parse(both[0].text).metal === 'brass' && JSON.parse(both[1].text).settings.appliances.basinTap.chosen.metal === 'brass');
     const floor = $.exportsOf('bathroom_5', files, $.finishOf(files, { floor: { grout: '#000000' } }, catalog));
     check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#000000"'));
   }

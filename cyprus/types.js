@@ -5,7 +5,7 @@
 
 /* ---------- the library's catalog: what is bought, how a material looks ---------- */
 
-/** @typedef {{ group: string, name: string, unit?: string, price?: number | null, priced?: string, shop?: string, family?: string, metal?: string } & Record<string, unknown>} Product  a product as bought: price in zł gross per unit (null: not known), as last checked: priced, the month (YYYY-MM; none: not known), shop, where; a family's products differ only by metal, decor or length (runners); the other fields of its group pass through as the shop and the maker give them */
+/** @typedef {{ group: string, name: string, unit?: string, price?: number | null, priced?: string, shop?: string, metal?: string, material?: string, options?: Record<string, Record<string, Record<string, unknown>>> } & Record<string, unknown>} Product  a product as bought: price in zł gross per unit (null: not known), as last checked: priced, the month (YYYY-MM; none: not known), shop, where; draw, the drawing it is drawn by (library/shapes.js), its sizes its own; options, what may be chosen of it, by field (metal, material, code, length), each by its value: its own fields (its value among them: the key), over the product's when chosen; the other fields of its group pass through as the shop and the maker give them */
 /** @typedef {Product & { thickness: number, length?: number, width?: number }} Board  a board (group boards), as an estimate and the cabinets read it: a sheet length × width */
 /** @typedef {Product & { texture: string, len: number, wid: number, joint: number, minCut: number[], pattern: string }} Tile  a tile (group tiles), as a layout reads it: len × wid, the joint, the smallest piece [along, across] */
 /** @typedef {Record<string, unknown>} Material  how a material looks; the scene reads it (its type comes with the scene) */
@@ -16,8 +16,7 @@
  * @typedef {object} Catalog  what the catalog gives the other modules
  * @property {string[]} groups  the product groups, in order
  * @property {(group: string) => string[]} products  the keys of a group's products, in order
- * @property {(key: string) => Product} product  a product by its key; an unknown key throws
- * @property {(key: string) => string[]} variants  the products of its family, itself among them; with no family only itself
+ * @property {(key: string, chosen?: Record<string, string>) => Product} product  a product by its key; chosen: an option by its field (metal: 'brass'), the option's fields over the product's; an unknown key or option throws
  * @property {() => string[]} materials  every material's key
  * @property {(key: string) => Material} material  a material by its key; an unknown key throws
  * @property {(key: string) => Promise<Texture>} texture  an image by its key, read once
@@ -204,17 +203,43 @@
 /** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
 /** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
 /* its files: their formats (room/project.md; doc/cabinets.md), as read */
+/** @typedef {{ product: string, chosen?: Record<string, string> }} ChosenProduct  a product of the library as a file names it: its key, the options chosen of it */
+/**
+ * @typedef {object} CabinetSettings  a cabinets file's settings, by section; mm. A section the file's cabinets need is checked
+ *   there (room/cabinets.js: what stops the build); the others only when it holds what needs them
+ * @property {Record<string, ChosenProduct>} [hardware]  a kind (hinge, runner, drawer …): its product and what is chosen of it
+ * @property {Record<string, ChosenProduct & { feet?: number }>} [appliances]  a role (oven, sink, basinTap …): its product, what is chosen
+ *   of it, the feet it stands on (an oven's, a dishwasher's)
+ * @property {{ depth: number, frontGap: number, legs: number, offset?: number }} carcass  a carcass's depth, the gap before its
+ *   front, its legs' height; its back from the wall (a group may give its own)
+ * @property {{ inset: number }} backPanel  the back's inset from the carcass's back
+ * @property {{ setback: number, clearance: number, pins: { fromFront: number, fromBack: number }, perDoor?: { maxHeight?: number,
+ *   count: number }[], grid?: { from: number, pitch: number, fixedEvery: number }, ventGap?: number }} shelf  a shelf's setback
+ *   and clearance, its pins; how many behind a door by its height, or on a grid; the gap round an appliance
+ * @property {{ depth: number, hobFront: number, hobPanelGap: number }} [crossRails]  under a worktop
+ * @property {{ frontAbove?: number, box?: 'board', board?: { sideHeight: number, lift: number, setback: number, backClearance: number } }} [drawers]
+ *   a drawer system's front above which the deeper sides; or drawers of board, their box
+ * @property {{ overhang: number, endPanelOverhang: number }} [worktop]
+ * @property {Partial<Record<'basin' | 'sink' | 'hob', { fromBack: number }>>} [cutouts]  a cut-out's back from the worktop's back
+ * @property {{ handle?: { axis: number, sideHeight: number }, leg?: { fromSide: number, fromBack: number, fromFront: number },
+ *   plinthGrille?: { bottom: number } }} [hardwareLayout]  where a handle, a leg, a grille goes (how far a door or a drawer
+ *   opens: its hinge's angle, its runner's length, an appliance's door its own)
+ * @property {{ setback: number }} [plinth]
+ * @property {{ lift: number, spacerAbove: number, machineHeight: number, shelvesAbove: number }} [pullOutShelf]  a coffee machine's
+ * @property {{ count: number, sideHeight: number, lift: number }} [doorDrawers]  drawers behind a door
+ * @property {{ depth: number }} [strip]
+ * @property {{ depth: number, studSpacing: number, layers: number }} [plasterboard]  a casing
+ * @property {{ sink?: { tapFromBack: number }, hood?: { bottom: number } }} [installation]
+ */
 /**
  * @typedef {object} CabinetsFile  room/<room>.cabinets.json: the designer's cabinets for the maker. x and h as drawn, depths from
  * the wall (distances, positive)
  * @property {'cabinets'} format
  * @property {number} version
  * @property {Record<string, string>} materials  a use (carcass, cabinet, worktop …): its product in the library
- * @property {{ hardware?: Record<string, string>, appliances?: Record<string, { product: string } & Record<string, any>> } & Record<string, Record<string, any>>} settings
- *   hardware: a kind, its product; appliances: a role, its product and how it is built in; the rest by section (carcass,
- *   shelf, worktop …: doc/cabinets.md)
- * @property {{ group: number, name: string, carcass?: { offset?: number, depth?: number }, columns: number[] }[]} groups  a run: its
- *   carcasses' offset from the wall and depth (none: the settings'), its columns' widths from the left
+ * @property {CabinetSettings} settings  by section (doc/cabinets.md)
+ * @property {{ group: number, name: string, carcass?: { offset?: number, depth?: number, runner?: ChosenProduct }, columns: number[] }[]} groups  a run:
+ *   its carcasses' offset from the wall, depth and drawers' runner (none: the settings'), its columns' widths from the left
  * @property {{ group: number, column: number, span: number, type: string, height: number, carcass?: string, tags?: string[],
  *   handle?: string, hinge?: string, gaps?: Partial<Gaps>, note?: string }[]} components  stacked in the columns, from the floor
  * @property {{ name: string, description: string, details: string }[]} [notes]  the designer's
@@ -229,7 +254,7 @@
  *   pattern, the point it is laid from, the grout's colour
  * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
  *   number): its zero in the room (at the wall), the way its fronts face
- * @property {Record<string, { product: string, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
+ * @property {Record<string, { product: string, chosen?: Record<string, string>, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
  *   depth?: number, height?: number, inFloor?: boolean }>} [fixtures]  a product of the library by its zero, the way it faces;
  *   its sizes as built here; inFloor: set into the floor
  * @property {{ name: string, box: import('./core/geometry.js').Box, cuts?: import('./core/geometry.js').Box[], material: string }[]} [builtIns]  what the owner builds: a box less

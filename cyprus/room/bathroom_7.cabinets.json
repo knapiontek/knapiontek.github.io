@@ -3,16 +3,15 @@
  "version": 1,
  "materials": {"carcass": "egger-h1199-st12", "drawerBox": "board-16-drawer-parts", "backPanel": "hdf-white-3", "drawer": "egger-h1199-st12", "worktop": "egger-h1199-st12"},
  "settings": {
-  "hardware": {"drawer": "blum-tandembox-antaro-d-400", "drawerM": "blum-tandembox-antaro-m-400", "shelfPin": "shelf-pins-5-zinc"},
-  "appliances": {"basin": {"product": "catalano-green-lux-60x40-nero"}, "basinTap": {"product": "hansgrohe-tecturis-e-110-73010140"}},
+  "hardware": {"drawer": {"product": "blum-tandembox-antaro-d-400"}, "drawerM": {"product": "blum-tandembox-antaro-m-400"}, "shelfPin": {"product": "shelf-pins-5-zinc"}},
+  "appliances": {"basin": {"product": "catalano-green-lux-60x40", "chosen": {"material": "ceramicBlack"}}, "basinTap": {"product": "hansgrohe-tecturis-e-110", "chosen": {"metal": "brass"}}},
   "carcass": {"depth": 450, "frontGap": 2, "legs": 0},
   "backPanel": {"inset": 1},
   "crossRails": {"depth": 100, "hobFront": 50, "hobPanelGap": 20},
   "shelf": {"setback": 18, "clearance": 1, "perDoor": [{"count": 1}], "pins": {"fromFront": 69, "fromBack": 65}},
   "drawers": {"frontAbove": 350},
   "worktop": {"overhang": 10, "endPanelOverhang": 3},
-  "cutouts": {"basin": {"fromBack": 40}},
-  "hardwareLayout": {"open": {"angle": {"door": 110}, "drawer": 330}}
+  "cutouts": {"basin": {"fromBack": 40}}
  },
  "groups": [
   {"group": 1, "name": "the vanity", "carcass": {"offset": 0}, "columns": [600, 600]}

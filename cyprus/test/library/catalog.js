@@ -1,8 +1,8 @@
 // @ts-check
-// test/library/catalog.js: library/catalog.js by use cases: the library's files read as they lie (groups, products, families,
+// test/library/catalog.js: library/catalog.js by use cases: the library's files read as they lie (groups, products and their options,
 // materials, shops, textures read once; what a product names exists; each file against its type); a broken library (unknown
 // keys, a product in two groups); then as the other modules use it: an estimate (a board, its price, its shop), Finish (a
-// tap's family by metal), a tile layout and its texture, the 2D plan's fills. Every call of the catalog in one.
+// tap's metals), a tile layout and its texture, the 2D plan's fills. Every call of the catalog in one.
 
 import * as API from '../../library/catalog.js';
 
@@ -60,20 +60,23 @@ export default async function (check) {
     globalThis.fetch = watching;
     check('openCatalog: a product in two groups throws', twice.includes('in boards and in boards'));
 
-    /* variants: the products of a family */
-    const inFamily = all.filter(k => L.product(k).family);
-    check('variants: all of a family\'s products, itself among them', inFamily.length > 0 && inFamily.every(k =>
-      L.variants(k).join() === all.filter(j => L.product(j).family === L.product(k).family).join()));
-    check('variants: no family, only itself', all.filter(k => !L.product(k).family).every(k => L.variants(k).join() === k));
-    /* a family: what its members share written once (its file's families), a member's own fields over it: the towel rail in
-       three colours, one shape */
-    const familiesOf = index.groups.map(g => /** @type {{ families?: Record<string, Record<string, unknown>> }} */ (/** @type {unknown} */ (lists[g])).families || {});
-    check('a family\'s shared fields: in each of its products, its own over them', index.groups.every((g, i) => Object.entries(familiesOf[i]).every(([f, shared]) => {
-      const members = L.products(g).filter(k => L.product(k).family === f);
-      return members.length > 1 && members.every(k => Object.keys(shared).every(x => x in lists[g].products[k] || JSON.stringify(/** @type {any} */ (L.product(k))[x]) === JSON.stringify(shared[x])));
-    })));
-    const rails = all.filter(k => L.product(k).family === 'mexen-hades-1200x400').map(k => /** @type {any} */ (L.product(k)));
-    check('the towel rail in gold, chrome, black: one shape, its own metal each', rails.length === 3 && rails.every(r => r.shape === rails[0].shape) && new Set(rails.map(r => r.metal)).size === 3);
+    /* options: a product with an option chosen, its option's fields over its own; each option has its own value */
+    const withOptions = all.filter(k => L.product(k).options);
+    const each = withOptions.flatMap(k => Object.entries(/** @type {Record<string, Record<string, Record<string, unknown>>>} */ (L.product(k).options))
+      .flatMap(([field, options]) => Object.keys(options).map(value => ({ k, field, value, o: options[value] }))));
+    check('options: an option chosen, its fields over the product\'s', each.length > 0 && each.every(({ k, field, value, o }) => {
+      const p = /** @type {Record<string, unknown>} */ (L.product(k, { [field]: value }));
+      return String(p[field]) === value && Object.keys(o).every(f => JSON.stringify(p[f]) === JSON.stringify(o[f])) && p.group === L.product(k).group && Object.isFrozen(p);
+    }));
+    check('options: none chosen, the product as it is', withOptions.every(k => L.product(k, {}) .name === L.product(k).name && L.product(k) === L.product(k)));
+    check('options: an unknown option throws', throws(() => L.product('mexen-hades-1200x400', { metal: 'gold' })) && throws(() => L.product('egger-u708-st9-18', { metal: 'brass' })));
+    /* a catalog whose option has a value not its key throws */
+    globalThis.fetch = async (input, init) => String(input).endsWith('library/products/services.json')
+      ? new Response(JSON.stringify({ format: 'products', version: 1, products: { x: { name: 'x', options: { code: { A: { code: 'B' } } } } } })) : watching(input, init);
+    let own = '';
+    try { await openCatalog(); } catch (e) { own = String(e); }
+    globalThis.fetch = watching;
+    check('openCatalog: an option not of its own value throws', own.includes('option code A has code B'));
 
     /* materials, shops */
     /** @type {{ materials: Record<string, Record<string, unknown>> }} */
@@ -97,7 +100,7 @@ export default async function (check) {
 
     /* what a product names exists */
     check('names: every product\'s shop is a shop', all.every(k => { const s = L.product(k).shop; return !s || !throws(() => L.shop(s)); }));
-    check('names: every product\'s metal is a metal finish', all.every(k => { const m = L.product(k).metal; return !m || L.material(m).finish === 'metal'; }));
+    check('names: every product\'s metal is a metal finish, its options\' too', all.every(k => [L.product(k).metal, ...Object.keys(L.product(k).options?.metal || {})].every(m => !m || L.material(m).finish === 'metal')));
     const named = [...new Set(all.map(k => /** @type {{ texture?: unknown }} */ (L.product(k)).texture).filter(t => typeof t === 'string'))];
     check('names: every texture a product names is read', (await Promise.allSettled(named.map(t => L.texture(/** @type {string} */ (t))))).every(r => r.status === 'fulfilled'));
 
@@ -113,13 +116,14 @@ export default async function (check) {
       tiles: p => is(p.texture, 'string') && is(p.len, 'number') && is(p.wid, 'number') && is(p.joint, 'number') && numbers(p.minCut, 2)
         && ['grid', 'half', 'third', 'quarter', 'random'].includes(p.pattern)
     };
-    const bad = all.filter(k => {
-      const p = /** @type {any} */ (L.product(k));
+    /** a product as it is bought: each of its options chosen, or itself @param {string} k @returns {any[]} */
+    const bought = k => { const o = L.product(k).options || {}, [f] = Object.keys(o); return f ? Object.keys(o[f]).map(v => L.product(k, { [f]: v })) : [L.product(k)]; };
+    const bad = all.filter(k => bought(k).some(p => {
       return !is(p.name, 'string') || !(p.price === undefined || p.price === null || typeof p.price === 'number') || !is(p.unit, 'string?') || !is(p.shop, 'string?')
         || !(p.priced === undefined || (typeof p.price === 'number' && typeof p.priced === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(p.priced)))
         || !(p.links === undefined || (Array.isArray(p.links) && p.links.every((/** @type {any} */ l) => is(l.name, 'string') && is(l.url, 'string'))))
         || (GROUP[p.group] && !GROUP[p.group](p));
-    });
+    }));
     check('types: every product has its fields' + (bad.length ? ': not ' + bad.join(', ') : ''), bad.length === 0);
     check('types: catalog.json, a list of groups', Array.isArray(index.groups) && index.groups.every(g => is(g, 'string')));
     check('types: every material\'s look', Object.values(materials.materials).every(m => is(m.color, 'string?') && is(m.roughness, 'number?')
@@ -141,13 +145,13 @@ export default async function (check) {
     const bought = catalog.products('boards').map(k => catalog.product(k)).filter(p => p.shop);
     check('an estimate: each board bought in a shop, by its name', bought.length > 0 && bought.every(p => catalog.shop(/** @type {string} */ (p.shop)).name.length > 0));
 
-    /* --- use case: Finish: a tap in another metal, among its family --- */
-    const tap = 'hansgrohe-tecturis-e-110-73010140';
-    const metals = catalog.variants(tap).map(k => /** @type {string} */ (catalog.product(k).metal));
-    check('Finish: the tap\'s family in brass and nickel', metals.join() === 'brass,nickel');
+    /* --- use case: Finish: a tap in another metal, its options --- */
+    const tap = 'hansgrohe-tecturis-e-110';
+    const metals = Object.keys(/** @type {any} */ (catalog.product(tap)).options.metal);
+    check('Finish: the tap in brass and nickel', metals.join() === 'brass,nickel');
     check('Finish: the metals by their names', metals.map(m => catalog.material(m).name).join(' / ') === 'Gold (brass) / Silver (chrome, nickel)');
-    const nickel = catalog.variants(tap).find(k => catalog.product(k).metal === 'nickel');
-    check('Finish: the tap in nickel', nickel === 'hansgrohe-tecturis-e-110-73010000');
+    const nickel = catalog.product(tap, { metal: 'nickel' });
+    check('Finish: the tap in nickel, its own name and price', nickel.metal === 'nickel' && nickel.name.includes('73010000') && nickel.price === 599.99);
 
     /* --- use case: a tile layout: a tile's size, joint, smallest piece; its texture, loaded when the tiles are drawn --- */
     const tile = /** @type {Tile} */ (catalog.product('paradyz-authority-graphite'));

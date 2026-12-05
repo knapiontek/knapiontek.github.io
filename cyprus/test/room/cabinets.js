@@ -9,7 +9,7 @@ import * as API from '../../room/cabinets.js';
 import { cabinetsOf, holeProblems } from '../../room/cabinets.js';
 import { openCatalog } from '../../library/catalog.js';
 import { createHierarchy } from '../../core/hierarchy.js';
-import { shapeOf } from '../../library/shapes.js';
+import { shapeOfNode } from '../../library/shapes.js';
 
 /** @typedef {import('../../types.js').CabinetNode} CabinetNode */
 
@@ -97,7 +97,7 @@ export default async function (check) {
   /* --- use case: what goes inside: the hardware, each piece a node of the library's product with its holes --- */
   {
     /** what is drawn of a node: its parts, or its product's shape (its layer the node's) @param {CabinetNode | undefined} n @returns {any[]} */
-    const drawn = n => !n ? [] : n.parts || (/** @type {any} */ (n).product ? shapeOf(catalog.product(/** @type {any} */ (n).product), n.size.map(Math.abs), /** @type {any} */ (n).options).parts.map(p => ({ ...p, layer: p.layer ?? n.layer })) : []);
+    const drawn = n => !n ? [] : n.parts || (shapeOfNode(/** @type {any} */ (n), catalog)?.parts || []).map(p => ({ ...p, layer: p.layer ?? n.layer }));
     /** what is drawn of a node and under it @param {CabinetNode | undefined} n */
     const under = n => !n ? [] : sizes(n).flatMap(drawn);
     check('the hardware: nodes of the library\'s products (hinges, bumpers, drawer systems, runners, pins, handles, legs, grilles)', ['blum-clip-top-blumotion-110-71b3550', 'blum-servo-drive-993-0530', 'blum-tandembox-antaro-d-500',
@@ -109,9 +109,9 @@ export default async function (check) {
     const sinkDrawer = under(at(g1, 'worktop/K12/drawer_1')), cutlery = under(at(g3, 'worktop/K31/drawer_2'));
     check('a drawer of the system: its metal sides and gallery rails (D); the sink\'s with bins (3)', sinkDrawer.filter(p => p.material === 'drawerSide').length === 2 + 2 && sinkDrawer.filter(p => p.material === 'binGrey').length === 3 * 5);
     check('an inner drawer for cutlery: its sides and front, the insert', cutlery.filter(p => p.material === 'insertGrey').length === 5 && cutlery.filter(p => p.material === 'drawerSide').length === 2 + 2 + 1);
-    const runner = /** @type {any} */ (catalog.product(/** @type {string} */ (file.settings.hardware?.runner)));
-    check('drawers behind a door on the runner\'s family, as high as the runner (' + runner.height + ')', under(at(g2, 'plasterboard_1/K25')).some(p => p.material === 'zinc' && p.box && p.box[5] - p.box[4] === runner.height));
-    const handles = groups.flatMap(under).filter(p => p.layer === 'handles' && p.box).map(p => /** @type {number[]} */ (p.box)), eneryda = /** @type {any} */ (catalog.product(/** @type {Record<string, string>} */ (file.settings.hardware).handle)).length;
+    const ref = /** @type {import('../../types.js').ChosenProduct} */ (file.settings.hardware?.runner), runner = /** @type {any} */ (catalog.product(ref.product, ref.chosen));
+    check('drawers behind a door on the runner chosen (' + ref.chosen?.length + '), as high as it (' + runner.height + ')', under(at(g2, 'plasterboard_1/K25')).some(p => p.material === 'zinc' && p.box && p.box[5] - p.box[4] === runner.height));
+    const handles = groups.flatMap(under).filter(p => p.layer === 'handles' && p.box).map(p => /** @type {number[]} */ (p.box)), eneryda = /** @type {any} */ (catalog.product(/** @type {Record<string, import('../../types.js').ChosenProduct>} */ (file.settings.hardware).handle.product)).length;
     check('a cup handle as its maker gives it (ENERYDA, ' + eneryda + ' long, 30 deep), on every front with one, its two holes', handles.some(b => b[1] - b[0] === eneryda || b[5] - b[4] === eneryda) && handles.some(b => Math.abs(b[3] - b[2]) === 30 || Math.abs(b[3] - b[2]) === 27)
       && under(g1).filter(p => p.layer === 'handles' && p.material === 'metal').length === 5 * 6 && under(g2).filter(p => p.layer === 'handles').length === 5 * 14 && under(g1).filter(p => p.material === 'markerHandle').length === 2 * 6);
     check('legs: four under a carcass on the plinth; a grille before the oven\'s and the fridge\'s', under(g1).filter(p => p.layer === 'legs').length === 2 * 4 * 4
@@ -180,8 +180,10 @@ export default async function (check) {
     check('a setting missing (carcass.depth)', stopped(noDepth).includes('settings: carcass.depth missing.'));
     const noM = copy(); delete noM.settings.hardware.drawerM;
     check('a product the file needs, none chosen (drawerM)', stopped(noM).includes('settings.hardware.drawerM: none.'));
-    const other = copy(); other.settings.hardware.drawer = 'shelf-pins-5-zinc';
+    const other = copy(); other.settings.hardware.drawer = { product: 'shelf-pins-5-zinc' };
     check('a product of another kind (a shelf pin for a drawer system)', stopped(other).includes('settings.hardware.drawer: shelf-pins-5-zinc is no drawerSystem.'));
+    const long = copy(); long.settings.hardware.runner.chosen.length = '500';
+    check('a runner chosen too long for the drawers behind a door: said, not built', cabinetsOf(long, catalog).problems.some(p => p.text.includes('the runner hafele-ball-runners-494-02 500 does not fit in')));
     const oven = copy(); oven.settings.appliances.sink.product = 'bosch-hba534bb3';
     check('an oven for a sink', stopped(oven).includes('settings.appliances.sink: bosch-hba534bb3 is no sink.'));
     const noOffset = copy(); delete noOffset.groups[0].carcass;

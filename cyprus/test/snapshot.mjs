@@ -57,10 +57,13 @@ for (const [id, r] of Object.entries(rooms)) {
 }
 out.sheets.house = tried(() => houseSheets(/** @type {any} */ (H.node('house')), catalog, /** @type {any} */ (H), laid));
 for (const g of catalog.groups) for (const k of catalog.products(g)) {
-  const p = /** @type {any} */ (catalog.product(k));
-  if (!p.draw) continue;
-  const b = p.body || {}, size = [b.width || p.width || 600, b.depth || p.depth || 500, b.height || p.height || 700];
-  out.products[k] = { shape: tried(() => shapeOf(p, size)), holes: tried(() => holesOf(p)) };
+  if (!(/** @type {any} */ (catalog.product(k))).draw) continue;
+  /* each option on its own: by the key and the option's value */
+  const options = catalog.product(k).options || {}, [field] = Object.keys(options);
+  for (const [name, p] of field ? Object.keys(options[field]).map(v => [`${k} ${v}`, /** @type {any} */ (catalog.product(k, { [field]: v }))]) : [[k, /** @type {any} */ (catalog.product(k))]]) {
+    const b = p.body || {}, size = [b.width || p.width || 600, b.depth || p.depth || 500, b.height || p.height || 700];
+    out.products[name] = { shape: tried(() => shapeOf(p, size)), holes: tried(() => holesOf(p)) };
+  }
 }
 const text = JSON.stringify(clean(out));
 await writeFile(first, text);

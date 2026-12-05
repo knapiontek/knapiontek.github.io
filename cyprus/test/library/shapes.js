@@ -6,7 +6,7 @@
 
 import { openCatalog } from '../../library/catalog.js';
 import * as API from '../../library/shapes.js';
-import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, formatsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, lookOf, pullOutFit, runnerFit, runnerFor, shapeOf, systemDrawer, systemFor, tileOf, trapFit, travelOf } from '../../library/shapes.js';
+import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, formatsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, lookOf, pullOutFit, runnerFit, shapeOf, systemDrawer, systemFor, tileOf, trapFit, travelOf } from '../../library/shapes.js';
 
 /** @typedef {import('../../types.js').Shape} Shape */
 /** @typedef {import('../../types.js').Part} Part */
@@ -14,9 +14,14 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, formatsOf, fitOf, hingeHe
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const catalog = await openCatalog();
-  const drawn = catalog.groups.flatMap(g => catalog.products(g)).filter(k => catalog.product(k).draw);
-  /** @param {string} key */
-  const of = key => shapeOf(catalog.product(key), undefined, catalog.product(key).draw === 'hood' ? { worktop: 650 } : {});
+  /** @type {Record<string, import('../../types.js').Product>} every product with a drawing, each of its options on its own: by its key (and the option's value) */
+  const chosen = Object.fromEntries(catalog.groups.flatMap(g => catalog.products(g)).filter(k => catalog.product(k).draw).flatMap(k => {
+    const options = catalog.product(k).options || {}, [field] = Object.keys(options);
+    return field ? Object.keys(options[field]).map(v => [`${k} ${v}`, catalog.product(k, { [field]: v })]) : [[k, catalog.product(k)]];
+  }));
+  const drawn = Object.keys(chosen);
+  /** @param {string} key  a key of chosen */
+  const of = key => shapeOf(chosen[key], undefined, chosen[key].draw === 'hood' ? { worktop: 650 } : {});
   /** @param {() => unknown} f */
   const throws = f => { try { f(); return false; } catch (e) { return true; } };
 
@@ -61,7 +66,7 @@ export default async function (check) {
     check('microwave: the fascia 13 below the body', mf.fasciaH0 === mf.bodyH0 - 13);
 
     /* Finish: a basin tap all in the fittings' metal */
-    const tap = of('hansgrohe-tecturis-e-110-73010140');
+    const tap = of('hansgrohe-tecturis-e-110 brass');
     check('Finish: the basin tap in the fittings\' metal', tap.parts.length === 4 && tap.parts.every(p => p.material === 'metal'));
 
     /* a shower screen opening in */
@@ -75,8 +80,8 @@ export default async function (check) {
     check('WC bowl: three lofts in ceramic, two fittings in metal', bowl.parts.filter(p => p.form === 'mesh' && p.material === 'ceramicWhite').length === 3
       && bowl.parts.filter(p => p.material === 'metal').length === 2);
 
-    /* the bathroom's families: their form here, their sizes the product's */
-    const rail = of('mexen-hades-1200x400-gold'), bars = rail.parts.filter(p => p.form === 'cylinder' && /** @type {number[]} */ (p.axis)[0] === -1);
+    /* the bathroom's drawings: their form here, their sizes the product's */
+    const rail = of('mexen-hades-1200x400 brass'), bars = rail.parts.filter(p => p.form === 'cylinder' && /** @type {number[]} */ (p.axis)[0] === -1);
     check('towel rail: two rails of its height, its bars in their groups (7, 6, 6) pitch apart, all in the fittings\' metal', rail.parts.filter(p => p.length === 1200).length === 2
       && bars.length === 19 && bars[1].at?.[2] === 100 && rail.parts.every(p => p.material === 'metal'));
     const shower = of('shower-corner-1000x1000');
@@ -101,8 +106,7 @@ export default async function (check) {
   const api = (name, f) => /** @type {F} */ ((...a) => { used.add(name); return f(...a); });
   const $ = {
     shapeOf: api('shapeOf', shapeOf), faultsOf: api('faultsOf', faultsOf), hingeHeights: api('hingeHeights', hingeHeights), hingePost: api('hingePost', hingePost), travelOf: api('travelOf', travelOf),
-    systemFor: api('systemFor', systemFor), systemDrawer: api('systemDrawer', systemDrawer), innerOver: api('innerOver', innerOver), runnerFor: api('runnerFor', runnerFor),
-    runnerFit: api('runnerFit', runnerFit), pullOutFit: api('pullOutFit', pullOutFit), boardOf: api('boardOf', boardOf), cutoutOf: api('cutoutOf', cutoutOf),
+    systemFor: api('systemFor', systemFor), systemDrawer: api('systemDrawer', systemDrawer), innerOver: api('innerOver', innerOver), runnerFit: api('runnerFit', runnerFit), pullOutFit: api('pullOutFit', pullOutFit), boardOf: api('boardOf', boardOf), cutoutOf: api('cutoutOf', cutoutOf),
     drainOf: api('drainOf', drainOf), holeOf: api('holeOf', holeOf), trapFit: api('trapFit', trapFit), lookOf: api('lookOf', lookOf), tileOf: api('tileOf', tileOf),
     formatsOf: api('formatsOf', formatsOf), bodyOf: api('bodyOf', bodyOf), holesOf: api('holesOf', holesOf), fitOf: api('fitOf', fitOf),
     shapeOfNode: api('shapeOfNode', API.shapeOfNode)
@@ -110,7 +114,7 @@ export default async function (check) {
 
   /* --- use case: a product is chosen for a role; the room checks it has what its drawing needs --- */
   {
-    const all = catalog.groups.flatMap(g => catalog.products(g)), faulty = all.filter(k => P(k).draw && $.faultsOf(P(k)).length).map(k => k + ': ' + $.faultsOf(P(k)).join(', '));
+    const faulty = drawn.filter(k => $.faultsOf(chosen[k]).length).map(k => k + ': ' + $.faultsOf(chosen[k]).join(', '));
     check('a chosen product: every one with a drawing has what it needs' + (faulty.length ? ': not ' + faulty.join(' | ') : ''), faulty.length === 0);
     check('a chosen product: a hinge without its plate says what it lacks', $.faultsOf({ ...P('blum-clip-top-blumotion-110-71b3550'), plate: undefined }).includes('plate.height'));
   }
@@ -143,11 +147,9 @@ export default async function (check) {
     check('an inner drawer: its bottom over the outer\'s sides and the maker\'s gap (224 + 40)', $.innerOver(W, inner) === 264);
   }
 
-  /* --- use case: drawers on ball runners: the room has 499 behind the front; the family 300 – 600 --- */
+  /* --- use case: drawers on ball runners, the 450 chosen --- */
   {
-    const family = catalog.variants('hafele-ball-runners-494-02-184').map(P);
-    const R = $.runnerFor(family, 499);
-    check('the longest runner of the family that fits: 450; none under 300', R?.length === 450 && $.runnerFor(family, 299) === undefined);
+    const R = catalog.product('hafele-ball-runners-494-02', { length: '450' });
     const fit = $.runnerFit(R);
     check('the drawer\'s box on it: as long as the runner, the runner\'s gap each side (13)', fit.length === 450 && fit.gap === 13);
     check('the runners placed by their anchor (the box\'s left, its back, their bottom), beside a box 500 wide', $.shapeOf(R, undefined, { width: 500 }).size[0] === 526);
@@ -177,7 +179,7 @@ export default async function (check) {
 
   /* --- use case: a basin on a vanity's top and its tap over its hole --- */
   {
-    const basin = P('catalano-green-lux-60x40-white'), hole = $.holeOf(basin, 'tap');
+    const basin = catalog.product('catalano-green-lux-60x40', { material: 'ceramicWhite' }), hole = $.holeOf(basin, 'tap');
     check('the tap\'s hole, from the basin\'s anchor (its middle at its back, on the top): 55 before its back (−y), on its rim (140)', hole?.join() === '0,-55,140');
     check('no such hole: none', $.holeOf(basin, 'overflow') === undefined);
   }
@@ -195,11 +197,11 @@ export default async function (check) {
   }
 
   /* --- use case: a fixture the room builds to its own size --- */
-  check('a fixture\'s body, the room\'s own sizes over the maker\'s', $.bodyOf(P('catalano-green-lux-60x40-white')).join() === '600,400,140' && $.bodyOf(P('catalano-green-lux-60x40-white'), { depth: 450 }).join() === '600,450,140');
+  check('a fixture\'s body, the room\'s own sizes over the maker\'s', $.bodyOf(catalog.product('catalano-green-lux-60x40', { material: 'ceramicWhite' })).join() === '600,400,140' && $.bodyOf(catalog.product('catalano-green-lux-60x40', { material: 'ceramicWhite' }), { depth: 450 }).join() === '600,450,140');
 
   /* --- use case: how far a fitting opens, as its maker gives it: the room moves its front or its drawer by it --- */
   check('travelOf: a hinge its angle (Blum CLIP top 110°), a drawer system its length (TANDEMBOX antaro 500: out all the way), runners theirs', $.travelOf(catalog.product('blum-clip-top-blumotion-110-71b3550')) === 110
-    && $.travelOf(catalog.product('blum-tandembox-antaro-d-500')) === 500 && $.travelOf(catalog.product('hafele-ball-runners-494-02-183')) === 400);
+    && $.travelOf(catalog.product('blum-tandembox-antaro-d-500')) === 500 && $.travelOf(catalog.product('hafele-ball-runners-494-02', { length: '400' })) === 400);
   /* --- use case: how an appliance sits where the room places it (the documents give it), from its anchor's height --- */
   {
     const micro = $.fitOf(catalog.product('bosch-bfl623mb3'), { feet: 4 }), dish = $.fitOf(catalog.product('bosch-smv4hvx00e'), { feet: 55 });
@@ -216,7 +218,7 @@ export default async function (check) {
       && !!cup && cup.diameter === 35 && cup.depth === 13 && cup.at[0] === 23 && cup.at[1] === -2 && cup.axis[1] === -1 && cup.mover === 'door');
     const right = $.holesOf(catalog.product('blum-clip-top-blumotion-110-71b3550'), { hand: 'right', gap: 2, edge: 1 });
     check('… on the right: mirrored (the plate into +x, the cup at −23)', right.filter(o => o.kind === 'plate').every(o => o.axis[0] === 1) && right.some(o => o.kind === 'cup' && o.at[0] === -23));
-    const runners = $.holesOf(catalog.product('hafele-ball-runners-494-02-183'), { width: 500 });
+    const runners = $.holesOf(catalog.product('hafele-ball-runners-494-02', { length: '400' }), { width: 500 });
     check('ball runners 400 under a box 500 wide: the holes within the runner (37, 229 from its front; 421 not), each side 13 out, 23 over the box\'s bottom',
       runners.length === 4 && runners.every(o => o.at[2] === 23 && (o.at[0] === -13 || o.at[0] === 513)) && runners.filter(o => o.at[0] === -13).map(o => o.at[1]).sort((a, b) => a - b).join() === '-363,-171');
     const pin = $.holesOf(catalog.product('shelf-pins-5-zinc'), { hand: 'right' });

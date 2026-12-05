@@ -17,7 +17,7 @@
   "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "W", "offset": [2218, 765, 0], "layer": "wc"},
   "cabinet": {"product": "wall-cabinet-400x800x150", "front": "W", "offset": [2368, 785, 1200], "layer": "wallCabinet"},
   "mirror": {"product": "mirror-led-600x800", "front": "W", "offset": [2498, 1590, 1220], "layer": "mirror"},
-  "radiator": {"product": "mexen-hades-1200x400-gold", "front": "S", "offset": [2100, 2378, 820], "layer": "radiator"},
+  "radiator": {"product": "mexen-hades-1200x400", "chosen": {"metal": "brass"}, "front": "S", "offset": [2100, 2378, 820], "layer": "radiator"},
   "screen": {"product": "shower-screen-made-to-measure", "front": "W", "offset": [800, 988, 12], "layer": "shower"},
   "drain": {"product": "linear-drain-vogi-duo-880", "front": "E", "offset": [12, 60, 8], "layer": "shower", "inFloor": true},
   "shower": {"product": "shower-set-rain-thermostat", "front": "S", "offset": [300, 988, 12], "layer": "shower"}

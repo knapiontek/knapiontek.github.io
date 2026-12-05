@@ -164,7 +164,7 @@ export default async function (check) {
   {
     /** @param {Record<string, any>} [settings] */
     const room = settings => createHierarchy(/** @type {Node} */ ({ id: 'room', type: 'room', offset: [0, 0, 0], size: [2000, 2000, 2500], settings, children: [
-      { id: 'tap', type: 'tap', offset: [500, 100, 850], size: [50, 180, 175], layer: 'basin', product: 'hansgrohe-tecturis-e-110-73010140' }] }));
+      { id: 'tap', type: 'tap', offset: [500, 100, 850], size: [50, 180, 175], layer: 'basin', product: 'hansgrohe-tecturis-e-110', chosen: { metal: 'brass' } }] }));
     const R = room({ metal: 'brass' });
     scene.show(R, R.root);
     const tap = of('basin', /** @type {any} */ (undefined));

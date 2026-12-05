@@ -120,14 +120,14 @@ export async function roomSheets(room, catalog, assembled, laid = []) {
  */
 export function docsOf({ cabinets, file, docs, catalog, laid }) {
   const { pieces, fronts, counts, layout } = cabinets, settings = file.settings, materials = file.materials, COST = docs;
-  const product = (/** @type {string} */ key) => /** @type {any} */ (catalog.product(key));
+  const product = (/** @type {string} */ key, /** @type {Record<string, string> | undefined} */ chosen = undefined) => /** @type {any} */ (catalog.product(key, chosen));
   const board = (/** @type {string} */ use) => boardOf(product(materials[use]));
   /** @type {Record<string, string>} a use's board as the documents name it: its name and thickness */
   const label = Object.fromEntries(Object.entries(materials).map(([use, key]) => [use, product(/** @type {string} */ (key)).name + ' ' + board(use).thickness]));
   /** @type {Record<string, any>} the appliances by role: the library's product with how the room builds it in (its feet) */
-  const APPLIANCES = Object.fromEntries(Object.entries(settings.appliances || {}).map(([role, a]) => [role, { ...product(/** @type {any} */ (a).product), ...(/** @type {any} */ (a)) }]));
+  const APPLIANCES = Object.fromEntries(Object.entries(settings.appliances || {}).map(([role, a]) => [role, { ...product(/** @type {any} */ (a).product, /** @type {any} */ (a).chosen), ...(/** @type {any} */ (a)) }]));
   /** @type {Record<string, any>} the hardware by role: the library's product */
-  const HARDWARE = Object.fromEntries(Object.entries(settings.hardware || {}).map(([role, key]) => [role, product(/** @type {string} */ (key))]));
+  const HARDWARE = Object.fromEntries(Object.entries(settings.hardware || {}).map(([role, ref]) => [role, product(ref.product, ref.chosen)]));
   const carcasses = layout.flatMap(G => G.carcasses), items = layout.flatMap(G => G.items), groups = Object.fromEntries(layout.map(G => [String(G.group), G]));
   const frontOf = new Map(fronts.map(F => [F.item, F]));
   /* the tiles laid in the room (beside the tree): {n:tiles.<where>.<count>} */
@@ -135,7 +135,7 @@ export function docsOf({ cabinets, file, docs, catalog, laid }) {
   const N = { ...counts, tiles };
 
   /* an item of the estimate: its product (a material: the board of that use), what the room says of it */
-  const productOf = (/** @type {any} */ item) => product(item.material ? materials[item.material] : item.product);
+  const productOf = (/** @type {any} */ item) => item.material ? product(materials[item.material]) : product(item.product, item.chosen);
   const ITEMS = COST.categories.flatMap(c => c.items).map(item => {
     const P = productOf(item);
     return { ...item, id: /** @type {string} */ (item.id), qty: item.qty, use: item.use, refs: item.refs, name: item.material ? item.name : P.name, spec: item.material ? item.spec : [P.spec, item.spec].filter(Boolean).join(', '),

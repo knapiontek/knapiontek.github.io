@@ -3,13 +3,13 @@
  "version": 1,
  "materials": {"carcass": "white-melamine-18", "drawerBox": "white-melamine-16", "backPanel": "hdf-white-3", "plinth": "plinth-pvc-50-white", "cabinet": "egger-u708-st9-18", "drawer": "egger-u708-st9-18"},
  "settings": {
-  "hardware": {"leg": "leveling-feet-50", "hinge": "blum-clip-top-blumotion-110-71b3550", "bumper": "blum-servo-drive-993-0530", "runner": "gtv-pk-pro-h45-450", "shelfPin": "shelf-pins-5-zinc"},
+  "hardware": {"leg": {"product": "leveling-feet-50"}, "hinge": {"product": "blum-clip-top-blumotion-110-71b3550"}, "bumper": {"product": "blum-servo-drive-993-0530"}, "runner": {"product": "gtv-pk-pro-h45", "chosen": {"length": "750"}}, "shelfPin": {"product": "shelf-pins-5-zinc"}},
   "carcass": {"depth": 397, "frontGap": 2, "legs": 4},
   "backPanel": {"inset": 1},
   "shelf": {"setback": 20, "clearance": 1, "grid": {"from": 686, "pitch": 340, "fixedEvery": 2}, "pins": {"fromFront": 69, "fromBack": 65}},
   "drawers": {"box": "board", "board": {"sideHeight": 264, "lift": 10, "setback": 2, "backClearance": 40}},
   "plinth": {"setback": 51},
-  "hardwareLayout": {"open": {"angle": {"door": 110}, "drawer": 300}, "leg": {"fromSide": 50, "fromBack": 62, "fromFront": 95}}
+  "hardwareLayout": {"leg": {"fromSide": 50, "fromBack": 62, "fromFront": 95}}
  },
  "groups": [
   {"group": 1, "name": "the niche", "carcass": {"depth": 807, "offset": 3}, "columns": [400, 400, 400, 400, 400, 400, 305, 305]}

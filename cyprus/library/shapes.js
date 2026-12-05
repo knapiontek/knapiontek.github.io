@@ -495,8 +495,6 @@ export const innerOver = (outer, inner) => /** @type {number} */ (outer.box.side
 /** a system for a drawer: D for a front over frontAbove, else M @param {any} D @param {any} M @param {number} front @param {number} frontAbove */
 export const systemFor = (D, M, front, frontAbove) => front > frontAbove ? D : M;
 
-/** the longest of a family of runners that fits in a space; none: undefined @param {any[]} family @param {number} space */
-export const runnerFor = (family, space) => family.filter(r => r.length <= space).sort((a, b) => a.length - b.length).pop();
 /** a drawer's box on runners: as long as they, their gap each side @param {any} A */
 export const runnerFit = A => ({ length: /** @type {number} */ (A.length), gap: /** @type {number} */ (A.clearance) });
 /**
@@ -598,7 +596,10 @@ const NEEDS = {
   showerSet: ['arm.x', 'arm.h', 'arm.reach', 'arm.rise', 'head.radius', 'thermostat.x0', 'thermostat.x1', 'thermostat.h', 'handset.x', 'handset.h'],
   floorTap: ['column.x', 'column.radius', 'column.height', 'plate.radius', 'spout.reach', 'spout.h'],
   bath: ['rim', 'floor', 'material'],
-  wcBowl: ['rim', 'bolts.inset', 'bolts.h', 'material']
+  wcBowl: ['rim', 'bolts.inset', 'bolts.h', 'material'],
+  box: ['material'],
+  pipe: ['segments', 'material'],
+  riser: ['segments', 'socket.radius', 'socket.height', 'socket.at', 'material']
 };
 /** what a product lacks for its drawing: its dotted paths; none: [] @param {Product} product @returns {string[]} */
 export function faultsOf(product) {
@@ -644,14 +645,14 @@ function linearDrain(A, [w, d, h]) {
   return D.S;
 }
 
-/* ---------- the bathroom's families: each its form here, its sizes from the product (the maker's). x along the wall, y 0 at
+/* ---------- the bathroom's drawings: each its form here, its sizes from the product (the maker's). x along the wall, y 0 at
    it, the fixture before it at negative y, h up from its bottom. 'metal': the fittings' metal; a product's own: its material ---------- */
 /**
- * a cylinder: its middle, its axis, its radius (or its radii: bottom, top), its length
- * @param {ReturnType<typeof describe>} D @param {Vec} at @param {Vec} axis @param {number | number[]} r @param {number} length
- * @param {number} segments @param {string} material @param {string} [mover]
+ * a cylinder: its middle, its axis, its length; its radius at its bottom, r0, and at its top, r1 (none: the same, straight)
+ * @param {ReturnType<typeof describe>} D @param {Vec} at @param {Vec} axis @param {number} length @param {number} segments
+ * @param {string} material @param {number} r0 @param {number} [r1]
  */
-const cylinderOf = (D, at, axis, r, length, segments, material, mover) => D.add({ form: 'cylinder', radius: typeof r === 'number' ? [r, r] : r, length, segments, material, at, axis }, mover);
+const cylinderOf = (D, at, axis, length, segments, material, r0, r1 = r0) => D.add({ form: 'cylinder', radius: [r0, r1], length, segments, material, at, axis });
 
 /* a towel rail: two upright tubes (the rails) at its ends, held off the wall by two brackets each, fed from below; the bars
    between them in groups, pitch apart. A: rail {radius}, bracket {radius, at: heights}, inlet {radius, h0, h1}, bar {radius,
@@ -660,11 +661,11 @@ const cylinderOf = (D, at, axis, r, length, segments, material, mover) => D.add(
 function towelRail(A, [w, d, h]) {
   const D = describe([w, d, h]), { rail, bracket, inlet, bar } = A;
   for (const x of [rail.radius, w - rail.radius]) {
-    cylinderOf(D, [x, -d, h / 2], H, rail.radius, h, 20, 'metal');
-    for (const at of bracket.at) cylinderOf(D, [x, -d / 2, at], FRONT, bracket.radius, d, 12, 'metal');
-    cylinderOf(D, [x, -d, (inlet.h0 + inlet.h1) / 2], H, inlet.radius, inlet.h1 - inlet.h0, 12, 'metal');
+    cylinderOf(D, [x, -d, h / 2], H, h, 20, 'metal', rail.radius);
+    for (const at of bracket.at) cylinderOf(D, [x, -d / 2, at], FRONT, d, 12, 'metal', bracket.radius);
+    cylinderOf(D, [x, -d, (inlet.h0 + inlet.h1) / 2], H, inlet.h1 - inlet.h0, 12, 'metal', inlet.radius);
   }
-  for (const [h0, h1] of bar.groups) for (let at = h0; at <= h1; at += bar.pitch) cylinderOf(D, [w / 2, -d, at], [-1, 0, 0], bar.radius, bar.length, 14, 'metal');
+  for (const [h0, h1] of bar.groups) for (let at = h0; at <= h1; at += bar.pitch) cylinderOf(D, [w / 2, -d, at], [-1, 0, 0], bar.length, 14, 'metal', bar.radius);
   return D.S;
 }
 
@@ -720,13 +721,13 @@ function showerSet(A, [w, d, h]) {
   D.box([T.x0, T.x1, -8, 0, T.h - 65, T.h + 65], 'metal');
   D.box([S.x - 15, S.x + 15, -35, -5, S.h, S.h + 60], 'metal');
   D.add({ form: 'tube', points: [[ax, 0, arm.h], [ax, -arm.reach / 2, arm.h + arm.rise / 2], [ax, -arm.reach, top]], radius: [11], segments: 12, material: 'metal' });
-  cylinderOf(D, [ax, -6, arm.h], FRONT, 30, 12, 32, 'metal');
-  cylinderOf(D, [ax, -arm.reach - 20, top - 5], H, head.radius, 12, 48, 'metal');
-  cylinderOf(D, [ax, -arm.reach - 20, top - 12], H, head.radius - 20, 2, 48, 'showerHead');
-  for (const x of [tc - 60, tc + 60]) cylinderOf(D, [x, -28, T.h], FRONT, 28, 40, 32, 'metal');
-  cylinderOf(D, [S.x, -15, S.h - 220], FRONT, 20, 30, 32, 'metal');
-  cylinderOf(D, [S.x, -60, S.h + 100], [0, 0.2474, 0.9689], [13, 16], 200, 32, 'metal');
-  cylinderOf(D, [S.x, -90, S.h + 210], [0, -0.9689, 0.2474], 40, 20, 32, 'metal');
+  cylinderOf(D, [ax, -6, arm.h], FRONT, 12, 32, 'metal', 30);
+  cylinderOf(D, [ax, -arm.reach - 20, top - 5], H, 12, 48, 'metal', head.radius);
+  cylinderOf(D, [ax, -arm.reach - 20, top - 12], H, 2, 48, 'showerHead', head.radius - 20);
+  for (const x of [tc - 60, tc + 60]) cylinderOf(D, [x, -28, T.h], FRONT, 40, 32, 'metal', 28);
+  cylinderOf(D, [S.x, -15, S.h - 220], FRONT, 30, 32, 'metal', 20);
+  cylinderOf(D, [S.x, -60, S.h + 100], [0, 0.2474, 0.9689], 200, 32, 'metal', 13, 16);
+  cylinderOf(D, [S.x, -90, S.h + 210], [0, -0.9689, 0.2474], 20, 32, 'metal', 40);
   D.add({ form: 'tube', points: [[S.x, -30, S.h - 220], [S.x + 20, -80, S.h - 520], [S.x - 20, -100, S.h - 670], [S.x - 10, -90, S.h - 370], [S.x, -60, S.h]], radius: [7], segments: 40, material: 'metal' });
   return D.S;
 }
@@ -739,9 +740,9 @@ function floorTap(A, [w, d, h]) {
   D.box([x - 10, spout.reach, y - 17, y + 17, spout.h, spout.h + 22], 'metal');
   D.box([x - 16, x - 4, y - 6, y + 6, C.height + 15, C.height + 55], 'metal');
   D.box([x - 43, x - 13, y - 10, y + 10, C.height - 116, C.height - 104], 'metal');
-  cylinderOf(D, [x, y, 6], H, plate.radius, 12, 32, 'metal');
-  cylinderOf(D, [x, y, C.height / 2], H, C.radius, C.height, 32, 'metal');
-  cylinderOf(D, [x - 45, y, C.height - 220], H, 16, 200, 32, 'metal');
+  cylinderOf(D, [x, y, 6], H, 12, 32, 'metal', plate.radius);
+  cylinderOf(D, [x, y, C.height / 2], H, C.height, 32, 'metal', C.radius);
+  cylinderOf(D, [x - 45, y, C.height - 220], H, 200, 32, 'metal', 16);
   return D.S;
 }
 
@@ -793,7 +794,7 @@ function bath(A, [w, d, h]) {
   const shell = [[0, 120, 90, 3.4], [50, 60, 45, 3.7], [200, 15, 12, 4], [h - 20, 0, 0, 4], [h, 0, 0, 4],
     [h, r, r, 4], [h - 40, r + 6, r + 6, 4], [h - 260, 80, 70, 4], [f + 60, 170, 120, 4], [f, 290, 180, 3.4]];
   lofted(D, shell.map(([y, ia, ib, n]) => ({ y, a: w / 2 - ia, b: d / 2 - ib, n, cx: w / 2, cz: -d / 2 })), [[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], A.material);
-  cylinderOf(D, [w / 2, -d / 2, f + 2], H, 22, 4, 32, 'metal');
+  cylinderOf(D, [w / 2, -d / 2, f + 2], H, 4, 32, 'metal', 22);
   return D.S;
 }
 
@@ -808,31 +809,45 @@ function wcBowl(A, [w, d, h]) {
   lofted(D, part([[-172, 75, 75, 2.4, 5], [-147, 45, 40, 2.4, 5], [-107, 17, 13, 2.5, 5.5], [-62, 4, 1, 2.5, 6], [-25, 1, -2, 2.5, 6], [-17, 4, 1, 2.5, 6]]), M, A.material);
   lofted(D, part([[-16, -1, -5, 2.5, 6], [-3, -1, -5, 2.5, 6], [0, 1, -3, 2.5, 6]]), M, A.material);
   lofted(D, part([[1, 1, -1, 2.5, 6], [13, 3, 2, 2.5, 6], [19, 12, 13, 2.5, 6]], d / 2 + 3), M, A.material);
-  for (const x of [A.bolts.inset, w - A.bolts.inset]) cylinderOf(D, [x, -30, top + A.bolts.h], [-1, 0, 0], 12, 30, 32, 'metal');
+  for (const x of [A.bolts.inset, w - A.bolts.inset]) cylinderOf(D, [x, -30, top + A.bolts.h], [-1, 0, 0], 30, 32, 'metal', 12);
   return D.S;
 }
 
-/** the simple solids a product's data give (an access hatch, a pipe): its parts in its own axes; fit: a part that runs the
- * size's length (u) or height (h) @param {any} A @param {Vec} size */
-function shaped(A, [w, d, h]) {
+/* ---------- the simplest: a box, a pipe, a riser; each its size, in its material ---------- */
+/* a box its size (an access hatch) */
+/** @param {any} A @param {Vec} size */
+function box(A, [w, d, h]) {
   const D = describe([w, d, h]);
-  for (const p0 of A.shape) {
-    const p = p0.fit === 'u' ? Object.assign({}, p0, { h: w, at: [w / 2, p0.at[1], p0.at[2]] }) : p0.fit === 'h' ? Object.assign({}, p0, { h, at: [p0.at[0], p0.at[1], h / 2] }) : p0;
-    if (p.k === 'box') D.box(p.b, p.m);
-    else if (p.k === 'cyl') D.add({ form: 'cylinder', radius: [p.r[0], p.r[1]], length: p.h, segments: p.s, material: p.m, at: p.at, axis: p.ax });
-  }
+  D.box([0, w, -d, 0, 0, h], A.material);
+  return D.S;
+}
+
+/* a pipe lying along its length (x), as thick as its size's depth */
+/** @param {any} A @param {Vec} size */
+function pipe(A, [w, d, h]) {
+  const D = describe([w, d, h]);
+  cylinderOf(D, [w / 2, -d / 2, h / 2], X, w, A.segments, A.material, d / 2);
+  return D.S;
+}
+
+/* a riser standing its height, as thick as its size's width; its socket round it (socket: radius, height, at: its middle's height) */
+/** @param {any} A @param {Vec} size */
+function riser(A, [w, d, h]) {
+  const D = describe([w, d, h]), S = A.socket;
+  cylinderOf(D, [w / 2, -d / 2, h / 2], H, h, A.segments, A.material, w / 2);
+  cylinderOf(D, [w / 2, -d / 2, S.at], H, S.height, A.segments, A.material, S.radius);
   return D.S;
 }
 
 /**
  * A node's product's shape: the one rule the views draw by (a node that gives its own parts: none, it is drawn by them; a
  * product with no drawing: none). Computed when asked; a view keeps it while it draws.
- * @param {{ product?: string, size: Vec, options?: ShapeOptions, parts?: Part[] }} n  a node: its product, its size, its options
- * @param {{ product: (key: string) => Product }} catalog @returns {Shape | null}
+ * @param {{ product?: string, chosen?: Record<string, string>, size: Vec, options?: ShapeOptions, parts?: Part[] }} n  a node: its product, the options chosen of it, its size, its options
+ * @param {{ product: (key: string, chosen?: Record<string, string>) => Product }} catalog @returns {Shape | null}
  */
 export function shapeOfNode(n, catalog) {
   if (n.parts || !n.product) return null;
-  const product = catalog.product(n.product);
+  const product = catalog.product(n.product, n.chosen);
   return product?.draw ? shapeOf(product, n.size.map(Math.abs), n.options) : null;
 }
 
@@ -893,7 +908,9 @@ function described(product, size, options = {}) {
     case 'floorTap': return floorTap(A, needs('a floor tap'));
     case 'bath': return bath(A, needs('a bath'));
     case 'wcBowl': return wcBowl(A, needs('a WC bowl'));
-    case 'shaped': return shaped(A, needs('a shape'));
+    case 'box': return box(A, needs('a box'));
+    case 'pipe': return pipe(A, needs('a pipe'));
+    case 'riser': return riser(A, needs('a riser'));
     default: throw new Error(`shapes: ${A.name}: no drawing ${A.draw}`);
   }
 }

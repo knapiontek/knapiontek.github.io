@@ -5,7 +5,7 @@ It imports nothing from the project.
 
 | File / folder | What |
 |---|---|
-| `catalog.js` | the catalog from the JSON files: products, families, materials, textures, shops |
+| `catalog.js` | the catalog from the JSON files: products (with an option chosen), materials, textures, shops |
 | `shapes.js` | a product as parts to draw (a node's: `shapeOfNode`, the one rule the views draw by), and its maker's rules a room asks for (hinge heights, runners, drawer systems, cut-outs, traps) |
 | `catalog.json` | the product groups, in order |
 | `products/` | one file per group (appliances, boards, building, fasteners, hardware, sanitary, services, tiles) |

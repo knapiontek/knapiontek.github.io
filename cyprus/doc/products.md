@@ -12,7 +12,7 @@ Rules for the fitter, in words. No numbers: a product's sizes are in library/pro
 ## 2. One metal for a room
 
 - Every metal part of a room is in one metal (its finish): handles, taps, a shower's profiles and set, a radiator's rails, the lamps' rings.
-- A product sold in a colour of metal (a tap, a radiator, a handle) is bought in the room's metal: products that differ only by their metal are one family, and the room takes the family's one. A family without the room's metal is reported: its variant is to choose.
+- A product sold in a colour of metal (a tap, a radiator, a handle) is bought in the room's metal: a product sold in several metals has them as its options, and the room chooses the room's one (`chosen`). A product without the room's metal is reported: another is to choose.
 
 ## 3. The kitchen
 

@@ -48,7 +48,7 @@
     {"id":"cutting","product":"m-hm-board-cutting","use":"every part, by the cut list","qty":"={carcass.cut}+{drawerBox.cut}+{fronts.cut}"},
     {
      "id": "edging",
-     "product": "edge-banding-h1180-22-pur",
+     "product": "edge-banding-22-pur", "chosen": {"code": "H1180 ST37"},
      "use": "the edges seen of the carcasses, the fronts all round, the top all round + {v:edgeAllowance|%}",
      "qty": "=({carcass.edge}+{fronts.edge}+{worktops.edge}+{drawerBox.edge})*(1+{v:edgeAllowance})"
     }
@@ -78,9 +78,9 @@
   {
    "name": "Basins",
    "items": [
-    {"id":"basin","product":"catalano-green-lux-60x40-white","use":"on the vanity's top, one over each drawer","qty":"=2"},
+    {"id":"basin","product":"catalano-green-lux-60x40","chosen":{"material":"ceramicWhite"},"use":"on the vanity's top, one over each drawer","qty":"=2"},
     {"id":"plug","product":"catalano-plug-white","use":"the basins' drains","qty":"=2"},
-    {"id":"tap","product":"hansgrohe-tecturis-e-110-73010000","use":"on each basin's shelf","qty":"=2"},
+    {"id":"tap","product":"hansgrohe-tecturis-e-110","chosen":{"metal":"nickel"},"use":"on each basin's shelf","qty":"=2"},
     {"id":"siphon","product":"geberit-siphon-space-saving","use":"flat, under the top, into the wall","qty":"=2"},
     {"id":"gasket","product":"epdm-gasket-3-white","use":"under the basins' feet, no silicone","qty":"=1"}
    ]
@@ -105,7 +105,7 @@
    "name": "Bath",
    "items": [
     {"id":"bath","product":"castorama-bath-freestanding-170x75","use":"freestanding, in the middle of the free floor","qty":"=1"},
-    {"id":"bathTap","product":"hansgrohe-tecturis-e-73445000","use":"on the floor, in the corner by the knee wall","qty":"=1"},
+    {"id":"bathTap","product":"hansgrohe-tecturis-e-73445","chosen":{"metal":"nickel"},"use":"on the floor, in the corner by the knee wall","qty":"=1"},
     {"id":"bathTapBox","product":"hansgrohe-10452180","use":"the tap's part in the floor, before the screed","qty":"=1"},
     {"id":"bathSiphon","product":"bath-siphon-freestanding-click","use":"the bath's drain in the floor","qty":"=1"}
    ]
@@ -113,7 +113,7 @@
   {
    "name": "Radiator and mirrors",
    "items": [
-    {"id":"radiator","product":"mexen-hades-1200x400-chrome","use":"by the door; its colour chrome or inox to choose, as the fittings","qty":"=1"},
+    {"id":"radiator","product":"mexen-hades-1200x400","chosen":{"metal":"nickel"},"use":"by the door; its colour chrome or inox to choose, as the fittings","qty":"=1"},
     {"id":"valves","product":"radiator-valves-pair-bottom","use":"the radiator's connections","qty":"=1"},
     {"id":"mirror","product":"mirror-led-600x800","use":"over each basin","qty":"=2"}
    ]
