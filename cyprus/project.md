@@ -27,33 +27,32 @@ as built, the typedefs), the notes from the `project.md` tables. Made, never dra
 `npm i --prefix /tmp/elk elkjs`, then `ELK=/tmp/elk/node_modules/elkjs/lib/elk.bundled.js node doc/svg/make.mjs`. Again after a
 change to the modules, the types or the model.
 
-## Architecture
-
-The flow: the files → one transformation (`assembleHouse`) → the outputs (3D, 2D, Documents, Cabinet, Finish). To keep it:
-
-1. **One question, one place.** Before writing code, find where the answer lives; use it or extend it there. Knowledge written twice is a fault: one place answers, the other calls it.
-2. **A module reads the files beside it, and no others**; it hands on its result. No module carries another's file.
-3. **A module is given only what it is to do**: a room its node, never the house; an editor its room's id. Nothing reaches up the tree or into a neighbour.
-4. **Dependencies one way: `core` ← `library` ← `room` ← `house` ← `app`.** No import against it; an output (`app/*.js`) imports no other output and no `house/`.
-5. **`app/app.js` is the junction**: it calls the transformation and hands each output what it needs. It holds no data and answers no question of its own.
-6. **What crosses a module's edge is typed in `types.js`**, the files' formats too. No `any` at an edge.
-7. **The data give parameters; the code gives a family's form.** No solids, no coordinates of another place in the data; a variant writes only what is its own (`families`).
-8. **One coordinate system**: right-handed, mm; a thing's zero at its back (the wall), its front at −y; placed by offsets and quarter turns, never a mirror. A distance from a wall in a file is positive, turned into a coordinate once, where it is read.
-9. **Computed when asked and passed on**; no state of the whole, no getters, no setters: data in, data out.
-10. **A file that is one thing, with one way in, stays whole.** Split only to remove an edge, never for size.
-11. **Every change proved**: the whole output (the house, the rooms, their pieces, the sheets, the products' shapes) the same before and after, or each difference stated; then `tsc`, the tests, the page (Rules, 11). The diagrams made again: a new edge in them is explained or removed.
-
 ## Rules
 
-1. **The repo is the truth; the app never writes it.** Data is plain JSON, frozen once read. An edit in the app (Cabinet, Finish) is a draft until a reload; an export is a download, put in the repo by hand.
-2. **No exceptions per element.** An element is a node drawn at its offsets, by its type; no `if` for one door, one room, one cabinet. What differs is in the data, as a node of the hierarchy, never as a rule in the code.
-3. **No invented types or names.** A new type, field or name is agreed first.
-4. **Real products only.** A product is one a maker sells, with the maker's sizes and rules (from its catalogue, its drawings); nothing guessed. None in the size needed: made to measure, marked so.
-5. **The cabinets to the millimetre.** The pieces the workshop cuts (CNC: boards only; holes drilled by hand) are checked piece by piece in the tests; a change to one is deliberate and stated.
-6. `core` knows no project: every name and rule comes from its caller.
-7. `types.js` holds only what one module counts on from another; a module takes a type by `import('…/types.js')` in a comment.
-8. Libraries from their CDN only; nothing installed for the page.
-9. No dead code: code comes in when something uses it. No code that checks the `.md` files.
-10. Tests by use cases: each module's API as the project uses it, on its own data and the project's; every export called in one.
-11. Before every delivery: `tsc` strict, the tests (in the browser), a look at the page.
-12. English in code and data; Polish only for proper and trade names. Notes are a person's only: the designer's, in a cabinets file.
+The flow: the files → one transformation (`assembleHouse`) → the outputs (3D, 2D, Documents, Cabinet, Finish). Every rule keeps it.
+
+### The data
+1. **The repo is the truth; the app never writes it.** Plain JSON, frozen once read. An edit in the app (Cabinet, Finish) is a draft until a reload; an export is a download, put in the repo by hand.
+2. **No exceptions per element.** A node is drawn at its offsets, by its type; no `if` for one door, one room, one cabinet. What differs is in the data, never a rule in the code.
+3. **Real products only**: a maker's, with its sizes and rules; nothing guessed. None in the size needed: made to measure, marked so.
+4. **The data give parameters, the code a family's form.** Solids in the data only for the simplest; a variant writes only what is its own (`families`).
+5. **A person's file keeps the person's measures**: a cabinets file x and h as drawn, depths from the wall. The engine turns them into the model's coordinates once, where it reads them: right-handed, zero at the wall, the front at −y; placed by offsets and quarter turns, never a mirror.
+6. **English** in code and data; Polish only for proper and trade names. Notes are a person's only: the designer's, in a cabinets file.
+
+### The code
+7. **One question, one place.** Find where the answer lives; use it or extend it there. Knowledge written twice is a fault.
+8. **A module reads the files beside it, and no others**, and hands on its result.
+9. **A module is given only what it is to do**: a room its node, never the house; an editor its room's id.
+10. **Dependencies one way: `core` ← `library` ← `room` ← `house` ← `app`.** `core` knows no project; an output (`app/*.js`) imports no other output and no `house/`.
+11. **`app/app.js` is the junction**: it calls the transformation and hands each output what it needs; it holds no data and answers no question of its own.
+12. **`types.js`: what crosses a module's edge**, the files' formats too; taken by `import('…/types.js')` in a comment. No `any` at an edge.
+13. **Computed when asked and passed on**: no state of the whole, no getters, no setters.
+14. **A file that is one thing, with one way in, stays whole**; split only to remove an edge.
+15. **No invented types or names**: agreed first.
+16. **Libraries from their CDN only**; nothing installed for the page.
+17. **No dead code**: code comes in when something uses it; nothing for the tests only; no code that checks the `.md` files.
+
+### Every change
+18. **The cabinets to the millimetre**: the pieces the workshop cuts (CNC: boards only; holes drilled by hand) are checked piece by piece in the tests; a change to one is deliberate and stated.
+19. **Tests by use cases**: each module's API as the project uses it, on its own data and the project's; every export called in one.
+20. **Proved before delivery**: the whole output the same before and after, or each difference stated (`node test/snapshot.mjs`); `tsc` strict; the tests in the browser; a look at the page; the diagrams made again, a new edge in them explained or removed.

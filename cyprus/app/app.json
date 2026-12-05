@@ -26,6 +26,8 @@
    "drawing": { "name": "Drawing", "layers": { "edges": "Edges" } }
  },
  "view": {
+  "subtitle": "archon.pl, as built",
+  "sun": {"az": 225, "el": 35, "k": 1, "clouds": 0.7, "night": false},
   "edges": {"color": "#7d807b", "opacity": 0.45, "layer": "edges"},
   "light": {
    "exposure": 0.85,

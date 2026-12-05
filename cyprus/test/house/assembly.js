@@ -141,5 +141,15 @@ export default async function (check) {
       && glass.length > 0 && Math.max(...glass) <= 600 && Math.min(...handle) === 725 && Math.max(...handle) === 755);
   }
 
+  /* --- use case: the menu's places, from the model: each floor and its rooms, every one of them picked; seven with files --- */
+  {
+    const places = $.placesOf(/** @type {any} */ (H));
+    check('the floors: the model\'s two, in order, named as the panel names them', places.map(f => f.id).join() === 'ground,upper' && places.map(f => f.name).join() === 'Ground,Upper');
+    check('the rooms: 5 and 8, numbered and named as the model', places.map(f => f.rooms.length).join() === '5,8' && places[0].rooms.some(r => r.id === 'room_356' && r.number === 356 && r.name === 'Room'));
+    const own = places.flatMap(f => f.rooms).filter(r => r.files.length).map(r => r.id);
+    check('a room with files of its own: the seven furnished', own.join() === 'room_356,bathroom_7,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,wardrobe_8');
+    check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
+  }
+
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }

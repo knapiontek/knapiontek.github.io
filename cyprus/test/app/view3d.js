@@ -238,6 +238,17 @@ export default async function (check) {
     check('without a canvas: resize and the sun do nothing; closed: no meshes, no lines', scene.meshes().length === 0 && scene.lines().length === 0);
   }
 
+  /* --- use case: a room picked in 3D: what covers it from above is switched off (the floors over it; on its floor, the layers
+     wholly over it), nothing of the room itself --- */
+  {
+    const hierarchy = H, floors = ['ground', 'upper', 'attic'];
+    used.add('coversOf');
+    const kitchen = API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/room_356', floors), bath = API.coversOf(/** @type {any} */ (hierarchy), 'house/upper/bathroom_5', floors);
+    check('the kitchen (ground): the upper floor, the attic, the slab and ring beams over it', [...kitchen].sort().join() === 'attic,ringBeams,slab,upper');
+    check('a bathroom (upper): the attic (the roof, the attic\'s ceiling)', bath.join() === 'attic');
+    check('no room: nothing', API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/nowhere', floors).length === 0);
+  }
+
   const missing = [...Object.keys(API), ...Object.keys(made).filter(k => typeof made[k] === 'function')].filter(k => !used.has(k));
   check('the API: every call in a use case' + (missing.length ? ': not ' + missing.join(', ') : ''), missing.length === 0);
 }

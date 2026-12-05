@@ -48,10 +48,13 @@ export function testSheet(title, checks) {
 }
 
 /**
- * The book of what is shown: its own sheets (the house's, a room's), then Elements and Test.
- * @param {{ path: (n: Node) => string }} H @param {Node} node @param {string} title @param {Check[]} checks @param {Sheet[]} [own] @returns {Book}
+ * The book of what is shown: its own sheets (the house's, a room's), then Elements and Test (the checks; what is wrong in the
+ * cabinets' files).
+ * @param {{ path: (n: Node) => string }} H @param {Node} node @param {string} title @param {Check[]} checks
+ * @param {import('../types.js').RoomProblem[]} [problems] @param {Sheet[]} [own] @returns {Book}
  */
-export const bookOf = (H, node, title, checks, own = []) => ({ sheets: [...own, elementsSheet(H, node, title), testSheet('Test of ' + title, checks)] });
+export const bookOf = (H, node, title, checks, problems = [], own = []) => ({ sheets: [...own, elementsSheet(H, node, title), testSheet('Test of ' + title, [...checks,
+  { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of a cabinets file: built without it (skipped) or as it could be.', items: problems.map(p => `${p.room}: ${p.text}${p.skipped ? ' (skipped)' : ''}`) }])] });
 
 /* ================= THE XLSX ================= */
 /** @type {Promise<any> | null} */

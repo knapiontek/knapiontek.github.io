@@ -75,6 +75,25 @@ class Batch {
 }
 
 /**
+ * What covers a room seen from above: the floors over its floor (floors: the panel's, from the ground up); on its floor, the
+ * layers whose every node lies over the room's top (its ceiling's slab, its ring beams).
+ * @param {Hierarchy} H @param {string} path  the room's @param {string[]} floors @returns {string[]}
+ */
+export function coversOf(H, path, floors) {
+  const room = H.node(path);
+  if (!room) return [];
+  const floor = H.floor(room), top = H.box(room)[5], over = floors.slice(floors.indexOf(/** @type {string} */ (floor)) + 1);
+  /** @type {Map<string, boolean>} a layer of the floor: wholly over the room */
+  const layers = new Map();
+  H.walk((/** @type {any} */ n) => {
+    const l = H.layer(n);
+    if (!l || !n.parts || H.floor(n) !== floor) return;
+    layers.set(l, (layers.get(l) ?? true) && H.box(n)[4] >= top - 1);
+  });
+  return [...over, ...[...layers].filter(([, v]) => v).map(([k]) => k)];
+}
+
+/**
  * The 3D view.
  * @param {{ catalog: Catalog, canvas?: HTMLCanvasElement, light?: Light, edges?: Edges, walker?: Walker }} options  walker: the walk's (app.json: view.walk)
  */

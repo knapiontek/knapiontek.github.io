@@ -102,3 +102,14 @@ function siteParts(H, site, house) {
     ...lawn.filter(r => r[0] < r[1] && r[2] < r[3]).map(r => /** @type {Part} */ ({ form: 'box', box: [...r, h0, h1], material: L.material, edges: false })),
     ...site.surfaces.map((/** @type {{ rect: number[], h: number, material: string }} */ s) => /** @type {Part} */ ({ form: 'box', box: [...s.rect, h1, s.h], material: s.material, edges: false }))];
 }
+
+/**
+ * The menu's places: each floor and its rooms, as the model has them (a floor's nodes with a floor area).
+ * @param {{ node: (path: string) => any }} H @returns {{ id: string, name: string, rooms: { id: string, number?: number, name: string, files: string[] }[] }[]}
+ */
+export function placesOf(H) {
+  return (H.node('house').children || []).filter((/** @type {any} */ n) => n.type === 'floor').map((/** @type {any} */ F) => ({
+    id: F.id, name: F.name || F.id,
+    rooms: (F.children || []).filter((/** @type {any} */ n) => n.area).map((/** @type {any} */ r) => ({ id: r.id, number: r.number, name: r.name || r.id, files: r.files || [] }))
+  }));
+}

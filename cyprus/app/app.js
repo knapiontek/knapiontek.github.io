@@ -1,12 +1,12 @@
 // @ts-check
-// app/app.js: joins index.html to the modules: the page's Alpine part. Two states: the house, or a room of it (the menu's places,
-// from the model). The 3D view: the house (house/assembly.js) drawn by view3d.js, its layers and floors switched from the panel
-// (app.json: the app's settings). The rest is still a sketch: the values in SKETCH stand in for what the modules will give.
+// app/app.js: the junction (project.md, rule 11): joins index.html to the modules, the page's Alpine part. It reads the house
+// (house/assembly.js) and the app's settings (app.json), and hands each output what it needs: the 3D and 2D views, Documents,
+// Cabinet, Finish. Two states: the house, or a room of it (the menu's places: the house's).
 
 import { download, page, sunStore } from '../core/ui.js';
 import { openCatalog } from '../library/catalog.js';
-import { assembleHouse } from '../house/assembly.js';
-import { createView3d } from './view3d.js';
+import { assembleHouse, placesOf } from '../house/assembly.js';
+import { coversOf, createView3d } from './view3d.js';
 import { planOf } from './view2d.js';
 import { bookOf } from './docs.js';
 import './cabinet.js';
@@ -19,13 +19,6 @@ import { roomSheets } from '../room/docs.js';
 /** @typedef {{ id: string, number: number, name: string, files: string[] }} Room  a room of the model: id and number as archon gives them; files: its own in room/ */
 /** @typedef {{ id: string, name: string, rooms: Room[] }} Floor */
 
-/* what the model does not give yet: the house's name, its outline for the sun's compass, the sun */
-const SKETCH = {
-  house: { name: 'Dom w papawerach 5 (G)', subtitle: 'archon.pl, as built', rects: [[0, 13200, 0, 9100]] },
-  sun: { az: 225, el: 35, k: 1, clouds: 0.7, night: false }
-};
-
-const SUN = sunStore(SKETCH.sun);
 
 /* what the page builds once (outside Alpine: three.js's objects stay plain) */
 /** @type {ReturnType<typeof createView3d> | null} */
@@ -69,34 +62,6 @@ async function showDrafts(id, files) {
   } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
 }
 
-/**
- * The menu's places: each floor and its rooms, as the model has them (a floor's nodes with a floor area).
- * @param {{ node: (path: string) => any }} H @returns {Floor[]}
- */
-export function placesOf(H) {
-  return (H.node('house').children || []).filter((/** @type {any} */ n) => n.type === 'floor').map((/** @type {any} */ F) => ({
-    id: F.id, name: F.name || F.id,
-    rooms: (F.children || []).filter((/** @type {any} */ n) => n.area).map((/** @type {any} */ r) => ({ id: r.id, number: r.number, name: r.name || r.id, files: r.files || [] }))
-  }));
-}
-/**
- * What covers a room seen from above: the floors over its floor (floors: the panel's, from the ground up); on its floor, the
- * layers whose every node lies over the room's top (its ceiling's slab, its ring beams).
- * @param {import('./view3d.js').Hierarchy} H @param {string} path  the room's @param {string[]} floors @returns {string[]}
- */
-export function coversOf(H, path, floors) {
-  const room = H.node(path);
-  if (!room) return [];
-  const floor = H.floor(room), top = H.box(room)[5], over = floors.slice(floors.indexOf(/** @type {string} */ (floor)) + 1);
-  /** @type {Map<string, boolean>} a layer of the floor: wholly over the room */
-  const layers = new Map();
-  H.walk((/** @type {any} */ n) => {
-    const l = H.layer(n);
-    if (!l || !n.parts || H.floor(n) !== floor) return;
-    layers.set(l, (layers.get(l) ?? true) && H.box(n)[4] >= top - 1);
-  });
-  return [...over, ...[...layers].filter(([, v]) => v).map(([k]) => k)];
-}
 
 page('sketch', {
   key: 'cyprus-sketch',
@@ -106,7 +71,9 @@ page('sketch', {
   modeNames: { '3d': '3D', '2d': '2D', documents: 'Documents', cabinets: 'Cabinet' },
   tabs: { '3d': ['view', 'finish'] },
   tabNames: { view: 'View', finish: 'Finish' },
-  sun: { rects: SKETCH.house.rects, sun: SUN.state, change: () => { SUN.save(); PLOT?.sun(SUN.state); } },
+  /** @type {{ rects: number[][], sun: any, change: () => void } | null} the sun's box: the house's outline, once read */
+  sun: null,
+  house: { name: '', subtitle: '' },
 
   /* what the view shows: the house, or a room of it; the menu's places, once the model is read */
   places: /** @type {Floor[]} */ ([]),
@@ -115,8 +82,8 @@ page('sketch', {
   get scope() { return this.room ? 'room' : 'house'; },
   /** @param {Room} r */
   roomName: r => `${r.number}. ${r.name}`,
-  get title() { return this.room ? this.roomName(this.room) : SKETCH.house.name; },
-  get subtitle() { return this.room ? `${this.floor?.name} · ${this.room.id}` : SKETCH.house.subtitle; },
+  get title() { return this.room ? this.roomName(this.room) : this.house.name; },
+  get subtitle() { return this.room ? `${this.floor?.name} · ${this.room.id}` : this.house.subtitle; },
 
   /* House, then each floor: its name opens its list of rooms; a room with files of its own marked • */
   get nav() {
@@ -161,8 +128,7 @@ page('sketch', {
     if (!SITE) return;
     const path = ['house', this.state.floor, this.state.room].filter(Boolean).join('/'), node = SITE.node(path) || SITE.node('house');
     const problems = PROBLEMS.filter(p => !this.state.room || p.room === this.state.room);
-    const checks = [...SITE.checks({ layers: Object.keys(ABOVE), floors: this.places.map((/** @type {Floor} */ f) => f.id) }),
-      { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of a cabinets file: built without it (skipped) or as it could be.', items: problems.map(p => `${p.room}: ${p.text}${p.skipped ? ' (skipped)' : ''}`) }];
+    const checks = SITE.checks({ layers: Object.keys(ABOVE), floors: this.places.map((/** @type {Floor} */ f) => f.id) });
     const files = /** @type {any} */ (node).files || [];
     /** @type {import('../core/sheet.js').Sheet[]} */
     let own = [];   // the house: its rooms, tiles, doors, notes; a furnished room: its estimate, cut list, assembly, notes
@@ -172,7 +138,7 @@ page('sketch', {
       catch (e) { checks.push({ name: 'Documents: the room\'s files', about: 'Its docs\' file read and its sheets made from its cabinets as assembled.', items: [String(e)] }); }
     }
     if (path !== ['house', this.state.floor, this.state.room].filter(Boolean).join('/')) return;   // shown elsewhere meanwhile
-    const book = bookOf(SITE, /** @type {any} */ (node), this.title, checks, own);
+    const book = bookOf(SITE, /** @type {any} */ (node), this.title, checks, problems, own);
     if (SHEETS && this.docs) SHEETS.set(book, this.title, this.subtitle);
     else this.docs = { title: this.title, subtitle: this.subtitle, book, ready: (/** @type {NonNullable<typeof SHEETS>} */ s) => { SHEETS = s; } };
   },
@@ -233,6 +199,9 @@ page('sketch', {
     const catalog = await openCatalog(), { hierarchy: site, problems, laid, rooms } = await assembleHouse(catalog);
     PROBLEMS = problems; CATALOG = catalog; LAID = laid; SHOWN = laid; ROOMS = rooms; PLAN = view.plan;
     const house = /** @type {any} */ (site.node('house'));
+    const sun = sunStore(view.sun);   // app.json's, or the one stored over it
+    this.house = { name: house.name, subtitle: view.subtitle };
+    this.sun = { rects: [[0, house.size[0], 0, house.size[1]]], sun: sun.state, change: () => { sun.save(); PLOT?.sun(sun.state); } };
     SITE = site; this.places = placesOf(site);
     if (!this.room) { this.state.room = null; this.state.floor = null; }   // a place the model has not: the house
     const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('gl'));
@@ -247,7 +216,7 @@ page('sketch', {
       down = null;
     });
     PLOT.show(site, house);
-    PLOT.sun(SUN.state);
+    PLOT.sun(sun.state);
     this.uncover();
     if (this.mode === '3d') this.aim();
     if (this.mode === 'documents') this.documents();
