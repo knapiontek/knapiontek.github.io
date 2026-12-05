@@ -13,6 +13,8 @@ async function treeOf(R) {
   const { openCatalog } = await import(pathToFileURL(R + '/library/catalog.js').href);
   const { assembleHouse } = await import(pathToFileURL(R + '/house/assembly.js').href);
   const { hierarchy: H } = await assembleHouse(await openCatalog());
+  const model = JSON.parse(readFileSync(join(R, 'house/model.json'), 'utf8')), written = new Set(), rooms = new Set();
+  (function seen(n) { written.add(n.type); if (n.area) rooms.add(n.type); (n.children || []).forEach(seen); })(model);
   const edges = new Map(), types = new Map();
   const visit = (n, pt) => {
     const e = types.get(n.type) || { count: 0, layers: new Set(), parts: 0 }; e.count++; e.layers.add(H.layer(n)); e.parts += (n.parts || []).length; types.set(n.type, e);
@@ -20,18 +22,19 @@ async function treeOf(R) {
     for (const c of n.children || []) visit(c, n.type);
   };
   visit(H.root, null);
-  return { types: [...types].map(([t, e]) => ({ type: t, count: e.count, layers: [...e.layers], parts: e.parts })), edges: [...edges].map(([k, n]) => ({ from: k.split('>')[0], to: k.split('>')[1], n })) };
+  return { written, rooms, types: [...types].map(([t, e]) => ({ type: t, count: e.count, layers: [...e.layers], parts: e.parts })), edges: [...edges].map(([k, n]) => ({ from: k.split('>')[0], to: k.split('>')[1], n })) };
 }
 
 /** @param {string} R  the repo's folder */
 export async function typesSvg(R) {
 const tree = await treeOf(R);
 
-/* --- the node types --- */
-const ROOMS = ['room', 'bathroom', 'bedroom', 'wardrobe', 'hall', 'vestibule', 'garage', 'boiler'];
-const CABINETS = ['cabinetGroup', 'worktop', 'plasterboard', 'carcass', 'module', 'front', 'drawer', 'bay', 'frontPanel', 'wallPanel', 'endPanel', 'strip', 'plinth', 'islandBackPanel'];
-const ROOMSET = ['tiles', 'lamp', 'builtIn'];
-const tid = t => 't_' + (ROOMS.includes(t) ? 'rooms' : t);
+/* --- the node types: a room's merged (a node with an area in the model); each by who makes it: the model's file, or the
+   modules whose code names it --- */
+const MAKERS = ['room/assembly.js', 'room/cabinets.js'];
+const source = Object.fromEntries(MAKERS.map(f => [f, readFileSync(join(R, f), 'utf8')]));
+const makerOf = t => tree.written.has(t) ? 'house/model.json' : MAKERS.filter(f => source[f].includes(`'${t}'`)).join(', ') || '?';
+const tid = t => 't_' + (tree.rooms.has(t) ? 'rooms' : t);
 const types = new Map();
 for (const t of tree.types) {
   const k = tid(t.type), e = types.get(k) || { types: [], count: 0, layers: new Set(), parts: 0 };
@@ -46,14 +49,10 @@ const nodeOf = ([k, e]) => {
   else if (layers.length) lines.push(...wrap(layers, 34).map((l, i) => (i ? '' : 'layer ') + l));
   return { id: k, kind: 'node', title, lines };
 };
-const groupOf = k => { const t = types.get(k).types[0]; return k === 't_product' ? 'p' : CABINETS.includes(t) ? 'c' : ROOMSET.includes(t) ? 'r' : 'h'; };
 const all = [...types];
-const nodeClusters = [
-  { id: 'n_h', title: 'house/model.json', note: 'the site and the house, as written; a node\'s layer its own, its type\'s or its parent\'s', children: all.filter(([k]) => groupOf(k) === 'h').map(nodeOf) },
-  { id: 'n_r', title: 'room/assembly.js', note: 'from a room\'s scene', children: all.filter(([k]) => groupOf(k) === 'r').map(nodeOf) },
-  { id: 'n_c', title: 'room/cabinets.js', note: 'from a cabinets file (cabinetsOf)', children: all.filter(([k]) => groupOf(k) === 'c').map(nodeOf) },
-  { id: 'n_p', title: 'library/shapes.js', note: 'a product: its parts, movers, holes', children: all.filter(([k]) => groupOf(k) === 'p').map(nodeOf) }
-];
+const byMaker = new Map();
+for (const [k, e] of all) { const m = makerOf(e.types[0]); byMaker.set(m, [...(byMaker.get(m) || []), [k, e]]); }
+const nodeClusters = [...byMaker].map(([m, list], i) => ({ id: 'n_' + i, title: m, note: 'made by it', children: list.map(nodeOf) }));
 const merged = new Map();
 for (const e of tree.edges) { const k = tid(e.from) + '>' + tid(e.to); merged.set(k, (merged.get(k) || 0) + e.n); }
 const childEdges = [...merged].filter(([k]) => k.split('>')[0] !== k.split('>')[1]).map(([k, n]) => ({ from: k.split('>')[0], to: k.split('>')[1], kind: 'child', label: '×' + n }));
@@ -88,13 +87,8 @@ const typeNodes = defs.map(d => {
 });
 const refEdges = [];
 for (const d of defs) for (const n of names) if (n !== d.name && new RegExp(`\\b${n}\\b`).test(d.body.replace(d.about, ''))) refEdges.push({ from: 'd_' + d.name, to: 'd_' + n, kind: 'ref' });
-/* types.js's sections, one under another (a column, read by scrolling): where each typedef stands in the file */
-const SECTIONS = [
-  { id: 's_catalog', title: 'the library\'s catalog', starts: '/* ---------- the library\'s catalog' },
-  { id: 's_parts', title: 'parts: what is drawn of a node', starts: '/* ---------- parts:' },
-  { id: 's_cabinets', title: 'a room: its cabinets', starts: '/* its cabinets:' },
-  { id: 's_tiles', title: 'a room: its tiles and its finish', starts: '/* its tiles:' }
-].map(s => ({ ...s, from: src.indexOf(s.starts) })).filter(s => s.from >= 0);
+/* types.js's sections, one under another (a column, read by scrolling): each a comment line of its own in the file */
+const SECTIONS = [...src.matchAll(/^\/\* (?:-+ )?([^*]+?)[:(\n]/gm)].map((m, i) => ({ id: 's_' + i, title: m[1].trim(), from: m.index }));
 const sectionOf = d => d.file !== 'types.js' ? 's_hierarchy' : [...SECTIONS].reverse().find(s => d.at >= s.from)?.id ?? SECTIONS[0].id;
 const sections = [...SECTIONS, { id: 's_hierarchy', title: 'core/hierarchy.js: the node' }]
   .map(s => ({ id: s.id, title: s.title, fill: '#ffffff', children: typeNodes.filter((t, i) => sectionOf(defs[i]) === s.id) }))
