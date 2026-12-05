@@ -33,7 +33,7 @@ export default async function (check) {
     const materials = new Set(catalog.materials());
     /** @type {string[]} */
     const unknown = [];
-    for (const k of drawn) for (const p of shapes[k].parts) if (p.material !== 'metal' && !materials.has(p.material)) unknown.push(k + ': ' + p.material);
+    for (const k of drawn) for (const p of shapes[k].parts) if (p.material !== 'metal' && !materials.has(p.material ?? '')) unknown.push(k + ': ' + p.material);
     check('materials: of materials.json, or metal' + (unknown.length ? ': not ' + [...new Set(unknown)].join(', ') : ''), unknown.length === 0);
     const ROOM = ['freezer', 'fridge', 'door'];   // the room's: carried by the cabinet fronts (a fridge's doors), a hinge's cup with the door it hangs
     check('movers: a part moves with a mover of its shape, or the room\'s', drawn.every(k => shapes[k].parts.every(p => !p.mover

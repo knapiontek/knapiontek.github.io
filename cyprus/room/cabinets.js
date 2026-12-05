@@ -9,7 +9,7 @@
 // offset and quarter turns.
 // A carcass's place is measured from what lies on the zero over its columns: the worktop, else the plasterboard casing, else
 // the group itself (settings.carcass.offset, a group's own carcass.offset). Each node carries its bodies (parts, boxes of the
-// boards of the library: 'board:' and the product's key): the carcasses' boards, the fronts, the worktop, panels, strips,
+// boards of the library, each in its board's look: product, the board's key): the carcasses' boards, the fronts, the worktop, panels, strips,
 // plinths, the worktop's cut-outs, the drawers' boards. Every product (an appliance, a fitting: a hinge, a bumper, a drawer
 // system, runners, a shelf pin, bins, a handle, a leg, a grille; the tap, the trap) is a node of its own, placed by its anchor
 // and drawn by the library (library/shapes.js), the hood up to the ceiling (room/assembly.js). The engine knows what a product
@@ -486,7 +486,7 @@ function groupNode(G, C, warn) {
   /** a lacquered material's edges (LACQUERED): what the room sees of it, its edges banded no more @param {Piece} P @param {{ long: number, short: number }} L @param {string[]} sides */
   const lacquer = (P, L, sides) => { P.lacquer = L; P.lacqueredSides = sides; P.edges = []; };
   /** a board of a use: its body; its piece to cut @param {Draft} d @param {string} use @param {Box} box @param {string} [layer] @param {Cut} [cut] */
-  const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
+  const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, product: materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
   /**
    * A product, a node of its own drawn by the library: placed by its shape's anchor (its zero, where it has none).
    * @param {string} id @param {string} key  a product of the library @param {number[]} point  in the group's axes @param {string} layer @param {Record<string, any>} [options] @param {Record<string, string>} [chosen]  its options chosen @returns {Draft}
@@ -1018,7 +1018,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
   const out = [];
   /** a board: its body, its piece (its name, its banded edges) @param {string} id @param {string} name @param {string} use @param {Box} box @param {string} [layer] @param {string[]} [edges] @param {'left' | 'right' | ''} [hand] */
   const part = (id, name, use, box, layer = 'boards', edges = [], hand = '') => {
-    out.push({ id, form: 'box', box, material: 'board:' + materials[use], layer, piece: piece(use, box, { id, name, carcass, edges, hand }) });
+    out.push({ id, form: 'box', box, product: materials[use], layer, piece: piece(use, box, { id, name, carcass, edges, hand }) });
   };
   const FRONT = ['front'];
   const depth = fromWall(carcassBack, carcassFront);   // the carcass, front to back

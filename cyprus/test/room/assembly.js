@@ -135,18 +135,18 @@ export default async function (check) {
   const fc = counted('room_356', 'floor');   // beside the tree
   check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), as deep as the scene says (12)', ft?.layer === 'floorTiles' && ft.size[2] === 12);
   check('floor tiles: the kitchen counted beside the tree (m², tiles, whole, cut, small): ' + JSON.stringify(fc), fc?.area > 50.55 && fc.tiles === fc.whole + fc.cut && fc.tiles > 60);
-  /** a node's solids: each its box (a prism's box), its material, where its photo starts, its layer @param {any} node @returns {{ b: number[], m: string, uvAt?: number[], layer?: string, poly?: number[][] }[]} */
-  const solidsOf = node => node.parts.filter((/** @type {any} */ p) => p.layer !== 'smallCuts').map((/** @type {any} */ p) => ({ m: p.material, uvAt: p.uvAt, layer: p.layer, poly: p.poly,
+  /** a node's solids: each its box (a prism's box), its part (its look), where its photo starts, its layer @param {any} node @returns {{ b: number[], p: import('../../types.js').Part, uvAt?: number[], layer?: string, poly?: number[][] }[]} */
+  const solidsOf = node => node.parts.filter((/** @type {any} */ p) => p.layer !== 'smallCuts').map((/** @type {any} */ p) => ({ p, uvAt: p.uvAt, layer: p.layer, poly: p.poly,
     b: p.form === 'box' ? p.box : [p.x[0], p.x[1], Math.min(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.min(...p.poly.map((/** @type {number[]} */ q) => q[1])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[1]))] }));
   /** two solids overlapping (more than a touch) @param {number[]} a @param {number[]} b */
   const meet = (a, b) => [0, 1, 2].every(k => Math.min(a[2 * k + 1], b[2 * k + 1]) - Math.max(a[2 * k], b[2 * k]) > 0.1);
-  /** @template {{ m: string }} S @param {S[]} ss @returns {S[]} */
-  const tilesOf = ss => ss.filter(s => /^tile:[^:]+:\d/.test(s.m));   // a tile (not the slab)
+  /** @template {{ p: import('../../types.js').Part }} S @param {S[]} ss @returns {S[]} */
+  const tilesOf = ss => ss.filter(s => s.p.tile);   // a tile (not the slab)
   const floor = solidsOf(ft), floorTiles = tilesOf(floor);
   check('floor tiles: a slab in the grout\'s colour (0 … 11), on it each tile a millimetre thick (11 … 12) its product\'s photo from its corner; nothing in one plane twice',
-    floor.some(s => s.m === 'grout:#686a68' && s.b[4] === 0 && s.b[5] === 11) && floorTiles.length > 0 && floorTiles.every(s => s.m.startsWith('tile:paradyz-authority-graphite:') && s.b[4] === 11 && s.b[5] === 12 && s.uvAt?.[2] === 12)
+    floor.some(s => s.p.material === 'grout' && s.p.color === '#686a68' && s.b[4] === 0 && s.b[5] === 11) && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.b[4] === 11 && s.b[5] === 12 && s.uvAt?.[2] === 12)
     && ft.parts.filter((/** @type {any} */ p) => p.layer === 'smallCuts').length === fc.small && !floor.some((a, i) => floor.slice(i + 1).some(b => meet(a.b, b.b))));
-  check('a tile\'s photo: one of the product\'s images, turned, at the tile\'s own size (tile:<product>:<image>:<u>x<v>:<turn>)', floorTiles.every(s => /^tile:paradyz-authority-graphite:[0-7]:\d+x\d+:[0-3]$/.test(s.m)));
+  check('a tile\'s photo: one of the product\'s images, turned, at the tile\'s own size (tile: face, size, turn)', floorTiles.every(s => { const t = /** @type {{ face: number, size: number[], turn: number }} */ (s.p.tile); return Number.isInteger(t.face) && t.face >= 0 && t.face < 8 && t.size.length === 2 && t.size.every(v => v > 0) && [0, 1, 2, 3].includes(t.turn); }));
   check('floor tiles: none in a room with no scene', !H.node('house/ground/garage_2/floorTiles'));
   /* --- use case: the walls' tiles round the floor, from a joint over the floor's tiles up to the ceiling or the roof's slope,
      less the openings; the corners meeting, no solid in another --- */
@@ -155,10 +155,10 @@ export default async function (check) {
     check('bathroom 5\'s wall tiles: a node of its own (layer wallTiles), counted: ' + JSON.stringify(wc), wt?.layer === 'wallTiles' && wc.tiles === wc.whole + wc.cut && wc.area > 15 && wc.area < 30.74);
     const W = tilesOf(solidsOf(wt)).filter(s => s.b[5] - s.b[4] > 1);   // upright ones (not a casing's top)
     check('from a joint (2) over the floor\'s tiles (12): no wall\'s tile lower than 14', W.every(s => s.b[4] >= 14 - 1e-6));
-    /** the roof's underside over y, in the room's axes @param {number} y */
-    const roof = y => Math.min(bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (l.c - l.p * y) / l.q));
     /** a prism's section: [y, h] (a wall along y: its outline; along x: across it) */
-    const over = W.filter(s => s.poly ? s.poly.some(q => q[1] > roof(q[0]) + 0.5) : s.b[5] > Math.min(roof(s.b[2]), roof(s.b[3])) + 0.5);
+    /** how far a point [y, h] is over the roof (mm, across it; under it: less than 0) @param {number[]} q */
+    const past = q => Math.max(q[1] - bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (l.p * q[0] + l.q * q[1] - l.c) / Math.hypot(l.p, l.q)));
+    const over = W.filter(s => (s.poly || [[s.b[2], s.b[5]], [s.b[3], s.b[5]]]).some(q => past(q) >= 1));   // within a millimetre: on it
     check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => s.poly && s.poly.length !== 4));
     const face = (/** @type {number[]} */ b) => b[1] - b[0] <= 1 + 1e-6 ? [b[0], b[1]] : [b[2], b[3]];   // across its millimetre
     check('the tiles\' face 12 off the wall (the room 2730 × 3010; the casing\'s at 262, 1772)', W.every(s => [11, 12, 2718, 2719, 2998, 2999, 262, 263, 1771, 1772].some(v => face(s.b).some(f => Math.abs(f - v) < 1e-6))));

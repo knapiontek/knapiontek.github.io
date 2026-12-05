@@ -4,13 +4,14 @@
 // a face against a face of its own group is gone, what lies against another group is its raw material, seen while that group
 // is hidden (core/surfaces.js); the pieces are batched into one mesh per group and material; edges come from the topology: no
 // line on a seam, a corner always. The other forms (a cylinder) are meshes of their own. Placed by the hierarchy; the look by
-// the material's key (the catalog's materials, their generated surfaces; 'metal': the setting metal). Knows no house and no
+// a part's look (a material of the catalog, its generated surfaces, a colour over it; 'metal': the setting metal; or a board's
+// or a tile's of the library), drawn by a key of its own. Knows no house and no
 // room. Without a canvas it builds the scene only (the test). three.js from its CDN.
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
 import { lookOf, shapeOfNode } from '../library/shapes.js';
-import { cross3, dot3, edgesOf, hash01, put, solidOf, sub3, turned } from '../core/geometry.js';
+import { MM, cross3, dot3, edgesOf, hash01, put, solidOf, sub3, turned } from '../core/geometry.js';
 import { createSurfaces } from '../core/surfaces.js';
 import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 
@@ -37,7 +38,7 @@ import { blockedAt, groundAt, walkMap } from '../core/walk.js';
  */
 /** @typedef {{ color: string, opacity: number }} Edges  how edges are drawn */
 
-const MM = 0.001, DEG = Math.PI / 180;
+const MM_IN_M = 0.001, DEG = Math.PI / 180;
 /* our axes (x East, y North, h up: right-handed, as three's) are three's x, y, z as they are, in metres; h is up (the camera's) */
 const UP = new THREE.Vector3(0, 0, 1);
 const ALONG = new THREE.Vector3(0, 1, 0);   // a three.js cylinder's own axis
@@ -100,7 +101,7 @@ export function coversOf(H, path, floors) {
 export function createView3d({ catalog, canvas, light, edges, walker = { eye: 1600, low: 1200, step: 300, head: 100, reach: 150, speed: 1400, turn: 90 } }) {
   const scene = new THREE.Scene(), world = new THREE.Group();
   scene.backgroundRotation.set(Math.PI / 2, 0, 0); scene.environmentRotation.set(Math.PI / 2, 0, 0);   // the sky's pictures are made y up: turned to h up
-  world.scale.setScalar(MM);
+  world.scale.setScalar(MM_IN_M);
   scene.add(world);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
   camera.up.copy(UP);
@@ -208,27 +209,32 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       }));
     }
   };
-  /** @type {Map<string, any>} */
+  /** @type {Map<string, any>} the three.js material of a look, by its key */
   const MATERIALS = new Map();
-  /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's @param {string} key  a board or a tile of the library @param {{ face: number, size: number[], turn: number }} [tile]  one tile: which image, its size on the face (mm), its quarter turns @returns {Record<string, any>} */
-  function productLook(key, tile) {
-    const [k0, bare] = key.split(':'), turn = k0.endsWith('~'), k = turn ? k0.slice(0, -1) : k0, L = lookOf(catalog.product(k));
-    if (bare === 'core' && L.core) return L.core.surface === 'chipboard' ? { color: L.core.color, roughness: 0.95, reflect: 0.3, chipboard: { tile: 120 } }   // the chips of a bare edge, plain to see
+  /** @typedef {{ material?: string, color?: string, product?: string, tile?: { face: number, size: number[], turn: number }, bare?: boolean, turned?: boolean }} Look
+   *  a look as drawn: a part's (types.js Part), in the fittings' metal where it is 'metal'; a board's face its bare core (bare), its photo turned a quarter (turned) */
+  /** @type {Map<string, Look>} every look drawn, by its key */
+  const LOOKS = new Map();
+  /** the key a look is drawn by (one material, one batch each), the look kept by it @param {Look} look @returns {string} */
+  const keyOf = look => { const k = JSON.stringify(look); if (!LOOKS.has(k)) LOOKS.set(k, look); return k; };
+  /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's: a board's, its bare core, its photo turned; a tile's, one photo of its at its size, turned @param {Look} look @returns {Record<string, any>} */
+  function productLook({ product, tile, bare, turned }) {
+    const L = lookOf(catalog.product(/** @type {string} */ (product)));
+    if (bare && L.core) return L.core.surface === 'chipboard' ? { color: L.core.color, roughness: 0.95, reflect: 0.3, chipboard: { tile: 120 } }   // the chips of a bare edge, plain to see
       : { color: L.core.color, roughness: 0.92, reflect: 0.3, texture: { strength: 0.6, grain: 1, tile: 60 } };
     return {
-      decor: { color: '#ffffff', image: { key: L.texture, ...(turn ? { turn: 1 } : {}) }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },   // ~: its photo turned a quarter
+      decor: { color: '#ffffff', image: { key: L.texture, ...(turned ? { turn: 1 } : {}) }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },
       tile: { color: '#ffffff', image: { key: L.texture, ...(tile ? { face: tile.face, tile: tile.size, turn: tile.turn } : {}) }, roughness: 0.45, reflect: 0.6 },
       lacquer: { color: L.color, roughness: 0.42, clearcoat: 0.2, clearcoatRoughness: 0.45, reflect: 0.7 },
       matt: { color: L.color, roughness: 0.8, reflect: 0.45 }
     }[L.finish];
   }
-  /** the three.js material of a library look, made once: a material's key; board:, tile: a product's; grout: a colour
-   * @param {string} key */
+  /** the three.js material of a look, made once: a product's look, or a material of the catalog with a colour over it
+   * @param {string} key  a look's (keyOf) */
   function material(key) {
     if (MATERIALS.has(key)) return MATERIALS.get(key);
-    const [, tileKey, face, size, turn] = key.startsWith('tile:') ? key.split(':') : [];   // tile:<product>[:<image>:<u>x<v>:<turn>]: one tile's
-    const def = key.startsWith('board:') ? productLook(key.slice(6)) : tileKey ? productLook(tileKey, size ? { face: Number(face), size: size.split('x').map(Number), turn: Number(turn) || 0 } : undefined)
-      : key.startsWith('grout:') ? /** @type {Record<string, any>} */ ({ color: key.slice(6), roughness: 0.95, reflect: 0.2 }) : /** @type {Record<string, any>} */ (catalog.material(key));
+    const look = /** @type {Look} */ (LOOKS.get(key));
+    const def = look.product ? productLook(look) : { ...catalog.material(/** @type {string} */ (look.material)), ...(look.color ? { color: look.color } : {}) };
     /** @type {Record<string, any>} */
     const o = { color: def.color || '#ffffff', roughness: def.roughness ?? 0.9, metalness: def.metalness || 0, envMapIntensity: def.reflect ?? 1,
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };   // the faces a little back: an edge on them shows, one behind them does not
@@ -325,7 +331,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       /** @type {Frame} n's axes in node's: its zero, its quarter turns */
       const at = { at: h.fromRoot(node, h.place(n)), turn: (h.turnOf(n) - h.turnOf(node) + 4) % 4 };
       for (const part of parts || []) {
-        const look = part.material === 'metal' ? metalOf(n) : part.material;
+        const look = keyOf({ material: part.material === 'metal' ? metalOf(n) : part.material, color: part.color, product: part.product, tile: part.tile });
         const group = groupOf(part.layer ?? h.layer(n), part.floor ?? h.floor(n));
         const S = solidOf(part, at), key = part.mover ? moverKey(n, part.mover, nodeMover) : nodeMover;
         if (!S) {
@@ -338,7 +344,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         const cell = { S, group, edges: part.edges !== false, owner: n, part: part.mover ? h.path(n) + '#' + part.mover : undefined, ...(part.uvAt ? { uvAt: put(at, part.uvAt) } : {}),   // a part of its own: its joint with the rest a line
           ...(F2 ? { faceMaterial: (/** @type {Vec3} */ v, /** @type {Vec3[]} */ pts) => faceLook(F2, eaves, v, pts) }
             : bare ? { faceMaterial: bare } : { material: look }),
-          ...(part.raw ? { raw: part.raw, finish: part.finish } : {}) };
+          ...(part.raw ? { raw: keyOf({ material: part.raw }), finish: part.finish } : {}) };
         if (key) (moving.get(key) || moving.set(key, []).get(key))?.push(cell); else still.push(cell);
         SOLIDS.push(key ? { S, mover: key } : { S });   // the walk's: every solid, shown or not
       }
@@ -372,32 +378,32 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   }
   /**
    * A board's faces: its two big faces and its finished edges (banded) in its board's look, the other faces its bare core
-   * (board:<key>:core; a part with no banded: none bare); a decor's photo with its grain along the part's grain (x: along its
-   * run, h: up), else along the longer side of the face (board:<key>~: the photo turned). null: not a board, or plain all over.
+   * (bare; a part with no banded: none bare); a decor's photo with its grain along the part's grain (x: along its run, h: up),
+   * else along the longer side of the face (turned: the photo turned). null: no product's look, or plain all over.
    * @param {Part} part @param {number} turn  its node's quarter turns in the branch's axes @returns {((n: Vec3) => string) | null}
    */
   function boardFaces(part, turn) {
-    if (!part.box || !part.material.startsWith('board:')) return null;
-    const L = lookOf(catalog.product(part.material.slice(6))), bare = !!(part.banded && L.core), decor = L.finish === 'decor';
+    if (!part.box || !part.product) return null;
+    const L = lookOf(catalog.product(part.product)), bare = !!(part.banded && L.core), decor = L.finish === 'decor';
     if (!bare && !decor) return null;
-    const b = part.box, size = [b[1] - b[0], b[3] - b[2], b[5] - b[4]], thin = size.indexOf(Math.min(...size)), core = part.material + ':core', banded = part.banded || [];
+    const own = keyOf({ product: part.product }), core = keyOf({ product: part.product, bare: true }), photoTurned = keyOf({ product: part.product, turned: true });
+    const b = part.box, size = [b[1] - b[0], b[3] - b[2], b[5] - b[4]], thin = size.indexOf(Math.min(...size)), banded = part.banded || [];
     const odd = ((turn % 2) + 2) % 2 === 1, world = odd ? [size[1], size[0], size[2]] : size;   // its sizes along the branch's axes
     const grain = part.grain === 'h' ? 2 : part.grain === 'x' ? (odd ? 1 : 0) : null;
     return n => {
       const v = turned(n, -turn), k = [0, 1, 2].reduce((a, i) => (Math.abs(v[i]) > Math.abs(v[a]) ? i : a), 0);
       if (bare && k !== thin && !banded.some(e => e[k] !== 0 && Math.sign(e[k]) === Math.sign(v[k]))) return core;
-      if (!decor) return part.material;
+      if (!decor) return own;
       const w = [0, 1, 2].reduce((a, i) => (Math.abs(n[i]) > Math.abs(n[a]) ? i : a), 0), [ua, va] = w === 0 ? [1, 2] : w === 1 ? [0, 2] : [0, 1];   // the face's uv axes (core/surfaces.js)
       const g = grain === ua || grain === va ? grain : world[ua] >= world[va] ? ua : va;
-      return g === va ? part.material + '~' : part.material;
+      return g === va ? photoTurned : own;
     };
   }
   /** a face's material by its side @param {Record<string, string>} F @param {number[] | undefined} eaves @param {Vec3} n @param {Vec3[]} pts */
   function faceLook(F, eaves, n, pts) {
-    if (n[2] > 0.3) return F.top;
-    if (n[2] < -0.3) return F.bottom;
-    if (Math.abs(n[0]) > 0.5) return F.ends;
-    return eaves && pts.every(q => q[1] <= eaves[0] + 1e-6 || q[1] >= eaves[1] - 1e-6) ? F.eaves : F.reveals;
+    const side = n[2] > 0.3 ? F.top : n[2] < -0.3 ? F.bottom : Math.abs(n[0]) > 0.5 ? F.ends
+      : eaves && pts.every(q => q[1] <= eaves[0] + MM || q[1] >= eaves[1] - MM) ? F.eaves : F.reveals;
+    return keyOf({ material: side });
   }
   /** the pieces as meshes (one per group, material, finish) and their edges @param {Piece[]} pieces */
   function draw(pieces) {
@@ -414,7 +420,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       into.add(mesh);
       const finish = cell.finish && key !== cell.raw ? { layer: cell.finish, on: material(key), off: material(cell.raw) } : null;
       MESHES.push({ mesh, layer: g.layer, floor: g.floor, finish, base: mesh.material });
-      Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, material: key });
+      Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, look: LOOKS.get(key) });
     }
     if (edgeLook) lines(pieces);
   }
@@ -510,7 +516,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         const shape = new THREE.Shape(/** @type {number[][]} */ (p.outline).map(([y, h]) => new THREE.Vector2(y, h)));
         geometry = new THREE.ExtrudeGeometry(shape, { depth: p.length, bevelEnabled: false });
         geometry.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1));
-        if (p.ends) materials = [material(p.ends), m];
+        if (p.ends) materials = [material(keyOf({ material: p.ends })), m];
         break;
       }
       case 'tube': {
@@ -541,7 +547,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     node.add(mesh); into.add(node);
     const g = GROUPS.get(group) || {};
     MESHES.push({ mesh, layer: g.layer, floor: g.floor, finish: null, base: mesh.material });
-    Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, material: look });
+    Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, look: LOOKS.get(look) });
   }
   /**
    * A lamp's light, in its group: a point or a spot (to its target), in the node's axes; lit at night (setSun).
@@ -550,8 +556,8 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   function lamp(l, at, group) {
     const color = new THREE.Color(l.color), p = put(at, l.at);
     const light = l.kind === 'spot' ? new THREE.SpotLight(color, l.intensity, l.distance, l.angle ?? Math.PI / 3, l.penumbra ?? 0, l.decay) : new THREE.PointLight(color, l.intensity, l.distance, l.decay);
-    light.position.set(p[0] * MM, p[1] * MM, p[2] * MM);   // the world is in mm, scaled to m
-    if (l.kind === 'spot') { const t = put(at, l.target || [l.at[0], l.at[1], 0]); light.target.position.set(t[0] * MM, t[1] * MM, t[2] * MM); scene.add(light.target); }
+    light.position.set(p[0] * MM_IN_M, p[1] * MM_IN_M, p[2] * MM_IN_M);   // the world is in mm, scaled to m
+    if (l.kind === 'spot') { const t = put(at, l.target || [l.at[0], l.at[1], 0]); light.target.position.set(t[0] * MM_IN_M, t[1] * MM_IN_M, t[2] * MM_IN_M); scene.add(light.target); }
     light.castShadow = false;
     scene.add(light);
     const g = GROUPS.get(group) || {};
@@ -590,7 +596,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     const box = new THREE.Box3(), n = focus && H && DRAWN ? H.node(focus) : null;
     if (n && H && DRAWN) {
       const b = H.box(n), h = H, d = /** @type {Node} */ (DRAWN);
-      for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) box.expandByPoint(new THREE.Vector3(...h.fromRoot(d, [x, y, z])).multiplyScalar(MM));
+      for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) box.expandByPoint(new THREE.Vector3(...h.fromRoot(d, [x, y, z])).multiplyScalar(MM_IN_M));
     } else for (const g of MESHES) if (g.mesh.visible) box.expandByObject(g.mesh);
     if (box.isEmpty()) return;
     /* far enough that the box's sphere fits the narrower of the two angles of view */
@@ -698,7 +704,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         setSky(light.sky.gradient);
         dayEnvironment = scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(skyTexture).texture;
       } else scene.background = new THREE.Color(light.fog.color);
-      scene.fog = new THREE.Fog(light.fog.color, light.fog.near * MM, light.fog.far * MM);
+      scene.fog = new THREE.Fog(light.fog.color, light.fog.near * MM_IN_M, light.fog.far * MM_IN_M);
       hemi = new THREE.HemisphereLight(light.sky.color, light.sky.groundColor, light.sky.intensity * Math.PI);
       hemi.position.copy(UP);
       sun = new THREE.DirectionalLight(light.sun.color ?? '#ffffff', light.sun.intensity * Math.PI);
@@ -816,7 +822,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   /** the walker's eye where it stands, its sight by its turn and its look up or down */
   function walkCamera() {
     const W = WALK;
-    camera.position.set(W.x * MM, W.y * MM, (W.feet + W.eye) * MM);
+    camera.position.set(W.x * MM_IN_M, W.y * MM_IN_M, (W.feet + W.eye) * MM_IN_M);
     const d = new THREE.Vector3(Math.cos(W.yaw) * Math.cos(W.pitch), Math.sin(W.yaw) * Math.cos(W.pitch), Math.sin(W.pitch));
     camera.lookAt(camera.position.clone().add(d));
   }
@@ -846,7 +852,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       return false;
     }
     const t = controls ? controls.target : new THREE.Vector3(), d = camera.getWorldDirection(new THREE.Vector3());
-    WALK = { map: walkMap(SOLIDS), x: t.x / MM, y: t.y / MM, feet: t.z / MM, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
+    WALK = { map: walkMap(SOLIDS), x: t.x / MM_IN_M, y: t.y / MM_IN_M, feet: t.z / MM_IN_M, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
     /* where one may stand: at the camera's mark, else round it (up to 3 m), on the floor under it */
     const W = WALK, x0 = W.x, y0 = W.y, start = W.feet;
     let placed = false;

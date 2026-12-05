@@ -160,7 +160,7 @@ export function houseShapes(H, HOUSE) {
     let inner = P;
     for (const [a, b] of edgesOf(P)) {
       if (Math.abs(a[1] - bottom) < MM && Math.abs(b[1] - bottom) < MM && !sill) continue;
-      inner = clipHalf(inner, p => leftOf(a, b)(p) - F.width * Math.hypot(b[0] - a[0], b[1] - a[1]));
+      inner = clipHalf(inner, p => leftOf(a, b)(p) - F.width);
     }
     return inner;
   };

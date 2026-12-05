@@ -31,7 +31,10 @@
 /**
  * @typedef {object} Part  one solid of a node
  * @property {'box' | 'prism' | 'cylinder' | 'ring' | 'disc' | 'plane' | 'sphere' | 'torus' | 'extrude' | 'tube' | 'mesh' | 'text'} form
- * @property {string} material  a key of materials.json; 'board:' and a board's key: the board of the library (its decor, lacquer or colour); or 'metal': the fittings' metal, set by Finish
+ * @property {string} [material]  its look: a key of materials.json, or 'metal': the fittings' metal, set by Finish
+ * @property {string} [product]  or its look a product's of the library: a board's (its decor, lacquer or colour; its core on a bare edge), a tile's (its photo)
+ * @property {{ face: number, size: number[], turn: number }} [tile]  a tile's: which of its product's photos, its size on the face (mm), its quarter turns
+ * @property {string} [color]  over its material's colour (a grout's, the scene's)
  * @property {string} [layer]  its own layer, before its node's
  * @property {string} [floor]  its own floor, before its node's (what lies over both floors, split)
  * @property {string} [mover]  the id of the moving part it moves with: one of the shape's movers, or the nearest one round its node (up its parents, then down: a hinge's cup with the door it hangs; a fridge's door with the front on it); none: it stands

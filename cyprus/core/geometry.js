@@ -14,7 +14,6 @@
 
 export const DEG = Math.PI / 180, INF = 1e7;
 export const MM = 1;   // mm, the least size there is: a thinner piece is none, two points nearer are one
-const EPS = 1e-6;   // no size: the zero of a computed product (a side of a line), past the computer's rounding
 
 /* ================= TURNS ================= */
 /** a point turned about h by quarter turns, counterclockwise @param {number[]} v @param {number} t @returns {number[]} */
@@ -41,12 +40,12 @@ export function clipHalf(P, f) {
   /** @type {Poly} */ const out = [];
   for (let i = 0; i < P.length; i++) {
     const p = P[i], q = P[(i + 1) % P.length], fp = f(p), fq = f(q);
-    if (fp >= -EPS) out.push(p);
-    if ((fp > EPS && fq < -EPS) || (fp < -EPS && fq > EPS)) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+    if (fp > -MM) out.push(p);
+    if ((fp >= MM && fq <= -MM) || (fp <= -MM && fq >= MM)) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
   }
   return out;
 }
-export const leftOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/** @type {Point2} */ p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+export const leftOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/** @type {Point2} */ p) => ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / Math.hypot(b[0] - a[0], b[1] - a[1]);
 const rightOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/** @type {Point2} */ p) => -leftOf(a, b)(p);
 /** the edges of a polygon, each [p, q] @template T @param {T[]} P @returns {T[][]} */
 export const edgesOf = P => P.map((p, i) => [p, P[(i + 1) % P.length]]);
@@ -70,7 +69,7 @@ export function minus2(A, B) {
 }
 
 /** on a line's side: ≥ 0 @param {Line} l */
-const side = l => (/** @type {Point2} */ p) => l.c - l.p * p[0] - l.q * p[1];
+const side = l => (/** @type {Point2} */ p) => (l.c - l.p * p[0] - l.q * p[1]) / Math.hypot(l.p, l.q);
 /**
  * A rectangle [u0, u1, v0, v1] on the side of lines: its outline, counter-clockwise; null: nothing there (under a millimetre);
  * the rectangle's own corners when no line cuts it.

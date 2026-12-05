@@ -32,10 +32,9 @@ const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2
 
 /**
  * A room's tiles, as its scene lays them over its surfaces (room/tiles.js: the floor, the walls, the faces of what is built
- * before them): on each a slab in the grout's colour from what it lies on to a millimetre (FACE) short of the tiles' face, and
+ * before them): on each a slab in the grout's colour (material grout, its color) from what it lies on to a millimetre (FACE) short of the tiles' face, and
  * on it each tile, that thick: solids as the house's are (core/surfaces: nothing in one plane twice), the grout seen in the
- * joints; a tile's photo the whole tile from its corner (one of the product's images, turned, by chance: tile:<product>:<image>:
- * <u>x<v>:<turn>), no lines of its own; a small cut marked over it (layer smallCuts). Two nodes under the room:
+ * joints; a tile's photo the whole tile from its corner (one of the product's images, turned, by chance: its part's product and tile), no lines of its own; a small cut marked over it (layer smallCuts). Two nodes under the room:
  * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too); what was laid, counted, beside them (Laid).
  * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {NonNullable<SceneFile['tiles']>} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
  * @param {number[][]} inFloor  what is set into the floor, its box in the room's axes: the floor's tiles end round it @param {Catalog} catalog
@@ -51,7 +50,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];
     if (!t) continue;
-    const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], grout = 'grout:' + t.grout, parts = /** @type {any[]} */ ([]);
+    const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], grout = { material: 'grout', color: t.grout }, parts = /** @type {any[]} */ ([]);
     const total = { area: 0, tiles: 0, whole: 0, cut: 0, small: 0 };
     for (const s of surfaces.filter(x => x.layout === k)) {
       const offset = s.axis === 2 ? [t.offset[0], t.offset[1]] : [t.offset[s.axis], t.offset[t.offset.length - 1]];   // a wall's point: along it, h
@@ -70,7 +69,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
         const [u0, u1, v0, v1] = [Math.min(...poly.map(q => q[0])), Math.max(...poly.map(q => q[0])), Math.min(...poly.map(q => q[1])), Math.max(...poly.map(q => q[1]))];
         if (s.axis === 0 && slopes.length) {
           let P = [[a, r[2]], [b, r[2]], [b, r[3]], [a, r[3]]];   // its section across, cut by the roof over its thickness
-          for (const l of slopes) P = clipHalf(P, q => l.c - l.p * q[0] - l.q * q[1]);
+          for (const l of slopes) P = clipHalf(P, q => (l.c - l.p * q[0] - l.q * q[1]) / Math.hypot(l.p, l.q));
           return P.length >= 3 ? { form: 'prism', x: [u0, u1], poly: P, ...what } : null;
         }
         return { form: 'box', box: s.axis === 0 ? [u0, u1, a, b, v0, v1] : [u0, u1, v0, v1, a, b], ...what };
@@ -78,13 +77,13 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
       const put = (/** @type {any} */ p) => { if (p) parts.push(p); };
       /* the slab: from what it lies on to FACE short of the tiles' face, a solid in the grout's colour (the house's surfaces:
          what touches welded, what is covered not drawn, its edges); seen in the joints */
-      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(r, poly, -d, -FACE, { material: grout })); }
+      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(r, poly, -d, -FACE, grout)); }
       /* each tile on it, FACE thick: its photo from its corner over the whole tile (one of the product's images, turned, by
          chance); no lines of its own; a small cut marked over it */
       for (const p of pieces) {
         const poly = p.poly || [[p.rect[0], p.rect[2]], [p.rect[1], p.rect[2]], [p.rect[1], p.rect[3]], [p.rect[0], p.rect[3]]];
         const h = hashOf(k + s.id + p.tile), turn = T.len === T.wid ? h % 4 : 2 * (h % 2);
-        put(solid(p.rect, poly, -FACE, 0, { material: `tile:${t.product}:${(h >>> 4) % 8}:${U}x${V}:${turn}`, uvAt: pointOf(s, p.at), edges: false }));
+        put(solid(p.rect, poly, -FACE, 0, { product: t.product, tile: { face: (h >>> 4) % 8, size: [U, V], turn }, uvAt: pointOf(s, p.at), edges: false }));
         if (p.small) put(solid(p.rect, poly, 0, MM, { material: 'smallCut', layer: 'smallCuts', edges: false }));
       }
     }

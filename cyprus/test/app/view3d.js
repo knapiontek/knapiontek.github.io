@@ -40,7 +40,7 @@ export default async function (check) {
     const apart = two('a', 'b');
     scene.show(apart, apart.root);
     check('two groups: the joint kept on each side, a contact piece', scene.count().pieces === 12);
-    check('a contact piece: the raw material', scene.meshes().some((/** @type {any} */ m) => m.userData.material === 'block'));
+    check('a contact piece: the raw material', scene.meshes().some((/** @type {any} */ m) => m.userData.look.material === 'block'));
     scene.visible(k => k !== 'a');
     check('a contact piece\'s line shows while the other group is hidden', segments() === 12);
     scene.visible(() => true);
@@ -62,27 +62,27 @@ export default async function (check) {
      back, top and bottom its bare core (the chips) --- */
   {
     const side = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [18, 550, 720], children: [
-      { id: 'side', type: 'board', offset: [0, 0, 0], size: [18, 550, 720], layer: 'boards', parts: [{ form: 'box', box: [0, 18, 0, 550, 0, 720], material: 'board:egger-u708-st9-18', banded: [[0, -1, 0]] }] }] }));
+      { id: 'side', type: 'board', offset: [0, 0, 0], size: [18, 550, 720], layer: 'boards', parts: [{ form: 'box', box: [0, 18, 0, 550, 0, 720], product: 'egger-u708-st9-18', banded: [[0, -1, 0]] }] }] }));
     scene.show(side, side.root);
-    const faces = (/** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.material === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);   // a face: 4 triangles round its middle
-    check('a side banded at the front: 3 faces in its decor (its two big faces, the front), 3 its bare core', faces('board:egger-u708-st9-18') === 3 && faces('board:egger-u708-st9-18:core') === 3);
+    const faces = (/** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => JSON.stringify(m.userData.look) === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);   // a face: 4 triangles round its middle
+    check('a side banded at the front: 3 faces in its decor (its two big faces, the front), 3 its bare core', faces('{"product":"egger-u708-st9-18"}') === 3 && faces('{"product":"egger-u708-st9-18","bare":true}') === 3);
     scene.view('above', 'site/side');
     const c = scene.camera.position;
     check('the camera on a node (a room picked): above its middle (9, 275 mm), looking down', Math.abs(c.x - 0.009) < 0.01 && Math.abs(c.y - 0.275) < 0.05 && c.z > 0.36);
     scene.show(side, side.root, { keep: true });
-    check('drawn again where the camera is (keep): the same', faces('board:egger-u708-st9-18:core') === 3);
+    check('drawn again where the camera is (keep): the same', faces('{"product":"egger-u708-st9-18","bare":true}') === 3);
   }
 
   /* --- use case: a decor's grain: a front 800 wide, 400 high: its photo up it (grain h: turned on its big faces); a shelf of
      the same: along its longer side (not turned) --- */
   {
     const two = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [800, 18, 400], children: [
-      { id: 'front', type: 'board', offset: [0, 0, 0], size: [800, 18, 400], layer: 'a', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], material: 'board:egger-h1180-st37', grain: 'h' }] },
-      { id: 'shelf', type: 'board', offset: [0, 0, 1000], size: [800, 18, 400], layer: 'b', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], material: 'board:egger-h1180-st37' }] }] }));
+      { id: 'front', type: 'board', offset: [0, 0, 0], size: [800, 18, 400], layer: 'a', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], product: 'egger-h1180-st37', grain: 'h' }] },
+      { id: 'shelf', type: 'board', offset: [0, 0, 1000], size: [800, 18, 400], layer: 'b', parts: [{ form: 'box', box: [0, 800, 0, 18, 0, 400], product: 'egger-h1180-st37' }] }] }));
     scene.show(two, two.root);
-    const faces = (/** @type {string} */ layer, /** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.layer === layer && m.userData.material === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);
-    check('a front, grain up: its big faces turned (board:…~)', faces('a', 'board:egger-h1180-st37~') >= 2);
-    check('the same board, no grain: its big faces along their longer side (not turned)', faces('b', 'board:egger-h1180-st37') >= 2 && faces('b', 'board:egger-h1180-st37~') <= 2);
+    const faces = (/** @type {string} */ layer, /** @type {string} */ k) => scene.meshes().filter((/** @type {any} */ m) => m.userData.layer === layer && JSON.stringify(m.userData.look) === k).reduce((s, /** @type {any} */ m) => s + m.geometry.attributes.position.count / 12, 0);
+    check('a front, grain up: its big faces turned (turned)', faces('a', '{"product":"egger-h1180-st37","turned":true}') >= 2);
+    check('the same board, no grain: its big faces along their longer side (not turned)', faces('b', '{"product":"egger-h1180-st37"}') >= 2 && faces('b', '{"product":"egger-h1180-st37","turned":true}') <= 2);
   }
 
   /* --- use case: the walk: every solid drawn kept for it; begun where the camera looks, on the floor there (its top 200), the
@@ -121,8 +121,8 @@ export default async function (check) {
     const p = blocks[0].position.clone().set(12760, 440, 0);
     blocks[0].localToWorld(p);
     check('three\'s axes: ours as they are (x East, y North, h up), in metres', p.toArray().map((/** @type {number} */ v) => Math.round(v * 1000)).join() === '12760,440,0');
-    check('a prism\'s faces by their side: the roof, graphite tiles, a white underside, graphite eaves', ['roofGraphite', 'plasterWhite', 'graphite'].every(k => of('roofPlanes', 'attic').some((/** @type {any} */ m) => m.userData.material === k)));
-    check('drawn: the windows\' frames and glass', ['frame', 'glass'].every(k => of('windows', 'ground').some((/** @type {any} */ m) => m.userData.material === k)));
+    check('a prism\'s faces by their side: the roof, graphite tiles, a white underside, graphite eaves', ['roofGraphite', 'plasterWhite', 'graphite'].every(k => of('roofPlanes', 'attic').some((/** @type {any} */ m) => m.userData.look.material === k)));
+    check('drawn: the windows\' frames and glass', ['frame', 'glass'].every(k => of('windows', 'ground').some((/** @type {any} */ m) => m.userData.look.material === k)));
   }
 
   /* --- use case: the panel switches layers, floors, the Attic, the facade, edges --- */
@@ -157,7 +157,7 @@ export default async function (check) {
   /* --- use case: the site shown, with its house --- */
   {
     scene.show(H, /** @type {Node} */ (H.root));
-    check('the site: the lawn, the decking, the paving, with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', /** @type {any} */ (undefined)).some((/** @type {any} */ m) => m.userData.material === k)) && of('blocks', 'ground').length === 1);
+    check('the site: the lawn, the decking, the paving, with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', /** @type {any} */ (undefined)).some((/** @type {any} */ m) => m.userData.look.material === k)) && of('blocks', 'ground').length === 1);
   }
 
   /* --- use case: a product drawn by its shape, in the room's metal (Finish) --- */
