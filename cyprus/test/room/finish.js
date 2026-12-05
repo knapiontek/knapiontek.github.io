@@ -12,8 +12,8 @@ import { uses } from '../uses.js';
 export default async function (check) {
   const { $, missing } = uses(API);
   const catalog = await openCatalog();
-  const read = async (/** @type {string} */ path) => (await fetch(new URL(`../../room/${path}`, import.meta.url))).json();
-  const filesOf = async (/** @type {string} */ id) => ({ scene: await read(`${id}.scene.json`), cabinets: await read(`${id}.cabinets.json`) });
+  /* --- use case: the panel reads a room's files itself, through room/'s readers (each its file's one reader) --- */
+  const filesOf = async (/** @type {string} */ id) => ({ scene: await $.readScene(id), cabinets: await $.readCabinets(id) });
 
   /* --- use case: the panel's metals: the library's metal finishes --- */
   check('the metals: brass, nickel, black', $.metalsOf(catalog).map(m => m.k).join() === 'brass,nickel,black');

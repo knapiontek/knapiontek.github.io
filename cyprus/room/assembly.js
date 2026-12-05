@@ -10,10 +10,11 @@
 // it in files. Adds them under the room's node: the hierarchy grows from the house down. What reaches the ceiling (a hood's
 // chimney) is made as tall as the room over it.
 
-import { CABINETS, cabinetsOf } from './cabinets.js';
+import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, layTiles, pointOf, tiledSurfaces, under } from './tiles.js';
 import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
 import { clipHalf, hash01 } from '../core/geometry.js';
+import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
@@ -175,78 +176,75 @@ function minus(box, cuts) {
   return pieces;
 }
 
-/** a room's file of a format, next to this module, checked @param {string} name @param {string} format @param {number} version */
-const read = (name, format, version) => readFormat(new URL(name, import.meta.url), format, version, `room: ${name}`);
+/** a room's scene (room/<id>.scene.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<any>} */
+export const readScene = id => readFormat(new URL(`${id}.scene.json`, import.meta.url), 'scene', VERSION, `room: ${id}.scene.json`);
 
 /**
- * What stands in every room with a scene, added under the room's node; beside the tree, the cabinets' problems, by room, the
- * tiles laid, counted (what the documents count), and each room as assembled: its files as read here (their one reader) and its
- * cabinets built once (what the documents and the editors take). A fault in a scene throws. drafts: a room's files in place of the repo's
- * (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
- * @param {Hierarchy} H @param {Catalog} catalog @param {Record<string, { cabinets?: any, scene?: any }>} [drafts] @returns {Promise<{ problems: RoomProblem[], laid: Laid[], rooms: Record<string, import('../types.js').AssembledRoom> }>}
+ * What stands in a room, from its scene, added under its node (the room knows only its node: its size, its area, and what the
+ * house told it of itself: its ceilingHeight, slopes and openings, in its own axes); beside the tree, its cabinets' problems,
+ * the tiles laid, counted (what the documents count), and the room as assembled: its files as read (or the drafts in their
+ * place) and its cabinets built once (what the documents take). A fault in a scene throws. draft: the room's files in place of
+ * the repo's (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
+ * @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @param {{ cabinets?: any, scene?: any }} [draft]
+ * @returns {Promise<{ problems: RoomProblem[], laid: Laid[], assembled: import('../types.js').AssembledRoom }>}
  */
-export async function assembleRooms(H, catalog, drafts = {}) {
-  /** @type {(HierarchyNode & Record<string, any>)[]} */
-  const rooms = [];
-  H.walk(n => { if (Array.isArray(n.files) && n.files.includes('scene')) rooms.push(n); });
+export async function assembleRoom(room, catalog, draft = {}) {
+  const H = /** @type {Hierarchy} */ (createHierarchy(room));   // the room's own: its axes the root's
   /** @type {RoomProblem[]} */
   const problems = [];
   /** @type {Laid[]} */
   const laid = [];
-  /** @type {Record<string, import('../types.js').AssembledRoom>} */
-  const assembled = {};
-  for (const room of rooms) {
-    const scene = drafts[room.id]?.scene ?? await read(`${room.id}.scene.json`, 'scene', VERSION);
-    assembled[room.id] = { files: { scene }, cabinets: null };
-    if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
-    /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
-       one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
-    /** @type {number[][]} */
-    const inFloor = [];
-    for (const [id, f] of Object.entries(scene.fixtures || {})) {
-      const A = catalog.product(f.product), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height });
-      if (!(f.front in FRONT)) throw new Error(`room: ${room.id}.scene.json: fixture ${id}: front N, E, S or W`);
-      const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, layer: f.layer, offset: f.offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
-      if (f.inFloor) {
-        const b = H.box(n), [p, q] = [[b[0], b[2], b[4]], [b[1], b[3], b[5]]].map(v => H.fromRoot(room, v));
-        inFloor.push([0, 1, 2].flatMap(i => [Math.min(p[i], q[i]), Math.max(p[i], q[i])]));
-      }
+  const scene = draft.scene ?? await readScene(room.id);
+  /** @type {import('../types.js').AssembledRoom} */
+  let assembled = { files: { scene }, cabinets: null };
+  if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
+  /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
+     one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
+  /** @type {number[][]} */
+  const inFloor = [];
+  for (const [id, f] of Object.entries(scene.fixtures || {})) {
+    const A = catalog.product(f.product), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height });
+    if (!(f.front in FRONT)) throw new Error(`room: ${room.id}.scene.json: fixture ${id}: front N, E, S or W`);
+    const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, layer: f.layer, offset: f.offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
+    if (f.inFloor) {
+      const b = H.box(n), [p, q] = [[b[0], b[2], b[4]], [b[1], b[3], b[5]]].map(v => H.fromRoot(room, v));
+      inFloor.push([0, 1, 2].flatMap(i => [Math.min(p[i], q[i]), Math.max(p[i], q[i])]));
     }
-    if (scene.tiles !== undefined) {
-      const faults = tilesFaults(scene.tiles, catalog);
-      if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
-      laid.push(...roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), inFloor, catalog));
-    }
-    /* what the owner builds: a box less its cuts (a niche), in the room's axes */
-    (scene.builtIns || []).forEach((/** @type {{ name: string, box: number[], cuts?: number[][], material: string }} */ b, /** @type {number} */ k) => {
-      const [x0, x1, y0, y1, h0, h1] = b.box, local = (/** @type {number[]} */ q) => q.map((v, i) => v - b.box[i & ~1]);
-      H.add(room, { id: 'builtIn' + (k + 1), name: b.name, type: 'builtIn', layer: 'casings', offset: [x0, y0, h0], size: [x1 - x0, y1 - y0, h1 - h0],
-        parts: minus(local(b.box), (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
-    });
-    /* lamps: under the ceiling over the room, at their place in its axes */
-    const ceiling = room.ceilingHeight;
-    for (const [id, l] of Object.entries(scene.lamps || {})) {
-      if (!['downlight', 'pendant'].includes(l.kind) || !(Array.isArray(l.at) && l.at.length === 2)) throw new Error(`room: ${room.id}.scene.json: lamp ${id}: kind downlight or pendant, at [x, y]`);
-      H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
-    }
-    if (!scene.cabinets) continue;
-    const file = drafts[room.id]?.cabinets ?? await read(`${room.id}.cabinets.json`, 'cabinets', CABINETS), built = cabinetsOf(file, catalog);
-    assembled[room.id] = { files: { scene, cabinets: file }, cabinets: built };
-    problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
-    for (const group of built.groups) {
-      const n = group.id.slice(1), at = scene.cabinets[n];
-      if (!at) { problems.push({ room: room.id, index: null, text: `Group ${n} is not in the scene - not placed.`, skipped: true }); continue; }
-      if (!(at.front in FRONT) || !(Array.isArray(at.offset) && at.offset.length === 3 && at.offset.every(Number.isFinite))) {
-        throw new Error(`room: ${room.id}.scene.json: cabinets ${n}: front N, E, S or W and an offset [x, y, h]`);
-      }
-      /* on a tiled floor a group stands on the tiles (the plasterboard on them, before the cabinets): its h their depth at least */
-      const tiled = scene.tiles?.floor?.depth;
-      if (tiled && at.offset[2] < tiled) problems.push({ room: room.id, index: null, text: `Group ${n} stands in the floor's tiles: its h ${at.offset[2]}, the tiles ${tiled} deep.`, skipped: false });
-      H.add(room, Object.assign(group, { offset: at.offset, turn: FRONT[at.front] }));
-      /* what reaches the ceiling (a hood's chimney): as tall as the room over it */
-      H.walk(n => { if (n.ceiling && H.chain(n).includes(group)) n.size[2] = room.size[2] - H.fromRoot(room, H.place(n))[2]; });
-    }
-    for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
   }
-  return { problems, laid, rooms: assembled };
+  if (scene.tiles !== undefined) {
+    const faults = tilesFaults(scene.tiles, catalog);
+    if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
+    laid.push(...roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), inFloor, catalog));
+  }
+  /* what the owner builds: a box less its cuts (a niche), in the room's axes */
+  (scene.builtIns || []).forEach((/** @type {{ name: string, box: number[], cuts?: number[][], material: string }} */ b, /** @type {number} */ k) => {
+    const [x0, x1, y0, y1, h0, h1] = b.box, local = (/** @type {number[]} */ q) => q.map((v, i) => v - b.box[i & ~1]);
+    H.add(room, { id: 'builtIn' + (k + 1), name: b.name, type: 'builtIn', layer: 'casings', offset: [x0, y0, h0], size: [x1 - x0, y1 - y0, h1 - h0],
+      parts: minus(local(b.box), (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
+  });
+  /* lamps: under the ceiling over the room, at their place in its axes */
+  const ceiling = room.ceilingHeight;
+  for (const [id, l] of Object.entries(scene.lamps || {})) {
+    if (!['downlight', 'pendant'].includes(l.kind) || !(Array.isArray(l.at) && l.at.length === 2)) throw new Error(`room: ${room.id}.scene.json: lamp ${id}: kind downlight or pendant, at [x, y]`);
+    H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
+  }
+  if (!scene.cabinets) return { problems, laid, assembled };
+  const file = draft.cabinets ?? await readCabinets(room.id), built = cabinetsOf(file, catalog);
+  assembled = { files: { scene, cabinets: file }, cabinets: built };
+  problems.push(...built.problems.map(p => ({ ...p, room: room.id })));
+  for (const group of built.groups) {
+    const n = group.id.slice(1), at = scene.cabinets[n];
+    if (!at) { problems.push({ room: room.id, index: null, text: `Group ${n} is not in the scene - not placed.`, skipped: true }); continue; }
+    if (!(at.front in FRONT) || !(Array.isArray(at.offset) && at.offset.length === 3 && at.offset.every(Number.isFinite))) {
+      throw new Error(`room: ${room.id}.scene.json: cabinets ${n}: front N, E, S or W and an offset [x, y, h]`);
+    }
+    /* on a tiled floor a group stands on the tiles (the plasterboard on them, before the cabinets): its h their depth at least */
+    const tiled = scene.tiles?.floor?.depth;
+    if (tiled && at.offset[2] < tiled) problems.push({ room: room.id, index: null, text: `Group ${n} stands in the floor's tiles: its h ${at.offset[2]}, the tiles ${tiled} deep.`, skipped: false });
+    H.add(room, Object.assign(group, { offset: at.offset, turn: FRONT[at.front] }));
+    /* what reaches the ceiling (a hood's chimney): as tall as the room over it */
+    H.walk(n => { if (n.ceiling && H.chain(n).includes(group)) n.size[2] = room.size[2] - H.fromRoot(room, H.place(n))[2]; });
+  }
+  for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
+  return { problems, laid, assembled };
 }

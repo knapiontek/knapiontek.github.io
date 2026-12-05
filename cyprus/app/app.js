@@ -42,7 +42,7 @@ let PROBLEMS = [];
 let LAID = [];
 /** @type {import('../types.js').Laid[]} the rooms' tiles as shown (Finish's drafts in place of the files) */
 let SHOWN = [];
-/** @type {Record<string, import('../types.js').AssembledRoom>} the rooms as the repo's files assemble them: their files, their cabinets built (the documents and the editors take them) */
+/** @type {Record<string, import('../types.js').AssembledRoom>} the rooms as the repo's files assemble them: their files, their cabinets built (the documents take them) */
 let ROOMS = {};
 /** @type {import('./view2d.js').PlanSettings | null} app.json: view.plan */
 let PLAN = null;
@@ -176,7 +176,7 @@ page('sketch', {
     if (SHEETS && this.docs) SHEETS.set(book, this.title, this.subtitle);
     else this.docs = { title: this.title, subtitle: this.subtitle, book, ready: (/** @type {NonNullable<typeof SHEETS>} */ s) => { SHEETS = s; } };
   },
-  /* Cabinet: the picked room's cabinets file, as the repo has it (as assembled: room/assembly.js reads it; a copy); Show in 3D: the house again, the draft in place of the file */
+  /* Cabinet: the picked room (the editor reads its file itself); Show in 3D: the house again, the draft in place of the file */
   get cabinetHost() {
     const page = this;
     return /** @type {import('./cabinet.js').Host} */ ({
@@ -184,9 +184,7 @@ page('sketch', {
       ready: a => { CABINET = a; },
       async open() {
         const r = page.room;
-        if (!r || !r.files.includes('cabinets')) return null;
-        const file = ROOMS[r.id]?.files.cabinets;
-        return file ? { id: r.id, name: page.roomName(r), file: structuredClone(file) } : null;
+        return r && r.files.includes('cabinets') ? { id: r.id, name: page.roomName(r) } : null;
       },
       async show(id, file) {
         const said = await showDrafts(id, { cabinets: file });
@@ -195,18 +193,11 @@ page('sketch', {
       }
     });
   },
-  /* Finish: the picked room's scene and cabinets as the repo has them (as assembled; a copy); a finish shown in their place */
+  /* Finish: the panel reads the room's files itself; a finish shown in their place */
   get finishHost() {
     const page = this;
     return /** @type {import('./finish.js').Host} */ ({
       catalog: () => CATALOG,
-      async files(id) {
-        const r = page.room;
-        if (!r || r.id !== id || !r.files.includes('scene')) throw new Error('no scene');
-        const files = ROOMS[id]?.files;
-        if (!files) throw new Error('no scene');
-        return structuredClone(files);
-      },
       async show(id, files) {
         const said = await showDrafts(id, files ? { scene: files.scene, cabinets: files.cabinets ?? null } : { scene: null, cabinets: null });
         if (!said) page.onLayers();

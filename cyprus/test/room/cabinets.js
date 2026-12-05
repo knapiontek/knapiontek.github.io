@@ -16,7 +16,12 @@ import { shapeOf } from '../../library/shapes.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const catalog = await openCatalog();
-  const file = await (await fetch(new URL('../../room/room_356.cabinets.json', import.meta.url))).json();
+  /* --- use case: a room's cabinets file, read and checked by its one reader (the room, the editor) --- */
+  const file = await API.readCabinets('room_356');
+  check('the kitchen\'s file, read: the repo\'s', JSON.stringify(file) === JSON.stringify(await (await fetch(new URL('../../room/room_356.cabinets.json', import.meta.url))).json()));
+  let said = '';
+  try { await API.readCabinets('nowhere'); } catch (e) { said = String(e); }
+  check('no file: it says where', said.includes('room: nowhere.cabinets.json: 404'));
   /** @param {() => unknown} f */
   const throws = f => { try { f(); return false; } catch { return true; } };
 
@@ -219,5 +224,5 @@ export default async function (check) {
   }
 
   /* every function of the API in a use case */
-  check('the API: cabinetsOf, holeProblems; for an editing page parseTags, placeLabel; for Export cabinetsText', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,cabinetsText,holeProblems,parseTags,placeLabel');
+  check('the API: readCabinets, cabinetsOf, holeProblems; for an editing page parseTags, placeLabel; for Export cabinetsText', Object.keys(API).filter(k => typeof (/** @type {any} */ (API))[k] === 'function').sort().join() === 'cabinetsOf,cabinetsText,holeProblems,parseTags,placeLabel,readCabinets');
 }

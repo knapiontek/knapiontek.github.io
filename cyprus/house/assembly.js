@@ -7,7 +7,7 @@
 import { createHierarchy } from '../core/hierarchy.js';
 import { readFormat } from '../core/tools.js';
 import { houseShapes } from './shapes.js';
-import { assembleRooms } from '../room/assembly.js';
+import { assembleRoom } from '../room/assembly.js';
 
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {import('../types.js').Part} Part */
@@ -36,11 +36,25 @@ export async function assembleHouse(catalog, drafts = {}) {
     if (n.floor === undefined && t?.floor !== undefined) n.floor = t.floor;
     (n.children || []).forEach(typed);
   })(house);
-  const hierarchy = createHierarchy(/** @type {HouseNode} */ (root));
-  houseShapes(hierarchy, house);
-  root.parts = siteParts(hierarchy, root, house);
-  hierarchy.walk(n => { if (/** @type {HouseNode} */ (n).area) Object.assign(n, roomFacts(hierarchy, house, /** @type {HouseNode} */ (n))); });
-  const { problems, laid, rooms } = await assembleRooms(/** @type {any} */ (hierarchy), catalog, drafts);
+  const built = createHierarchy(/** @type {HouseNode} */ (root));
+  houseShapes(built, house);
+  root.parts = siteParts(built, root, house);
+  built.walk(n => { if (/** @type {HouseNode} */ (n).area) Object.assign(n, roomFacts(built, house, /** @type {HouseNode} */ (n))); });
+  /* each room with a scene: its node handed to it, what stands in it added under it there */
+  /** @type {HouseNode[]} */
+  const withScene = [];
+  built.walk(n => { if (Array.isArray(n.files) && n.files.includes('scene')) withScene.push(n); });
+  /** @type {import('../types.js').RoomProblem[]} */
+  const problems = [];
+  /** @type {import('../types.js').Laid[]} */
+  const laid = [];
+  /** @type {Record<string, import('../types.js').AssembledRoom>} */
+  const rooms = {};
+  for (const room of withScene) {
+    const R = await assembleRoom(room, catalog, drafts[room.id]);
+    problems.push(...R.problems); laid.push(...R.laid); rooms[room.id] = R.assembled;
+  }
+  const hierarchy = createHierarchy(/** @type {HouseNode} */ (root));   // the whole tree, the rooms' things in it
   return { hierarchy, problems, laid, rooms };
 }
 

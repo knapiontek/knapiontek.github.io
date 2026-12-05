@@ -20,8 +20,8 @@ Served by Caddy (`toggle-caddy.sh`): `http://localhost:8080/` the page, `/test/`
 
 ## Diagrams
 
-`doc/project.svg` (modules, who imports whom, what each reads), `doc/flow.svg` (one flow a screen, one
-under another: the files, each where it is read, through the modules into the screen; what the screen chooses flowing in), `doc/types.svg` (the hierarchy's node types as built, the contracts of `types.js`). Made, never drawn:
+`doc/project.svg` (modules, who imports whom, what each reads), `doc/flow.svg` (the files, each where it
+is read, through the modules into `app/app.js` and the outputs; from the code alone, nothing by hand), `doc/types.svg` (the hierarchy's node types as built, the contracts of `types.js`). Made, never drawn:
 `npm i --prefix /tmp/elk elkjs`, then `ELK=/tmp/elk/node_modules/elkjs/lib/elk.bundled.js node doc/svg/make.mjs`. Again after a
 change to the modules, the types or the model.
 

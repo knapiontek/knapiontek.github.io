@@ -1,6 +1,6 @@
 // @ts-check
-// test/room/assembly.js: room/assembly.js by use cases, as the house assembles its rooms (house/assembly.js calls
-// assembleRooms): the kitchen's scene places its groups (by their zero at the wall, the way their fronts face); the groups meet
+// test/room/assembly.js: room/assembly.js by use cases, as the house assembles its rooms (house/assembly.js hands each its
+// node: assembleRoom); a room alone, its node only; the kitchen's scene places its groups (by their zero at the wall, the way their fronts face); the groups meet
 // as the designer drew them; the hood up to the ceiling; the other rooms' scenes; the lamps under the ceiling; Finish's metal;
 // the designer's tiles checked; the floor's and the walls' tiles laid and counted; every furnished room as built, no solid in another;
 // drafts in place of the files.
@@ -184,8 +184,18 @@ export default async function (check) {
     check(`${id}: its scene written as the files are`, $.sceneText(JSON.parse(text)) === text);
   }
 
-  /* every function in a use case: assembleRooms through the house (it assembles the rooms on the house's hierarchy) */
-  const left = missing().filter(k => k !== 'assembleRooms');
+  /* --- use case: a room alone: its node only (its size, its area, what the house told it of itself), what stands in it added
+     under it; the same as in the house --- */
+  {
+    const inHouse = /** @type {any} */ (H.node(room.slice(0, -1)));
+    const { children, ...own } = inHouse, alone = /** @type {any} */ (JSON.parse(JSON.stringify(own)));
+    const scene = await $.readScene('room_356');
+    check('its scene, read: the repo\'s', JSON.stringify(scene) === JSON.stringify(await (await fetch(new URL('../../room/room_356.scene.json', import.meta.url))).json()));
+    const R = await $.assembleRoom(alone, catalog);
+    check('the kitchen alone: what stands in it, under its node, as in the house; no problems; its cabinets built', R.problems.length === 0 && !!R.assembled.cabinets?.pieces.length
+      && alone.children.some((/** @type {any} */ n) => n.id === 'g1') && JSON.stringify(alone.children) === JSON.stringify(inHouse.children));
+  }
+  const left = missing();
   /* --- use case: drafts in place of the repo's files (Finish's scene, Cabinet's cabinets): shown, the files not read --- */
   {
     const scene = await (await fetch(new URL('../../room/bathroom_5.scene.json', import.meta.url))).json();
@@ -198,5 +208,5 @@ export default async function (check) {
     check('a floor as laid: its tile and its surfaces (an origin fitted over them)', !!floor && floor.tile.len > 0 && floor.surfaces.length > 0 && floor.surfaces.every(f => f.rects.length > 0));
   }
 
-  check('the API: every function in a use case (assembleRooms through the house: its rooms built)' + (left.length ? ': not ' + left.join(', ') : ''), left.length === 0 && /** @type {any} */ (H.node(room + 'g1')).type === 'cabinetGroup');
+  check('the API: every function in a use case' + (left.length ? ': not ' + left.join(', ') : ''), left.length === 0 && /** @type {any} */ (H.node(room + 'g1')).type === 'cabinetGroup');
 }

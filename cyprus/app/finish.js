@@ -1,17 +1,18 @@
 // @ts-check
 // app/finish.js: the panel's Finish: a room's finish as the viewer chooses it (room/finish.js), shown in the 3D view at once in
 // place of its files; nothing kept in the browser (a reload shows the repo's files). Export downloads the files changed, as the
-// repo writes them (room/finish.js: Finish's one way into room/), to put in room/ with git. The page gives a host: the catalog, the repo's files, a room shown, its floor laid.
+// repo writes them (room/finish.js: Finish's one way into room/), to put in room/ with git. The room's files read here (its scene;
+// its cabinets, when the scene places them). The page gives a host: the catalog, a room shown, its floor laid.
 
 import { component, download, part, words } from '../core/ui.js';
-import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, originOf, standIns } from '../room/finish.js';
+import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, originOf, readCabinets, readScene, standIns } from '../room/finish.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').Choice} Choice */
 /** @typedef {import('../types.js').Files} Files */
 /**
- * @typedef {{ catalog: () => Catalog | null, files: (id: string) => Promise<Files>, show: (id: string, files: Files | null) => Promise<string>,
- *   floor: (id: string) => import('../types.js').Laid | null }} Host  files: the repo's; show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
+ * @typedef {{ catalog: () => Catalog | null, show: (id: string, files: Files | null) => Promise<string>,
+ *   floor: (id: string) => import('../types.js').Laid | null }} Host  show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
  */
 
 /**
@@ -67,7 +68,7 @@ component('finishPanel', (/** @type {Host} */ host) => ({
   async open(id) {
     if (this.id === id) return;
     this.id = id; this.rows = null; this.files = null; this.note = ''; this.changed = CHOICES.has(id);
-    try { this.files = await host.files(id); } catch { this.files = null; }
+    try { const scene = await readScene(id); this.files = scene.cabinets ? { scene, cabinets: await readCabinets(id) } : { scene }; } catch { this.files = null; }
     if (this.id !== id) return;
     this.draw();
   },

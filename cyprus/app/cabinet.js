@@ -5,7 +5,7 @@
 // downloads it, as the files are written, to be put in room/ with git; Show in 3D shows it in place of the room's file until
 // the page is loaded again; Back to the file reads the repo's again. A room's tables stay as left while the page is open.
 
-import { VOCABULARY, cabinetsOf, cabinetsText, parseTags, placeLabel } from '../room/cabinets.js';
+import { VOCABULARY, cabinetsOf, cabinetsText, parseTags, placeLabel, readCabinets } from '../room/cabinets.js';
 import { component, download, part, setColumns, words } from '../core/ui.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
@@ -13,9 +13,9 @@ import { component, download, part, setColumns, words } from '../core/ui.js';
 /** @typedef {{ groups: Row[], columns: Row[], components: Row[], notes: Row[] }} Rows */
 /** @typedef {{ groups: string[], columns: string[], components: string[] }} Flags  a row: '' sound, 'empty' or 'invalid' */
 /** @typedef {{ file: any, flags: Flags, warnings: string[], svg: string }} Design */
-/** @typedef {{ id: string, name: string, file: any }} Opened  the room's file, as the repo has it */
+/** @typedef {{ id: string, name: string, file: any }} Opened  the room, its file as the repo has it (read here: room/cabinets.js) */
 /** @typedef {{ exportFile: () => void, showIn3d: () => Promise<void>, back: () => void }} Actions  what the page's menu does here */
-/** @typedef {{ open: () => Promise<Opened | null>, show: (id: string, file: any) => Promise<string>, catalog: () => Catalog | null, ready: (actions: Actions) => void }} Host  open: the picked room's file; show: '' shown, or why not; ready: the menu's actions, once */
+/** @typedef {{ open: () => Promise<{ id: string, name: string } | null>, show: (id: string, file: any) => Promise<string>, catalog: () => Catalog | null, ready: (actions: Actions) => void }} Host  open: the picked room (one with a cabinets file); show: '' shown, or why not; ready: the menu's actions, once */
 
 const { types: TYPES, tags: TAGS, fronts: FRONTS, sides: SIDES, hingeSides: HINGE_SIDES } = VOCABULARY;
 const TAG_NAMES = Object.keys(TAGS);
@@ -312,10 +312,14 @@ component('cabinetDesign', (/** @type {Host} */ host) => ({
   async edit(id) {
     if (this.opened?.id === id || this.loading === id) return;
     this.loading = id;
-    const R = await host.open();
+    const room = await host.open();
+    if (!room || room.id !== id) { this.loading = ''; return; }
+    let file;
+    try { file = await readCabinets(id); } catch (e) { this.loading = ''; this.say(String(e), true); return; }
     this.loading = '';
-    if (!R || R.id !== id) return;
     if (this.opened && this.design.file) DRAFTS.set(this.opened.id, this.design.file);
+    /** @type {Opened} */
+    const R = { ...room, file };
     this.opened = R;
     this.setFile(DRAFTS.get(id) || R.file);
     this.say(DRAFTS.has(id) ? 'The tables as you left them; Back to the file reads the repo\'s.' : '');

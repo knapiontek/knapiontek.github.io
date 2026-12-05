@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3055 2038" width="3055" height="2038" font-family="Segoe UI, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1918 2098" width="1918" height="2098" font-family="Segoe UI, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
 <defs><marker id="a-import" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-read" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08a1e"/></marker><marker id="a-cdn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a5bb5"/></marker><marker id="a-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker><marker id="a-user" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3c9a55"/></marker><marker id="a-ref" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker><marker id="a-use" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker><marker id="a-child" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/></marker></defs>
-<rect width="3055" height="2038" fill="#ffffff"/>
+<rect width="1918" height="2098" fill="#ffffff"/>
 <text x="24" y="34" font-size="20" font-weight="700" fill="#111827">Cyprus: the project</text>
 <text x="24" y="54" font-size="12" fill="#4b5563">Folders, their modules with what each exports, the JSON each reads; an arrow: who uses whom. Types only (import(…) in comments) are left out: doc/types.svg. Tests: test/&lt;module path&gt;, one each.</text>
 <rect x="24" y="64" width="18" height="13" rx="3" fill="#ffffff" stroke="#2f3a4a"/>
@@ -18,233 +18,236 @@
 <line x1="827.2800000000001" y1="71" x2="853.2800000000001" y2="71" stroke="#7a5bb5" stroke-width="1.4" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
 <text x="859.2800000000001" y="74" font-size="11" fill="#374151">loads</text>
 <g transform="translate(24,90)">
-<rect x="115" y="12" width="431" height="106" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="127" y="32" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">cyprus/</text>
-<text x="127" y="48" font-size="10.5" fill="#6b7280">the page</text>
-<rect x="677" y="168" width="1247" height="236" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="689" y="188" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">app/</text>
-<text x="689" y="204" font-size="10.5" fill="#6b7280">the app: its modes and settings</text>
-<rect x="12" y="1536" width="1846" height="358" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="24" y="1556" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/</text>
-<text x="24" y="1572" font-size="10.5" fill="#6b7280">general code, no project</text>
-<rect x="1268" y="500" width="470" height="210" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="1280" y="520" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">house/</text>
-<text x="1280" y="536" font-size="10.5" fill="#6b7280">the site and the house</text>
-<rect x="1794" y="776" width="1186" height="344" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="1806" y="796" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">room/</text>
-<text x="1806" y="812" font-size="10.5" fill="#6b7280">what stands in the rooms</text>
-<rect x="1776" y="1206" width="1098" height="254" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="1788" y="1226" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">library/</text>
-<text x="1788" y="1242" font-size="10.5" fill="#6b7280">the outside world: products, materials, shops</text>
-<rect x="531" y="500" width="690" height="106" rx="8" fill="#faf7ff" stroke="#cdbfe8"/>
-<text x="543" y="520" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">CDN</text>
-<text x="543" y="536" font-size="10.5" fill="#6b7280">nothing is loaded locally</text>
-<polyline points="884.9,260.0 884.9,280.0 1601.0,280.0 1601.0,477.0 1752.0,477.0 1752.0,733.0 1743.0,733.0 1743.0,1143.0 1499.0,1143.0 1498.7,1531.0 1498.7,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="884.9,260.0 884.9,280.0 1601.0,280.0 1601.0,477.0 2994.0,477.0 2994.0,1183.0 2726.0,1183.0 2726.4,1201.0 2726.4,1288.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="884.9,260.0 884.9,280.0 1601.0,280.0 1601.0,477.0 1668.0,477.0 1668.0,556.5" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="835.8,260.0 835.8,310.0 1282.0,310.0 1282.0,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="852.1,260.0 852.1,300.0 1412.5,300.0 1412.5,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="819.4,260.0 819.4,320.0 1074.5,320.0 1074.5,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="901.3,260.0 901.3,270.0 1761.0,270.0 1761.0,330.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="868.5,260.0 868.5,290.0 1543.0,290.0 1543.0,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="884.9,260.0 884.9,280.0 1601.0,280.0 1601.0,477.0 1437.0,477.0 1437.0,546.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="884.9,260.0 884.9,280.0 1601.0,280.0 1601.0,477.0 2608.0,477.0 2608.3,771.0 2608.3,831.3" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1761.0,390.0 1761.0,427.0 2878.0,427.0 2877.5,771.0 2877.5,1035.5" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1761.0,390.0 1761.0,743.0 1752.0,743.0 1752.0,1173.0 1548.0,1173.0 1548.3,1531.0 1548.3,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1074.5,383.0 1075.0,409.0 1075.0,437.0 489.0,437.0 489.0,1493.0 413.0,1493.0 412.5,1531.0 412.5,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1074.5,383.0 1075.0,409.0 1075.0,437.0 1235.0,437.0 1235.0,1183.0 1350.0,1183.0 1349.7,1531.0 1349.7,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1543.0,383.0 1543.0,457.0 1253.0,457.0 1253.0,1143.0 1449.0,1143.0 1449.0,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1543.0,383.0 1543.0,457.0 1981.0,457.0 1980.6,771.0 1980.6,822.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1412.5,383.0 1413.0,409.0 1413.0,467.0 516.0,467.0 516.0,1483.0 1025.0,1483.0 1024.5,1531.0 1024.5,1591.3" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1412.5,383.0 1413.0,409.0 1413.0,467.0 1244.0,467.0 1244.0,1173.0 1399.0,1173.0 1399.3,1531.0 1399.3,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1412.5,383.0 1413.0,409.0 1413.0,467.0 498.0,467.0 498.0,1503.0 565.0,1503.0 565.0,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1412.5,383.0 1413.0,409.0 1413.0,467.0 1770.0,467.0 1770.0,1173.0 2401.0,1173.0 2401.0,1201.0 2401.0,1252.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1282.0,383.0 1282.0,447.0 852.0,447.0 851.5,495.0 851.5,546.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
-<polyline points="1282.0,383.0 1282.0,447.0 1779.0,447.0 1779.0,1143.0 2452.0,1143.0 2451.7,1201.0 2451.7,1252.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1282.0,383.0 1282.0,447.0 507.0,447.0 507.0,1493.0 911.0,1493.0 911.0,1672.0 656.2,1672.0 656.2,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1282.0,383.0 1282.0,447.0 507.0,447.0 507.0,1493.0 845.0,1493.0 845.0,1589.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1282.0,383.0 1282.0,447.0 507.0,447.0 507.0,1493.0 673.0,1493.0 672.5,1531.0 672.5,1589.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1208.0,1635.0 1208.0,1702.0 747.4,1702.0 747.4,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="990.3,1637.3 990.3,1682.0 686.6,1682.0 686.6,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1058.7,1637.3 1058.7,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="845.0,1635.0 845.0,1662.0 625.8,1662.0 625.8,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1449.0,1642.0 1449.0,1732.0 1090.5,1732.0 1090.5,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="672.5,1635.0 672.5,1652.0 595.4,1652.0 595.4,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1696.0,602.5 1696.0,753.0 1208.0,753.0 1208.0,1589.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1696.0,602.5 1696.0,753.0 1761.0,753.0 1761.0,1183.0 1608.0,1183.0 1608.0,1742.0 1122.4,1742.0 1122.4,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1640.0,602.5 1640.0,616.0 1382.0,616.0 1382.0,643.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1696.0,602.5 1696.0,753.0 1827.0,753.0 1827.1,771.0 1827.1,922.0 2250.0,922.0 2250.0,942.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1382.0,689.0 1382.0,733.0 1137.0,733.0 1137.0,1692.0 717.0,1692.0 717.0,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2374.0,988.0 2374.0,1002.0 2722.5,1002.0 2722.5,1035.5" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2208.7,988.0 2208.7,1002.0 2010.7,1002.0 2010.7,1032.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2332.7,988.0 2332.7,1012.0 2634.0,1012.0 2634.0,1163.0 2502.0,1163.0 2502.4,1201.0 2502.4,1252.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2332.7,988.0 2332.7,1012.0 2634.0,1012.0 2634.0,1163.0 1226.0,1163.0 1226.0,1483.0 1289.0,1483.0 1289.0,1722.0 808.2,1722.0 808.2,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2332.7,988.0 2332.7,1012.0 2634.0,1012.0 2634.0,1163.0 2888.0,1163.0 2888.0,1493.0 1630.0,1493.0 1630.0,1762.0 1186.2,1762.0 1186.2,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2800.0,1095.5 2800.0,1143.0 2897.0,1143.0 2897.0,1503.0 1641.0,1503.0 1641.0,1772.0 1218.0,1772.0 1218.0,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2800.0,1095.5 2800.0,1143.0 2553.0,1143.0 2553.0,1201.0 2553.0,1252.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2653.8,877.3 2653.8,892.0 2965.0,892.0 2965.0,1173.0 2906.0,1173.0 2906.0,1513.0 1743.0,1513.0 1742.5,1531.0 1742.5,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2653.8,877.3 2653.8,892.0 2965.0,892.0 2965.0,1173.0 2906.0,1173.0 2906.0,1513.0 1843.0,1513.0 1843.0,1782.0 1249.9,1782.0 1249.9,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2653.8,877.3 2653.8,892.0 2965.0,892.0 2965.0,1173.0 2604.0,1173.0 2603.7,1201.0 2603.7,1252.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1909.3,882.0 1909.3,1032.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1980.6,882.0 1980.6,912.0 2332.7,912.0 2332.7,942.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2051.8,882.0 2051.8,902.0 2800.0,902.0 2800.0,1035.5" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1960.0,1106.0 1960.0,1153.0 1217.0,1153.0 1217.0,1493.0 1278.0,1493.0 1278.0,1712.0 777.8,1712.0 777.8,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="2748.6,1334.0 2748.6,1390.0 2656.0,1390.0 2656.0,1483.0 1619.0,1483.0 1619.0,1752.0 1154.3,1752.0 1154.3,1792.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="480.0,104.0 480.0,141.0 852.0,141.0 852.1,163.0 852.1,214.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="480.0,104.0 480.0,427.0 636.0,427.0 635.5,495.0 635.5,546.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
-<polyline points="480.0,104.0 480.0,1483.0 138.0,1483.0 138.0,1582.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
-<polyline points="1074.5,383.0 1075.0,409.0 1075.0,437.0 1092.0,437.0 1092.0,546.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
-<polyline points="803.0,260.0 803.0,330.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="1668.0,602.5 1668.0,626.0 1568.0,626.0 1568.0,636.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2291.3,988.0 2291.3,1022.0 2506.0,1022.0 2506.0,1032.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2250.0,988.0 2250.0,1032.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2562.8,877.3 2562.8,932.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2763.5,1334.0 2763.5,1400.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2718.9,1334.0 2718.9,1370.0 2333.5,1370.0 2333.5,1400.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2704.1,1334.0 2704.1,1360.0 2133.0,1360.0 2133.0,1400.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2689.2,1334.0 2689.2,1350.0 1911.0,1350.0 1911.0,1400.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<polyline points="2733.8,1334.0 2733.8,1380.0 2549.5,1380.0 2549.5,1400.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
-<rect x="428" y="78" width="104" height="26" rx="4" fill="#e3f0ff" stroke="#3a74c4" stroke-width="1.3"/>
-<text x="438" y="96" font-size="13" font-weight="700" fill="#1d4f94" font-family="Consolas, Menlo, monospace">index.html</text>
-<rect x="129" y="58" width="279" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="139" y="76" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">types.js</text>
-<text x="139" y="94" font-size="11" fill="#4b5563">the contracts between modules (types only)</text>
-<rect x="786.625" y="214" width="131" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="796.625" y="232" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">app.js</text>
-<text x="796.625" y="250" font-size="11" fill="#4b5563">placesOf, coversOf</text>
-<rect x="1612" y="330" width="298" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1622" y="348" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">cabinet.js</text>
-<text x="1622" y="366" font-size="11" fill="#4b5563">EMPTY, rowsOf, fileOf, designOf, elevationOf,</text>
-<text x="1622" y="380" font-size="11" fill="#4b5563">describe, materialsOf</text>
-<rect x="935" y="337" width="279" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="945" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
-<text x="945" y="373" font-size="11" fill="#4b5563">elementsSheet, testSheet, bookOf, saveXlsx</text>
-<rect x="1495" y="337" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1505" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">finish.js</text>
-<text x="1505" y="373" font-size="11" fill="#4b5563">panelOf</text>
-<rect x="1350" y="337" width="125" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1360" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">view2d.js</text>
-<text x="1360" y="373" font-size="11" fill="#4b5563">planOf, footprint</text>
-<rect x="1234" y="337" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1244" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">view3d.js</text>
-<text x="1244" y="373" font-size="11" fill="#4b5563">createView3d</text>
-<rect x="691" y="330" width="224" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="701" y="348" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">app.json</text>
-<text x="701" y="366" font-size="11" fill="#4b5563">layers of the panel; view: edges,</text>
-<text x="701" y="380" font-size="11" fill="#4b5563">light, plans, the walker</text>
-<rect x="1652" y="1582" width="181" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1662" y="1600" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">estimate.js</text>
-<text x="1662" y="1618" font-size="11" fill="#4b5563">ESTIMATE_COLUMNS, estimate</text>
-<rect x="534.6" y="1792" width="304" height="88" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="544.6" y="1810" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">geometry.js</text>
-<text x="544.6" y="1828" font-size="11" fill="#4b5563">DEG, SOLID_TOL, turned, area2, ccw, rect2,</text>
-<text x="544.6" y="1842" font-size="11" fill="#4b5563">clipHalf, leftOf, edgesOf, intersect2, minus2,</text>
-<text x="544.6" y="1856" font-size="11" fill="#4b5563">put, solidOf, prism, emptyPrism, hRange,</text>
-<text x="544.6" y="1870" font-size="11" fill="#4b5563">… 13 more</text>
-<rect x="1148" y="1589" width="120" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1158" y="1607" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">hierarchy.js</text>
-<text x="1158" y="1625" font-size="11" fill="#4b5563">createHierarchy</text>
-<rect x="922" y="1591.3333333333333" width="205" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="932" y="1609.3333333333333" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">plan.js</text>
-<text x="932" y="1627.3333333333333" font-size="11" fill="#4b5563">PLAN_SIZE, planDrawer, outline</text>
-<rect x="270" y="1582" width="285" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="280" y="1600" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">sheet.js</text>
-<text x="280" y="1618" font-size="11" fill="#4b5563">letter, evaluator, shown, linkText, target,</text>
-<text x="280" y="1632" font-size="11" fill="#4b5563">worksheet</text>
-<rect x="789" y="1589" width="112" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="799" y="1607" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">surfaces.js</text>
-<text x="799" y="1625" font-size="11" fill="#4b5563">createSurfaces</text>
-<rect x="1026.7916666666667" y="1792" width="255" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1036.7916666666667" y="1810" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">tools.js</text>
-<text x="1036.7916666666667" y="1828" font-size="11" fill="#4b5563">fmt, checkFormat, readFormat, jsonText</text>
-<rect x="1300" y="1582" width="298" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1310" y="1600" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">ui.js</text>
-<text x="1310" y="1618" font-size="11" fill="#4b5563">words, component, page, sunStore, setColumns,</text>
-<text x="1310" y="1632" font-size="11" fill="#4b5563">download, part</text>
-<rect x="576" y="1589" width="193" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="586" y="1607" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">walk.js</text>
-<text x="586" y="1625" font-size="11" fill="#4b5563">walkMap, groundAt, blockedAt</text>
-<rect x="26" y="1582" width="224" height="46" rx="4" fill="#e3f0ff" stroke="#3a74c4" stroke-width="1.3"/>
-<text x="36" y="1600" font-size="13" font-weight="700" fill="#1d4f94" font-family="Consolas, Menlo, monospace">ui.css</text>
-<text x="36" y="1618" font-size="11" fill="#4b5563">the screen's look, light and dark</text>
-<rect x="1612" y="556.5" width="112" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1622" y="574.5" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">assembly.js</text>
-<text x="1622" y="592.5" font-size="11" fill="#4b5563">assembleHouse</text>
-<rect x="1282" y="546" width="310" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1292" y="564" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
-<text x="1292" y="582" font-size="11" fill="#4b5563">roomsSheet, tilesSheet, doorsSheet, notesSheet,</text>
-<text x="1292" y="596" font-size="11" fill="#4b5563">houseSheets</text>
-<rect x="1334" y="643" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1344" y="661" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">shapes.js</text>
-<text x="1344" y="679" font-size="11" fill="#4b5563">houseShapes</text>
-<rect x="1450" y="636" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="1460" y="654" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">model.json</text>
-<text x="1460" y="672" font-size="11" fill="#4b5563">the site and the house as a tree:</text>
-<text x="1460" y="686" font-size="11" fill="#4b5563">nodes, their types, openings, rooms</text>
-<rect x="2167.3333333333335" y="942" width="248" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="2177.3333333333335" y="960" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">assembly.js</text>
-<text x="2177.3333333333335" y="978" font-size="11" fill="#4b5563">sceneText, tilesFaults, assembleRooms</text>
-<rect x="2645" y="1035.5" width="310" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="2655" y="1053.5" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">cabinets.js</text>
-<text x="2655" y="1071.5" font-size="11" fill="#4b5563">CABINETS, cabinetsText, VOCABULARY, placeLabel,</text>
-<text x="2655" y="1085.5" font-size="11" fill="#4b5563">parseTags, cabinetsOf, holeProblems</text>
-<rect x="2471.833333333333" y="831.3333333333334" width="273" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="2481.833333333333" y="849.3333333333334" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
-<text x="2481.833333333333" y="867.3333333333334" font-size="11" fill="#4b5563">DOCS, cutKey, cutList, roomSheets, docsOf</text>
-<rect x="1838.0833333333333" y="822" width="285" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1848.0833333333333" y="840" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">finish.js</text>
-<text x="1848.0833333333333" y="858" font-size="11" fill="#4b5563">metalsOf, standIns, finishOf, finishChecks,</text>
-<text x="1848.0833333333333" y="872" font-size="11" fill="#4b5563">exportsOf, originOf</text>
-<rect x="1808" y="1032" width="304" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="1818" y="1050" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">tiles.js</text>
-<text x="1818" y="1068" font-size="11" fill="#4b5563">SHIFT, PATTERNS, under, doorHalves, layTiles,</text>
-<text x="1818" y="1082" font-size="11" fill="#4b5563">fitOrigin, wallsOf, rectsMinus, tiledSurfaces,</text>
-<text x="1818" y="1096" font-size="11" fill="#4b5563">pointOf</text>
-<rect x="2388" y="1032" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2398" y="1050" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.scene.json</text>
-<text x="2398" y="1068" font-size="11" fill="#4b5563">7 rooms: where things stand, tiles,</text>
-<text x="2398" y="1082" font-size="11" fill="#4b5563">fixtures, lamps, metal</text>
-<rect x="2132" y="1032" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2142" y="1050" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.cabinets.json</text>
-<text x="2142" y="1068" font-size="11" fill="#4b5563">the designer's cabinets: materials,</text>
-<text x="2142" y="1082" font-size="11" fill="#4b5563">settings, groups, components, notes</text>
-<rect x="2435.333333333333" y="932" width="255" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2445.333333333333" y="950" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.docs.json</text>
-<text x="2445.333333333333" y="968" font-size="11" fill="#4b5563">what Documents say beyond the model:</text>
-<text x="2445.333333333333" y="982" font-size="11" fill="#4b5563">estimate items, cut-list blocks, notes</text>
-<rect x="2674.357142857143" y="1288" width="104" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="2684.357142857143" y="1306" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">catalog.js</text>
-<text x="2684.357142857143" y="1324" font-size="11" fill="#4b5563">openCatalog</text>
-<rect x="2350.357142857143" y="1252" width="304" height="88" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="2360.357142857143" y="1270" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">shapes.js</text>
-<text x="2360.357142857143" y="1288" font-size="11" fill="#4b5563">hingeHeights, hingePost, travelOf,</text>
-<text x="2360.357142857143" y="1302" font-size="11" fill="#4b5563">systemDrawer, innerOver, systemFor, runnerFor,</text>
-<text x="2360.357142857143" y="1316" font-size="11" fill="#4b5563">runnerFit, boardOf, pullOutFit, fitOf,</text>
-<text x="2360.357142857143" y="1330" font-size="11" fill="#4b5563">… 11 more</text>
-<rect x="2667" y="1400" width="193" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2677" y="1418" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">catalog.json</text>
-<text x="2677" y="1436" font-size="11" fill="#4b5563">the product groups, in order</text>
-<rect x="1790" y="1400" width="242" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="1800" y="1418" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">products/*.json</text>
-<text x="1800" y="1436" font-size="11" fill="#4b5563">8 groups: products as sold and sized</text>
-<rect x="2234" y="1400" width="199" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2244" y="1418" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">materials.json</text>
-<text x="2244" y="1436" font-size="11" fill="#4b5563">how a material looks (3D, 2D)</text>
-<rect x="2052" y="1400" width="162" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2062" y="1418" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">shops.json</text>
-<text x="2062" y="1436" font-size="11" fill="#4b5563">the shops and workshops</text>
-<rect x="2453" y="1400" width="193" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
-<text x="2463" y="1418" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">textures/*.json</text>
-<text x="2463" y="1436" font-size="11" fill="#4b5563">a decor's or a tile's images</text>
-<rect x="746" y="546" width="211" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
-<text x="756" y="564" font-size="13" font-weight="700" fill="#4c2f86">three.js 0.187</text>
-<text x="756" y="582" font-size="11" fill="#4b5563">jsDelivr: the 3D, OrbitControls</text>
-<rect x="545" y="546" width="181" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
-<text x="555" y="564" font-size="13" font-weight="700" fill="#4c2f86">Alpine 3.14</text>
-<text x="555" y="582" font-size="11" fill="#4b5563">jsDelivr: the page's state</text>
-<rect x="977" y="546" width="230" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
-<text x="987" y="564" font-size="13" font-weight="700" fill="#4c2f86">SheetJS 0.18</text>
-<text x="987" y="582" font-size="11" fill="#4b5563">cdnjs: the XLSX, loaded when asked</text>
+<rect x="340" y="12" width="431" height="106" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="352" y="32" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">cyprus/</text>
+<text x="352" y="48" font-size="10.5" fill="#6b7280">the page</text>
+<rect x="594" y="168" width="1247" height="236" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="606" y="188" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">app/</text>
+<text x="606" y="204" font-size="10.5" fill="#6b7280">the app: its modes and settings</text>
+<rect x="12" y="1686" width="1846" height="268" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="24" y="1706" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/</text>
+<text x="24" y="1722" font-size="10.5" fill="#6b7280">general code, no project</text>
+<rect x="171" y="510" width="560" height="210" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="183" y="530" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">house/</text>
+<text x="183" y="546" font-size="10.5" fill="#6b7280">the site and the house</text>
+<rect x="508" y="806" width="1196.3333333333335" height="404" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="520" y="826" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">room/</text>
+<text x="520" y="842" font-size="10.5" fill="#6b7280">what stands in the rooms</text>
+<rect x="481" y="1296" width="1098" height="254" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="493" y="1316" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">library/</text>
+<text x="493" y="1332" font-size="10.5" fill="#6b7280">the outside world: products, materials, shops</text>
+<rect x="769" y="510" width="690" height="106" rx="8" fill="#faf7ff" stroke="#cdbfe8"/>
+<text x="781" y="530" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">CDN</text>
+<text x="781" y="546" font-size="10.5" fill="#6b7280">nothing is loaded locally</text>
+<polyline points="688.8,260.0 688.8,310.0 859.0,310.0 859.0,487.0 1728.0,487.0 1728.0,1593.0 1126.0,1593.0 1126.3,1681.0 1126.3,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="688.8,260.0 688.8,310.0 859.0,310.0 859.0,487.0 745.0,487.0 745.0,743.0 475.0,743.0 475.0,1273.0 629.0,1273.0 628.6,1291.0 628.6,1378.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="688.8,260.0 688.8,310.0 859.0,310.0 859.0,487.0 571.0,487.0 571.0,566.5" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="656.0,260.0 656.0,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="672.4,260.0 672.4,320.0 786.5,320.0 786.5,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="737.9,260.0 737.9,280.0 1369.5,280.0 1369.5,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="754.3,260.0 754.3,270.0 1678.0,270.0 1678.0,330.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="705.1,260.0 705.1,300.0 918.0,300.0 918.0,337.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="688.8,260.0 688.8,310.0 859.0,310.0 859.0,487.0 340.0,487.0 340.0,556.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="688.8,260.0 688.8,310.0 859.0,310.0 859.0,487.0 1532.0,487.0 1531.8,801.0 1531.8,861.3" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1678.0,390.0 1678.3,801.0 1678.3,1022.0 1304.7,1022.0 1304.7,1042.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1678.0,390.0 1678.0,447.0 1755.0,447.0 1755.0,1623.0 1275.0,1623.0 1275.3,1681.0 1275.3,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1369.5,383.0 1370.0,409.0 1370.0,427.0 1791.0,427.0 1791.0,1663.0 1702.0,1663.0 1701.5,1681.0 1701.5,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1369.5,383.0 1370.0,409.0 1370.0,427.0 1737.0,427.0 1737.0,1603.0 1176.0,1603.0 1176.0,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="918.0,383.0 918.0,457.0 1746.0,457.0 1746.0,1613.0 1226.0,1613.0 1225.7,1681.0 1225.7,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="918.0,383.0 918.0,457.0 1482.0,457.0 1482.0,773.0 1233.0,773.0 1232.8,801.0 1232.8,852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="786.5,383.0 787.0,409.0 787.0,467.0 156.0,467.0 156.0,783.0 430.0,783.0 430.0,1233.0 439.0,1233.0 439.0,1603.0 871.0,1603.0 870.5,1681.0 870.5,1741.3" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="786.5,383.0 787.0,409.0 787.0,467.0 1719.0,467.0 1719.0,1583.0 1077.0,1583.0 1076.7,1681.0 1076.7,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="786.5,383.0 787.0,409.0 787.0,467.0 156.0,467.0 156.0,1643.0 606.0,1643.0 606.0,1802.0 586.6,1802.0 586.6,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="786.5,383.0 787.0,409.0 787.0,467.0 1473.0,467.0 1473.0,763.0 493.0,763.0 493.0,1233.0 802.0,1233.0 802.0,1291.0 802.0,1342.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="656.0,383.0 656.0,477.0 889.0,477.0 888.5,505.0 888.5,556.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
+<polyline points="656.0,383.0 656.0,477.0 754.0,477.0 754.0,753.0 484.0,753.0 484.0,1243.0 751.0,1243.0 751.3,1291.0 751.3,1342.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="656.0,383.0 656.0,477.0 147.0,477.0 147.0,1653.0 260.0,1653.0 260.0,1812.0 495.4,1812.0 495.4,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="656.0,383.0 656.0,477.0 147.0,477.0 147.0,1653.0 540.0,1653.0 540.0,1739.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="656.0,383.0 656.0,477.0 147.0,477.0 147.0,1653.0 368.0,1653.0 367.5,1681.0 367.5,1739.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="688.0,1782.7 688.0,1802.0 647.4,1802.0 647.4,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="836.3,1787.3 836.3,1812.0 677.8,1812.0 677.8,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="904.7,1787.3 904.7,1842.0 1080.4,1842.0 1080.4,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="540.0,1785.0 540.0,1802.0 556.2,1802.0 556.2,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1176.0,1792.0 1176.0,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="367.5,1785.0 367.5,1802.0 525.8,1802.0 525.8,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="571.0,612.5 571.0,636.0 470.0,636.0 470.0,773.0 421.0,773.0 421.0,1623.0 668.0,1623.0 668.0,1736.7" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="571.0,612.5 571.0,636.0 470.0,636.0 470.0,773.0 466.0,773.0 466.0,1573.0 1005.0,1573.0 1005.0,1812.0 1112.3,1812.0 1112.3,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="543.0,612.5 543.0,626.0 412.0,626.0 412.0,653.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="571.0,612.5 571.0,636.0 470.0,636.0 470.0,773.0 1079.0,773.0 1079.3,801.0 1079.3,952.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="412.0,699.0 412.0,1633.0 617.0,1633.0 617.0,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1140.7,1012.0 1140.7,1022.0 1180.7,1022.0 1180.7,1042.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1048.7,1012.0 1048.7,1022.0 888.3,1022.0 888.3,1042.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1094.7,1012.0 1095.0,1215.0 1095.0,1253.0 853.0,1253.0 852.6,1291.0 852.6,1342.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1094.7,1012.0 1095.0,1215.0 1095.0,1253.0 448.0,1253.0 448.0,1593.0 983.0,1593.0 983.0,1822.0 708.2,1822.0 708.2,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1094.7,1012.0 1095.0,1215.0 1095.0,1253.0 430.0,1253.0 430.0,1613.0 708.0,1613.0 708.0,1736.7" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1094.7,1012.0 1095.0,1215.0 1095.0,1253.0 1764.0,1253.0 1764.0,1633.0 1335.0,1633.0 1335.0,1802.0 1207.9,1802.0 1207.9,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1284.0,1116.0 1284.0,1243.0 1782.0,1243.0 1782.0,1653.0 1548.0,1653.0 1548.0,1822.0 1271.6,1822.0 1271.6,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1284.0,1116.0 1284.0,1243.0 954.0,1243.0 954.0,1291.0 954.0,1342.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1577.3,907.3 1577.3,922.0 1689.3,922.0 1689.0,1215.0 1689.0,1233.0 1773.0,1233.0 1773.0,1643.0 1437.0,1643.0 1436.5,1681.0 1436.5,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1577.3,907.3 1577.3,922.0 1689.3,922.0 1689.0,1215.0 1689.0,1233.0 1773.0,1233.0 1773.0,1643.0 1537.0,1643.0 1537.0,1812.0 1239.8,1812.0 1239.8,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1577.3,907.3 1577.3,922.0 1689.3,922.0 1689.0,1215.0 1689.0,1233.0 903.0,1233.0 903.3,1291.0 903.3,1342.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1161.6,912.0 1161.6,922.0 787.0,922.0 787.0,1042.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1232.8,912.0 1232.8,942.0 1156.0,942.0 1156.0,952.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1304.1,912.0 1304.1,942.0 1242.7,942.0 1242.7,1042.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="837.7,1116.0 838.0,1215.0 838.0,1263.0 457.0,1263.0 457.0,1583.0 994.0,1583.0 994.0,1832.0 738.6,1832.0 738.6,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="636.1,1424.0 636.1,1460.0 1093.0,1460.0 1093.0,1573.0 1016.0,1573.0 1016.0,1802.0 1144.1,1802.0 1144.1,1852.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="705.0,104.0 705.1,163.0 705.1,214.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="705.0,104.0 705.0,141.0 1855.0,141.0 1855.0,437.0 1355.0,437.0 1354.5,505.0 1354.5,556.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
+<polyline points="705.0,104.0 705.0,141.0 138.0,141.0 138.0,1732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-import)"/>
+<polyline points="1369.5,383.0 1370.0,409.0 1370.0,427.0 1129.0,427.0 1129.0,556.0" fill="none" stroke="#7a5bb5" stroke-width="1.3" stroke-dasharray="2 3" marker-end="url(#a-cdn)"/>
+<polyline points="721.5,260.0 721.5,290.0 1098.0,290.0 1098.0,330.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="599.0,612.5 599.0,646.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="1186.7,1012.0 1186.7,1032.0 1504.7,1032.0 1504.7,1042.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="1201.3,1116.0 1201.3,1126.0 966.7,1126.0 966.7,1136.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="1486.3,907.3 1486.3,932.0 649.5,932.0 649.5,952.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="621.2,1424.0 621.2,1470.0 986.5,1470.0 986.5,1490.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="650.9,1424.0 650.9,1450.0 1203.5,1450.0 1203.5,1490.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="606.4,1424.0 606.4,1480.0 789.0,1480.0 789.0,1490.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="665.8,1424.0 665.8,1440.0 1444.0,1440.0 1444.0,1490.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<polyline points="591.5,1424.0 591.5,1490.0" fill="none" stroke="#b08a1e" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#a-read)"/>
+<rect x="653" y="78" width="104" height="26" rx="4" fill="#e3f0ff" stroke="#3a74c4" stroke-width="1.3"/>
+<text x="663" y="96" font-size="13" font-weight="700" fill="#1d4f94" font-family="Consolas, Menlo, monospace">index.html</text>
+<rect x="354" y="58" width="279" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="364" y="76" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">types.js</text>
+<text x="364" y="94" font-size="11" fill="#4b5563">the contracts between modules (types only)</text>
+<rect x="639.625" y="214" width="131" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="649.625" y="232" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">app.js</text>
+<text x="649.625" y="250" font-size="11" fill="#4b5563">placesOf, coversOf</text>
+<rect x="1529" y="330" width="298" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1539" y="348" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">cabinet.js</text>
+<text x="1539" y="366" font-size="11" fill="#4b5563">EMPTY, rowsOf, fileOf, designOf, elevationOf,</text>
+<text x="1539" y="380" font-size="11" fill="#4b5563">describe, materialsOf</text>
+<rect x="1230" y="337" width="279" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1240" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
+<text x="1240" y="373" font-size="11" fill="#4b5563">elementsSheet, testSheet, bookOf, saveXlsx</text>
+<rect x="870" y="337" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="880" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">finish.js</text>
+<text x="880" y="373" font-size="11" fill="#4b5563">panelOf</text>
+<rect x="724" y="337" width="125" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="734" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">view2d.js</text>
+<text x="734" y="373" font-size="11" fill="#4b5563">planOf, footprint</text>
+<rect x="608" y="337" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="618" y="355" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">view3d.js</text>
+<text x="618" y="373" font-size="11" fill="#4b5563">createView3d</text>
+<rect x="986" y="330" width="224" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="996" y="348" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">app.json</text>
+<text x="996" y="366" font-size="11" fill="#4b5563">layers of the panel; view: edges,</text>
+<text x="996" y="380" font-size="11" fill="#4b5563">light, plans, the walker</text>
+<rect x="1346" y="1732" width="181" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1356" y="1750" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">estimate.js</text>
+<text x="1356" y="1768" font-size="11" fill="#4b5563">ESTIMATE_COLUMNS, estimate</text>
+<rect x="465" y="1852" width="304" height="88" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="475" y="1870" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">geometry.js</text>
+<text x="475" y="1888" font-size="11" fill="#4b5563">DEG, SOLID_TOL, turned, area2, ccw, rect2,</text>
+<text x="475" y="1902" font-size="11" fill="#4b5563">clipHalf, leftOf, edgesOf, intersect2, minus2,</text>
+<text x="475" y="1916" font-size="11" fill="#4b5563">put, solidOf, prism, emptyPrism, hRange,</text>
+<text x="475" y="1930" font-size="11" fill="#4b5563">… 13 more</text>
+<rect x="628" y="1736.6666666666667" width="120" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="638" y="1754.6666666666667" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">hierarchy.js</text>
+<text x="638" y="1772.6666666666667" font-size="11" fill="#4b5563">createHierarchy</text>
+<rect x="768" y="1741.3333333333333" width="205" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="778" y="1759.3333333333333" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">plan.js</text>
+<text x="778" y="1777.3333333333333" font-size="11" fill="#4b5563">PLAN_SIZE, planDrawer, outline</text>
+<rect x="1559" y="1732" width="285" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1569" y="1750" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">sheet.js</text>
+<text x="1569" y="1768" font-size="11" fill="#4b5563">letter, evaluator, shown, linkText, target,</text>
+<text x="1569" y="1782" font-size="11" fill="#4b5563">worksheet</text>
+<rect x="484" y="1739" width="112" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="494" y="1757" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">surfaces.js</text>
+<text x="494" y="1775" font-size="11" fill="#4b5563">createSurfaces</text>
+<rect x="1048.5" y="1852" width="255" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1058.5" y="1870" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">tools.js</text>
+<text x="1058.5" y="1888" font-size="11" fill="#4b5563">fmt, checkFormat, readFormat, jsonText</text>
+<rect x="1027" y="1732" width="298" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1037" y="1750" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">ui.js</text>
+<text x="1037" y="1768" font-size="11" fill="#4b5563">words, component, page, sunStore, setColumns,</text>
+<text x="1037" y="1782" font-size="11" fill="#4b5563">download, part</text>
+<rect x="271" y="1739" width="193" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="281" y="1757" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">walk.js</text>
+<text x="281" y="1775" font-size="11" fill="#4b5563">walkMap, groundAt, blockedAt</text>
+<rect x="26" y="1732" width="224" height="46" rx="4" fill="#e3f0ff" stroke="#3a74c4" stroke-width="1.3"/>
+<text x="36" y="1750" font-size="13" font-weight="700" fill="#1d4f94" font-family="Consolas, Menlo, monospace">ui.css</text>
+<text x="36" y="1768" font-size="11" fill="#4b5563">the screen's look, light and dark</text>
+<rect x="515" y="566.5" width="112" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="525" y="584.5" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">assembly.js</text>
+<text x="525" y="602.5" font-size="11" fill="#4b5563">assembleHouse</text>
+<rect x="185" y="556" width="310" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="195" y="574" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
+<text x="195" y="592" font-size="11" fill="#4b5563">roomsSheet, tilesSheet, doorsSheet, notesSheet,</text>
+<text x="195" y="606" font-size="11" fill="#4b5563">houseSheets</text>
+<rect x="364" y="653" width="96" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="374" y="671" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">shapes.js</text>
+<text x="374" y="689" font-size="11" fill="#4b5563">houseShapes</text>
+<rect x="481" y="646" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="491" y="664" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">model.json</text>
+<text x="491" y="682" font-size="11" fill="#4b5563">the site and the house as a tree:</text>
+<text x="491" y="696" font-size="11" fill="#4b5563">nodes, their types, openings, rooms</text>
+<rect x="1002.6666666666667" y="952" width="230" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1012.6666666666667" y="970" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">assembly.js</text>
+<text x="1012.6666666666667" y="988" font-size="11" fill="#4b5563">sceneText, tilesFaults, readScene,</text>
+<text x="1012.6666666666667" y="1002" font-size="11" fill="#4b5563">assembleRoom</text>
+<rect x="1118.6666666666667" y="1042" width="248" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1128.6666666666667" y="1060" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">cabinets.js</text>
+<text x="1128.6666666666667" y="1078" font-size="11" fill="#4b5563">cabinetsText, VOCABULARY, placeLabel,</text>
+<text x="1128.6666666666667" y="1092" font-size="11" fill="#4b5563">parseTags, readCabinets, cabinetsOf,</text>
+<text x="1128.6666666666667" y="1106" font-size="11" fill="#4b5563">holeProblems</text>
+<rect x="1395.3333333333335" y="861.3333333333334" width="273" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1405.3333333333335" y="879.3333333333334" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">docs.js</text>
+<text x="1405.3333333333335" y="897.3333333333334" font-size="11" fill="#4b5563">DOCS, cutKey, cutList, roomSheets, docsOf</text>
+<rect x="1090.3333333333335" y="852" width="285" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="1100.3333333333335" y="870" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">finish.js</text>
+<text x="1100.3333333333335" y="888" font-size="11" fill="#4b5563">metalsOf, standIns, finishOf, finishChecks,</text>
+<text x="1100.3333333333335" y="902" font-size="11" fill="#4b5563">exportsOf, originOf</text>
+<rect x="685.6666666666667" y="1042" width="304" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="695.6666666666667" y="1060" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">tiles.js</text>
+<text x="695.6666666666667" y="1078" font-size="11" fill="#4b5563">SHIFT, PATTERNS, under, doorHalves, layTiles,</text>
+<text x="695.6666666666667" y="1092" font-size="11" fill="#4b5563">fitOrigin, wallsOf, rectsMinus, tiledSurfaces,</text>
+<text x="695.6666666666667" y="1106" font-size="11" fill="#4b5563">pointOf</text>
+<rect x="1386.6666666666667" y="1042" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="1396.6666666666667" y="1060" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.scene.json</text>
+<text x="1396.6666666666667" y="1078" font-size="11" fill="#4b5563">7 rooms: where things stand, tiles,</text>
+<text x="1396.6666666666667" y="1092" font-size="11" fill="#4b5563">fixtures, lamps, metal</text>
+<rect x="848.6666666666667" y="1136" width="236" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="858.6666666666667" y="1154" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.cabinets.json</text>
+<text x="858.6666666666667" y="1172" font-size="11" fill="#4b5563">the designer's cabinets: materials,</text>
+<text x="858.6666666666667" y="1186" font-size="11" fill="#4b5563">settings, groups, components, notes</text>
+<rect x="522" y="952" width="255" height="60" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="532" y="970" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">*.docs.json</text>
+<text x="532" y="988" font-size="11" fill="#4b5563">what Documents say beyond the model:</text>
+<text x="532" y="1002" font-size="11" fill="#4b5563">estimate items, cut-list blocks, notes</text>
+<rect x="576.6428571428571" y="1378" width="104" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="586.6428571428571" y="1396" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">catalog.js</text>
+<text x="586.6428571428571" y="1414" font-size="11" fill="#4b5563">openCatalog</text>
+<rect x="700.6428571428571" y="1342" width="304" height="88" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="710.6428571428571" y="1360" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">shapes.js</text>
+<text x="710.6428571428571" y="1378" font-size="11" fill="#4b5563">hingeHeights, hingePost, travelOf,</text>
+<text x="710.6428571428571" y="1392" font-size="11" fill="#4b5563">systemDrawer, innerOver, systemFor, runnerFor,</text>
+<text x="710.6428571428571" y="1406" font-size="11" fill="#4b5563">runnerFit, boardOf, pullOutFit, fitOf,</text>
+<text x="710.6428571428571" y="1420" font-size="11" fill="#4b5563">… 11 more</text>
+<rect x="890" y="1490" width="193" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="900" y="1508" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">catalog.json</text>
+<text x="900" y="1526" font-size="11" fill="#4b5563">the product groups, in order</text>
+<rect x="1323" y="1490" width="242" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="1333" y="1508" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">products/*.json</text>
+<text x="1333" y="1526" font-size="11" fill="#4b5563">8 groups: products as sold and sized</text>
+<rect x="1104" y="1490" width="199" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="1114" y="1508" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">materials.json</text>
+<text x="1114" y="1526" font-size="11" fill="#4b5563">how a material looks (3D, 2D)</text>
+<rect x="708" y="1490" width="162" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="718" y="1508" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">shops.json</text>
+<text x="718" y="1526" font-size="11" fill="#4b5563">the shops and workshops</text>
+<rect x="495" y="1490" width="193" height="46" rx="10" fill="#fff6d6" stroke="#b08a1e" stroke-width="1.3"/>
+<text x="505" y="1508" font-size="13" font-weight="700" fill="#6b520c" font-family="Consolas, Menlo, monospace">textures/*.json</text>
+<text x="505" y="1526" font-size="11" fill="#4b5563">a decor's or a tile's images</text>
+<rect x="783" y="556" width="211" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
+<text x="793" y="574" font-size="13" font-weight="700" fill="#4c2f86">three.js 0.187</text>
+<text x="793" y="592" font-size="11" fill="#4b5563">jsDelivr: the 3D, OrbitControls</text>
+<rect x="1264" y="556" width="181" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
+<text x="1274" y="574" font-size="13" font-weight="700" fill="#4c2f86">Alpine 3.14</text>
+<text x="1274" y="592" font-size="11" fill="#4b5563">jsDelivr: the page's state</text>
+<rect x="1014" y="556" width="230" height="46" rx="4" fill="#efe7fb" stroke="#7a5bb5" stroke-width="1.3"/>
+<text x="1024" y="574" font-size="13" font-weight="700" fill="#4c2f86">SheetJS 0.18</text>
+<text x="1024" y="592" font-size="11" fill="#4b5563">cdnjs: the XLSX, loaded when asked</text>
 </g>
-<text x="24" y="2028" font-size="10" fill="#9ca3af">Made by doc/svg/make.mjs from the repository (not drawn by hand), laid out by ELK (elkjs, layered, orthogonal).</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3MjEyZjJiMy1iMGNmLTRiNzUtOWJhZS1iM2U3M2Q4YTAxNWYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAP+zvXcp4T+r5njhr8jwrAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjOWI2YzgyZi1hMGRjLTQ1MjEtODEwOS00NzQyOTJmZGVjOWZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo2R04sETDTf3EGHZyAp53BwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggOzuEnoNCU6VgfJ/3+aZh8Oz2YVdCpxUGH4U82BBOX7qkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaA99twG9aI+LZfJdlGAeNeQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHg13IPBHjpDsjnAhPWfmxcR9DzLlXoZqy41KE3z+04iZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYMoZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjcyMTJmMmIzLWIwY2YtNGI3NS05YmFlLWIzZTczZDhhMDE1Zi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmNlYzg2ODdkLTgyYjYtNGVjZi1hMTE2LWU5NTM2MTljYjE0ZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA7O4Seg0JTpWB8n/f5pmHw7PZhV0KnFQYfhTzYEE5fuqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggHRoll9xMYs0PYB1FMmW3AVeyRSyihAEYcioee0VngkSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg58z4TmojYYpasBa0izl4Y3C/uE2FMfZimcUBmjos0aN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMFeuplxFPcIF1gltTfrO+7lddCttVeoEA4z2PxKsmCM3c++qHqBoIS9pJkgimsk/vcsuTnEqrCqEtUWtGmbDUU=</c2pa:manifest></metadata></svg>
+<text x="24" y="2088" font-size="10" fill="#9ca3af">Made by doc/svg/make.mjs from the repository (not drawn by hand), laid out by ELK (elkjs, layered, orthogonal).</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxNjM1MTNiMC0zNTUyLTQxNjQtYThlZS0wOTViYzMwYjQ4YTcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaI85/sAGVXqIDKBuJeC+dgQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3ODRiOWVlNC02NjE2LTRhNWYtOTM4Mi04ZWMzNmVjNjQ5YWZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNow2zmQoSE+n1t26T/s1a60AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggONlmQ/RYAKFosoj99Ux2josWrFEVWoZHl48KZTmVQXOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaIydYU5Sn7gnjDQuHO1WMD4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJ9ykN8j7bh1K7DVTS4XcWi+TNF5xvkdOpiNm/xK6flRZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYXKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE2MzUxM2IwLTM1NTItNDE2NC1hOGVlLTA5NWJjMzBiNDhhNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU0N2Q4MmRkLTYxMGQtNGM1Zi1iMTUyLTBlYTAwOWY3MmUwZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA42WZD9FgAoWiyiP31THaOixasURVahkeXjwplOZVBc6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg47OHbur5R/5WVtDq86MObslzaCAk/kNeNdIVeijmtMGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggoBB0bwqq079NzOr3SXunS98GTLdjlcO67x1ZGhhRxLZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQED0iuuJF86jboHtPPofkC+xAa6IOfoKEf80wgafA9h4zzLffTUxRX5IZ1vbXoaE/+bGLbj3tUmEZeKnlPSNsvM=</c2pa:manifest></metadata></svg>

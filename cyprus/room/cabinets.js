@@ -16,7 +16,7 @@
 // does, not how it is made: it asks the library (where a door's hinges go, a drawer's boards, the longest runner that fits,
 // how a trap fits) and checks that each product it needs is chosen and has what its drawing needs (faultsOf).
 
-import { checkFormat, jsonText } from '../core/tools.js';
+import { checkFormat, jsonText, readFormat } from '../core/tools.js';
 import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, pullOutFit, runnerFit, runnerFor, shapeOf, systemDrawer, systemFor, trapFit, travelOf } from '../library/shapes.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
@@ -35,7 +35,7 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
 /** @typedef {import('../types.js').Cabinets} Cabinets */
 /** @typedef {import('../types.js').Part & { layer: string, piece?: Piece }} Body  a body in its group's axes (before the wall at negative y): a box or a cylinder; piece: the piece it is cut as (its finished edges) */
 
-export const CABINETS = 1;   // of the format cabinets
+const CABINETS = 1;   // of the format cabinets
 /**
  * A cabinets file as its text, as the repo writes it: a field a line; settings, groups, components and notes an entry a line.
  * @param {any} file @returns {string}
@@ -274,6 +274,9 @@ function stack(widths, pieces) {
   }
   return { items, skipped, columnX };
 }
+
+/** a room's cabinets file (room/<id>.cabinets.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<any>} */
+export const readCabinets = id => readFormat(new URL(`${id}.cabinets.json`, import.meta.url), 'cabinets', CABINETS, `room: ${id}.cabinets.json`);
 
 /**
  * The cabinets of a file as the furniture's nodes, one per group, in the model's axes; what is wrong in it. A fault in the
