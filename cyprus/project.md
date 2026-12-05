@@ -23,7 +23,8 @@ Served by Caddy (`toggle-caddy.sh`): `http://localhost:8080/` the page, `/test/`
 `doc/project.svg` (modules, who imports whom, what each reads), `doc/flow.svg` (the files, each where it
 is read, through the modules into `app/app.js` and the outputs), `doc/types.svg` (the hierarchy's node types as built, the
 contracts of `types.js`). Every word from the repo: the graph from the code (imports, reads, exports, CDN addresses, the house
-as built, the typedefs), the notes from the `project.md` tables. Made, never drawn:
+as built, the typedefs), the notes from the `project.md` tables. A node has one way in and one way out: the edges into it
+join, those out of it fork, a dot where they do; a crossing without a dot is no relation. Made, never drawn:
 `npm i --prefix /tmp/elk elkjs`, then `ELK=/tmp/elk/node_modules/elkjs/lib/elk.bundled.js node doc/svg/make.mjs`. Again after a
 change to the modules, the types or the model.
 
@@ -50,7 +51,7 @@ The flow: the files → one transformation (`assembleHouse`) → the outputs (3D
 14. **A file that is one thing, with one way in, stays whole**; split only to remove an edge.
 15. **No invented types or names**: agreed first.
 16. **Libraries from their CDN only**; nothing installed for the page.
-17. **No dead code**: code comes in when something uses it; nothing for the tests only; no code that checks the `.md` files.
+17. **No dead code**: code comes in when something uses it; nothing for the tests only (a function no module calls goes; one its module calls may be exported for its test); no code that checks the `.md` files.
 
 ### Every change
 18. **The cabinets to the millimetre**: the pieces the workshop cuts (CNC: boards only; holes drilled by hand) are checked piece by piece in the tests; a change to one is deliberate and stated.

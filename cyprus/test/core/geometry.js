@@ -9,6 +9,8 @@ import { uses } from '../uses.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(geometry);
+  /** a prism's volume (its length × its section's area): the tests' own measure @param {any} S */
+  const volume = S => (S.x2 - S.x1) * $.area2(S.poly);
   const near = (/** @type {number} */ a, /** @type {number} */ b, e = 1e-6) => Math.abs(a - b) < e;
 
   /* --- use case: the gable wall of Upper, 240 thick along x, 9100 across y, from 3060 up to the roof's two slopes
@@ -26,17 +28,15 @@ export default async function (check) {
   /* --- use case: a wall less its window (the window's box through it, deeper than the wall) --- */
   {
     const wall = $.prism([12760, 13000, 440, 8660, 0, 2720]), window = $.prism([12760, 13200, 1550, 7550, 0, 2400]), hole = 240 * 6000 * 2400;
-    check('the wall less its window: its volume less the window\'s in it', near($.prismMinus(wall, window).reduce((v, S) => v + $.volume(S), 0), $.volume(wall) - hole));
-    check('what the window takes of the wall', near($.volume(/** @type {any} */ ($.prismIntersect(wall, window))), hole));
-    check('the same through a list of walls and openings', near($.subtractAll([wall], [window]).reduce((v, S) => v + $.volume(S), 0), $.volume(wall) - hole));
-    const both = $.overlaps([{ S: wall }, { S: window }, { S: $.prism([0, 1, 0, 1, 0, 1]) }]);
-    check('the test: which pieces share a volume, and how much', both.length === 1 && near(both[0].volume, hole));
+    check('the wall less its window: its volume less the window\'s in it', near($.prismMinus(wall, window).reduce((v, S) => v + volume(S), 0), volume(wall) - hole));
+    check('what the window takes of the wall', near(volume(/** @type {any} */ ($.prismIntersect(wall, window))), hole));
+    check('the same through a list of walls and openings', near($.subtractAll([wall], [window]).reduce((v, S) => v + volume(S), 0), volume(wall) - hole));
   }
 
   /* --- use case: the facade's EPS from the footing to the roof, split at the floor between the storeys --- */
   {
     const eps = $.prism([13000, 13200, 440, 8660, -920, 9000]), floors = $.splitH(eps, 2720);
-    check('split at 2720: below and above, the same volume', floors.length === 2 && $.hRange(floors[0])[1] === 2720 && $.hRange(floors[1])[0] === 2720 && near($.volume(floors[0]) + $.volume(floors[1]), $.volume(eps)));
+    check('split at 2720: below and above, the same volume', floors.length === 2 && $.hRange(floors[0])[1] === 2720 && $.hRange(floors[1])[0] === 2720 && near(volume(floors[0]) + volume(floors[1]), volume(eps)));
     check('a storey\'s middle height', $.centreH($.prism([0, 1, 0, 1, 0, 2720])) === 1360);
     check('a sliver thinner than the tolerance is nothing', $.emptyPrism($.prism([0, $.SOLID_TOL / 2, 0, 1000, 0, 1000])) && !$.emptyPrism(eps));
   }
@@ -60,7 +60,6 @@ export default async function (check) {
     check('its area', $.rectArea(room) === 12e6);
     const left = $.rectMinus(room, [1000, 2000, -100, 3100]);
     check('less a strip across it (a wall): two pieces', left.length === 2 && left.reduce((v, q) => v + $.rectArea(q), 0) === 9e6);
-    check('two sharing a whole side: one', JSON.stringify($.mergeRects([[0, 1000, 0, 500], [1000, 2500, 0, 500]])) === '[[0,2500,0,500]]');
   }
 
   /* --- use case: a facade by its compass side; a texture's random but stable speckle --- */

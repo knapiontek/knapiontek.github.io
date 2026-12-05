@@ -33,7 +33,10 @@ const EDGES = {
  * a node: { id, kind, title, lines?: string[], mono? }; a cluster: { id, title, note?, children: [...] }; edges: { from, to, kind, label? }
  */
 export async function draw({ title, subtitle, legend = [], children, edges, direction = 'DOWN', spacing = 28, layer = 56, extra = {}, footer = 'Made by doc/svg/make.mjs from the repository (not drawn by hand), laid out by ELK (elkjs, layered, orthogonal).' }) {
-  const T = 13, L = 11;
+  const T = 13, L = 11, IN = { DOWN: 'NORTH', UP: 'SOUTH', RIGHT: 'WEST', LEFT: 'EAST' };
+  /** @type {Set<string>} the nodes (not the clusters): theirs the ports */
+  const leaf = new Set();
+  (function leaves(list) { for (const n of list) { if (n.children) leaves(n.children); else leaf.add(n.id); } })(children);
   const toElk = n => {
     if (n.children) return {
       id: n.id, children: n.children.map(toElk),
@@ -43,7 +46,10 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
     const lines = n.lines || [];
     const w = Math.max(textW(n.title, T, n.mono === false ? 'sans' : 'mono') + 24, ...lines.map(l => textW(l, L) + 20), 90);
     const h = 26 + lines.length * 14 + (lines.length ? 6 : 0);
-    return { id: n.id, width: Math.ceil(w), height: h };
+    /* one way in (the top): the edges into a node join on their way, a dot where they do. Out, each its own way: a way out
+       shared too would chain unrelated edges onto one line (into a node, out of the next) */
+    return { id: n.id, width: Math.ceil(w), height: h, layoutOptions: { 'elk.portConstraints': 'FIXED_SIDE' },
+      ports: [{ id: n.id + '.in', layoutOptions: { 'elk.port.side': IN[direction] } }] };
   };
   const graph = {
     id: 'root',
@@ -52,11 +58,13 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
       'elk.edgeRouting': 'ORTHOGONAL', 'elk.spacing.nodeNode': String(spacing), 'elk.layered.spacing.nodeNodeBetweenLayers': String(layer),
       'elk.layered.spacing.edgeNodeBetweenLayers': '18', 'elk.spacing.edgeNode': '14', 'elk.spacing.edgeEdge': '8',
       'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-      'elk.spacing.edgeLabel': '4', 'elk.edgeLabels.inline': 'false', ...extra
+      'elk.spacing.edgeLabel': '4', 'elk.edgeLabels.inline': 'false',
+      'elk.layered.mergeHierarchyEdges': 'false',   // an edge out of a folder its own way: never on another's
+      ...extra
     },
     children: children.map(toElk),
     edges: edges.map((e, i) => ({
-      id: 'e' + i, sources: [e.from], targets: [e.to],
+      id: 'e' + i, sources: [e.from], targets: [leaf.has(e.to) ? e.to + '.in' : e.to],
       labels: e.label ? [{ text: e.label, width: Math.ceil(textW(e.label, 10) + 6), height: 13 }] : []
     }))
   };
@@ -84,6 +92,9 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
       if (g.edge) { const e = EDGES[g.edge]; s.push(`<line x1="${x}" y1="${y - 3}" x2="${x + 26}" y2="${y - 3}" stroke="${e.stroke}" stroke-width="1.4" stroke-dasharray="${e.dash}" marker-end="url(#a-${g.edge})"/>`); x += 32; }
       s.push(`<text x="${x}" y="${y}" font-size="11" fill="#374151">${esc(g.text)}</text>`); x += textW(g.text, 11) + 22;
     }
+    const fork = 'a fork or a join (a crossing without a dot: no relation)';
+    s.push(`<line x1="${x}" y1="${y - 3}" x2="${x + 26}" y2="${y - 3}" stroke="#4b5563" stroke-width="1.4"/><line x1="${x + 13}" y1="${y - 3}" x2="${x + 13}" y2="${y + 6}" stroke="#4b5563" stroke-width="1.4"/><circle cx="${x + 13}" cy="${y - 3}" r="3" fill="#4b5563"/>`);
+    s.push(`<text x="${x + 32}" y="${y}" font-size="11" fill="#374151">${fork}</text>`);
   }
   s.push(`<g transform="translate(${PAD},${TOP})">`);
 
@@ -97,6 +108,8 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
     s.push(`<text x="${p.x + 12}" y="${p.y + 20}" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">${esc(c.title)}</text>`);
     if (c.note) s.push(`<text x="${p.x + 12}" y="${p.y + 36}" font-size="10.5" fill="#6b7280">${esc(c.note)}</text>`);
   }
+  /** @type {Map<string, string>} where edges fork or join (a relation): a dot; a crossing without one: none */
+  const dots = new Map();
   const edgesOut = [];
   const collect = n => { for (const e of n.edges || []) edgesOut.push(e); for (const c of n.children || []) collect(c); };
   collect(out);
@@ -105,6 +118,7 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
     if (src.kind === 'order') continue;   // only an order for the layout (this above that): not drawn
     const look = EDGES[src.kind || 'import'];
     const base = e.container && e.container !== 'root' ? abs.get(e.container) : { x: 0, y: 0 };
+    for (const j of e.junctionPoints || []) dots.set(`${(j.x + base.x).toFixed(1)},${(j.y + base.y).toFixed(1)}`, look.stroke);
     for (const sec of e.sections || []) {
       const pts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint].map(p => `${(p.x + base.x).toFixed(1)},${(p.y + base.y).toFixed(1)}`);
       s.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="${look.stroke}" stroke-width="1.3" stroke-dasharray="${look.dash}" marker-end="url(#a-${src.kind || 'import'})"/>`);
@@ -115,6 +129,7 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
       s.push(`<text x="${x + 2}" y="${y + 10}" font-size="10" fill="${look.stroke}">${esc(l.text)}</text>`);
     }
   }
+  for (const [xy, color] of dots) { const [x, y] = xy.split(','); s.push(`<circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`); }
   for (const n of nodes) {
     const p = abs.get(n.id), k = KINDS[n.kind || 'module'];
     const rx = n.kind === 'data' ? 10 : n.kind === 'screen' || n.kind === 'download' ? 14 : 4;

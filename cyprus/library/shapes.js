@@ -19,7 +19,7 @@ const X = [1, 0, 0], FRONT = [0, -1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];   // 
 /** a shape being described: its parts, moving parts, lights, the boxes documents give @param {Vec} size */
 function describe(size) {
   /** @type {Shape} */
-  const S = { size, parts: [], movers: [], lights: [], envelopes: [], holes: [] };
+  const S = { size, parts: [], movers: [], lights: [], holes: [] };
   /** @param {Part} p @param {string} [mover] */
   const add = (p, mover) => { S.parts.push(mover ? Object.assign(p, { mover }) : p); };
   return {
@@ -38,9 +38,7 @@ function describe(size) {
       for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y1 - t, y1, h0, h1], [x0 + t, x1 - t, y0, y0 + t, h0, h1], [x0 + t, x1 - t, y0 + t, y1 - t, h0, h0 + t]]) this.box(b, material, mover);
     },
     /** a display's text, facing the front @param {string} text @param {number} w @param {number} h @param {Vec} at @param {string} [mover] */
-    text: (text, w, h, at, mover) => add({ form: 'text', text, size: [w, h], at, axis: FRONT, material: 'glassBlack' }, mover),
-    /** @param {number[]} box @param {string} name */
-    envelope: (box, name) => { S.envelopes.push({ box, name }); }
+    text: (text, w, h, at, mover) => add({ form: 'text', text, size: [w, h], at, axis: FRONT, material: 'glassBlack' }, mover)
   };
 }
 
@@ -52,10 +50,8 @@ function builtIn(type, A, { feet = 0 }) {
   const F = A.fascia, { width: bw, height: bh, depth: bd } = A.body, x0 = 0, x1 = F.width, xc = x1 / 2;
   const front = -bd, face = front - F.thickness, b0 = feet + Math.max(0, -(feet + F.bottom)), h0 = b0 + F.bottom, h1 = h0 + F.height, floor = b0 - feet;
   const bx0 = xc - bw / 2, bx1 = xc + bw / 2;
-  const D = describe([x1, bd + F.thickness, Math.max(h1, b0 + bh)]), { box, cylinder, envelope, text } = D;
+  const D = describe([x1, bd + F.thickness, Math.max(h1, b0 + bh)]), { box, cylinder, text } = D;
   if (feet > 0) for (const fx of [bx0 + 30, bx1 - 30]) for (const fy of [-30, front + 30]) cylinder(10, feet, 'blackMetal', [fx, fy, floor + feet / 2], H, 16);
-  envelope([bx0, bx1, front, 0, b0, b0 + bh], A.name + ' – body ' + bw + ' × ' + bh + ' × ' + bd + (feet > 0 ? ' on feet ' + Math.round(feet * 10) / 10 : ''));
-  envelope([x0, x1, face, front, h0, h1], A.name + ' – fascia ' + F.width + ' × ' + F.height);
   /* the door: an oven's below its control panel, full width; a microwave's over the body opening, left of its control column */
   const door = type === 'oven' ? { x0, x1, h0, h1: h1 - A.controlPanelHeight } : { x0: bx0 + 2, x1: x1 - A.controlColumnWidth, h0: b0 + 4, h1: b0 + bh - 4 };
   const hinge = A.door.hinge, bottom = hinge === 'bottom';
@@ -120,7 +116,6 @@ function sink(A) {
   g([b0 - wall, b0, by0 - wall, by1 + wall, bottom, top + rim]); g([b1, b1 + wall, by0 - wall, by1 + wall, bottom, top + rim]);   // the bowl walls
   g([b0, b1, by1, by1 + wall, bottom, top + rim]); g([b0, b1, by0 - wall, by0, bottom, top + rim]);
   g([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, bottom]);   // the bowl bottom
-  D.envelope([b0 - wall, b1 + wall, by0 - wall, by1 + wall, bottom - wall, top], 'Sink – bowl ' + (b1 - b0 + 2 * wall) + ' × ' + (by1 - by0 + 2 * wall) + ' × ' + (top - bottom + wall));
   return D.S;
 }
 
@@ -134,7 +129,6 @@ function hob(A) {
   const body = [xc - A.body.width / 2, xc + A.body.width / 2, -gd / 2 - A.body.depth / 2, -gd / 2 + A.body.depth / 2, 0, bh];
   D.box([0, gw, -gd, 0, h, h + 5], 'glassBlack');
   D.box(body, 'applianceBody');
-  D.envelope(body, 'Hob – body ' + A.body.width + ' × ' + A.body.depth + ' × ' + bh);
   for (const [dx, y, radius] of [[-150, -140, 100], [150, -140, 85], [-150, -370, 85], [150, -370, 110]]) {
     D.add({ form: 'ring', radius: [radius - 3, radius], segments: 64, material: 'ringGrey', at: [xc + dx, y, h + 5.5], axis: H });   // cooking zones
   }
@@ -170,7 +164,6 @@ function fridgeFreezer(A) {
   const { width: w, height: h1, depth } = A.body, front = -depth, doorPlane = front + A.doorDepth, x0 = 0, x1 = w, h0 = 0;
   const D = describe([w, depth, h1]), f = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m);
   D.S.anchor = [w / 2, front, 0];   // its middle, at its front, on the board under it
-  D.envelope([x0, x1, doorPlane, 0, h0, h1], A.name + ' – body ' + w + ' × ' + h1 + ' (without the doors)');
   D.openFront([x0, x1, doorPlane, 0, h0, h1], 24, 'fridgeWhite');
   const split = h0 + (A.doors.freezer.top + A.doors.fridge.bottom) / 2, top = h1 - 24, lo = split + 14;
   f([x0 + 24, x1 - 24, doorPlane, -42, split - 14, split + 14], 'fridgeWhite');
@@ -181,7 +174,6 @@ function fridgeFreezer(A) {
   f([x0 + 140, x1 - 140, -316, -226, top - 5, top], 'led');
   for (const freezer of [true, false]) {
     const Dr = freezer ? A.doors.freezer : A.doors.fridge, d0 = h0 + Dr.bottom, d1 = h0 + Dr.top, m = freezer ? 'freezer' : 'fridge';
-    D.envelope([x0, x1, front, doorPlane, d0, d1], A.name + ' – ' + m + ' door ' + (Dr.top - Dr.bottom));
     D.box([x0, x1, front + 2, doorPlane, d0, d1], 'fridgeWhite', m);
     if (!freezer) for (const k of [0.25, 0.5, 0.75]) { const lift = d0 + (d1 - d0) * k; D.box([x0 + 55, x1 - 55, doorPlane, doorPlane + 54, lift, lift + 80], 'frost', m); }
   }
@@ -201,8 +193,6 @@ function dishwasher(A) {
   D.box([xc - 200, xc + 200, front / 2 - 25, front / 2 + 25, t0 + 63, t0 + 71], 'steelPolished');   // spray arm
   D.box([0, w, front, front + 22, db, bodyTop - 6], 'steelPolished', 'door');           // the appliance door
   D.box([0, w, front, front + 22, bodyTop - 6, bodyTop], 'glassBlack', 'door');         // its control strip
-  D.envelope([0, w, front, 0, db, bodyTop], A.name + ' – ' + w + ' × ' + bodyTop + ' × ' + depth + ', door ' + A.door.height);
-  D.envelope([0, w, front + A.baseSetback, 0, 0, db], A.name + ' – base, ' + A.baseSetback + ' behind the front');
   return D.S;
 }
 
@@ -212,7 +202,6 @@ function coffeeMachine(A) {
   const { width: w, height: bh, depth: d } = A.body, x0 = 0, x1 = w, xc = w / 2, y0 = -d, y1 = 0, h = 0, top = h + bh, head = top - 115, fp = y0 + 45;   // y0 its front, y1 its back
   const D = describe([w, d, bh]), c = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m), { cylinder } = D;
   D.S.anchor = [xc, y0, h];   // its middle, at its front, on the shelf
-  D.envelope([x0, x1, y0, y1, h, top], A.name + ' ' + w + ' × ' + bh + ' × ' + d);
   c([x0, x1, fp, y1, h, top], 'blackMetal');                                        // body
   c([x0, x0 + 28, y0, fp, h, head], 'steelPolished'); c([x1 - 28, x1, y0, fp, h, head], 'steelPolished');   // front side columns
   c([x0, x1, y0, fp, head, top], 'steelPolished');                                  // head with the controls
@@ -241,7 +230,6 @@ function basin(A) {
   g([0, w, -d, t - d, 0, h]);                        // the front wall
   g([0, t, t - d, -s1, 0, h]); g([w - t, w, t - d, -s1, 0, h]);   // the side walls
   g([t, w - t, t - d, -s1, 0, t]);                   // the bottom
-  D.envelope([0, w, -d, 0, 0, h], A.name + ' ' + w + ' × ' + d + ' × ' + h);
   D.cylinder(21, 3, key, [w / 2, -(s1 + d) / 2, t + 1.5], H, 32);   // the plug, in the basin's colour
   return D.S;
 }
@@ -666,7 +654,6 @@ function towelRail(A, [w, d, h]) {
     cylinderOf(D, [x, -d, (inlet.h0 + inlet.h1) / 2], H, inlet.radius, inlet.h1 - inlet.h0, 12, 'metal');
   }
   for (const [h0, h1] of bar.groups) for (let at = h0; at <= h1; at += bar.pitch) cylinderOf(D, [w / 2, -d, at], [-1, 0, 0], bar.radius, bar.length, 14, 'metal');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -686,7 +673,6 @@ function wcFrame(A, [w, d, h]) {
   D.box([cistern.inset, w - cistern.inset, -cistern.fromWall[1], -cistern.fromWall[0], cistern.h0, cistern.h1], 'cisternBlue');
   D.box([0, feet.width, -feet.fromWall[1], -feet.fromWall[0], 0, feet.height], 'frameSteel');
   D.box([w - feet.width, w, -feet.fromWall[1], -feet.fromWall[0], 0, feet.height], 'frameSteel');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -711,7 +697,6 @@ function showerCorner(A, [w, d, h]) {
   const hx = x - 70;                                                          // the handle, both sides of the door
   D.box([hx - 6, hx + 6, y + 15, y + 45, 840, 1260], 'metal', 'door');
   D.box([hx - 6, hx + 6, y - 45, y - 15, 840, 1260], 'metal', 'door');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -731,7 +716,6 @@ function showerSet(A, [w, d, h]) {
   cylinderOf(D, [S.x, -60, S.h + 100], [0, 0.2474, 0.9689], [13, 16], 200, 32, 'metal');
   cylinderOf(D, [S.x, -90, S.h + 210], [0, -0.9689, 0.2474], 40, 20, 32, 'metal');
   D.add({ form: 'tube', points: [[S.x, -30, S.h - 220], [S.x + 20, -80, S.h - 520], [S.x - 20, -100, S.h - 670], [S.x - 10, -90, S.h - 370], [S.x, -60, S.h]], radius: [7], segments: 40, material: 'metal' });
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -746,7 +730,6 @@ function floorTap(A, [w, d, h]) {
   cylinderOf(D, [x, y, 6], H, plate.radius, 12, 32, 'metal');
   cylinderOf(D, [x, y, C.height / 2], H, C.radius, C.height, 32, 'metal');
   cylinderOf(D, [x - 45, y, C.height - 220], H, 16, 200, 32, 'metal');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -799,7 +782,6 @@ function bath(A, [w, d, h]) {
     [h, r, r, 4], [h - 40, r + 6, r + 6, 4], [h - 260, 80, 70, 4], [f + 60, 170, 120, 4], [f, 290, 180, 3.4]];
   lofted(D, shell.map(([y, ia, ib, n]) => ({ y, a: w / 2 - ia, b: d / 2 - ib, n, cx: w / 2, cz: -d / 2 })), [[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], A.material);
   cylinderOf(D, [w / 2, -d / 2, f + 2], H, 22, 4, 32, 'metal');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -815,7 +797,6 @@ function wcBowl(A, [w, d, h]) {
   lofted(D, part([[-16, -1, -5, 2.5, 6], [-3, -1, -5, 2.5, 6], [0, 1, -3, 2.5, 6]]), M, A.material);
   lofted(D, part([[1, 1, -1, 2.5, 6], [13, 3, 2, 2.5, 6], [19, 12, 13, 2.5, 6]], d / 2 + 3), M, A.material);
   for (const x of [A.bolts.inset, w - A.bolts.inset]) cylinderOf(D, [x, -30, top + A.bolts.h], [-1, 0, 0], 12, 30, 32, 'metal');
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 
@@ -828,7 +809,6 @@ function shaped(A, [w, d, h]) {
     if (p.k === 'box') D.box(p.b, p.m);
     else if (p.k === 'cyl') D.add({ form: 'cylinder', radius: [p.r[0], p.r[1]], length: p.h, segments: p.s, material: p.m, at: p.at, axis: p.ax });
   }
-  D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
 }
 

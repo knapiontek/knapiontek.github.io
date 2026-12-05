@@ -133,20 +133,7 @@ export function sectionAt(S, h) {
 }
 /* a section at h belongs to a solid whose h range holds it, its top included: a cut on a cell's top still caps it */
 export const cutBy = (/** @type {Prism} */ S, /** @type {number} */ h) => { const [lo, hi] = hRange(S); return h > lo && h <= hi; };
-export const volume = (/** @type {Prism} */ S) => (S.x2 - S.x1) * area2(S.poly);
 export const subtractAll = (/** @type {Prism[]} */ cells, /** @type {Prism[]} */ prisms) => prisms.reduce((cs, H) => cs.flatMap(S => prismMinus(S, H)), cells);
-
-/** every pair of cells that share more than minVolume, two pieces of one element included
-    @template {{ S: Prism }} C @param {C[]} cells @param {number} [minVolume]
-    @returns {{ a: C, b: C, common: Prism, volume: number }[]} */
-export function overlaps(cells, minVolume = SOLID_TOL) {
-  /** @type {{ a: C, b: C, common: Prism, volume: number }[]} */ const out = [];
-  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
-    const a = cells[i], b = cells[j], common = prismIntersect(a.S, b.S);
-    if (common && volume(common) > minVolume) out.push({ a, b, common, volume: volume(common) });
-  }
-  return out;
-}
 
 /* ================= RECTANGLES [x1, x2, y1, y2] ================= */
 export const rectArea = (/** @type {Rect} */ q) => (q[1] - q[0]) * (q[3] - q[2]);
@@ -156,20 +143,6 @@ export const rectMinus = (/** @type {Rect} */ a, /** @type {Rect} */ b) => {
   if (x2 - x1 < EPS || y2 - y1 < EPS) return [a];
   return [[a[0], x1, a[2], a[3]], [x2, a[1], a[2], a[3]], [x1, x2, a[2], y1], [x1, x2, y2, a[3]]].filter(q => q[1] - q[0] > EPS && q[3] - q[2] > EPS);
 };
-/** rects sharing a whole side become one: a patch is reported once; rects is changed
-    @param {Rect[]} rects @returns {Rect[]} */
-export function mergeRects(rects) {
-  const near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < EPS;
-  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
-    const a = rects[i], b = rects[j];
-    const m = [0, 1].map(k => { const o = 1 - k;   // joined along axis k: same span across, touching along
-      return near(a[2 * o], b[2 * o]) && near(a[2 * o + 1], b[2 * o + 1]) && (near(a[2 * k + 1], b[2 * k]) || near(b[2 * k + 1], a[2 * k])) ? k : null; }).find(k => k !== null);
-    if (m === undefined) continue;
-    a[2 * m] = Math.min(a[2 * m], b[2 * m]); a[2 * m + 1] = Math.max(a[2 * m + 1], b[2 * m + 1]);
-    rects.splice(j, 1); return mergeRects(rects);
-  }
-  return rects;
-}
 
 /** a stable random number in [0, 1) of whole numbers: the same arguments give the same number (a layout looks the same every time)
     @param {...number} k @returns {number} */

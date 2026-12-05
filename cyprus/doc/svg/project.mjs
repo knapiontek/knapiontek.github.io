@@ -63,6 +63,6 @@ return draw({
   subtitle: 'Folders, their modules with what each exports, the JSON each reads; an arrow: who uses whom. Types only (import(…) in comments) are left out: doc/types.svg. Tests: test/<module path>, one each.',
   legend: [{ kind: 'module', text: 'module (.js)' }, { kind: 'data', text: 'data (JSON, read only)' }, { kind: 'page', text: 'page, style' }, { kind: 'cdn', text: 'library from a CDN' },
     { edge: 'import', text: 'imports' }, { edge: 'read', text: 'reads (fetch)' }, { edge: 'cdn', text: 'loads' }],
-  children: [...clusters, cdnCluster], edges, direction: 'DOWN', spacing: 22, layer: 40, extra: { 'elk.layered.mergeEdges': 'true' }
+  children: [...clusters, cdnCluster], edges, direction: 'DOWN', spacing: 22, layer: 40
 });
 }

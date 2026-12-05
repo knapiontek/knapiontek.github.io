@@ -31,8 +31,7 @@ in the browser and a look at the page (rule 20).
 What is left; the rules that keep it: `project.md`, Rules.
 
 ### M. Mechanisms written twice, and what the rules say
-- [ ] M1. One 2D geometry: `core/geometry.js` (`clipHalf`, `rectMinus`, `mergeRects`, `area2`, `Line {a, s}`) beside `room/tiles.js`'s (`under`, `rectsMinus`, `areaOf`, `Line {p, q, c}`) and `room/assembly.js` `minus`. One geometry, one line (a half-plane), in `core`. The vectors (`sub3`, `dot3`, `cross3`) from `core/surfaces.js` to `core/geometry.js`.
-- [ ] M2. No code for the tests only (rule 17). `geometry.volume` and `mergeRects` are called by tests alone; `Envelope`s are made by every shape and read by none. Some 30 exports are only for the tests (`tiles.wallsOf`, `doorHalves`, `rectsMinus`, `cabinet.designOf`, `fileOf`, `finish.panelOf` …): tested through the function that uses them, or rule 10 says that a test may take a module's inside.
+- [ ] M1. One 2D geometry: `core/geometry.js` (`clipHalf`, `rectMinus`, `area2`, `Line {a, s}`) beside `room/tiles.js`'s (`under`, `rectsMinus`, `areaOf`, `Line {p, q, c}`) and `room/assembly.js` `minus`. One geometry, one line (a half-plane), in `core`. The vectors (`sub3`, `dot3`, `cross3`) from `core/surfaces.js` to `core/geometry.js`.
 - [ ] M3. Rule 1 as written: data frozen once read. `assembleHouse` writes into what it read (`layer`, `floor`, `parts`, a room's facts); nothing is frozen. Those on nodes of its own, then `readFormat` freezes what it reads: a draft that changes the repo's data fails at once.
 
 ### C. Generalisation (they change the data's format; after M)

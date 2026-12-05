@@ -49,7 +49,6 @@ export default async function (check) {
     /* an oven: the maker's sizes, its door on its bottom edge */
     const oven = of('bosch-hba534bb3');
     check('oven: 594 × 548 × 595, the fascia before the body', oven.size.join() === '594,548,595');
-    check('oven: documents give the body and the fascia', oven.envelopes.map(e => e.name).join(' | ') === 'Bosch Serie 4 oven – body 558 × 570 × 528.5 | Bosch Serie 4 oven – fascia 594 × 595');
     check('oven: the door turns down about its bottom edge (the front at y −548)', JSON.stringify(oven.movers) === JSON.stringify([{ id: 'door', pivot: [0, -548, 0], axis: [1, 0, 0], sign: 1, travel: 90 }]));
     check('oven: the leaf, its glass and its handle move with the door', oven.parts.filter(p => p.mover === 'door').length === 10);
     const feet = shapeOf(catalog.product('bosch-hba534bb3'), undefined, { feet: 20 });
@@ -58,7 +57,8 @@ export default async function (check) {
     /* a microwave: hinged on its left, the fascia 13 below the body */
     const micro = of('bosch-bfl623mb3');
     check('microwave: the door turns about its left edge, upright, clockwise seen from above', micro.movers[0].axis.join() === '0,0,1' && micro.movers[0].sign === -1 && micro.movers[0].pivot[0] === (595 - 442) / 2 + 2);
-    check('microwave: the fascia from 0, the body 13 up', micro.envelopes[1].box[4] === 0 && micro.envelopes[0].box[4] === 13);
+    const mf = /** @type {import('../../types.js').Fit} */ (fitOf(catalog.product('bosch-bfl623mb3')));
+    check('microwave: the fascia 13 below the body', mf.fasciaH0 === mf.bodyH0 - 13);
 
     /* Finish: a basin tap all in the fittings' metal */
     const tap = of('hansgrohe-tecturis-e-110-73010140');

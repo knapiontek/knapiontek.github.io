@@ -10,7 +10,10 @@ import * as API from '../../room/assembly.js';
 import { assembleHouse } from '../../house/assembly.js';
 import { openCatalog } from '../../library/catalog.js';
 import { uses } from '../uses.js';
-import { hRange, prismIntersect, solidOf, volume } from '../../core/geometry.js';
+import { area2, hRange, prismIntersect, solidOf } from '../../core/geometry.js';
+
+/** a prism's volume: the test's own measure @param {any} S */
+const volume = S => (S.x2 - S.x1) * area2(S.poly);
 import { shapeOf } from '../../library/shapes.js';
 
 /** @typedef {import('../../house/assembly.js').HouseNode} HouseNode */
