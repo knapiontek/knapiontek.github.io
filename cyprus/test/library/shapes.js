@@ -75,6 +75,17 @@ export default async function (check) {
     check('WC bowl: three lofts in ceramic, two fittings in metal', bowl.parts.filter(p => p.form === 'mesh' && p.material === 'ceramicWhite').length === 3
       && bowl.parts.filter(p => p.material === 'metal').length === 2);
 
+    /* the bathroom's families: their form here, their sizes the product's */
+    const rail = of('mexen-hades-1200x400-gold'), bars = rail.parts.filter(p => p.form === 'cylinder' && /** @type {number[]} */ (p.axis)[0] === -1);
+    check('towel rail: two rails of its height, its bars in their groups (7, 6, 6) pitch apart, all in the fittings\' metal', rail.parts.filter(p => p.length === 1200).length === 2
+      && bars.length === 19 && bars[1].at?.[2] === 100 && rail.parts.every(p => p.material === 'metal'));
+    const shower = of('shower-corner-1000x1000');
+    check('corner shower: the door turning on its hinges at the fixed pane\'s end, its glass and its handle on it', shower.movers[0]?.pivot.join() === '400,-45,0'
+      && shower.parts.filter(p => p.mover === 'door').length === 3);
+    const bathS = of('castorama-bath-freestanding-170x75');
+    check('bath: its shell lofted in its own axes (no room in its matrix), its waste on its floor', bathS.parts[0].form === 'mesh' && /** @type {number[]} */ (bathS.parts[0].matrix).every(v => Math.abs(v) <= 1)
+      && bathS.parts[1].at?.join() === '850,-375,102');
+
     /* a pipe fitted to its node: as long as the node */
     const pipe = shapeOf(catalog.product('pvc-pipe-90'), [2400, 110, 110]);
     check('pipe: as long as its node', pipe.parts[0].length === 2400 && /** @type {number[]} */ (pipe.parts[0].at)[0] === 1200);

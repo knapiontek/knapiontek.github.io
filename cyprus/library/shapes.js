@@ -591,7 +591,15 @@ const NEEDS = {
   bins: ['count', 'height'],
   cupHandle: ['length', 'width', 'depth', 'holes.spacing', 'holes.diameter'],
   leg: ['radius', 'footRadius', 'footHeight'],
-  plinthGrille: ['width', 'height']
+  plinthGrille: ['width', 'height'],
+  towelRail: ['rail.radius', 'bracket.radius', 'bracket.at', 'inlet.radius', 'inlet.h0', 'inlet.h1', 'bar.radius', 'bar.length', 'bar.pitch', 'bar.groups'],
+  wcFrame: ['plate.width', 'plate.height', 'plate.centre', 'plate.fromWall', 'plate.thickness', 'plate.slot', 'frame.profile', 'frame.fromWall', 'frame.rail',
+    'cistern.inset', 'cistern.fromWall', 'cistern.h0', 'cistern.h1', 'feet.width', 'feet.fromWall', 'feet.height'],
+  showerCorner: ['glass', 'front', 'side', 'fixed', 'height', 'door.angle', 'door.sign'],
+  showerSet: ['arm.x', 'arm.h', 'arm.reach', 'arm.rise', 'head.radius', 'thermostat.x0', 'thermostat.x1', 'thermostat.h', 'handset.x', 'handset.h'],
+  floorTap: ['column.x', 'column.radius', 'column.height', 'plate.radius', 'spout.reach', 'spout.h'],
+  bath: ['rim', 'floor', 'material'],
+  wcBowl: ['rim', 'bolts.inset', 'bolts.h', 'material']
 };
 /** what a product lacks for its drawing: its dotted paths; none: [] @param {Product} product @returns {string[]} */
 export function faultsOf(product) {
@@ -637,9 +645,112 @@ function linearDrain(A, [w, d, h]) {
   return D.S;
 }
 
-/* ---------- a product drawn by its shape (its field shape: its parts in its own axes, right-handed: u along it, v 0 at the wall,
-   the product before it at negative v, h up from its bottom; a door's sign as the model turns it). A part's m: a material, or metal (the fittings'), or ceramic (the product's material); fit: a part that runs
-   the size's length (u) or height (h). Its l (a layer) is the tree's business, not read here ---------- */
+/* ---------- the bathroom's families: each its form here, its sizes from the product (the maker's). x along the wall, y 0 at
+   it, the fixture before it at negative y, h up from its bottom. 'metal': the fittings' metal; a product's own: its material ---------- */
+/**
+ * a cylinder: its middle, its axis, its radius (or its radii: bottom, top), its length
+ * @param {ReturnType<typeof describe>} D @param {Vec} at @param {Vec} axis @param {number | number[]} r @param {number} length
+ * @param {number} segments @param {string} material @param {string} [mover]
+ */
+const cylinderOf = (D, at, axis, r, length, segments, material, mover) => D.add({ form: 'cylinder', radius: typeof r === 'number' ? [r, r] : r, length, segments, material, at, axis }, mover);
+
+/* a towel rail: two upright tubes (the rails) at its ends, held off the wall by two brackets each, fed from below; the bars
+   between them in groups, pitch apart. A: rail {radius}, bracket {radius, at: heights}, inlet {radius, h0, h1}, bar {radius,
+   length, pitch, groups: [h0, h1] each} */
+/** @param {any} A @param {Vec} size */
+function towelRail(A, [w, d, h]) {
+  const D = describe([w, d, h]), { rail, bracket, inlet, bar } = A;
+  for (const x of [rail.radius, w - rail.radius]) {
+    cylinderOf(D, [x, -d, h / 2], H, rail.radius, h, 20, 'metal');
+    for (const at of bracket.at) cylinderOf(D, [x, -d / 2, at], FRONT, bracket.radius, d, 12, 'metal');
+    cylinderOf(D, [x, -d, (inlet.h0 + inlet.h1) / 2], H, inlet.radius, inlet.h1 - inlet.h0, 12, 'metal');
+  }
+  for (const [h0, h1] of bar.groups) for (let at = h0; at <= h1; at += bar.pitch) cylinderOf(D, [w / 2, -d, at], [-1, 0, 0], bar.radius, bar.length, 14, 'metal');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* a WC's frame in the wall: its button plate on the finished wall, two posts, a rail and its top, the cistern between them,
+   the feet. A: plate {width, height, centre, fromWall, thickness, slot: [width, height]}, frame {profile, fromWall: [back,
+   front], rail}, cistern {inset, fromWall, h0, h1}, feet {width, fromWall, height}. Distances from the wall: positive */
+/** @param {any} A @param {Vec} size */
+function wcFrame(A, [w, d, h]) {
+  const D = describe([w, d, h]), { plate, frame, cistern, feet } = A, c = w / 2, t = frame.profile;
+  const fy = [-frame.fromWall[1], -frame.fromWall[0]];
+  D.box([c - plate.width / 2, c + plate.width / 2, -plate.fromWall, plate.thickness - plate.fromWall, plate.centre - plate.height / 2, plate.centre + plate.height / 2], 'metal');
+  D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -plate.fromWall, 0.5 - plate.fromWall, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');
+  D.box([0, t, ...fy, 0, h], 'frameSteel');
+  D.box([w - t, w, ...fy, 0, h], 'frameSteel');
+  D.box([0, w, ...fy, h - t, h], 'frameSteel');
+  D.box([0, w, ...fy, frame.rail, frame.rail + t], 'frameSteel');
+  D.box([cistern.inset, w - cistern.inset, -cistern.fromWall[1], -cistern.fromWall[0], cistern.h0, cistern.h1], 'cisternBlue');
+  D.box([0, feet.width, -feet.fromWall[1], -feet.fromWall[0], 0, feet.height], 'frameSteel');
+  D.box([w - feet.width, w, -feet.fromWall[1], -feet.fromWall[0], 0, feet.height], 'frameSteel');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* a corner shower: a fixed pane and a door along the front line (front from the wall), a side pane along x = side, a post in
+   the corner, profiles at the walls, at the bottom and the top; the door turns on its hinges at the fixed pane's end. A: glass
+   (thick), front, side, fixed (the fixed pane's width), height (the panes'), door {angle, sign} */
+/** @param {any} A @param {Vec} size */
+function showerCorner(A, [w, d, h]) {
+  const D = describe([w, d, h]), g = A.glass / 2, y = -A.front, x = A.side, H1 = A.height, P = 12.5, back = y - A.side;
+  D.S.movers.push({ id: 'door', pivot: [A.fixed, y, 0], axis: H, sign: A.door.sign, travel: A.door.angle });
+  D.box([0, A.fixed, y - g, y + g, 0, H1], 'glass');
+  D.box([0, 12, y - P, y + P, 0, H1], 'metal');                               // the wall profile of the front
+  D.box([0, A.fixed, y - P, y + P, 0, 12], 'metal');                          // the fixed pane's bottom profile
+  D.box([x - g, x + g, back, y, 0, H1], 'glass');                             // the side pane
+  D.box([x - P, x + P, back, back + 12, 0, H1], 'metal');                     // the wall profile of the side
+  D.box([x - P, x + P, back, y, 0, 12], 'metal');                             // its bottom profile
+  D.box([x - 10, x + 10, y - 10, y + 10, 0, H1], 'metal');                    // the corner post
+  D.box([0, x, y - 10, y + 10, H1 - 10, H1 + 10], 'metal');                   // the top bars
+  D.box([x - 10, x + 10, back, y, H1 - 10, H1 + 10], 'metal');
+  for (const c of [1750, 300]) D.box([A.fixed, A.fixed + 40, y - 11, y + 11, c - 37.5, c + 37.5], 'metal');   // the hinges
+  D.box([A.fixed + 5, x - 15, y - g, y + g, 0, H1], 'glass', 'door');
+  const hx = x - 70;                                                          // the handle, both sides of the door
+  D.box([hx - 6, hx + 6, y + 15, y + 45, 840, 1260], 'metal', 'door');
+  D.box([hx - 6, hx + 6, y - 45, y - 15, 840, 1260], 'metal', 'door');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* a shower set: the arm out of the wall to the rain head, the thermostat on its plate with two knobs, the hand shower in its
+   holder on a hose from its outlet. A: arm {x, h, reach, rise}, head {radius}, thermostat {x0, x1, h}, handset {x, h} */
+/** @param {any} A @param {Vec} size */
+function showerSet(A, [w, d, h]) {
+  const D = describe([w, d, h]), { arm, head, thermostat: T, handset: S } = A, ax = arm.x, top = arm.h + arm.rise, tc = (T.x0 + T.x1) / 2;
+  D.box([T.x0, T.x1, -8, 0, T.h - 65, T.h + 65], 'metal');
+  D.box([S.x - 15, S.x + 15, -35, -5, S.h, S.h + 60], 'metal');
+  D.add({ form: 'tube', points: [[ax, 0, arm.h], [ax, -arm.reach / 2, arm.h + arm.rise / 2], [ax, -arm.reach, top]], radius: [11], segments: 12, material: 'metal' });
+  cylinderOf(D, [ax, -6, arm.h], FRONT, 30, 12, 32, 'metal');
+  cylinderOf(D, [ax, -arm.reach - 20, top - 5], H, head.radius, 12, 48, 'metal');
+  cylinderOf(D, [ax, -arm.reach - 20, top - 12], H, head.radius - 20, 2, 48, 'showerHead');
+  for (const x of [tc - 60, tc + 60]) cylinderOf(D, [x, -28, T.h], FRONT, 28, 40, 32, 'metal');
+  cylinderOf(D, [S.x, -15, S.h - 220], FRONT, 20, 30, 32, 'metal');
+  cylinderOf(D, [S.x, -60, S.h + 100], [0, 0.2474, 0.9689], [13, 16], 200, 32, 'metal');
+  cylinderOf(D, [S.x, -90, S.h + 210], [0, -0.9689, 0.2474], 40, 20, 32, 'metal');
+  D.add({ form: 'tube', points: [[S.x, -30, S.h - 220], [S.x + 20, -80, S.h - 520], [S.x - 20, -100, S.h - 670], [S.x - 10, -90, S.h - 370], [S.x, -60, S.h]], radius: [7], segments: 40, material: 'metal' });
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* a bath tap standing on the floor: its plate, its column, the spout out over the bath, the lever on top, the hand shower in
+   its holder at the column's side. A: column {x, radius, height}, plate {radius}, spout {reach, h} */
+/** @param {any} A @param {Vec} size */
+function floorTap(A, [w, d, h]) {
+  const D = describe([w, d, h]), { column: C, plate, spout } = A, y = -d / 2, x = C.x;
+  D.box([x - 10, spout.reach, y - 17, y + 17, spout.h, spout.h + 22], 'metal');
+  D.box([x - 16, x - 4, y - 6, y + 6, C.height + 15, C.height + 55], 'metal');
+  D.box([x - 43, x - 13, y - 10, y + 10, C.height - 116, C.height - 104], 'metal');
+  cylinderOf(D, [x, y, 6], H, plate.radius, 12, 32, 'metal');
+  cylinderOf(D, [x, y, C.height / 2], H, C.radius, C.height, 32, 'metal');
+  cylinderOf(D, [x - 45, y, C.height - 220], H, 16, 200, 32, 'metal');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* ---------- the loft the bath and the WC bowl are made by ---------- */
 const SEG = 72;   // the points of a loft's section
 /** @param {number} t @param {number} n */
 const superellipse = (t, n) => { const c = Math.cos(t), s = Math.sin(t); return [Math.sign(c) * Math.pow(Math.abs(c), 2 / n), Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]; };
@@ -666,21 +777,56 @@ function loft(sections) {
   cap(rings[0], sections[0], false); cap(rings[rings.length - 1], sections[sections.length - 1], true);
   return { positions, index };
 }
+/**
+ * A solid lofted through its sections, set in the product's axes by M (3 rows of 4); a matrix that mirrors (its determinant
+ * below zero): the triangles turned back, the faces out.
+ * @param {ReturnType<typeof describe>} D @param {any[]} sections @param {number[][]} M @param {string} material
+ */
+function lofted(D, sections, M, material) {
+  const det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+  const L = loft(sections), index = det < 0 ? L.index.flatMap((_, k, I) => k % 3 ? [] : [I[k], I[k + 2], I[k + 1]]) : L.index;
+  D.add({ form: 'mesh', positions: L.positions, index, matrix: M.flat(), material });
+}
+
+/* a freestanding bath: its shell lofted up its outside to the rim and down its inside to its floor, the waste on the floor.
+   Its form: the sections' insets from its outline (half its width and depth), outside from the bottom up, inside from the
+   rim down. A: rim (its width), floor (its height inside), material */
 /** @param {any} A @param {Vec} size */
+function bath(A, [w, d, h]) {
+  const D = describe([w, d, h]), r = A.rim, f = A.floor;
+  /** @type {[number, number, number, number][]} [height, inset along, inset across, n] */
+  const shell = [[0, 120, 90, 3.4], [50, 60, 45, 3.7], [200, 15, 12, 4], [h - 20, 0, 0, 4], [h, 0, 0, 4],
+    [h, r, r, 4], [h - 40, r + 6, r + 6, 4], [h - 260, 80, 70, 4], [f + 60, 170, 120, 4], [f, 290, 180, 3.4]];
+  lofted(D, shell.map(([y, ia, ib, n]) => ({ y, a: w / 2 - ia, b: d / 2 - ib, n, cx: w / 2, cz: -d / 2 })), [[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0]], A.material);
+  cylinderOf(D, [w / 2, -d / 2, f + 2], H, 22, 4, 32, 'metal');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/* a wall-hung WC bowl: the bowl, its rim, the seat on it, lofted from the wall out (each section: its insets from half the
+   width and half the depth, its height from the rim's top); the bolts through it into the frame. A: rim (its top's height),
+   bolts {inset, h}, material */
+/** @param {any} A @param {Vec} size */
+function wcBowl(A, [w, d, h]) {
+  const D = describe([w, d, h]), top = A.rim, M = [[1, 0, 0, w / 2], [0, 0, -1, 0], [0, 1, 0, 0]];
+  /** @param {[number, number, number, number, number][]} rows [height, inset along, inset across, n, n under] @param {number} [cz] its middle from the wall (none: at the wall) */
+  const part = (rows, cz) => rows.map(([y, ia, ib, n, nb]) => { const b = d / 2 - ib; return { y: top + y, a: w / 2 - ia, b, n, nb, cz: cz ?? b }; });
+  lofted(D, part([[-172, 75, 75, 2.4, 5], [-147, 45, 40, 2.4, 5], [-107, 17, 13, 2.5, 5.5], [-62, 4, 1, 2.5, 6], [-25, 1, -2, 2.5, 6], [-17, 4, 1, 2.5, 6]]), M, A.material);
+  lofted(D, part([[-16, -1, -5, 2.5, 6], [-3, -1, -5, 2.5, 6], [0, 1, -3, 2.5, 6]]), M, A.material);
+  lofted(D, part([[1, 1, -1, 2.5, 6], [13, 3, 2, 2.5, 6], [19, 12, 13, 2.5, 6]], d / 2 + 3), M, A.material);
+  for (const x of [A.bolts.inset, w - A.bolts.inset]) cylinderOf(D, [x, -30, top + A.bolts.h], [-1, 0, 0], 12, 30, 32, 'metal');
+  D.envelope([0, w, -d, 0, 0, h], A.name);
+  return D.S;
+}
+
+/** the simple solids a product's data give (an access hatch, a pipe): its parts in its own axes; fit: a part that runs the
+ * size's length (u) or height (h) @param {any} A @param {Vec} size */
 function shaped(A, [w, d, h]) {
-  const D = describe([w, d, h]), key = (/** @type {string} */ m) => m === 'ceramic' ? A.material || 'ceramicWhite' : m;
-  if (A.door) D.S.movers.push({ id: 'door', pivot: [A.door.at[0], A.door.at[1], 0], axis: H, sign: A.door.sign || 1, travel: A.door.angle });
+  const D = describe([w, d, h]);
   for (const p0 of A.shape) {
     const p = p0.fit === 'u' ? Object.assign({}, p0, { h: w, at: [w / 2, p0.at[1], p0.at[2]] }) : p0.fit === 'h' ? Object.assign({}, p0, { h, at: [p0.at[0], p0.at[1], h / 2] }) : p0;
-    const mover = p.mv && A.door ? 'door' : undefined;
-    if (p.k === 'box') D.box(p.b, key(p.m), mover);
-    else if (p.k === 'cyl') D.add({ form: 'cylinder', radius: [p.r[0], p.r[1]], length: p.h, segments: p.s, material: key(p.m), at: p.at, axis: p.ax }, mover);
-    else if (p.k === 'tube') D.add({ form: 'tube', points: p.p, radius: [p.r], segments: p.s, material: key(p.m) }, mover);
-    else if (p.k === 'loft') {   /* a matrix that mirrors (its determinant below zero): the triangles turned back, the faces out */
-      const M = p.M, det = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
-      const L = loft(p.sec), index = det < 0 ? L.index.flatMap((_, k, I) => k % 3 ? [] : [I[k], I[k + 2], I[k + 1]]) : L.index;
-      D.add({ form: 'mesh', positions: L.positions, index, matrix: M.flat(), material: key(p.m) }, mover);
-    }
+    if (p.k === 'box') D.box(p.b, p.m);
+    else if (p.k === 'cyl') D.add({ form: 'cylinder', radius: [p.r[0], p.r[1]], length: p.h, segments: p.s, material: p.m, at: p.at, axis: p.ax });
   }
   D.envelope([0, w, -d, 0, 0, h], A.name);
   return D.S;
@@ -748,6 +894,13 @@ function described(product, size, options = {}) {
     case 'wallCabinet': return wallCabinet(A, needs('a wall cabinet'));
     case 'showerScreen': return showerScreen(A, needs('a shower screen'), options);
     case 'linearDrain': return linearDrain(A, needs('a drain'));
+    case 'towelRail': return towelRail(A, needs('a towel rail'));
+    case 'wcFrame': return wcFrame(A, needs('a WC frame'));
+    case 'showerCorner': return showerCorner(A, needs('a corner shower'));
+    case 'showerSet': return showerSet(A, needs('a shower set'));
+    case 'floorTap': return floorTap(A, needs('a floor tap'));
+    case 'bath': return bath(A, needs('a bath'));
+    case 'wcBowl': return wcBowl(A, needs('a WC bowl'));
     case 'shaped': return shaped(A, needs('a shape'));
     default: throw new Error(`shapes: ${A.name}: no drawing ${A.draw}`);
   }
