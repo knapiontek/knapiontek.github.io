@@ -13,7 +13,7 @@ import { uses } from '../uses.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(surfaces), createSurfaces = $.createSurfaces;
-  /** a cell of a box @param {number[]} b @param {Partial<Cell>} [look] @returns {Cell} */
+  /** a cell of a box @param {import('../../core/geometry.js').Box} b @param {Partial<Cell>} [look] @returns {Cell} */
   const box = (b, look = {}) => ({ S: prism(b), group: 'a', material: 'concrete', ...look });
   /** the welded points of the pieces @param {Piece[]} pieces */
   const points = pieces => new Set(pieces.flatMap(f => f.poly));

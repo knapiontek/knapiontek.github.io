@@ -41,7 +41,7 @@ export function houseShapes(H, HOUSE) {
   const OPENING_KIND = t => { const k = TYPES[t]; return k && !k.material && (k.glazed || k.leaf || k.door) ? k : null; };
   const inside = (/** @type {HouseNode} */ n) => H.chain(n).includes(HOUSE);
   /** a node's box in the house's axes @param {HouseNode} n @returns {Box} */
-  const boxOf = n => H.box(n).map((v, i) => v - zero[i >> 1]);
+  const boxOf = n => { const b = H.box(n); return [b[0] - zero[0], b[1] - zero[0], b[2] - zero[1], b[3] - zero[1], b[4] - zero[2], b[5] - zero[2]]; };
   /** a node's place in the house's axes @param {HouseNode} n */
   const placeOf = n => H.place(n).map((v, i) => v - zero[i]);
   const FLOORS = /** @type {HouseNode[]} */ (HOUSE.children || []).filter(n => n.type === 'floor'), TOP_FLOOR = FLOORS[FLOORS.length - 1];
@@ -93,7 +93,7 @@ export function houseShapes(H, HOUSE) {
   const openingPrism = (/** @type {any} */ o) => prism(o.b, o.below.map(line));
   /** @param {string} id @returns {Prism[]} */
   const cutPrisms = id => ELEMENT[id] ? [elementPrism(ELEMENT[id])] : VOID[id] ? VOID[id].boxes.map(b => prism(b)) : [];
-  const regionPrism = (/** @type {any} */ r) => prism([...range(r.x), ...range(r.y), ...range(r.h)], (r.below || []).map(line));
+  const regionPrism = (/** @type {any} */ r) => { const [x, y, h] = [range(r.x), range(r.y), range(r.h)]; return prism([x[0], x[1], y[0], y[1], h[0], h[1]], (r.below || []).map(line)); };
   const OPENING_PRISMS = OPENINGS.map(openingPrism);
 
   /* ---------- 3. the elements: cut, split between the floors, finished ---------- */

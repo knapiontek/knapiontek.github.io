@@ -7,8 +7,8 @@
 /** @typedef {Point2[]} Poly  a convex polygon, counter-clockwise */
 /** @typedef {{ x1: number, x2: number, poly: Poly }} Prism  along x from x1 to x2, over poly in the y-h plane */
 /** @typedef {{ p: number, q: number, c: number }} Line  a half-plane: p · u + q · v ≤ c (over y, h: under a slope h = a + s·y, {p: −s, q: 1, c: a}) */
-/** @typedef {number[]} Box  [x1, x2, y1, y2, h1, h2] */
-/** @typedef {number[]} Rect  [x1, x2, y1, y2] */
+/** @typedef {[number, number, number, number, number, number]} Box  [x1, x2, y1, y2, h1, h2] */
+/** @typedef {[number, number, number, number]} Rect  [x1, x2, y1, y2] */
 /** @typedef {'E' | 'W' | 'N' | 'S'} Side  a side by the compass */
 /** @typedef {{ at: number[], turn: number }} Frame  a node's axes in another's: its zero, its quarter turns about h */
 
@@ -97,7 +97,7 @@ export const put = (f, v) => turned(v, f.turn).map((c, i) => c + f.at[i]);
 export function solidOf(p, f) {
   if (p.form === 'box') {
     const b = /** @type {number[]} */ (p.box), a = put(f, [b[0], b[2], b[4]]), c = put(f, [b[1], b[3], b[5]]);
-    return prism([0, 1, 2].flatMap(i => [Math.min(a[i], c[i]), Math.max(a[i], c[i])]));
+    return prism([Math.min(a[0], c[0]), Math.max(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[1], c[1]), Math.min(a[2], c[2]), Math.max(a[2], c[2])]);
   }
   if (p.form === 'prism' && f.turn % 2 === 0) {
     const x = /** @type {number[]} */ (p.x), poly = /** @type {number[][]} */ (p.poly), [ax, ay, ah] = f.at;
@@ -168,7 +168,9 @@ export function rectsMinus(rects, holes, tol = EPS) {
   return holes.reduce((rest, c) => rest.flatMap(r => {
     if (Math.min(r[1], c[1]) - Math.max(r[0], c[0]) < EPS || Math.min(r[3], c[3]) - Math.max(r[2], c[2]) < EPS) return [r];
     const x0 = Math.max(r[0], c[0]), x1 = Math.min(r[1], c[1]), y0 = Math.max(r[2], c[2]), y1 = Math.min(r[3], c[3]);
-    return [[r[0], x0, r[2], r[3]], [x1, r[1], r[2], r[3]], [x0, x1, r[2], y0], [x0, x1, y1, r[3]]].filter(q => q[1] - q[0] > tol && q[3] - q[2] > tol);
+    /** @type {Rect[]} */
+    const pieces = [[r[0], x0, r[2], r[3]], [x1, r[1], r[2], r[3]], [x0, x1, r[2], y0], [x0, x1, y1, r[3]]];
+    return pieces.filter(q => q[1] - q[0] > tol && q[3] - q[2] > tol);
   }), rects);
 }
 
@@ -181,9 +183,11 @@ export function boxesMinus(boxes, holes, tol = EPS) {
   return holes.reduce((rest, c) => rest.flatMap(b => {
     const x0 = Math.max(b[0], c[0]), x1 = Math.min(b[1], c[1]);
     if (x1 - x0 < EPS || Math.min(b[3], c[3]) - Math.max(b[2], c[2]) < EPS || Math.min(b[5], c[5]) - Math.max(b[4], c[4]) < EPS) return [b];
-    const ends = [[b[0], x0], [x1, b[1]]].filter(([u, v]) => v - u > tol).map(([u, v]) => [u, v, b[2], b[3], b[4], b[5]]);
-    const across = rectsMinus([[b[2], b[3], b[4], b[5]]], [[c[2], c[3], c[4], c[5]]], tol).map(q => [x0, x1, ...q]);
-    return [...ends, ...across];
+    /** @type {Box[]} */
+    const ends = [[b[0], x0, b[2], b[3], b[4], b[5]], [x1, b[1], b[2], b[3], b[4], b[5]]];
+    /** @type {Box[]} */
+    const across = rectsMinus([[b[2], b[3], b[4], b[5]]], [[c[2], c[3], c[4], c[5]]], tol).map(q => [x0, x1, q[0], q[1], q[2], q[3]]);
+    return [...ends.filter(e => e[1] - e[0] > tol), ...across];
   }), boxes);
 }
 

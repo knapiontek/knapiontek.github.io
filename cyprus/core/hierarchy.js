@@ -81,10 +81,10 @@ export function createHierarchy(root) {
   const fromRoot = (n, v) => chain(n).slice(1).reduce((p, m) => turned(p.map((c, i) => c - m.offset[i]), 4 - (m.turn || 0)), v);
   /** the node's zero in the root's axes @param {N} n @returns {number[]} */
   const place = n => toRoot(n, [0, 0, 0]);
-  /** the box [x1, x2, y1, y2, h1, h2] in the root's axes between the node's zero and its opposite corner @param {N} n @returns {number[]} */
+  /** the box [x1, x2, y1, y2, h1, h2] in the root's axes between the node's zero and its opposite corner @param {N} n @returns {import('./geometry.js').Box} */
   const box = n => {
     const a = toRoot(n, [0, 0, 0]), b = toRoot(n, n.size);
-    return [0, 1, 2].flatMap(i => [Math.min(a[i], b[i]), Math.max(a[i], b[i])]);
+    return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[2], b[2])];
   };
   /**
    * A setting by its key (dots go into nested objects): the value of the nearest node, n or above, that sets it, and that node;

@@ -56,6 +56,7 @@ export default async function (check) {
 
   /* --- use case: a room's floor, rectangles [x1, x2, y1, y2] --- */
   {
+    /** @type {import('../../core/geometry.js').Rect} */
     const room = [0, 4000, 0, 3000];
     check('its area', $.rectArea(room) === 12e6);
     const left = $.rectsMinus([room], [[1000, 2000, -100, 3100]]);

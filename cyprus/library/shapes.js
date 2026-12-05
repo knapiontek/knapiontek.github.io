@@ -12,6 +12,7 @@
 /** @typedef {import('../types.js').Shape} Shape */
 /** @typedef {import('../types.js').Part} Part */
 /** @typedef {import('../types.js').Vec} Vec */
+/** @typedef {import('../core/geometry.js').Box} Box */
 /** @typedef {import('../types.js').ShapeOptions} ShapeOptions */
 
 const X = [1, 0, 0], FRONT = [0, -1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];   // FRONT: out of a face toward the front
@@ -25,17 +26,21 @@ function describe(size) {
   return {
     S,
     add,
-    /** @param {number[]} box @param {string} material @param {string} [mover] */
+    /** @param {Box} box @param {string} material @param {string} [mover] */
     box: (box, material, mover) => add({ form: 'box', box, material }, mover),
     /** an upright cylinder, or along the axis given @param {number} radius @param {number} length @param {string} material @param {Vec} at @param {Vec} [axis] @param {number} [segments] @param {string} [mover] */
     cylinder: (radius, length, material, at, axis = H, segments = 20, mover) => add({ form: 'cylinder', radius: [radius, radius], length, material, at, axis, segments }, mover),
-    /** a box open at its front (y0): its sides, bottom, top and back (y1), t thick @param {number[]} b @param {number} t @param {string} material @param {string} [mover] */
+    /** a box open at its front (y0): its sides, bottom, top and back (y1), t thick @param {Box} b @param {number} t @param {string} material @param {string} [mover] */
     openFront([x0, x1, y0, y1, h0, h1], t, material, mover) {
-      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y0, y1, h0, h0 + t], [x0 + t, x1 - t, y0, y1, h1 - t, h1], [x0 + t, x1 - t, y1 - t, y1, h0 + t, h1 - t]]) this.box(b, material, mover);
+      /** @type {Box[]} */
+      const parts = [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y0, y1, h0, h0 + t], [x0 + t, x1 - t, y0, y1, h1 - t, h1], [x0 + t, x1 - t, y1 - t, y1, h0 + t, h1 - t]];
+      for (const b of parts) this.box(b, material, mover);
     },
-    /** a box open at its top @param {number[]} b @param {number} t @param {string} material @param {string} [mover] */
+    /** a box open at its top @param {Box} b @param {number} t @param {string} material @param {string} [mover] */
     openTop([x0, x1, y0, y1, h0, h1], t, material, mover) {
-      for (const b of [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y1 - t, y1, h0, h1], [x0 + t, x1 - t, y0, y0 + t, h0, h1], [x0 + t, x1 - t, y0 + t, y1 - t, h0, h0 + t]]) this.box(b, material, mover);
+      /** @type {Box[]} */
+      const parts = [[x0, x0 + t, y0, y1, h0, h1], [x1 - t, x1, y0, y1, h0, h1], [x0 + t, x1 - t, y1 - t, y1, h0, h1], [x0 + t, x1 - t, y0, y0 + t, h0, h1], [x0 + t, x1 - t, y0 + t, y1 - t, h0, h0 + t]];
+      for (const b of parts) this.box(b, material, mover);
     },
     /** a display's text, facing the front @param {string} text @param {number} w @param {number} h @param {Vec} at @param {string} [mover] */
     text: (text, w, h, at, mover) => add({ form: 'text', text, size: [w, h], at, axis: FRONT, material: 'glassBlack' }, mover)
@@ -57,8 +62,8 @@ function builtIn(type, A, { feet = 0 }) {
   const hinge = A.door.hinge, bottom = hinge === 'bottom';
   D.S.movers.push({ id: 'door', pivot: bottom ? [0, face, door.h0] : [hinge === 'left' ? door.x0 : door.x1, face, 0], axis: bottom ? X : H, sign: hinge === 'left' ? -1 : 1, travel: 90 });
   D.S.anchor = [xc, front, floor];   // the fascia's middle, at the carcass's front, on the board under it
-  const fixedBox = (/** @type {number[]} */ b, /** @type {string} */ m) => box(b, m), doorBox = (/** @type {number[]} */ b, /** @type {string} */ m) => box(b, m, 'door');
-  /** @param {(b: number[], m: string) => void} put @param {number} out @param {number} back @param {number} lo @param {number} hi @param {number} a0 @param {number} a1 @param {string} m */
+  const fixedBox = (/** @type {Box} */ b, /** @type {string} */ m) => box(b, m), doorBox = (/** @type {Box} */ b, /** @type {string} */ m) => box(b, m, 'door');
+  /** @param {(b: Box, m: string) => void} put @param {number} out @param {number} back @param {number} lo @param {number} hi @param {number} a0 @param {number} a1 @param {string} m */
   const outBox = (put, out, back, lo, hi, a0, a1, m) => put([a0, a1, face - out, face + back, lo, hi], m);
   D.openFront([bx0, bx1, front, 0, b0, b0 + bh], 4, 'applianceBody');
   fixedBox([bx0 + 4, bx1 - 4, -6, -4, b0 + 4, b0 + bh - 4], 'ovenInside');                  // the back of the cavity
@@ -108,7 +113,7 @@ function builtIn(type, A, { feet = 0 }) {
 /** @param {any} A */
 function sink(A) {
   const rim = A.rim, wall = A.wall, top = A.bowl.height + wall, sinkX = A.body.width / 2, sy = -A.body.depth / 2;
-  const D = describe([A.body.width, A.body.depth, top + rim]), g = (/** @type {number[]} */ b) => D.box(b, 'granite');
+  const D = describe([A.body.width, A.body.depth, top + rim]), g = (/** @type {Box} */ b) => D.box(b, 'granite');
   D.S.anchor = [sinkX, sy, top];   // its middle, on the worktop
   const s0 = 0, s1 = A.body.width, sy0 = -A.body.depth, sy1 = 0;   // its front, its back
   const b0 = sinkX - A.bowl.width / 2, b1 = sinkX + A.bowl.width / 2, by0 = sy - A.bowl.depth / 2, by1 = sy + A.bowl.depth / 2, bottom = top - A.bowl.height;
@@ -126,6 +131,7 @@ function hob(A) {
   const gw = A.glass.width, gd = A.glass.depth, bh = A.body.height, xc = gw / 2, h = bh;
   const D = describe([gw, gd, bh + 5]);
   D.S.anchor = [xc, -gd / 2, bh];   // its middle, on the worktop
+  /** @type {Box} */
   const body = [xc - A.body.width / 2, xc + A.body.width / 2, -gd / 2 - A.body.depth / 2, -gd / 2 + A.body.depth / 2, 0, bh];
   D.box([0, gw, -gd, 0, h, h + 5], 'glassBlack');
   D.box(body, 'applianceBody');
@@ -162,7 +168,7 @@ function hood(A, size, { worktop }) {
 /** @param {any} A */
 function fridgeFreezer(A) {
   const { width: w, height: h1, depth } = A.body, front = -depth, doorPlane = front + A.doorDepth, x0 = 0, x1 = w, h0 = 0;
-  const D = describe([w, depth, h1]), f = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m);
+  const D = describe([w, depth, h1]), f = (/** @type {Box} */ b, /** @type {string} */ m) => D.box(b, m);
   D.S.anchor = [w / 2, front, 0];   // its middle, at its front, on the board under it
   D.openFront([x0, x1, doorPlane, 0, h0, h1], 24, 'fridgeWhite');
   const split = h0 + (A.doors.freezer.top + A.doors.fridge.bottom) / 2, top = h1 - 24, lo = split + 14;
@@ -200,7 +206,7 @@ function dishwasher(A) {
 /** @param {any} A */
 function coffeeMachine(A) {
   const { width: w, height: bh, depth: d } = A.body, x0 = 0, x1 = w, xc = w / 2, y0 = -d, y1 = 0, h = 0, top = h + bh, head = top - 115, fp = y0 + 45;   // y0 its front, y1 its back
-  const D = describe([w, d, bh]), c = (/** @type {number[]} */ b, /** @type {string} */ m) => D.box(b, m), { cylinder } = D;
+  const D = describe([w, d, bh]), c = (/** @type {Box} */ b, /** @type {string} */ m) => D.box(b, m), { cylinder } = D;
   D.S.anchor = [xc, y0, h];   // its middle, at its front, on the shelf
   c([x0, x1, fp, y1, h, top], 'blackMetal');                                        // body
   c([x0, x0 + 28, y0, fp, h, head], 'steelPolished'); c([x1 - 28, x1, y0, fp, h, head], 'steelPolished');   // front side columns
@@ -224,7 +230,7 @@ function coffeeMachine(A) {
 /** @param {any} A */
 function basin(A) {
   const { width: w, depth: d, height: h } = A.body, t = A.wall, key = A.material, s1 = A.shelf;
-  const D = describe([w, d, h]), g = (/** @type {number[]} */ b) => D.box(b, key);
+  const D = describe([w, d, h]), g = (/** @type {Box} */ b) => D.box(b, key);
   D.S.anchor = [w / 2, 0, 0];   // its middle, at its back, on the top
   g([0, w, -s1, 0, 0, h]);                           // the shelf at the back, the tap's
   g([0, w, -d, t - d, 0, h]);                        // the front wall
@@ -296,7 +302,7 @@ function settle(S) {
   const boxes = S.parts.map(extent), lo = [0, 1, 2].map(i => Math.min(0, ...boxes.map(b => b[2 * i]))), hi = [0, 1, 2].map(i => Math.max(0, ...boxes.map(b => b[2 * i + 1])));
   const zero = [lo[0], hi[1], lo[2]];
   for (const p of S.parts) {
-    if (p.box) p.box = p.box.map((v, k) => v - zero[k >> 1]);
+    if (p.box) p.box = [p.box[0] - zero[0], p.box[1] - zero[0], p.box[2] - zero[1], p.box[3] - zero[1], p.box[4] - zero[2], p.box[5] - zero[2]];
     if (p.at) p.at = p.at.map((v, k) => v - zero[k]);
   }
   for (const o of S.holes || []) o.at = o.at.map((v, k) => v - zero[k]);
@@ -323,7 +329,9 @@ const marker = (D, kind, at, diameter, depth, axis, mover) => {
    fromEdge in from it) ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function hinge(A, { hand = 'left', gap = 2, edge = 0 }) {
-  const D = describe([1, 1, 1]), s = hand === 'right' ? -1 : 1, x = (/** @type {number} */ a, /** @type {number} */ b) => s > 0 ? [a, b] : [-b, -a];
+  const D = describe([1, 1, 1]), s = hand === 'right' ? -1 : 1;
+  /** @param {number} a @param {number} b @returns {[number, number]} */
+  const x = (a, b) => s > 0 ? [a, b] : [-b, -a];
   const P = A.plate, ph = P.height / 2, rc = A.cup.diameter / 2, cx = s * (edge + A.cup.fromEdge);
   D.box([...x(0, P.thickness), P.fromFront[0], P.fromFront[1], -ph, ph], 'zinc');     // the mounting plate, behind the carcass's front
   D.box([...x(3, 20), 2, 70, -9, 9], 'zinc');                                      // the arm
@@ -368,7 +376,9 @@ function bins(A, { width = 564, depth = 550 }) {
   const D = describe([1, 1, 1]), x0 = 45, x1 = width - 45, yf = 40 - depth, yk = -66, h1 = A.height, bw = (x1 - x0 - 10 * (A.count - 1)) / A.count;   // yf its front, yk its back
   for (let j = 0; j < A.count; j++) {
     const a = x0 + j * (bw + 10), b = a + bw;
-    for (const q of [[a, a + 4, yf, yk, 0, h1], [b - 4, b, yf, yk, 0, h1], [a + 4, b - 4, yk - 4, yk, 0, h1], [a + 4, b - 4, yf, yf + 4, 0, h1], [a + 4, b - 4, yf + 4, yk - 4, 0, 4]]) D.box(q, 'binGrey');
+    /** @type {Box[]} */
+    const parts = [[a, a + 4, yf, yk, 0, h1], [b - 4, b, yf, yk, 0, h1], [a + 4, b - 4, yk - 4, yk, 0, h1], [a + 4, b - 4, yf, yf + 4, 0, h1], [a + 4, b - 4, yf + 4, yk - 4, 0, 4]];
+    for (const q of parts) D.box(q, 'binGrey');
   }
   return settle(D.S);
 }
@@ -398,7 +408,8 @@ function pullOutRunners(A, { width = 500, left = 5, right = 5 }) {
 /** @param {any} A @param {ShapeOptions} options */
 function shelfPin(A, { hand = 'left' }) {
   const D = describe([1, 1, 1]), r = A.hole.diameter / 2, h = -A.belowShelf;
-  D.box([...(hand === 'right' ? [-8, 0] : [0, 8]), -r, r, h - r, h + r], 'zinc');
+  const [x0, x1] = hand === 'right' ? [-8, 0] : [0, 8];
+  D.box([x0, x1, -r, r, h - r, h + r], 'zinc');
   marker(D, 'shelfPin', [0, 0, h], A.hole.diameter, A.hole.depth, [hand === 'right' ? 1 : -1, 0, 0]);
   return settle(D.S);
 }
@@ -408,9 +419,9 @@ function shelfPin(A, { hand = 'left' }) {
 /** @param {any} A @param {ShapeOptions} options */
 function cupHandle(A, { hand = 'lying', front = 19 }) {
   const D = describe([1, 1, 1]), L = A.length / 2, W = A.width / 2, d = A.depth, s = 3;
-  /** a box in the handle's axes (u along it, w out of the front: −y, v across it, the shell's open side at −v) @param {number[]} b */
+  /** a box in the handle's axes (u along it, w out of the front: −y, v across it, the shell's open side at −v) @param {Box} b @returns {Box} */
   const at3 = ([u0, u1, w0, w1, v0, v1]) => hand === 'lying' ? [u0, u1, -w1, -w0, v0, v1] : hand === 'left' ? [v0, v1, -w1, -w0, u0, u1] : [-v1, -v0, -w1, -w0, u0, u1];
-  const shell = (/** @type {number[]} */ b) => D.box(at3(b), 'metal');
+  const shell = (/** @type {Box} */ b) => D.box(at3(b), 'metal');
   shell([-L, L, 0, s, -W, W]);              // the flange, on the front
   shell([-L, L, s, d, W - s, W]);           // the shell's back, over the hand
   shell([-L, L, d - s, d, -W, W]);          // its face
@@ -430,7 +441,7 @@ function leg(A, { height = 150 }) {
    its bottom. options.width: the most it may be ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function plinthGrille(A, { width = A.width }) {
-  const D = describe([1, 1, 1]), w = Math.min(A.width, width), g0 = -w / 2, t = A.height, z = (/** @type {number[]} */ q) => D.box(q, 'zinc');
+  const D = describe([1, 1, 1]), w = Math.min(A.width, width), g0 = -w / 2, t = A.height, z = (/** @type {Box} */ q) => D.box(q, 'zinc');
   z([g0, g0 + w, -3, 0, 0, 5]); z([g0, g0 + w, -3, 0, t - 5, t]); z([g0, g0 + 5, -3, 0, 5, t - 5]); z([g0 + w - 5, g0 + w, -3, 0, 5, t - 5]);
   for (let x = g0 + 17; x < g0 + w - 8; x += 12) z([x - 2, x + 2, -2, 0, 5, t - 5]);
   return settle(D.S);
@@ -663,6 +674,7 @@ function towelRail(A, [w, d, h]) {
 /** @param {any} A @param {Vec} size */
 function wcFrame(A, [w, d, h]) {
   const D = describe([w, d, h]), { plate, frame, cistern, feet } = A, c = w / 2, t = frame.profile;
+  /** @type {[number, number]} */
   const fy = [-frame.fromWall[1], -frame.fromWall[0]];
   D.box([c - plate.width / 2, c + plate.width / 2, -plate.fromWall, plate.thickness - plate.fromWall, plate.centre - plate.height / 2, plate.centre + plate.height / 2], 'metal');
   D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -plate.fromWall, 0.5 - plate.fromWall, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');

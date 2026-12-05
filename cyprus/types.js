@@ -36,7 +36,7 @@
  * @property {string} [layer]  its own layer, before its node's
  * @property {string} [floor]  its own floor, before its node's (what lies over both floors, split)
  * @property {string} [mover]  the id of the moving part it moves with: one of the shape's movers, or the nearest one round its node (up its parents, then down: a hinge's cup with the door it hangs; a fridge's door with the front on it); none: it stands
- * @property {number[]} [box]  box: [x0, x1, y0, y1, h0, h1]
+ * @property {import('./core/geometry.js').Box} [box]  box: [x0, x1, y0, y1, h0, h1]
  * @property {number[]} [x]  prism: [x1, x2], along x
  * @property {number[][]} [poly]  prism: its section, a convex polygon of [y, h] points, counter-clockwise
  * @property {Record<string, string>} [faces]  prism: a face's material by its side: top, bottom, ends (along x), eaves (a side at an eaves' y), reveals (the other sides)
@@ -152,7 +152,7 @@
  * @property {string} material  the library's board; '' none
  * @property {number} a  its sizes, its thickness left out (0.1 mm)
  * @property {number} b
- * @property {number[]} box  in its group's axes (before the wall: negative y)
+ * @property {import('./core/geometry.js').Box} box  in its group's axes (before the wall: negative y)
  * @property {number} group
  * @property {string} carcass  its carcass's name (a front: its module's); '' none
  * @property {string} place  where it is: its carcass's or its component's place (G1[4])
@@ -232,7 +232,7 @@
  * @property {Record<string, { product: string, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
  *   depth?: number, height?: number, inFloor?: boolean }>} [fixtures]  a product of the library by its zero, the way it faces;
  *   its sizes as built here; inFloor: set into the floor
- * @property {{ name: string, box: number[], cuts?: number[][], material: string }[]} [builtIns]  what the owner builds: a box less
+ * @property {{ name: string, box: import('./core/geometry.js').Box, cuts?: import('./core/geometry.js').Box[], material: string }[]} [builtIns]  what the owner builds: a box less
  *   its cuts
  * @property {Record<string, { kind: 'downlight' | 'pendant', at: number[], bottom?: number }>} [lamps]  at [x, y]; bottom: a
  *   pendant's, from the floor

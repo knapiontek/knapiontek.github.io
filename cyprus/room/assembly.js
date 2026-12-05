@@ -211,8 +211,10 @@ export async function assembleRoom(room, catalog, draft = {}) {
     laid.push(...roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), inFloor, catalog));
   }
   /* what the owner builds: a box less its cuts (a niche), in the room's axes */
-  (scene.builtIns || []).forEach((/** @type {{ name: string, box: number[], cuts?: number[][], material: string }} */ b, /** @type {number} */ k) => {
-    const [x0, x1, y0, y1, h0, h1] = b.box, local = (/** @type {number[]} */ q) => q.map((v, i) => v - b.box[i & ~1]);
+  (scene.builtIns || []).forEach((b, k) => {
+    const [x0, x1, y0, y1, h0, h1] = b.box;
+    /** a box in the built-in's axes @param {import('../core/geometry.js').Box} q @returns {import('../core/geometry.js').Box} */
+    const local = q => [q[0] - x0, q[1] - x0, q[2] - y0, q[3] - y0, q[4] - h0, q[5] - h0];
     H.add(room, { id: 'builtIn' + (k + 1), name: b.name, type: 'builtIn', layer: 'casings', offset: [x0, y0, h0], size: [x1 - x0, y1 - y0, h1 - h0],
       parts: boxesMinus([local(b.box)], (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
   });

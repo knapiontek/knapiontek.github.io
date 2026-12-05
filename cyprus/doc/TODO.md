@@ -30,6 +30,15 @@ in the browser and a look at the page (rule 20).
 
 What is left; the rules that keep it: `project.md`, Rules.
 
+### T. Types and merges (first; one step at a time, each agreed)
+- [ ] T2. `families`: a family shares only its form (`draw`, its shape's sizes, `body`); a variant keeps its own name, price, unit, shop, links, even when they are the same.
+- [ ] T3. `cylinderOf`: its radius one way only ([bottom, top]), not "a number or a pair".
+- [ ] T4. `CabinetsFile.settings`: each section's fields typed (today `Record<string, any>`).
+- [ ] T5. The room's slopes as slopes (`{a, s}`: h = a + s·y), the house's to say; the geometry makes its lines where it cuts.
+- [ ] T6. `under`: no tolerance of the tiles' in `core/` (each caller gives its own).
+- [ ] T7. The diagrams' notes: not read from the `.md` files (rule 17); a type's maker not found by searching the code for its name.
+- [ ] T8. `view.subtitle` ("archon.pl, as built"): the model's (where the house comes from), not the app's settings.
+
 ### C. Generalisation (they change the data's format)
 Order: C6 (cheap); C2 and C1 (the lining, with the house); C8.
 - [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).

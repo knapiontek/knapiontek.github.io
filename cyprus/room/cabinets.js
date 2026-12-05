@@ -21,6 +21,7 @@ import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hing
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').CabinetsFile} CabinetsFile */
+/** @typedef {import('../core/geometry.js').Box} Box */
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {import('../types.js').Problem} Problem */
 /** @typedef {import('../types.js').Gaps} Gaps */
@@ -133,13 +134,14 @@ export const placeLabel = (group, column, span = 1) => `G${group}[${column}${spa
 const placeOf = item => placeLabel(item.group, item.column, item.span);
 const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
 /** the y of what lies d0 to d1 mm from the wall (a depth as the maker measures it): before the wall, at negative y @param {number} d0 @param {number} d1 */
+/** @param {number} d0 @param {number} d1 @returns {[number, number]} */
 const fromWall = (d0, d1) => [-d1, -d0];
-/** a box's sizes: the thinnest its thickness, a and b the other two in the order x, y, h @param {number[]} box */
+/** a box's sizes: the thinnest its thickness, a and b the other two in the order x, y, h @param {Box} box */
 function sizesOf(box) {
   const s = [0, 1, 2].map(k => box[2 * k + 1] - box[2 * k]), thin = s.indexOf(Math.min(...s)), [ia, ib] = [0, 1, 2].filter(k => k !== thin);
   return { thin, ia, ib, a: r1(s[ia]), b: r1(s[ib]), s };
 }
-/** the finished edges of a box on these sides: each as long as the box along it @param {number[]} box @param {string[]} sides @returns {Edge[]} */
+/** the finished edges of a box on these sides: each as long as the box along it @param {Box} box @param {string[]} sides @returns {Edge[]} */
 function edgesOf(box, sides) {
   const { thin, ia, ib, s } = sizesOf(box);
   return sides.flatMap(side => {
@@ -441,8 +443,8 @@ function countsOf(layout, pieces, fronts, partial) {
 function groupNode(G, C, warn) {
   const { settings, materials, thickness } = C;
   const { carcassBack, carcassFront, frontFace, plinthFace, panelFace } = G.geometry;
-  /** @typedef {{ id: string, name: string, type: string, box: number[], layer?: string, item?: Item, children: Draft[], bodies: Body[], product?: string, options?: Record<string, any>, ceiling?: boolean, movers?: import('../types.js').Mover[], mover?: string, holes?: import('../types.js').Hole[] }} Draft  movers: its moving parts (from its zero: its left, its back, its bottom); mover: it moves, all of it, with this one; holes: a fitting's, in the group's axes */
-  /** @param {string} id @param {string} name @param {string} type @param {number[]} box @param {Item} [item] @returns {Draft} */
+  /** @typedef {{ id: string, name: string, type: string, box: Box, layer?: string, item?: Item, children: Draft[], bodies: Body[], product?: string, options?: Record<string, any>, ceiling?: boolean, movers?: import('../types.js').Mover[], mover?: string, holes?: import('../types.js').Hole[] }} Draft  movers: its moving parts (from its zero: its left, its back, its bottom); mover: it moves, all of it, with this one; holes: a fitting's, in the group's axes */
+  /** @param {string} id @param {string} name @param {string} type @param {Box} box @param {Item} [item] @returns {Draft} */
   const draft = (id, name, type, box, item) => ({ id, name, type, box, ...(LAYER[type] ? { layer: LAYER[type] } : {}), ...(item ? { item } : {}), children: [], bodies: [] });
   /** @type {Piece[]} */ const pieces = [];
   /** @type {Front[]} */ const fronts = [];
@@ -453,7 +455,7 @@ function groupNode(G, C, warn) {
   /**
    * A piece to cut: its sizes from its box (or as given), its banded edges on these sides; what it belongs to.
    * @typedef {{ id: string, name: string, carcass?: Carcass, item?: Item, edges?: string[], hand?: 'left' | 'right' | '', size?: number[], front?: Front, column?: number, inner?: number }} Cut
-   * @param {string} use @param {number[]} box @param {Cut} o @returns {Piece}
+   * @param {string} use @param {Box} box @param {Cut} o @returns {Piece}
    */
   const piece = (use, box, o) => {
     const { a, b } = o.size ? { a: r1(o.size[0]), b: r1(o.size[1]) } : sizesOf(box), k = o.carcass;
@@ -469,7 +471,7 @@ function groupNode(G, C, warn) {
   };
   /** a lacquered material's edges (LACQUERED): what the room sees of it, its edges banded no more @param {Piece} P @param {{ long: number, short: number }} L @param {string[]} sides */
   const lacquer = (P, L, sides) => { P.lacquer = L; P.lacqueredSides = sides; P.edges = []; };
-  /** a board of a use: its body; its piece to cut @param {Draft} d @param {string} use @param {number[]} box @param {string} [layer] @param {Cut} [cut] */
+  /** a board of a use: its body; its piece to cut @param {Draft} d @param {string} use @param {Box} box @param {string} [layer] @param {Cut} [cut] */
   const board = (d, use, box, layer, cut) => { d.bodies.push({ form: 'box', box, material: 'board:' + materials[use], layer: layer || d.layer || LAYER[use] || 'boards', ...(cut ? { piece: piece(use, box, cut) } : {}) }); };
   /**
    * A product, a node of its own drawn by the library: placed by its shape's anchor (its zero, where it has none).
@@ -633,7 +635,7 @@ function groupNode(G, C, warn) {
     else if (opening === 'dishwasher') f.mover = 'door';
     d.children.push(f);
     d = f;
-    const w = C.frameWidth(i.type), part = (/** @type {number[]} */ b) => board(d, i.type, b, 'doorsAndDrawers');
+    const w = C.frameWidth(i.type), part = (/** @type {Box} */ b) => board(d, i.type, b, 'doorsAndDrawers');
     if (!w || x1 - x0 <= 2 * w + 20 || h1 - h0 <= 2 * w + 20) part([x0, x1, y0, y1, h0, h1]);
     else {
       part([x0, x1, y0, y1, h1 - w, h1]); part([x0, x1, y0, y1, h0, h0 + w]); part([x0, x0 + w, y0, y1, h0 + w, h1 - w]); part([x1 - w, x1, y0, y1, h0 + w, h1 - w]);
@@ -680,7 +682,7 @@ function groupNode(G, C, warn) {
       left: o => o.x1 === i.x0 && over(o.h0, o.h1, i.h0, i.h1), right: o => o.x0 === i.x1 && over(o.h0, o.h1, i.h0, i.h1) };
     return SIDES.filter(side => G.items.some(o => FRONT_TYPES.includes(o.type) && openingOf(o) !== 'fixed' && by[side](o)));
   };
-  /** a front panel's piece (screwed to what is beside it, of no carcass): banded where it is seen, a lacquered one lacquered there @param {number[]} box @param {Item} i */
+  /** a front panel's piece (screwed to what is beside it, of no carcass): banded where it is seen, a lacquered one lacquered there @param {Box} box @param {Item} i */
   const frontPanel = (box, i) => {
     const sides = seenSides(i), P = piece('frontPanel', box, { id: 'frontPanel', name: 'Front panel ' + thickness('frontPanel'), item: i, edges: sides });
     if (lacquered('frontPanel')) {
@@ -725,7 +727,7 @@ function groupNode(G, C, warn) {
   const endPanels = G.items.filter(i => i.type === 'endPanel');
   /** @type {Record<string, (i: Item) => boolean>} */
   const endPanelAt = { left: i => endPanels.some(f => f.x0 >= i.x0 && onlySpaces(i.x0, f.x0)), right: i => endPanels.some(f => f.x1 <= i.x1 && onlySpaces(f.x1, i.x1)) };
-  /** @param {string} use @param {number[]} box @param {Item} i */
+  /** @param {string} use @param {Box} box @param {Item} i */
   const topPiece = (use, box, i) => {
     const end = i.type === 'endPanel', seen = ['front', ...(G.island || (!end && hasTag(i, 'banded')) ? ['back'] : []), ...(end ? [] : ['left', 'right'].filter(s => endPanelAt[s](i) || hasTag(i, 'banded')))];
     const factory = /** @type {string[]} */ (/** @type {any} */ (C.catalog.product(materials[use])).factoryEdges || []);
@@ -907,7 +909,9 @@ function groupNode(G, C, warn) {
   /** a draft as a node: its zero (its left, its back, its bottom) from its parent's, its size (negative y) @param {Draft} d @param {number[]} zero @returns {CabinetNode} */
   const node = (d, zero) => {
     const [x0, x1, y0, y1, h0, h1] = d.box, at = [x0, y1, h0];
-    const parts = d.bodies.map(({ layer, piece, ...b }) => ({ ...b, ...(b.box ? { box: b.box.map((v, k) => v - at[k >> 1]) } : {}), ...(b.at ? { at: b.at.map((v, k) => v - at[k]) } : {}),
+    /** a box in the node's axes @param {Box} q @returns {Box} */
+    const own = q => [q[0] - at[0], q[1] - at[0], q[2] - at[1], q[3] - at[1], q[4] - at[2], q[5] - at[2]];
+    const parts = d.bodies.map(({ layer, piece, ...b }) => ({ ...b, ...(b.box ? { box: own(b.box) } : {}), ...(b.at ? { at: b.at.map((v, k) => v - at[k]) } : {}),
       ...(layer !== d.layer ? { layer } : {}), ...(piece && b.box ? { banded: bandedOf(b.box, piece) } : {}) }));
     return { id: d.id, name: d.name, type: d.type, offset: at.map((v, k) => v - zero[k]), size: [x1 - x0, y0 - y1, h1 - h0],
       ...(d.layer ? { layer: d.layer } : {}), ...(d.product ? { product: d.product } : {}), ...(d.options ? { options: d.options } : {}), ...(d.ceiling ? { ceiling: true } : {}),
@@ -972,7 +976,7 @@ const SIDE_AT = { left: 0, right: 1, front: 2, back: 3, bottom: 4, top: 5 };
 /**
  * A body's finished edges: the sides of its piece banded, lacquered or finished by the maker, where the body reaches them (a
  * worktop's box beside a cut-out: not its wall), each the way it faces in the model's axes.
- * @param {number[]} box  the body's, in its group's axes @param {Piece} P @returns {number[][]}
+ * @param {Box} box  the body's, in its group's axes @param {Piece} P @returns {number[][]}
  */
 function bandedOf(box, P) {
   const sides = new Set([...P.edges.map(e => e.side), ...P.lacqueredSides, ...P.factoryEdges]);
@@ -986,7 +990,7 @@ function bandedOf(box, P) {
  * spacer.
  * Each with its piece to cut (piece: the group's).
  * @param {Carcass} carcass @param {Group} G @param {Context} C @param {(text: string, index?: number | null) => void} warn
- * @param {(use: string, box: number[], cut: { id: string, name: string, carcass?: Carcass, edges?: string[], hand?: 'left' | 'right' | '' }) => Piece} piece
+ * @param {(use: string, box: Box, cut: { id: string, name: string, carcass?: Carcass, edges?: string[], hand?: 'left' | 'right' | '' }) => Piece} piece
  * @returns {{ bodies: Body[], spaceAround: (a: number, b: number) => { lo: number, hi: number }, pullOut: number[] | null, shelves: number[][], adjustable: number[][] }}
  *   its boards; the clear space round a module; the pull-out shelf's box; its shelves' boxes (every one; the adjustable ones)
  */
@@ -997,7 +1001,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
   const rails = settings.crossRails, shelf = settings.shelf, backPanel = settings.backPanel;
   /** @type {(Body & { id: string })[]} */
   const out = [];
-  /** a board: its body, its piece (its name, its banded edges) @param {string} id @param {string} name @param {string} use @param {number[]} box @param {string} [layer] @param {string[]} [edges] @param {'left' | 'right' | ''} [hand] */
+  /** a board: its body, its piece (its name, its banded edges) @param {string} id @param {string} name @param {string} use @param {Box} box @param {string} [layer] @param {string[]} [edges] @param {'left' | 'right' | ''} [hand] */
   const part = (id, name, use, box, layer = 'boards', edges = [], hand = '') => {
     out.push({ id, form: 'box', box, material: 'board:' + materials[use], layer, piece: piece(use, box, { id, name, carcass, edges, hand }) });
   };
