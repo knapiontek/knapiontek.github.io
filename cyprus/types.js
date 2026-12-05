@@ -258,7 +258,7 @@
  * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
  *   number): its zero in the room (at the wall), the way its fronts face
  * @property {Record<string, { product: string, chosen?: Record<string, string>, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
- *   depth?: number, height?: number, inFloor?: boolean }>} [fixtures]  a product of the library by its zero, the way it faces;
+ *   depth?: number, height?: number, inFloor?: boolean }>} [fixtures]  a product of the library by its anchor (its drawing's; none: its zero), the way it faces;
  *   its sizes as built here; inFloor: set into the floor
  * @property {{ name: string, box: import('./core/geometry.js').Box, cuts?: import('./core/geometry.js').Box[], material: string }[]} [builtIns]  what the owner builds: a box less
  *   its cuts

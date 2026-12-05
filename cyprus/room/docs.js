@@ -37,11 +37,6 @@ const r1 = (/** @type {number} */ x) => Math.round(x * 10) / 10;
 const valueAt = (o, dotted) => dotted.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);
 const placeLabel = (/** @type {number} */ group, /** @type {number} */ column, span = 1) => `G${group}[${column}${span > 1 ? '-' + (column + span - 1) : ''}]`;
 const ROUNDUP = (/** @type {number} */ x, /** @type {number} */ d) => { const f = Math.pow(10, d || 0); return Math.ceil(x * f - 1e-9) / f; };
-/** @param {[number, number | string][]} widths @param {Record<number, any>} [more] @returns {import('../core/sheet.js').Column[]} [XLSX width, screen: n fixed | 's2n9m36' a share, its least and most] */
-const columns = (widths, more = {}) => widths.map(([width, screen], i) => {
-  const m = typeof screen === 'string' ? /^s([\d.]+)(?:n(\d+))?(?:m(\d+))?$/.exec(screen) : null;
-  return { width, ...(typeof screen === 'number' ? { fix: screen } : m ? { share: +m[1], ...(m[2] ? { min: +m[2] } : {}), ...(m[3] ? { max: +m[3] } : {}) } : {}), ...(more[i] || {}) };
-});
 
 /* ================= the cut list's rows: the same parts together, where to drill each ================= */
 
@@ -95,8 +90,9 @@ function cutListSheet(spec) {
     rows.push({ kind: 'sum', cells: ['', 'Total', '', '', '', '', { f: `SUM(G${first}:G${last})` }, { f: `SUM(H${first}:H${last})` }, { f: `SUM(I${first}:I${last})` }, { f: `SUM(J${first}:J${last})` }] });
     rows.push({ cells: [] });
   }
-  const cols = columns([[9, 6], [40, 's2n9m36'], [12, 6], [6, 3], [12, 6], [6, 3], [10, 6], [8, 5], [15, 7], [12, 6], [34, 21], [14, 's1n8m24']],
-    { 6: { digits: 3, z: '0.000' }, 8: { digits: 2, z: '0.00' }, 9: { digits: 2, z: '0.00' } });
+  /** @type {import('../core/sheet.js').Column[]} each: its width in the XLSX; on screen fixed (characters) or a share (its least, its most) */
+  const cols = [{ width: 9, fix: 6 }, { width: 40, share: 2, min: 9, max: 36 }, { width: 12, fix: 6 }, { width: 6, fix: 3 }, { width: 12, fix: 6 }, { width: 6, fix: 3 },
+    { width: 10, fix: 6, digits: 3, z: '0.000' }, { width: 8, fix: 5 }, { width: 15, fix: 7, digits: 2, z: '0.00' }, { width: 12, fix: 6, digits: 2, z: '0.00' }, { width: 34, fix: 21 }, { width: 14, share: 1, min: 8, max: 24 }];
   return { sheet: { name: 'Cut list', cols, rows }, total };
 }
 
@@ -324,6 +320,6 @@ export function docsOf({ cabinets, file, docs, catalog, laid }) {
     totals: [{ label: 'Furniture (materials) total', group: 'Furniture' }, { label: 'Appliances total', group: 'Appliances' }],
     reserve: { label: 'Reserve for small items / estimated prices', note: '% of the furniture', v: Number(values.params.reserve), of: 0 },
     excluded: COST.page.excluded.map(fill), after: [['', { text: '• Questions and assumptions: see the sheet Notes.', href: "#'Notes'!A1" }]] });
-  const notesSheet = { name: 'Notes', cols: columns([[6, 3], [34, 's2m40'], [70, 's5'], [42, 's2'], [40, 's4']]), rows: notes };
+  const notesSheet = { name: 'Notes', cols: [{ width: 6, fix: 3 }, { width: 34, share: 2, max: 40 }, { width: 70, share: 5 }, { width: 42, share: 2 }, { width: 40, share: 4 }], rows: notes };
   return { sheets: [E.sheet, cutting.sheet, notesSheet], fill };
 }

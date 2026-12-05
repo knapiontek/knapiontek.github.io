@@ -70,9 +70,9 @@ function screen(spec) {
     get mode() { return this.state.mode ?? null; },
     get tabs() { return tabs[this.mode] || []; },
     get tab() { const t = this.tabs; return t.includes(this.state.tab) ? this.state.tab : t[0] || null; },
-    get menu() {                             // menus(): groups by mode, or the groups of a page without modes
-      const m = this.ready && this.menus ? this.menus() : [];
-      return (Array.isArray(m) ? m : m[this.mode] || []).filter((/** @type {MenuItem[]} */ g) => g.length);
+    get menu() {                             // menus(): groups by mode
+      const m = this.ready && this.menus ? this.menus() : {};
+      return (m[this.mode] || []).filter((/** @type {MenuItem[]} */ g) => g.length);
     },
     layerBlocks: [],
     /** @param {string} m */

@@ -204,7 +204,7 @@ export default async function (check) {
   {
     const V = API.VOCABULARY;
     check('the vocabulary: the types, a tag\'s types, the fronts, the sides', V.types.includes('drawer') && V.tags.sink.join() === 'cabinet,drawer' && V.fronts.join() === 'cabinet,drawer' && V.sides.length === 4 && V.hingeSides.join() === 'left,right');
-    check('tags read, known and not', JSON.stringify(API.parseTags('sink  bins, glow')) === '{"tags":["sink","bins"],"unknown":["glow"]}');
+    check('tags read, known and not', JSON.stringify(API.parseTags(['sink', 'bins', 'glow'])) === '{"tags":["sink","bins"],"unknown":["glow"]}');
     check('a place as written', API.placeLabel(1, 4) === 'G1[4]' && API.placeLabel(1, 1, 11) === 'G1[1-11]');
   }
 

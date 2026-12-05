@@ -12,8 +12,8 @@
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, layTiles, pointOf, tiledSurfaces } from './tiles.js';
-import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
-import { MM, boxesMinus, clipHalf, hash01, under } from '../core/geometry.js';
+import { bodyOf, formatsOf, shapeOf, tileOf } from '../library/shapes.js';
+import { MM, boxesMinus, clipHalf, hash01, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -106,13 +106,30 @@ export const sceneText = scene => jsonText(scene, (k, v) => Array.isArray(v)
   || (v && typeof v === 'object' && Object.values(v).every(x => x && typeof x === 'object' && !Array.isArray(x))));
 
 /**
+ * What is wrong in a scene, one list (none: it is read as it is): its fixtures (a product of the library as chosen, facing
+ * N, E, S or W), its tiles, its lamps (a downlight or a pendant at [x, y]), its cabinet groups (facing N, E, S or W at
+ * [x, y, h]).
+ * @param {any} scene @param {Catalog} catalog @returns {string[]}
+ */
+export function sceneFaults(scene, catalog) {
+  const faults = [];
+  for (const [id, f] of Object.entries(scene.fixtures || {})) {
+    try { catalog.product(f.product, f.chosen); } catch { faults.push(`fixture ${id}: no product ${f.product}${f.chosen ? ' ' + JSON.stringify(f.chosen) : ''} in the library`); }
+    if (!(f.front in FRONT)) faults.push(`fixture ${id}: front N, E, S or W`);
+  }
+  if (scene.tiles !== undefined) faults.push(...tilesFaults(scene.tiles, catalog));
+  for (const [id, l] of Object.entries(scene.lamps || {})) if (!['downlight', 'pendant'].includes(l.kind) || !(Array.isArray(l.at) && l.at.length === 2)) faults.push(`lamp ${id}: kind downlight or pendant, at [x, y]`);
+  for (const [n, at] of Object.entries(scene.cabinets || {})) if (!(at.front in FRONT) || !(Array.isArray(at.offset) && at.offset.length === 3 && at.offset.every(Number.isFinite))) faults.push(`cabinets ${n}: front N, E, S or W and an offset [x, y, h]`);
+  return faults;
+}
+/**
  * A room's tiles from its scene: the floor's, the walls'. Each: a product of the tiles, its size (one of its formats; none:
  * its own), its depth (mm), dir (x or y: the tiles' length along x, or along the wall; on a wall along y, along y), its
  * pattern, the point it is laid from (the floor: [x, y]; the walls: [x, y, h], a wall along x takes x and h, along y y and h)
  * and the grout's colour. What is wrong: a list.
  * @param {any} tiles @param {Catalog} catalog @returns {string[]}
  */
-export function tilesFaults(tiles, catalog) {
+function tilesFaults(tiles, catalog) {
   const faults = [];
   if (typeof tiles !== 'object' || !tiles) return ['tiles: floor and walls'];
   for (const k of Object.keys(tiles)) if (!['floor', 'walls'].includes(k)) faults.push(`tiles: ${k}: only floor and walls`);
@@ -176,7 +193,7 @@ export async function readFiles(id, draft = {}) {
  * What stands in a room, from its scene, added under its node (the room knows only its node: its size, its area, and what the
  * house told it of itself: its ceilingHeight, slopes and openings, in its own axes); beside the tree, its cabinets' problems,
  * the tiles laid, counted (what the documents count), and the room as assembled: its files as read (or the drafts in their
- * place) and its cabinets built once (what the documents take). A fault in a scene throws. draft: the room's files in place of
+ * place) and its cabinets built once (what the documents take). A scene with faults (sceneFaults) throws, all of them. draft: the room's files in place of
  * the repo's (its cabinets: the Cabinet mode's; its scene: Finish's), shown until the page is loaded again.
  * @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @param {{ cabinets?: CabinetsFile, scene?: SceneFile }} [draft]
  * @returns {Promise<{ problems: RoomProblem[], laid: Laid[], assembled: import('../types.js').AssembledRoom }>}
@@ -188,6 +205,8 @@ export async function assembleRoom(room, catalog, draft = {}) {
   /** @type {Laid[]} */
   const laid = [];
   const files = await readFiles(room.id, draft), { scene } = files;
+  const faults = sceneFaults(scene, catalog);
+  if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
   /** @type {import('../types.js').AssembledRoom} */
   let assembled = { files, cabinets: null };
   if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
@@ -197,16 +216,14 @@ export async function assembleRoom(room, catalog, draft = {}) {
   const inFloor = [];
   for (const [id, f] of Object.entries(scene.fixtures || {})) {
     const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height });
-    if (!(f.front in FRONT)) throw new Error(`room: ${room.id}.scene.json: fixture ${id}: front N, E, S or W`);
-    const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, ...(f.chosen ? { chosen: f.chosen } : {}), layer: f.layer, offset: f.offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
+    const offset = zeroAt(f.offset, shapeOf(A, size).anchor, FRONT[f.front]);   // the scene's point its anchor's (none: its zero)
+    const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, ...(f.chosen ? { chosen: f.chosen } : {}), layer: f.layer, offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
     if (f.inFloor) {
       const b = H.box(n), [p, q] = [[b[0], b[2], b[4]], [b[1], b[3], b[5]]].map(v => H.fromRoot(room, v));
       inFloor.push([0, 1, 2].flatMap(i => [Math.min(p[i], q[i]), Math.max(p[i], q[i])]));
     }
   }
   if (scene.tiles !== undefined) {
-    const faults = tilesFaults(scene.tiles, catalog);
-    if (faults.length) throw new Error(`room: ${room.id}.scene.json: ${faults.join('; ')}`);
     laid.push(...roomTiles(H, room, scene.tiles, (scene.builtIns || []).map((/** @type {{ box: number[], cuts?: number[][] }} */ b) => ({ box: b.box, cuts: b.cuts || [] })), inFloor, catalog));
   }
   /* what the owner builds: a box less its cuts (a niche), in the room's axes */
@@ -220,7 +237,6 @@ export async function assembleRoom(room, catalog, draft = {}) {
   /* lamps: under the ceiling over the room, at their place in its axes */
   const ceiling = room.ceilingHeight;
   for (const [id, l] of Object.entries(scene.lamps || {})) {
-    if (!['downlight', 'pendant'].includes(l.kind) || !(Array.isArray(l.at) && l.at.length === 2)) throw new Error(`room: ${room.id}.scene.json: lamp ${id}: kind downlight or pendant, at [x, y]`);
     H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
   }
   if (!scene.cabinets || !files.cabinets) return { problems, laid, assembled };
@@ -230,9 +246,6 @@ export async function assembleRoom(room, catalog, draft = {}) {
   for (const group of built.groups) {
     const n = group.id.slice(1), at = scene.cabinets[n];
     if (!at) { problems.push({ room: room.id, index: null, text: `Group ${n} is not in the scene - not placed.`, skipped: true }); continue; }
-    if (!(at.front in FRONT) || !(Array.isArray(at.offset) && at.offset.length === 3 && at.offset.every(Number.isFinite))) {
-      throw new Error(`room: ${room.id}.scene.json: cabinets ${n}: front N, E, S or W and an offset [x, y, h]`);
-    }
     /* on a tiled floor a group stands on the tiles (the plasterboard on them, before the cabinets): its h their depth at least */
     const tiled = scene.tiles?.floor?.depth;
     if (tiled && at.offset[2] < tiled) problems.push({ room: room.id, index: null, text: `Group ${n} stands in the floor's tiles: its h ${at.offset[2]}, the tiles ${tiled} deep.`, skipped: false });

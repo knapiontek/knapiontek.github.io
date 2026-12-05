@@ -84,6 +84,8 @@ export default async function (check) {
 
   /* --- use case: a node's part in another node's axes (a view draws a branch so) --- */
   check('a quarter turn counterclockwise: x to y; four, none', $.turned([1, 0, 5], 1).join() === '0,1,5' && $.turned([0, 1, 5], 1).join() === '-1,0,5' && $.turned([3, 4, 5], 4).join() === '3,4,5' && $.turned([3, 4, 5], -1).join() === $.turned([3, 4, 5], 3).join());
+  check('a product placed: its anchor at the point (a sink\'s middle at 300: its zero at 0); turned a quarter, its anchor turned; none, its zero', $.zeroAt([300, 0, 900], [300, 0, 0]).join() === '0,0,900'
+    && $.zeroAt([1000, 0, 0], [300, 0, 0], 1).join() === '1000,-300,0' && $.zeroAt([5, 6, 7], undefined).join() === '5,6,7');
   const turnedHalf = { at: [1000, 500, 0], turn: 2 };
   check('a point of a frame: turned, then moved ([10, 20, 5] half a turn at [1000, 500, 0]: [990, 480, 5])', $.put(turnedHalf, [10, 20, 5]).join() === '990,480,5');
   const box = $.solidOf({ form: 'box', box: [0, 100, 0, 50, 0, 10] }, { at: [1000, 0, 0], turn: 1 });

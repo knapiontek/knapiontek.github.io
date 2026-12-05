@@ -33,11 +33,8 @@ What is left; the rules that keep it: `project.md`, Rules.
 ### T. Types and merges (first; one step at a time, each agreed)
 - [ ] T5. The room's slopes as slopes (`{a, s}`: h = a + s·y), the house's to say; the geometry makes its lines where it cuts.
 - [ ] T7. The diagrams' notes: not read from the `.md` files (rule 17); a type's maker not found by searching the code for its name.
-- [ ] T9. A function that asks what type it was given: `parseTags` (the tags an array, from a file, or a text, from the editor's cell); `room/docs.js` columns (a width a number, or a string coded `s2n9m36`: a share, its least, its most); `core/ui.js` menus (groups, or groups by mode). Not counted: a value in a sheet a number or a formula (`core/estimate.js`), the JSON writer (`core/tools.js`).
 
 ### C. Generalisation (they change the data's format)
-Order: C6 (cheap); C2 and C1 (the lining, with the house).
+Order: C2 and C1 (the lining, with the house).
 - [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
 - [ ] C2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.
-- [ ] C6. Two ways to place a product: cabinets by its `anchor`, the scenes' fixtures by its zero and `front`. One `place(product, point, front)`.
-- [ ] C9. One check by a format's spec: the scene is checked by throwing in `assembleRoom`, beside `tilesFaults` and `faultsOf`. One list of faults per file.

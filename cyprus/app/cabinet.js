@@ -27,13 +27,15 @@ const blank = (/** @type {any[]} */ ...v) => v.every(x => String(x ?? '').trim()
 const number = (/** @type {any} */ v) => { const s = String(v ?? '').trim(); return s === '' ? NaN : Number(s); };   // an empty cell is not 0
 const text = (/** @type {any} */ v) => (v === undefined || v === null ? '' : String(v));
 let nextId = 1;
+/** the tags in a row's cell (words, by spaces or commas), known and not @param {string} cell */
+const tagsOfCell = cell => parseTags(cell.split(/[\s,]+/).filter(Boolean));
 /** @type {Record<string, (x?: any, y?: any) => Row>} a table's row, from the file's entry */
 const ROW = {
   groups: (g = {}) => ({ id: nextId++, group: text(g.group), name: text(g.name), offset: text(g.carcass?.offset), depth: text(g.carcass?.depth), ...(g.carcass?.runner ? { runner: g.carcass.runner } : {}) }),   // its runner kept, not a cell
   columns: (group = '', width = '') => ({ id: nextId++, group: text(group), width: text(width) }),
   components: (c = {}) => {
     const gaps = c.gaps || {};
-    return { id: nextId++, group: text(c.group), column: text(c.column), span: text(c.span), type: text(c.type), tags: parseTags(c.tags).tags.concat(parseTags(c.tags).unknown).join(' '),
+    return { id: nextId++, group: text(c.group), column: text(c.column), span: text(c.span), type: text(c.type), tags: [...parseTags(c.tags || []).tags, ...parseTags(c.tags || []).unknown].join(' '),
       carcass: text(c.carcass), height: text(c.height), handle: text(c.handle), hinge: text(c.hinge),
       gapLeft: text(gaps.left), gapRight: text(gaps.right), gapTop: text(gaps.top), gapBottom: text(gaps.bottom), note: text(c.note) };
   },
@@ -62,7 +64,7 @@ export function rowsOf(file) {
 function componentOf(r) {
   /** @type {Record<string, any>} */
   const c = { group: number(r.group), column: number(r.column), span: number(r.span), type: r.type };
-  const tags = parseTags(r.tags), all = [...tags.tags, ...tags.unknown];
+  const tags = tagsOfCell(r.tags), all = [...tags.tags, ...tags.unknown];
   if (all.length) c.tags = all;
   if (r.carcass.trim()) c.carcass = r.carcass.trim();
   c.height = number(r.height);
@@ -360,11 +362,11 @@ component('cabinetDesign', (/** @type {Host} */ host) => ({
   /** @param {string} type */
   tagsOf: type => TAG_NAMES.filter(t => TAGS[t].includes(type)),
   /** the tags in the vocabulary's order, so the file stays stable; unknown ones at the end @param {Row} r @param {string[]} tags */
-  writeTags(r, tags) { r.tags = [...TAG_NAMES.filter(t => tags.includes(t)), ...parseTags(r.tags).unknown].join(' '); },
+  writeTags(r, tags) { r.tags = [...TAG_NAMES.filter(t => tags.includes(t)), ...tagsOfCell(r.tags).unknown].join(' '); },
   /** a new type keeps the tags it takes; a handle, hinges and gaps are a front's @this {any} @param {Row} r @param {string} type */
   setType(r, type) {
     r.type = type;
-    this.writeTags(r, parseTags(r.tags).tags.filter(t => TAGS[t].includes(type)));
+    this.writeTags(r, tagsOfCell(r.tags).tags.filter(t => TAGS[t].includes(type)));
     if (!FRONTS.includes(type)) Object.assign(r, { handle: '', hinge: '', gapLeft: '', gapRight: '', gapTop: '', gapBottom: '' });
   },
   get pickerOptions() {
@@ -372,7 +374,7 @@ component('cabinetDesign', (/** @type {Host} */ host) => ({
     if (!r) return [];
     if (mode === 'type') return TYPES.map(t => ({ key: t, name: words(t), on: r.type === t, pick: () => { self.setType(r, t); self.picker.row = null; } }));
     if (mode === 'tags') {
-      const on = parseTags(r.tags).tags;
+      const on = tagsOfCell(r.tags).tags;
       return self.tagsOf(r.type).map((/** @type {string} */ t) => ({ key: t, name: words(t), many: true, on: on.includes(t), pick: () => self.writeTags(r, on.includes(t) ? on.filter(x => x !== t) : [...on, t]) }));
     }
     return PICK_SIDES[mode].map(s => ({ key: s || 'none', name: s || 'none', on: (r[mode] || '') === s, pick: () => { r[mode] = s; self.picker.row = null; } }));

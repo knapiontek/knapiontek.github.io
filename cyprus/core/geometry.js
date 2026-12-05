@@ -21,6 +21,12 @@ export function turned([x, y, h], t) {
   const k = ((t % 4) + 4) % 4;
   return k === 0 ? [x, y, h] : k === 1 ? [-y, x, h] : k === 2 ? [-x, -y, h] : [y, -x, h];
 }
+/** where a product's zero goes: its anchor (its own axes; none: its zero) at point, it turned by quarter turns: the one rule a
+ * product is placed by @param {number[]} point @param {number[] | undefined} anchor @param {number} [t] @returns {number[]} */
+export function zeroAt(point, anchor = [0, 0, 0], t = 0) {
+  const a = turned(anchor, t);
+  return point.map((v, k) => v - a[k]);
+}
 
 /* ================= VECTORS ================= */
 /** @typedef {number[]} Vec3  [x, y, h] */

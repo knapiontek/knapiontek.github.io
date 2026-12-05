@@ -16,6 +16,7 @@
 // does, not how it is made: it asks the library (where a door's hinges go, a drawer's boards, the longest runner that fits,
 // how a trap fits) and checks that each product it needs is chosen and has what its drawing needs (faultsOf).
 
+import { zeroAt } from '../core/geometry.js';
 import { checkFormat, jsonText, readFormat } from '../core/tools.js';
 import { bodyOf, boardOf, cutoutOf, drainOf, faultsOf, fitOf, hingeHeights, hingePost, holeOf, holesOf, innerOver, pullOutFit, runnerFit, shapeOf, systemDrawer, systemFor, trapFit, travelOf } from '../library/shapes.js';
 
@@ -164,16 +165,15 @@ function openingOf(item) {
   if (hasTag(item, 'fridge', 'freezer')) return 'fridge';
   return 'door';
 }
-/** the tags as written, known and not @param {unknown} tags */
-export function parseTags(tags) {
-  const words = (Array.isArray(tags) ? tags : String(tags ?? '').split(/[\s,]+/)).map(w => String(w).trim()).filter(Boolean);
+/** the tags as written (a component's), known and not @param {string[]} words @returns {{ tags: string[], unknown: string[] }} */
+export function parseTags(words) {
   return { tags: words.filter(w => TAG_NAMES.includes(w)), unknown: words.filter(w => !TAG_NAMES.includes(w)) };
 }
 /** what a file holds: its types and tags, a door, a drawer, the drawer system, a shelf grid @param {CabinetsFile} file */
 function featuresOf(file) {
   const settings = file.settings || {}, /** @type {any} */ has = { type: {}, tag: {} };
   for (const c of file.components || []) {
-    const type = c.type, tags = parseTags(c.tags).tags;
+    const type = c.type, tags = parseTags(c.tags || []).tags;
     has.type[type] = true;
     for (const t of tags) has.tag[t] = true;
     if (type === 'cabinet' && !tags.some(t => ['open', 'dishwasher', 'fridge', 'freezer'].includes(t))) has.door = true;
@@ -252,7 +252,7 @@ function stops(file, catalog) {
 
 /** @param {any} c @param {number} index @returns {Item} */
 function readComponent(c, index) {
-  const tags = parseTags(c.tags), gap = (/** @type {any} */ v) => (v === '' || v == null ? NaN : Number(v));
+  const tags = parseTags(c.tags || []), gap = (/** @type {any} */ v) => (v === '' || v == null ? NaN : Number(v));
   return {
     index, group: +c.group, column: +c.column, span: +(c.span ?? 1), height: c.height, type: TYPES.includes(c.type) ? c.type : '',
     tags: tags.tags, unknownTags: tags.unknown, carcass: String(c.carcass || '').trim(), handle: c.handle || '', hinge: c.hinge || '',
@@ -492,7 +492,7 @@ function groupNode(G, C, warn) {
    * @param {string} id @param {string} key  a product of the library @param {number[]} point  in the group's axes @param {string} layer @param {Record<string, any>} [options] @param {Record<string, string>} [chosen]  its options chosen @returns {Draft}
    */
   const product = (id, key, point, layer, options, chosen) => {
-    const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), anchor = S.anchor || [0, 0, 0], [x, y, h] = point.map((v, k) => v - anchor[k]);
+    const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] = zeroAt(point, S.anchor);
     const holes = holesOf(A, options).map(o => ({ ...o, at: o.at.map((v, k) => v + point[k]) }));
     counts.fittings[id] = (counts.fittings[id] || 0) + 1;
     return { id, name: A.name, type: 'product', box: [x, x + S.size[0], y - S.size[1], y, h, h + S.size[2]], layer, children: [], bodies: [], product: key, ...(chosen ? { chosen } : {}), ...(options ? { options } : {}), ...(holes.length ? { holes } : {}) };   // its zero at its back
