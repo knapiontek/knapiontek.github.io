@@ -30,10 +30,7 @@ in the browser and a look at the page (rule 20).
 
 What is left; the rules that keep it: `project.md`, Rules.
 
-### M. Mechanisms written twice, and what the rules say
-- [ ] M3. Rule 1 as written: data frozen once read. `assembleHouse` writes into what it read (`layer`, `floor`, `parts`, a room's facts); nothing is frozen. Those on nodes of its own, then `readFormat` freezes what it reads: a draft that changes the repo's data fails at once.
-
-### C. Generalisation (they change the data's format; after M)
+### C. Generalisation (they change the data's format)
 Order: C6 (cheap); C2 and C1 (the lining, with the house); C8.
 - [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
 - [ ] C2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.

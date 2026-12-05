@@ -25,7 +25,8 @@ const VERSION = 1;   // of model.json's format, house
  * @returns {Promise<{ hierarchy: ReturnType<typeof createHierarchy<HouseNode>>, problems: import('../types.js').RoomProblem[], laid: import('../types.js').Laid[], rooms: Record<string, import('../types.js').AssembledRoom> }>}  laid: the rooms' tiles, counted; rooms: each as assembled (its files, its cabinets built)
  */
 export async function assembleHouse(catalog, drafts = {}) {
-  const { format, version, ...root } = await readFormat(new URL('model.json', import.meta.url), 'house', VERSION, 'house: model.json');
+  /* the tree as built: nodes of its own, made from the model's (the model as read stays as it is: frozen) */
+  const { format, version, ...root } = structuredClone(await readFormat(new URL('model.json', import.meta.url), 'house', VERSION, 'house: model.json'));
   const house = /** @type {HouseNode} */ (root.children.find((/** @type {HouseNode} */ n) => n.id === 'house'));
   /** @type {Record<string, HouseType>} */
   const types = house.geometry.types;

@@ -15,14 +15,19 @@ export function checkFormat(data, format, version, where) {
   if (data?.format !== format || data.version !== version) throw new Error(`${where}: ${data?.format} ${data?.version}, the code reads ${format} ${version}`);
   return data;
 }
+/** @param {any} data @returns {any} the data, frozen through: nothing changes it (rule 1) */
+export function frozen(data) {
+  if (data && typeof data === 'object' && !Object.isFrozen(data)) { Object.values(data).forEach(frozen); Object.freeze(data); }
+  return data;
+}
 /**
- * A file of a format, read and checked (checkFormat).
+ * A file of a format, read and checked (checkFormat), frozen: what is made of it is made of it, never written into it.
  * @param {URL} url @param {string} format @param {number} version @param {string} where  who reads it, the file @returns {Promise<any>}
  */
 export async function readFormat(url, format, version, where) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${where}: ${response.status}`);
-  return checkFormat(await response.json(), format, version, where);
+  return frozen(checkFormat(await response.json(), format, version, where));
 }
 
 /** a value on one line: ", " and ": " between @param {any} v @returns {string} */

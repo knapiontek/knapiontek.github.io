@@ -5,7 +5,7 @@
 
 import * as API from '../../app/cabinet.js';
 import { openCatalog } from '../../library/catalog.js';
-import { cabinetsText } from '../../room/cabinets.js';
+import { cabinetsText, readCabinets } from '../../room/cabinets.js';
 import { words } from '../../core/ui.js';
 import { uses } from '../uses.js';
 
@@ -18,14 +18,14 @@ export default async function (check) {
 
   /* --- use case: a room's file into the tables, and back: the same file, the same text (Export) --- */
   for (const id of ROOMS) {
-    const text = await read(id), file = JSON.parse(text), rows = $.rowsOf(file);
+    const text = await read(id), file = await readCabinets(id), rows = $.rowsOf(file);   // as the editor reads it: frozen
     const back = $.fileOf(file, rows);
     check(`${id}: the tables give the file back`, JSON.stringify(back.file) === JSON.stringify(file) && back.warnings.length === 0);
     check(`${id}: written as the files are`, cabinetsText(back.file) === text);
   }
 
   /* --- use case: the kitchen drawn: every part of the cabinets, nothing wrong; a part in words --- */
-  const kitchen = JSON.parse(await read('room_356')), rows = $.rowsOf(kitchen);
+  const kitchen = await readCabinets('room_356'), rows = $.rowsOf(kitchen);
   {
     const D = $.designOf(kitchen, rows, catalog);
     check('the kitchen: drawn, nothing wrong', D.svg.startsWith('<svg') && D.warnings.length === 0 && D.flags.components.every(f => f === ''));

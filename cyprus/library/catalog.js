@@ -2,7 +2,7 @@
 // library/catalog.js: the catalog (types.js: Catalog) from the library's JSON files, next to this one: the products by group, the
 // materials, the shops, the textures read by key when asked. The only code that knows the library's files (read by core/tools.js readFormat).
 
-import { readFormat } from '../core/tools.js';
+import { frozen, readFormat } from '../core/tools.js';
 
 /** @typedef {import('../types.js').OpenCatalog} OpenCatalog */
 /** @typedef {import('../types.js').Product} Product */
@@ -20,12 +20,6 @@ const VERSION = 1;   // of every library format: catalog, products, materials, s
  */
 async function read(path, format) {
   return readFormat(new URL(path, import.meta.url), format, VERSION, `library: ${path}`);
-}
-
-/** @param {any} data @returns {any} the data, frozen through: nothing changes it */
-function frozen(data) {
-  if (data && typeof data === 'object' && !Object.isFrozen(data)) { Object.values(data).forEach(frozen); Object.freeze(data); }
-  return data;
 }
 
 /** @param {string} what @param {Record<string, any>} map @param {string} key */

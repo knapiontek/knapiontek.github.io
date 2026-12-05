@@ -34,5 +34,13 @@ export default async function (check) {
     check('no file: it says where', said.includes('house: none.json: 404'));
   }
 
+  /* --- use case: a file read stays as it was read (rule 1): frozen through --- */
+  {
+    const data = $.frozen({ a: [1, { b: 2 }] });
+    let said = '';
+    try { data.a[1].b = 3; } catch (e) { said = String(e); }
+    check('frozen: nothing in it changes; a change throws (strict mode)', data.a[1].b === 2 && said.includes('read only'));
+  }
+
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }
