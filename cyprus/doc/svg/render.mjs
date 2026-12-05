@@ -37,6 +37,9 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
   /** @type {Set<string>} the nodes (not the clusters): theirs the ports */
   const leaf = new Set();
   (function leaves(list) { for (const n of list) { if (n.children) leaves(n.children); else leaf.add(n.id); } })(children);
+  /** @type {Map<string, Set<string>>} a node's ways in: one a kind of edge (only edges alike join: one colour, one line) */
+  const kindsIn = new Map();
+  for (const e of edges) (kindsIn.get(e.to) || kindsIn.set(e.to, new Set()).get(e.to)).add(e.kind);
   const toElk = n => {
     if (n.children) return {
       id: n.id, children: n.children.map(toElk),
@@ -46,10 +49,10 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
     const lines = n.lines || [];
     const w = Math.max(textW(n.title, T, n.mono === false ? 'sans' : 'mono') + 24, ...lines.map(l => textW(l, L) + 20), 90);
     const h = 26 + lines.length * 14 + (lines.length ? 6 : 0);
-    /* one way in (the top): the edges into a node join on their way, a dot where they do. Out, each its own way: a way out
-       shared too would chain unrelated edges onto one line (into a node, out of the next) */
+    /* one way in (the top) a kind of edge: the edges alike into a node join on their way, a dot where they do. Out, each its
+       own way: a way out shared too would chain unrelated edges onto one line (into a node, out of the next) */
     return { id: n.id, width: Math.ceil(w), height: h, layoutOptions: { 'elk.portConstraints': 'FIXED_SIDE' },
-      ports: [{ id: n.id + '.in', layoutOptions: { 'elk.port.side': IN[direction] } }] };
+      ports: [...(kindsIn.get(n.id) || [])].map(k => ({ id: `${n.id}.in.${k}`, layoutOptions: { 'elk.port.side': IN[direction] } })) };
   };
   const graph = {
     id: 'root',
@@ -64,7 +67,7 @@ export async function draw({ title, subtitle, legend = [], children, edges, dire
     },
     children: children.map(toElk),
     edges: edges.map((e, i) => ({
-      id: 'e' + i, sources: [e.from], targets: [leaf.has(e.to) ? e.to + '.in' : e.to],
+      id: 'e' + i, sources: [e.from], targets: [leaf.has(e.to) ? `${e.to}.in.${e.kind}` : e.to],
       labels: e.label ? [{ text: e.label, width: Math.ceil(textW(e.label, 10) + 6), height: 13 }] : []
     }))
   };

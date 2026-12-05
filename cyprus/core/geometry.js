@@ -1,11 +1,12 @@
 // @ts-check
-// core/geometry.js: exact operations on convex polygons and prisms. Knows no project. Every solid is a prism along x over a
-// convex polygon in the y-h plane: a box, cut at most by lines h = a + s·y (a roof's slopes run along x). Units mm.
+// core/geometry.js: the one geometry: vectors, exact operations on convex polygons, rectangles and boxes, prisms. Knows no
+// project. Every solid is a prism along x over a convex polygon in the y-h plane: a box, cut at most by lines (a roof's slopes
+// run along x). A line is a half-plane: what lies on its side. Units mm.
 
 /** @typedef {number[]} Point2  [y, h] (or [u, v]) */
 /** @typedef {Point2[]} Poly  a convex polygon, counter-clockwise */
 /** @typedef {{ x1: number, x2: number, poly: Poly }} Prism  along x from x1 to x2, over poly in the y-h plane */
-/** @typedef {{ a: number, s: number }} Line  the line h = a + s·y */
+/** @typedef {{ p: number, q: number, c: number }} Line  a half-plane: p · u + q · v ≤ c (over y, h: under a slope h = a + s·y, {p: −s, q: 1, c: a}) */
 /** @typedef {number[]} Box  [x1, x2, y1, y2, h1, h2] */
 /** @typedef {number[]} Rect  [x1, x2, y1, y2] */
 /** @typedef {'E' | 'W' | 'N' | 'S'} Side  a side by the compass */
@@ -20,6 +21,12 @@ export function turned([x, y, h], t) {
   const k = ((t % 4) + 4) % 4;
   return k === 0 ? [x, y, h] : k === 1 ? [-y, x, h] : k === 2 ? [-x, -y, h] : [y, -x, h];
 }
+
+/* ================= VECTORS ================= */
+/** @typedef {number[]} Vec3  [x, y, h] */
+export const sub3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const dot3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /* ================= CONVEX POLYGONS (2D) ================= */
 export const area2 = (/** @type {Poly} */ P) => { let s = 0; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; s += P[i][0] * q[1] - q[0] * P[i][1]; } return s / 2; };
@@ -61,9 +68,24 @@ export function minus2(A, B, tol) {
   return pieces;
 }
 
+/** on a line's side: ≥ 0 @param {Line} l */
+const side = l => (/** @type {Point2} */ p) => l.c - l.p * p[0] - l.q * p[1];
+/**
+ * A rectangle [u0, u1, v0, v1] on the side of lines: its outline, counter-clockwise; null: nothing there (thinner than tol);
+ * the rectangle's own corners when no line cuts it.
+ * @param {Rect} r @param {Line[]} lines @param {number} [tol] @returns {Poly | null}
+ */
+export function under(r, lines, tol = 0.5) {
+  let P = rect2(r[0], r[1], r[2], r[3]);
+  for (const l of lines) {
+    P = clipHalf(P, side(l));
+    if (P.length < 3 || Math.abs(area2(P)) < tol) return null;
+  }
+  return P;
+}
+
 /* ================= PRISMS =================
-   A prism {x1, x2, poly}: poly is the counter-clockwise y-h section. A line {a, s} is h = a + s·y. */
-const under = (/** @type {Line} */ l) => (/** @type {Point2} */ p) => l.a + l.s * p[0] - p[1];
+   A prism {x1, x2, poly}: poly is the counter-clockwise y-h section, cut by lines over y, h. */
 
 /** a point of a frame's axes in the axes it is given in @param {Frame} f @param {number[]} v */
 export const put = (f, v) => turned(v, f.turn).map((c, i) => c + f.at[i]);
@@ -89,7 +111,7 @@ export function solidOf(p, f) {
     @param {Box} b @param {Line[]} [below] @returns {Prism} */
 export function prism(b, below = []) {
   let poly = rect2(b[2], b[3], b[4], b[5]);
-  for (const l of below) poly = clipHalf(poly, under(l));
+  for (const l of below) poly = clipHalf(poly, side(l));
   return { x1: b[0], x2: b[1], poly };
 }
 export const emptyPrism = (/** @type {Prism} */ S) => S.x2 - S.x1 < SOLID_TOL || !solidPoly(S.poly, SOLID_TOL);
@@ -137,12 +159,33 @@ export const subtractAll = (/** @type {Prism[]} */ cells, /** @type {Prism[]} */
 
 /* ================= RECTANGLES [x1, x2, y1, y2] ================= */
 export const rectArea = (/** @type {Rect} */ q) => (q[1] - q[0]) * (q[3] - q[2]);
-/** rect a minus rect b, as up to four rects @returns {Rect[]} */
-export const rectMinus = (/** @type {Rect} */ a, /** @type {Rect} */ b) => {
-  const x1 = Math.max(a[0], b[0]), x2 = Math.min(a[1], b[1]), y1 = Math.max(a[2], b[2]), y2 = Math.min(a[3], b[3]);
-  if (x2 - x1 < EPS || y2 - y1 < EPS) return [a];
-  return [[a[0], x1, a[2], a[3]], [x2, a[1], a[2], a[3]], [x1, x2, a[2], y1], [x1, x2, y2, a[3]]].filter(q => q[1] - q[0] > EPS && q[3] - q[2] > EPS);
-};
+/**
+ * Rectangles less holes, as rectangles: one a hole cuts split along x (what lies before the hole, after it), then the rest,
+ * narrowed to it, along y. A piece thinner than tol: none.
+ * @param {Rect[]} rects @param {Rect[]} holes @param {number} [tol] @returns {Rect[]}
+ */
+export function rectsMinus(rects, holes, tol = EPS) {
+  return holes.reduce((rest, c) => rest.flatMap(r => {
+    if (Math.min(r[1], c[1]) - Math.max(r[0], c[0]) < EPS || Math.min(r[3], c[3]) - Math.max(r[2], c[2]) < EPS) return [r];
+    const x0 = Math.max(r[0], c[0]), x1 = Math.min(r[1], c[1]), y0 = Math.max(r[2], c[2]), y1 = Math.min(r[3], c[3]);
+    return [[r[0], x0, r[2], r[3]], [x1, r[1], r[2], r[3]], [x0, x1, r[2], y0], [x0, x1, y1, r[3]]].filter(q => q[1] - q[0] > tol && q[3] - q[2] > tol);
+  }), rects);
+}
+
+/**
+ * Boxes less holes, as boxes: one a hole cuts split along x (what lies before the hole, after it), then the slab between,
+ * across (y, h), as its rectangle less the hole's. A piece thinner than tol: none.
+ * @param {Box[]} boxes @param {Box[]} holes @param {number} [tol] @returns {Box[]}
+ */
+export function boxesMinus(boxes, holes, tol = EPS) {
+  return holes.reduce((rest, c) => rest.flatMap(b => {
+    const x0 = Math.max(b[0], c[0]), x1 = Math.min(b[1], c[1]);
+    if (x1 - x0 < EPS || Math.min(b[3], c[3]) - Math.max(b[2], c[2]) < EPS || Math.min(b[5], c[5]) - Math.max(b[4], c[4]) < EPS) return [b];
+    const ends = [[b[0], x0], [x1, b[1]]].filter(([u, v]) => v - u > tol).map(([u, v]) => [u, v, b[2], b[3], b[4], b[5]]);
+    const across = rectsMinus([[b[2], b[3], b[4], b[5]]], [[c[2], c[3], c[4], c[5]]], tol).map(q => [x0, x1, ...q]);
+    return [...ends, ...across];
+  }), boxes);
+}
 
 /** a stable random number in [0, 1) of whole numbers: the same arguments give the same number (a layout looks the same every time)
     @param {...number} k @returns {number} */

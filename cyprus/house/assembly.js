@@ -63,9 +63,9 @@ const OPENINGS = ['door', 'glassDoor', 'gate', 'entrance', 'window'];
 
 /**
  * What the house tells a room of itself, in the room's axes: its ceilingHeight (the lowest slab or ceiling of the house over its
- * footprint, from its floor; none: the room's height), its slopes (the roof's underside over it: h = a + s · y, each) and its
+ * footprint, from its floor; none: the room's height), its slopes (the roof's underside over it: lines over y, h, under h = a + s · y each) and its
  * openings (each a box through its wall, within 600 of its footprint).
- * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @returns {{ ceilingHeight: number, slopes: { a: number, s: number }[], openings: number[][] }}
+ * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Line[], openings: number[][] }}
  */
 function roomFacts(H, house, room) {
   const r = H.box(room), zero = H.place(room), near = (/** @type {number[]} */ b, /** @type {number} */ m) => b[0] < r[1] + m && b[1] > r[0] - m && b[2] < r[3] + m && b[3] > r[2] - m;
@@ -80,7 +80,7 @@ function roomFacts(H, house, room) {
   const roof = /** @type {HouseNode | null} */ (H.node('house/roof')), slopes = [];
   if (roof?.pitch) {
     const tan = Math.tan(roof.pitch * Math.PI / 180), h = H.place(house), dy = r[2] - h[1], dh = r[4] - h[2];
-    slopes.push({ a: roof.eave - dh + tan * dy, s: tan }, { a: roof.eave - dh + tan * (roof.width - dy), s: -tan });
+    slopes.push({ p: -tan, q: 1, c: roof.eave - dh + tan * dy }, { p: tan, q: 1, c: roof.eave - dh + tan * (roof.width - dy) });
   }
   return { ceilingHeight: low - r[4], slopes, openings };
 }

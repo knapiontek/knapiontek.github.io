@@ -156,7 +156,7 @@ export default async function (check) {
     const W = tilesOf(solidsOf(wt)).filter(s => s.b[5] - s.b[4] > 1);   // upright ones (not a casing's top)
     check('from a joint (2) over the floor\'s tiles (12): no wall\'s tile lower than 14', W.every(s => s.b[4] >= 14 - 1e-6));
     /** the roof's underside over y, in the room's axes @param {number} y */
-    const roof = y => Math.min(bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => l.a + l.s * y));
+    const roof = y => Math.min(bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (l.c - l.p * y) / l.q));
     /** a prism's section: [y, h] (a wall along y: its outline; along x: across it) */
     const over = W.filter(s => s.poly ? s.poly.some(q => q[1] > roof(q[0]) + 0.5) : s.b[5] > Math.min(roof(s.b[2]), roof(s.b[3])) + 0.5);
     check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => s.poly && s.poly.length !== 4));

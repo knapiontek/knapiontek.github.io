@@ -9,7 +9,7 @@ import { rectArea } from './geometry.js';
 import { fmt } from './tools.js';
 
 /** @typedef {number[]} UV  [u, v] mm */
-/** @typedef {number[]} Rect  [u0, u1, v0, v1] */
+/** @typedef {import('./geometry.js').Rect} Rect  [u0, u1, v0, v1] */
 /** @typedef {{ poly: UV[], material: string }} Section  what the cut meets */
 /** @typedef {{ poly: UV[], bottom: number, top: number, glass?: boolean, pieces?: { poly: UV[] }[] }} Seen  a thing seen from above; pieces: a figure of rectangles (a worktop) drawn as one, no joints */
 /** @typedef {{ at: UV, push?: UV, text: string }} Label  an opening's label 'width/height', pushed out of its wall */

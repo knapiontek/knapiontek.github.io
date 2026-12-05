@@ -64,11 +64,5 @@ export default async function (check) {
     check('a drawing of its own: another createSurfaces welds apart', createSurfaces().weld([100, 200, 300]) !== a);
   }
 
-  /* --- use case: a face's normal from its corners --- */
-  {
-    const a = [0, 0, 0], b = [1000, 0, 0], c = [0, 1000, 0], n = $.cross3($.sub3(b, a), $.sub3(c, a));
-    check('the floor\'s face: its normal up; along it, nothing', n[2] > 0 && n[0] === 0 && n[1] === 0 && $.dot3(n, $.sub3(b, a)) === 0);
-  }
-
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }

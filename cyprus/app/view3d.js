@@ -10,8 +10,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
 import { lookOf, shapeOfNode } from '../library/shapes.js';
-import { edgesOf, hash01, put, solidOf, turned } from '../core/geometry.js';
-import { createSurfaces, sub3, dot3, cross3 } from '../core/surfaces.js';
+import { cross3, dot3, edgesOf, hash01, put, solidOf, sub3, turned } from '../core/geometry.js';
+import { createSurfaces } from '../core/surfaces.js';
 import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 
 /** @typedef {import('../core/geometry.js').Frame} Frame  a node's axes in the branch's */

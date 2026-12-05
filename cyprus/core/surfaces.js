@@ -3,7 +3,7 @@
 // an opposite face of its own group covers; what another group covers is a contact piece, its raw material, seen while that
 // group is hidden), every welded point on an edge a vertex of it. Knows no project and no browser.
 
-import { EPS, ccw, edgesOf, intersect2, minus2 } from './geometry.js';
+import { EPS, ccw, cross3, dot3, edgesOf, intersect2, minus2, sub3 } from './geometry.js';
 
 /** @typedef {import('./geometry.js').Prism} Prism */
 /** @typedef {import('./geometry.js').Poly} Poly */
@@ -34,9 +34,6 @@ import { EPS, ccw, edgesOf, intersect2, minus2 } from './geometry.js';
  * @property {number} [d]  its plane's distance from the zero
  */
 
-const sub3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross3 = (/** @type {Vec3} */ a, /** @type {Vec3} */ b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit3 = (/** @type {Vec3} */ a) => { const L = Math.hypot(...a); return a.map(v => v / L); };
 
 /* One list of points: a computed point within WELD_TOL of a listed one is replaced by it. Every face, piece, triangle
@@ -149,4 +146,3 @@ const piecesOf = (/** @type {Cell[]} */ cells) => conform(visiblePieces(cells.fl
 return { weld, piecesOf };
 }
 
-export { sub3, dot3, cross3 };

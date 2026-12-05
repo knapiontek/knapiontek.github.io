@@ -76,17 +76,17 @@ export function houseShapes(H, HOUSE) {
   /** @param {HouseNode} n @param {Cell} c */
   const give = (n, c) => { if (!emptyPrism(c.S)) (OUT.get(n) || OUT.set(n, []).get(n))?.push(c); };
 
-  /* ---------- 1. the roof's lines: h = a + s·y ---------- */
+  /* ---------- 1. the roof's lines, over y, h: under h = a + s·y ---------- */
   const TAN = Math.tan(ROOF.pitch * DEG), WIDTH = ROOF.width;
   const ROOF_DEPTH = ROOF.thickness / Math.cos(ROOF.pitch * DEG);   // the data gives it across the slope, the prisms vertically
   /** @param {HouseLine} l @returns {Line} */
-  const line = l => ({ a: l.h - l.pitch * TAN * l.y, s: l.pitch * TAN });
+  const line = l => ({ p: -l.pitch * TAN, q: 1, c: l.h - l.pitch * TAN * l.y });
   /** @type {Line[]} */
-  const ROOF_UNDER = [{ a: ROOF.eave, s: TAN }, { a: ROOF.eave + TAN * WIDTH, s: -TAN }];
+  const ROOF_UNDER = [{ p: -TAN, q: 1, c: ROOF.eave }, { p: TAN, q: 1, c: ROOF.eave + TAN * WIDTH }];
   const floorOf = (/** @type {number} */ h) => h < GEO.split ? FLOORS[0].floor : TOP_FLOOR.floor;
   /** a slab of the roof between y1 and y2 along line l, from d[0] to d[1] over it @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Line} l @param {number[]} d @returns {Prism} */
-  const slopeSlab = (x1, x2, y1, y2, l, d) => ({ x1, x2, poly: ccw([
-    [y1, l.a + l.s * y1 + d[0]], [y2, l.a + l.s * y2 + d[0]], [y2, l.a + l.s * y2 + d[1]], [y1, l.a + l.s * y1 + d[1]]]) });
+  const slopeSlab = (x1, x2, y1, y2, l, d) => { const h = (/** @type {number} */ y) => (l.c - l.p * y) / l.q; return { x1, x2, poly: ccw([
+    [y1, h(y1) + d[0]], [y2, h(y2) + d[0]], [y2, h(y2) + d[1]], [y1, h(y1) + d[1]]]) }; };
 
   /* ---------- 2. the prisms of the data ---------- */
   const elementPrism = (/** @type {any} */ e) => prism(e.b, e.below.map(line).concat(e.top === 'roof' ? ROOF_UNDER : []));

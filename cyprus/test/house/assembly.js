@@ -123,8 +123,8 @@ export default async function (check) {
   {
     const kitchen = at('ground/room_356'), bath5 = at('upper/bathroom_5');
     check('a room\'s ceiling: the slab over the kitchen, 2720; the Attic\'s over bathroom 5, 5910 − 3060', kitchen.ceilingHeight === 2720 && bath5.ceilingHeight === 2850);
-    const under = (/** @type {number} */ y) => Math.min(...bath5.slopes.map((/** @type {any} */ l) => l.a + l.s * y));
-    check('a room\'s slopes: the roof\'s underside over it, its two slopes (in the room\'s axes: 42° up from the eaves)', bath5.slopes.length === 2 && Math.abs(bath5.slopes[0].s - Math.tan(42 * Math.PI / 180)) < 1e-9 && under(0) < under(1500));
+    const under = (/** @type {number} */ y) => Math.min(...bath5.slopes.map((/** @type {any} */ l) => (l.c - l.p * y) / l.q));
+    check('a room\'s slopes: the roof\'s underside over it, its two slopes (in the room\'s axes: 42° up from the eaves)', bath5.slopes.length === 2 && Math.abs(-bath5.slopes[0].p - Math.tan(42 * Math.PI / 180)) < 1e-9 && under(0) < under(1500));
     const door = bath5.openings.find((/** @type {number[]} */ b) => b[1] - b[0] === 900 && b[4] === 0);
     check('a room\'s openings, in its axes: bathroom 5\'s door (900, from its floor), the garden window of the kitchen', !!door && kitchen.openings.some((/** @type {number[]} */ b) => b[3] - b[2] === 6000));
   }

@@ -11,9 +11,9 @@
 // chimney) is made as tall as the room over it.
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
-import { PATTERNS, layTiles, pointOf, tiledSurfaces, under } from './tiles.js';
+import { PATTERNS, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, tileOf } from '../library/shapes.js';
-import { clipHalf, hash01 } from '../core/geometry.js';
+import { boxesMinus, clipHalf, hash01, under } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -43,7 +43,7 @@ const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2
  */
 function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
-  const slopes = /** @type {{ a: number, s: number }[]} */ (room.slopes?.length ? [{ a: C, s: 0 }, ...room.slopes] : []);   // the roof's underside over y, and the ceiling (none: a flat ceiling)
+  const slopes = /** @type {import('../types.js').Line[]} */ (room.slopes?.length ? [{ p: 0, q: 1, c: C }, ...room.slopes] : []);   // the roof's underside over y, h, and the ceiling (none: a flat ceiling)
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built, inFloor },
@@ -70,7 +70,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
         const [u0, u1, v0, v1] = [Math.min(...poly.map(q => q[0])), Math.max(...poly.map(q => q[0])), Math.min(...poly.map(q => q[1])), Math.max(...poly.map(q => q[1]))];
         if (s.axis === 0 && slopes.length) {
           let P = [[a, r[2]], [b, r[2]], [b, r[3]], [a, r[3]]];   // its section across, cut by the roof over its thickness
-          for (const l of slopes) P = clipHalf(P, q => l.a + l.s * q[0] - q[1]);
+          for (const l of slopes) P = clipHalf(P, q => l.c - l.p * q[0] - l.q * q[1]);
           return P.length >= 3 ? { form: 'prism', x: [u0, u1], poly: P, ...what } : null;
         }
         return { form: 'box', box: s.axis === 0 ? [u0, u1, a, b, v0, v1] : [u0, u1, v0, v1, a, b], ...what };
@@ -160,23 +160,6 @@ function lampOf(kind, C, bottom = 1750) {
       { kind: 'spot', at: [0, 0, h + 135], target: [0, 0, 0], color: '#ffd9a8', intensity: 7, distance: 5, angle: 1.2, penumbra: 0.8, decay: 2, shadow: false }] };
 }
 
-/** a box less boxes cut out of it: boxes, split along x, then y, then h @param {number[]} box @param {number[][]} cuts @returns {number[][]} */
-function minus(box, cuts) {
-  let pieces = [box];
-  for (const c of cuts) pieces = pieces.flatMap(p => {
-    if (![0, 1, 2].every(i => Math.min(p[2 * i + 1], c[2 * i + 1]) > Math.max(p[2 * i], c[2 * i]))) return [p];
-    /** @type {number[][]} */ const out = [];
-    let rest = p.slice();
-    for (const i of [0, 1, 2]) {
-      const lo = Math.max(rest[2 * i], c[2 * i]), hi = Math.min(rest[2 * i + 1], c[2 * i + 1]);
-      if (rest[2 * i] < lo) { const q = rest.slice(); q[2 * i + 1] = lo; out.push(q); }
-      if (hi < rest[2 * i + 1]) { const q = rest.slice(); q[2 * i] = hi; out.push(q); }
-      rest = rest.slice(); rest[2 * i] = lo; rest[2 * i + 1] = hi;
-    }
-    return out;
-  });
-  return pieces;
-}
 
 /** a room's scene (room/<id>.scene.json, next to this module), read and checked: its one reader @param {string} id @returns {Promise<SceneFile>} */
 const readScene = id => readFormat(new URL(`${id}.scene.json`, import.meta.url), 'scene', VERSION, `room: ${id}.scene.json`);
@@ -231,7 +214,7 @@ export async function assembleRoom(room, catalog, draft = {}) {
   (scene.builtIns || []).forEach((/** @type {{ name: string, box: number[], cuts?: number[][], material: string }} */ b, /** @type {number} */ k) => {
     const [x0, x1, y0, y1, h0, h1] = b.box, local = (/** @type {number[]} */ q) => q.map((v, i) => v - b.box[i & ~1]);
     H.add(room, { id: 'builtIn' + (k + 1), name: b.name, type: 'builtIn', layer: 'casings', offset: [x0, y0, h0], size: [x1 - x0, y1 - y0, h1 - h0],
-      parts: minus(local(b.box), (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
+      parts: boxesMinus([local(b.box)], (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
   });
   /* lamps: under the ceiling over the room, at their place in its axes */
   const ceiling = room.ceilingHeight;

@@ -194,9 +194,9 @@
 /** @typedef {{ groups: CabinetNode[], layout: Group[], problems: Problem[], pieces: Piece[], fronts: Front[], counts: Counts }} Cabinets */
 
 /* its tiles: as laid, beside the tree */
-/** @typedef {[number, number, number, number]} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
+/** @typedef {import('./core/geometry.js').Rect} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
 /** @typedef {{ len: number, wid: number, joint: number, minCut: number[] }} TileSize  the tile as laid: len along dir, wid across */
-/** @typedef {{ p: number, q: number, c: number }} Line  a limit over a surface: p · u + q · v ≤ c (a sloped ceiling over a wall, over a casing's top) */
+/** @typedef {import('./core/geometry.js').Line} Line  a limit over a surface (a sloped ceiling over a wall, over a casing's top) */
 /** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: TileSize, surfaces: { rects: Rect[], lines: Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
 /** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
 

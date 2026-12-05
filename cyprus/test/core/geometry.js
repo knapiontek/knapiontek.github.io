@@ -16,7 +16,7 @@ export default async function (check) {
   /* --- use case: the gable wall of Upper, 240 thick along x, 9100 across y, from 3060 up to the roof's two slopes
      (h = 3864 + tan 42° · y, and from the other side) --- */
   {
-    const TAN = Math.tan(42 * $.DEG), roof = [{ a: 3864, s: TAN }, { a: 3864 + TAN * 9100, s: -TAN }];
+    const TAN = Math.tan(42 * $.DEG), roof = [{ p: -TAN, q: 1, c: 3864 }, { p: TAN, q: 1, c: 3864 + TAN * 9100 }];
     const gable = $.prism([12760, 13000, 0, 9100, 3060, 9000], roof);
     const [lo, hi] = $.hRange(gable);
     check('the wall as a prism, its top cut by the roof: its ridge at y 4550', lo === 3060 && near(hi, 3864 + TAN * 4550) && gable.poly.some(p => near(p[0], 4550)));
@@ -58,8 +58,23 @@ export default async function (check) {
   {
     const room = [0, 4000, 0, 3000];
     check('its area', $.rectArea(room) === 12e6);
-    const left = $.rectMinus(room, [1000, 2000, -100, 3100]);
+    const left = $.rectsMinus([room], [[1000, 2000, -100, 3100]]);
     check('less a strip across it (a wall): two pieces', left.length === 2 && left.reduce((v, q) => v + $.rectArea(q), 0) === 9e6);
+    check('a face less a hole (a door): the rectangles round it', $.rectsMinus([[0, 3000, 0, 2600]], [[1000, 1900, 0, 2050]]).length === 3);
+    const block = $.boxesMinus([[0, 1000, 0, 600, 0, 2000]], [[200, 800, 0, 300, 900, 1500]]);
+    check('a box less a niche in it (at its back): five boxes round it, its volume less the niche\'s', block.length === 5 && block.reduce((v, b) => v + (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]), 0) === 1000 * 600 * 2000 - 600 * 300 * 600);
+  }
+
+  /* --- use case: a wall under the roof's slope: a rectangle on the side of lines --- */
+  {
+    const slope = [{ p: -1, q: 1, c: 1000 }];   // the ceiling at 1000 at u 0, rising 1 in 1 (v - u ≤ 1000)
+    check('a rectangle under a slope: its outline cut on the slant; one under it whole; one over it nothing', $.under([0, 600, 0, 1300], slope)?.length === 5 && $.under([0, 600, 0, 900], slope)?.length === 4 && $.under([0, 600, 1700, 1800], slope) === null);
+  }
+
+  /* --- use case: a face's normal from its corners --- */
+  {
+    const a = [0, 0, 0], b = [1000, 0, 0], c = [0, 1000, 0], n = $.cross3($.sub3(b, a), $.sub3(c, a));
+    check('the floor\'s face: its normal up; along it, nothing', n[2] > 0 && n[0] === 0 && n[1] === 0 && $.dot3(n, $.sub3(b, a)) === 0);
   }
 
   /* --- use case: a facade by its compass side; a texture's random but stable speckle --- */
