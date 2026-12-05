@@ -25,7 +25,7 @@ export default async function (check) {
 
   /* --- use case: the designer draws a carcass 550 deep, 28 from the wall (y 28 – 578); the model has y toward the wall --- */
   check('a point: x and h kept, y the other way', $.pointToModel([100, 28, 900]).join() === '100,-28,900');
-  check('a box: y 28 – 578 → −578 – −28, still from the lower to the higher', $.boxToModel([0, 600, 28, 578, 0, 720]).join() === '0,600,-578,-28,0,720');
+  check('a box part: y 28 – 578 → −578 – −28, still from the lower to the higher', $.partToModel({ form: 'box', box: [0, 600, 28, 578, 0, 720], material: 'board' }).box?.join() === '0,600,-578,-28,0,720');
 
   /* --- use case: the parts a product is drawn of: a worktop's section, a pipe, a lofted bowl --- */
   {

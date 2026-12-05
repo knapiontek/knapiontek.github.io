@@ -7,7 +7,7 @@ import { flowSvg } from './flow.mjs';
 import { typesSvg } from './types.mjs';
 
 const R = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-for (const [name, svg] of [['project', await projectSvg(R)], ['flow', await flowSvg()], ['types', await typesSvg(R)]]) {
+for (const [name, svg] of [['project', await projectSvg(R)], ['flow', await flowSvg(R)], ['types', await typesSvg(R)]]) {
   writeFileSync(join(R, 'doc', name + '.svg'), svg);
   console.log('doc/' + name + '.svg');
 }

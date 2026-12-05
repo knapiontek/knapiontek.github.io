@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { draw, wrap } from './render.mjs';
+import { readsOf } from './flow.mjs';
 
 /** @param {string} R  the repo's folder */
 export async function projectSvg(R) {
@@ -25,21 +26,14 @@ const DATA = {
   'library/shops.json': ['the shops and workshops'],
   'library/textures/*.json': ['a decor\'s or a tile\'s images']
 };
-const READS = [
-  ['app/app.js', 'app/app.json'], ['app/app.js', 'room/*.cabinets.json'], ['app/app.js', 'room/*.scene.json'],
-  ['house/assembly.js', 'house/model.json'],
-  ['room/assembly.js', 'room/*.scene.json'], ['room/assembly.js', 'room/*.cabinets.json'],
-  ['room/docs.js', 'room/*.cabinets.json'], ['room/docs.js', 'room/*.docs.json'],
-  ['library/catalog.js', 'library/catalog.json'], ['library/catalog.js', 'library/products/*.json'], ['library/catalog.js', 'library/materials.json'],
-  ['library/catalog.js', 'library/shops.json'], ['library/catalog.js', 'library/textures/*.json']
-];
+const READS = readsOf(R);   // from the code: where each file is read
 const CDN = { three: ['three.js 0.187', 'jsDelivr: the 3D, OrbitControls'], alpine: ['Alpine 3.14', 'jsDelivr: the page\'s state'], xlsx: ['SheetJS 0.18', 'cdnjs: the XLSX, loaded when asked'] };
 
 const edges = [], seen = new Set();
 const add = (from, to, kind) => { const k = from + '>' + to; if (!seen.has(k)) { seen.add(k); edges.push({ from, to, kind }); } };
 for (const f of files) {
   const src = readFileSync(join(R, f), 'utf8');
-  for (const m of src.matchAll(/^import\s+(?:[\s\S]*?\s+from\s+)?'([^']+)'/gm)) {
+  for (const m of src.matchAll(/^import\s+(?:[^;']*?\s+from\s+)?'([^']+)'/gm)) {
     const t = m[1];
     if (t.startsWith('http')) add(id(f), t.includes('three') ? 'cdn_three' : 'cdn_x', 'cdn');
     else add(id(f), id(normalize(join(dirname(f), t)).replace(/\\/g, '/')), 'import');

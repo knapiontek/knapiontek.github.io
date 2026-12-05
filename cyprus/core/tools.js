@@ -55,7 +55,7 @@ export function jsonText(data, open) {
 export const pointToModel = ([x, y, h]) => [x, -y, h];
 
 /** a box [x0, x1, y0, y1, h0, h1] of the design's axes in the model's @param {number[]} b @returns {number[]} */
-export const boxToModel = ([x0, x1, y0, y1, h0, h1]) => [x0, x1, -y1, -y0, h0, h1];
+const boxToModel = ([x0, x1, y0, y1, h0, h1]) => [x0, x1, -y1, -y0, h0, h1];
 
 /** a section [y, h] of the design's axes in the model's, its sense kept (a mirror turns it) @param {number[][]} poly */
 const sectionToModel = poly => poly.map(([y, h]) => [-y, h]).reverse();
