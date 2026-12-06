@@ -15,6 +15,8 @@
 // and drawn by the library (library/shapes.js), the hood up to the ceiling (room/assembly.js). The engine knows what a product
 // does, not how it is made: it asks the library (where a door's hinges go, a drawer's boards, the longest runner that fits,
 // how a trap fits) and checks that each product it needs is chosen and has what its drawing needs (faultsOf).
+// @diagram room/*.cabinets.json: the designer's cabinets for the maker: materials, settings, groups (columns), components, notes
+// @diagram makes: cabinetGroup, worktop, carcass, module, front, product, frontPanel, wallPanel, endPanel, strip, plinth, bay, plasterboard, drawer, islandBackPanel
 
 import { zeroAt } from '../core/geometry.js';
 import { checkFormat, jsonText, readFormat } from '../core/tools.js';

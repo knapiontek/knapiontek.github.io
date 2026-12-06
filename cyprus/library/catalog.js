@@ -1,6 +1,12 @@
 // @ts-check
 // library/catalog.js: the catalog (types.js: Catalog) from the library's JSON files, next to this one: the products by group, the
 // materials, the shops, the textures read by key when asked. The only code that knows the library's files (read by core/tools.js readFormat).
+// @diagram library/: the outside world: products as sold, materials, shops
+// @diagram library/catalog.json: the product groups, in order
+// @diagram library/materials.json: how a material looks in 3D and in 2D
+// @diagram library/shops.json: the shops and workshops
+// @diagram library/products/*.json: one file per product group, its products by key
+// @diagram library/textures/*.json: one image per file, named by its product's decor
 
 import { frozen, readFormat } from '../core/tools.js';
 

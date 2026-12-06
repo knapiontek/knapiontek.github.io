@@ -23,6 +23,23 @@ export function readsOf(R) {
   return out;
 }
 
+/**
+ * The code's notes for the diagrams: every `@diagram <what>: <note>` line in the page, types.js and the modules: a folder's
+ * or a file's note; `makes:` the node types a module adds. What a diagram needs and finds no note for is a fault.
+ * @param {string} R  the repo's folder @returns {{ file: string, what: string, note: string }[]}
+ */
+export function tagsOf(R) {
+  const files = ['index.html', 'types.js', ...FOLDERS.flatMap(d => readdirSync(join(R, d)).filter(f => f.endsWith('.js')).map(f => d + '/' + f))];
+  return files.flatMap(file => [...readFileSync(join(R, file), 'utf8').matchAll(/@diagram ([^:\n]+): (.+?)\s*(?:-->)?$/gm)].map(m => ({ file, what: m[1], note: m[2] })));
+}
+
+/** the one note of what a diagram shows @param {ReturnType<typeof tagsOf>} tags @param {string} what @returns {string} */
+export function noteOf(tags, what) {
+  const n = tags.filter(t => t.what === what);
+  if (n.length !== 1) throw new Error(`doc/svg: ${what}: ${n.length ? 'two @diagram notes' : 'no @diagram note in the code'}`);
+  return n[0].note;
+}
+
 /** a module's imports in the repo (paths from the repo's folder) @param {string} R @param {string} f */
 const importsOf = (R, f) => [...readFileSync(join(R, f), 'utf8').matchAll(/^(?:import|export)\s+(?:[^;']*?\s+from\s+)?'([^']+)'/gm)]
   .map(m => m[1]).filter(t => !t.startsWith('http')).map(t => normalize(join(dirname(f), t)).replace(/\\/g, '/'));

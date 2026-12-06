@@ -2,6 +2,7 @@
 // types.js: the contracts between the modules of the project: only what one module counts on from another. Types only: no
 // code runs here; a module takes a type by import('…/types.js') in a comment, which the browser never loads. core takes only a product's
 // geometry from here (Vec, Part, Mover, Shape); nothing of the catalog.
+// @diagram types.js: the contracts between modules (types only)
 
 /* ---------- the library's catalog: what is bought, how a material looks ---------- */
 

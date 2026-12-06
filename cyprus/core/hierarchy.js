@@ -5,6 +5,7 @@
 // axes right-handed. A child may lie outside its parent. Its settings are the defaults of its branch; its layer (what it is) and
 // its floor (where it is) are its own, or else its parent's. Knows no project and nothing of what a node is: its type is only a
 // name here.
+// @diagram core/: general code: no house, no room, no product
 
 /**
  * @typedef {object} HierarchyNode  a node

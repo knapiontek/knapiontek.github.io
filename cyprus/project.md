@@ -22,7 +22,8 @@ Served by Caddy (`toggle-caddy.sh`): `http://localhost:8080/` the page, `/test/`
 
 `doc/project.svg` (the modules: who imports whom, what each reads), `doc/flow.svg` (the files, through the modules, into
 `app/app.js` and the outputs), `doc/types.svg` (the node types as built, the contracts of `types.js`). Made from the repo, never
-drawn: the graph from the code, the notes from the `project.md` tables (T7). `npm i --prefix /tmp/elk elkjs`, then
+drawn: the graph and every note from the code (a folder's or a file's note: a `@diagram <what>: <note>` line; `@diagram
+makes:` the node types a module adds; the generator stops on one missing, so they stay). `npm i --prefix /tmp/elk elkjs`, then
 `ELK=/tmp/elk/node_modules/elkjs/lib/elk.bundled.js node doc/svg/make.mjs`; again after a change to the modules, the types or the
 model. Edges join one way only: those into a node join on their way (a dot where they do), those out go each its own way; a
 crossing without a dot is no relation.

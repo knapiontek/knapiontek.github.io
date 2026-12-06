@@ -3,6 +3,8 @@
 // the site at the root, the house on it, its assemblies and floors, their elements, the openings in their walls, the rooms as
 // places, what stands in them (room/assembly.js); what it tells a room of itself (roomFacts: its ceiling, its slopes, its walls and their openings). A node without its own layer or floor takes its type's (geometry.types): the model names them once, per type. What is
 // drawn of the house: house/shapes.js; of the site: its lawn round the house and its surfaces.
+// @diagram house/: the site and the house: the model, as built
+// @diagram house/model.json: the site and the house as a tree of nodes; the types of its elements; the rooms
 
 import { createHierarchy } from '../core/hierarchy.js';
 import { MM, outlineOf } from '../core/geometry.js';

@@ -9,6 +9,9 @@
 // house over the room. A room has a scene when its node lists
 // it in files. Adds them under the room's node: the hierarchy grows from the house down. What reaches the ceiling (a hood's
 // chimney) is made as tall as the room over it.
+// @diagram room/: what stands in the rooms: scenes, cabinets, tiles
+// @diagram room/*.scene.json: where things stand: cabinet groups, fixtures, built-ins, lamps, the room's metal, its tiles. No scene: an empty room
+// @diagram makes: tiles, lamp, builtIn, product
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, SHIFT, layTiles, pointOf, tiledSurfaces } from './tiles.js';

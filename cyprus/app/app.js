@@ -2,6 +2,8 @@
 // app/app.js: the junction (project.md, rule 11): joins index.html to the modules, the page's Alpine part. It reads the house
 // (house/assembly.js) and the app's settings (app.json), and hands each output what it needs: the 3D and 2D views, Documents,
 // Cabinet, Finish. Two states: the house, or a room of it (the menu's places: the house's).
+// @diagram app/: the page's modes: 3D, 2D, Documents, Cabinet, Finish; the app's settings
+// @diagram app/app.json: the panel's layers; the sun as it starts, edges, light, plan cuts, the walker
 
 import { download, page, sunStore } from '../core/ui.js';
 import { openCatalog } from '../library/catalog.js';

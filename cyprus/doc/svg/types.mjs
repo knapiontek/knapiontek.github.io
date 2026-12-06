@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { draw, wrap } from './render.mjs';
+import { tagsOf } from './flow.mjs';
 
 /** the house as assembleHouse builds it: each node type, how many, its layers and parts; each type under each parent type @param {string} R */
 async function treeOf(R) {
@@ -30,10 +31,13 @@ export async function typesSvg(R) {
 const tree = await treeOf(R);
 
 /* --- the node types: a room's merged (a node with an area in the model); each by who makes it: the model's file, or the
-   modules whose code names it --- */
-const MAKERS = ['room/assembly.js', 'room/cabinets.js'];
-const source = Object.fromEntries(MAKERS.map(f => [f, readFileSync(join(R, f), 'utf8')]));
-const makerOf = t => tree.written.has(t) ? 'house/model.json' : MAKERS.filter(f => source[f].includes(`'${t}'`)).join(', ') || '?';
+   modules that say they add it (@diagram makes:, in the code); a type built that none says, or said and not built: a fault --- */
+const MAKES = new Map();
+for (const { file, note } of tagsOf(R).filter(t => t.what === 'makes')) for (const t of note.split(/,\s*/)) MAKES.set(t, [...(MAKES.get(t) || []), file]);
+const built = new Set(tree.types.map(t => t.type).filter(t => !tree.written.has(t)));
+for (const t of built) if (!MAKES.has(t)) throw new Error(`doc/svg: the node type ${t}: built, and no module says it makes it (@diagram makes:)`);
+for (const t of MAKES.keys()) if (!built.has(t)) throw new Error(`doc/svg: the node type ${t}: said made (@diagram makes:), never built`);
+const makerOf = t => tree.written.has(t) ? 'house/model.json' : /** @type {string[]} */ (MAKES.get(t)).join(', ');
 const tid = t => 't_' + (tree.rooms.has(t) ? 'rooms' : t);
 const types = new Map();
 for (const t of tree.types) {

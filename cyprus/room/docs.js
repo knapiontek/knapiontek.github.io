@@ -4,6 +4,7 @@
 // drawn is the hierarchy's), the library and the room's docs file (room/<room>.docs.json, format docs: room/project.md). The file says what the model and the library do not: the
 // estimate's items by category, the cut list's blocks, the notes; its texts and quantities with placeholders filled from the
 // model ({m:carcass}, {nodes:hinge}, {i:K25/oven.space} …). Data in, sheets out, no browser.
+// @diagram room/*.docs.json: what a room's Documents say beyond the model: estimate items, cut-list blocks, notes
 
 import { estimate } from '../core/estimate.js';
 import { readFormat } from '../core/tools.js';
