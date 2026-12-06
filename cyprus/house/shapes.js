@@ -140,13 +140,16 @@ export function houseShapes(H, HOUSE) {
     };
     const outline = alongX ? openingPrism(o).poly : rect2(o.b[0], o.b[1], o.b[4], o.b[5]);
     const span = alongX ? [o.b[2], o.b[3]] : [o.b[0], o.b[1]];
-    return { toPrism, outline, span, along: alongX ? 1 : 0 };   // along: the axis along the wall (y on a wall facing x)
+    /** a plane in the opening, d off its outer face inward, across the wall @param {number} d */
+    const at = d => face - side.sign * d;
+    return { toPrism, outline, span, along: alongX ? 1 : 0, at };   // along: the axis along the wall (y on a wall facing x)
   };
   /* a solid leaf with evenly spaced grooves, and a handle if it has one; the grooves stop at the handle */
   /* a leaf (its node: n), and its handle where its node puts it (at: along the wall; none: no handle) */
   const leafFixtures = (/** @type {any} */ o, /** @type {HouseNode} */ n, /** @type {any} */ plane, /** @type {Poly} */ P, /** @type {number | undefined} */ at) => {
     const D = F.leaves[TYPES[o.kind].leaf], h1 = o.b[4], h2 = o.b[5];
     fixture(n, plane.toPrism(P, D.depth), D.material);
+    o.node.doorLine = plane.at((D.depth[0] + D.depth[1]) / 2);   // its door line: where its leaf stands (its middle), across the wall
     const H2 = D.handle, handle = at === undefined || !H2 ? null : rect2(at - H2.width / 2, at + H2.width / 2, h1 + H2.centre - H2.length / 2, h1 + H2.centre + H2.length / 2);
     if (handle) fixture(n, plane.toPrism(handle, H2.depth), H2.material);
     for (let i = 1; i <= D.grooves; i++) {
@@ -175,6 +178,7 @@ export function houseShapes(H, HOUSE) {
   /* frame, bars and glass; the panes are the glass between the bars */
   const glazedFixtures = (/** @type {any} */ o, /** @type {HouseNode} */ n, /** @type {any} */ plane, /** @type {Poly} */ P) => {
     const inner = frameInner(P, TYPES[o.kind].glazed.sill), bars = frameBars(o, inner);
+    n.doorLine = plane.at(F.depth / 2);   // its door line: where its frame stands (its middle), across the wall
     for (const piece of minus2(P, inner).concat(bars)) fixture(n, plane.toPrism(piece, [0, F.depth]), F.material);
     for (const pane of polysMinus([inner], bars)) fixture(n, plane.toPrism(pane, [(F.depth - F.glassDepth) / 2, (F.depth + F.glassDepth) / 2]), F.glass);
   };
@@ -209,6 +213,7 @@ export function houseShapes(H, HOUSE) {
     const flush = flushSign > 0 ? n2 : n1, back = flush - flushSign * D.depth, middle = (flush + back) / 2;
     const near = sign === flushSign ? [middle, flush] : [back, middle], far = sign === flushSign ? [back, middle] : [middle, flush];
     const face = sign === flushSign ? flush : back;
+    o.node.doorLine = middle;   // its door line: where its leaf stands (its middle), across the wall; the rooms on its two sides end there
     /** a box from (u, n) ranges into the house's axes @param {number} ua @param {number} ub @param {number} na @param {number} nb @param {number} ha @param {number} hb */
     const box = (ua, ub, na, nb, ha, hb) => prism(alongX ? [ua, ub, Math.min(na, nb), Math.max(na, nb), ha, hb] : [Math.min(na, nb), Math.max(na, nb), ua, ub, ha, hb]);
     for (const [[na, nb], J] of /** @type {[number[], number][]} */ ([[near, D.frame], [far, D.stop]])) {

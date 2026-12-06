@@ -7,6 +7,7 @@
 import { PATTERNS } from './tiles.js';
 import { readFiles, sceneText } from './assembly.js';
 import { cabinetsText } from './cabinets.js';
+import { MM } from '../core/geometry.js';
 
 export { PATTERNS, readFiles };
 
@@ -36,7 +37,7 @@ export function standIns(catalog, key) {
   if (!a || a.group !== 'boards') return [key];
   return catalog.products('boards').filter(j => {
     const b = /** @type {any} */ (catalog.product(j));
-    return b.unit === a.unit && !!b.lacquered === !!a.lacquered && !b.frameWidth === !a.frameWidth && b.depth === a.depth && Math.abs(b.thickness - a.thickness) < 1;
+    return b.unit === a.unit && !!b.lacquered === !!a.lacquered && !b.frameWidth === !a.frameWidth && b.depth === a.depth && Math.abs(b.thickness - a.thickness) < MM;   // the same thickness: under a mm is nothing
   });
 }
 

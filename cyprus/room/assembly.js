@@ -41,7 +41,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
-  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, built, inFloor },
+  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, doorways: room.doorways || [], built, inFloor },
     tiles.floor ? { depth: tiles.floor.depth } : null, tiles.walls ? { depth: tiles.walls.depth, joint: tile.walls.joint } : null);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];

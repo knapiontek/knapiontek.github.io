@@ -1,7 +1,7 @@
 // @ts-check
 // room/tiles.js: a room's tiles (the floor's, the walls'), laid as the room's scene says: the tiles' grid from its point (offset) in every
-// direction, along x or y, its rows shifted by the pattern; cut by the floor: the room's rectangles and, at each door, the half
-// of the opening on the room's side (the tiles end at the middle of the door: an expansion joint there). What it gives: the
+// direction, along x or y, its rows shifted by the pattern; cut by the floor: the room's rectangles and its doorways (the
+// house's: to the door's line, where its leaf stands; an expansion joint there). What it gives: the
 // pieces (whole or cut) and the count (m², tiles, whole, cut); a room's surfaces to tile (its floor, its walls, the faces of what is built before the tiles), each the plane of the tiles' face.
 // Rectangles [x0, x1, y0, y1] in mm, in the room's axes. Knows no house, draws nothing.
 
@@ -24,32 +24,6 @@ export const SHIFT = { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4 };
 export const PATTERNS = Object.keys(SHIFT);
 
 
-
-/**
- * The floor's rectangles at the room's doors: of each opening at the floor (a box [x0, x1, y0, y1, h0, h1] in the room's
- * axes, through its wall), the half on the room's side, where it meets one of the room's rectangles.
- * @param {Rect[]} rects @param {number[][]} openings @returns {Rect[]}
- */
-export function doorHalves(rects, openings) {
-  /** @type {Rect[]} */
-  const out = [];
-  const near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < 5;
-  const overlap = (/** @type {number} */ a0, /** @type {number} */ a1, /** @type {number} */ b0, /** @type {number} */ b1) => Math.min(a1, b1) - Math.max(a0, b0) > 10;
-  for (const [x0, x1, y0, y1] of openings) {
-    const across = y1 - y0 < x1 - x0, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;   // across: the wall runs along x
-    for (const r of rects) {
-      if (across && overlap(x0, x1, r[0], r[1])) {
-        if (near(r[2], y1)) out.push([x0, x1, my, y1]); else if (near(r[3], y0)) out.push([x0, x1, y0, my]); else continue;
-        break;
-      }
-      if (!across && overlap(y0, y1, r[2], r[3])) {
-        if (near(r[0], x1)) out.push([mx, x1, y0, y1]); else if (near(r[1], x0)) out.push([x0, mx, y0, y1]); else continue;
-        break;
-      }
-    }
-  }
-  return out;
-}
 
 /**
  * The tiles over a surface (its rectangles, not overlapping: a floor in x, y; a wall in u along it, h), laid from the offset
@@ -108,8 +82,9 @@ export function layTiles(rects, tile, lay) {
  * floor, against the walls: none under it, none behind it. Its faces toward the room tiled (the same at its corners), its top
  * past its free edges (over its faces' tops), a cut's reveals, floor and top (to the mouth); at the mouth the face's hole that
  * deep smaller each way (it covers their ends).
- * @param {{ rects: Rect[], height: number, slopes: Slope[], walls: RoomWall[], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
- *   rects: its floor; slopes: the roof's underside; walls: the sides of its floor, the openings through them (the house's)
+ * @param {{ rects: Rect[], height: number, slopes: Slope[], walls: RoomWall[], doorways: Rect[], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
+ *   rects: its floor; slopes: the roof's underside; walls: the sides of its floor, the openings through them; doorways: its part
+ *   of each door, to the door's line (the house's)
  * @param {{ depth: number } | null} floor  the floor's tiles (null: none) @param {{ depth: number, joint: number } | null} walls  the walls' (null: none)
  * @returns {Surface[]}
  */
@@ -177,9 +152,9 @@ export function tiledSurfaces(room, floor, walls) {
       });
     });
   }
-  /* the floor: its rectangles and its doors' halves, less what is built on it and what is set into it (a linear drain) */
+  /* the floor: its rectangles and its doorways, less what is built on it and what is set into it (a linear drain) */
   const onFloor = [...built.map(b => b.box).filter(q => q[4] < MM), ...(room.inFloor || [])].map(q => /** @type {Rect} */ (q.slice(0, 4)));
-  if (floor) level(0, 1, rectsMinus([...rects, ...doorHalves(rects, [...new Set(W.flatMap(w => w.openings.filter(o => o.passage).map(o => o.box)))])], onFloor), 'f', 'floor');
+  if (floor) level(0, 1, rectsMinus([...rects, ...room.doorways], onFloor), 'f', 'floor');
   return out;
 }
 

@@ -1,10 +1,10 @@
 // @ts-check
 // test/room/tiles.js: room/tiles.js by use cases, as a room asks for it: a floor of whole tiles; a floor laid from a point
-// inside it; rows shifted; along y; an L-shaped floor; the floor running into a door; a bathroom's walls round an L, a wall's
+// inside it; rows shifted; along y; an L-shaped floor; a bathroom's walls round an L, its floor into its doorways, a wall's
 // face less its door; a knee wall under the roof. Every exported function in one.
 
 import * as API from '../../room/tiles.js';
-import { doorHalves, layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
+import { layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
 import { outlineOf, under } from '../../core/geometry.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
@@ -13,8 +13,8 @@ export default async function (check) {
   const used = new Set();
   /** @template {(...a: any[]) => any} F @param {string} name @param {F} f @returns {F} */
   const api = (name, f) => /** @type {F} */ ((...a) => { used.add(name); return f(...a); });
-  const $ = { layTiles: api('layTiles', layTiles), doorHalves: api('doorHalves', doorHalves), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf) };
-  /** the walls round a floor as the house tells them (house/assembly.js): its sides, each with its openings (here: given) @param {number[][]} rects @param {{ box: number[], passage: boolean }[]} openings */
+  const $ = { layTiles: api('layTiles', layTiles), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf) };
+  /** the walls round a floor as the house tells them (house/assembly.js): its sides, each with its openings (here: given) @param {number[][]} rects @param {{ box: number[], type: string }[]} openings */
   const wallsRound = (rects, openings) => outlineOf(/** @type {import('../../types.js').Rect[]} */ (rects)).map(e => ({ ...e,
     openings: openings.filter(o => e.axis === 0 ? (o.box[2] <= e.at && e.at <= o.box[3] && o.box[0] < e.to && o.box[1] > e.from) : (o.box[0] <= e.at && e.at <= o.box[1] && o.box[2] < e.to && o.box[3] > e.from)) }));
   /* a tile as the library gives it (library/shapes.js tileOf): 600 long, 300 wide, joint 2 */
@@ -47,22 +47,15 @@ export default async function (check) {
     check('an L: one tile across two rectangles, counted once and whole', count.tiles === 1 && count.whole === 1);
   }
 
-  /* --- use case: the floor runs into the doors: the tiles end at the middle of each (the expansion joint there) --- */
-  {
-    const room = /** @type {import('../../types.js').Rect[]} */ ([[0, 3000, 0, 2000]]);
-    const halves = $.doorHalves(room, [[1000, 1900, -240, 0, 0, 2050], [3000, 3120, 500, 1400, 0, 2050], [5000, 5900, -240, 0, 0, 2050]]);
-    check('a door in the wall along x: its half on the room\'s side (y −120 … 0); one in the wall along y (x 3000 … 3060); none for another room\'s', halves.map(h => h.join()).join(' | ') === '1000,1900,-120,0 | 3000,3060,500,1400');
-  }
-
   /* --- use case: a bathroom's walls: round its floor (an L), each wall's face from the floor's tiles to the ceiling less its door --- */
   {
-    const S = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], walls: wallsRound([[0, 3000, 0, 2000]], [{ box: [1000, 1900, -240, 0, 0, 2050], passage: true }, { box: [3000, 3240, 500, 1400, 0, 2050], passage: true }]), built: [] }, { depth: 12 }, { depth: 12, joint: 2 });
+    const S = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], walls: wallsRound([[0, 3000, 0, 2000]], [{ box: [1000, 1900, -240, 0, 0, 2050], type: 'door' }, { box: [3000, 3240, 500, 1400, 0, 2050], type: 'door' }]), doorways: [[1000, 1900, -20, 0], [3000, 3020, 500, 1400]], built: [] }, { depth: 12 }, { depth: 12, joint: 2 });
     const w = S.find(s => s.axis === 0 && s.n[1] === 1), face = /** @type {import('../../types.js').Rect[]} */ (w?.rects);
     check('a wall along x: 12 off the wall, from the floor\'s tiles and a joint (14) to the ceiling, less its door; to the corners (it covers the ends of those along y)', w?.at === 12 && face.length === 3 && face.every(r => r[2] >= 14 && r[0] >= 0 && r[1] <= 3000) && face.some(r => r[0] === 0) && !face.some(r => r[0] < 1900 && r[1] > 1000 && r[2] < 2050));
     const y = S.find(s => s.axis === 1 && s.n[0] === 1);
     check('a wall along y: at the inner corners short, at the face of those along x (12 … 1988)', !!y && y.rects.every(r => r[0] >= 12 && r[1] <= 1988) && y.rects.some(r => r[0] === 12));
-    check('the floor: face up at the tiles\' depth, the door\'s half on its side (to its middle)', S.some(s => s.layout === 'floor' && s.at === 12 && s.rects.some(r => r[0] === 3000 && r[1] === 3120)));
-    const drain = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], walls: wallsRound([[0, 3000, 0, 2000]], []), built: [], inFloor: [[12, 72, 100, 980, 8, 12]] }, { depth: 12 }, null).find(s => s.layout === 'floor');
+    check('the floor: face up at the tiles\' depth, into its doorways (the house\'s: to the door\'s line)', S.some(s => s.layout === 'floor' && s.at === 12 && s.rects.some(r => r[0] === 3000 && r[1] === 3020) && s.rects.some(r => r[2] === -20)));
+    const drain = $.tiledSurfaces({ rects: [[0, 3000, 0, 2000]], height: 2600, slopes: [], walls: wallsRound([[0, 3000, 0, 2000]], []), doorways: [], built: [], inFloor: [[12, 72, 100, 980, 8, 12]] }, { depth: 12 }, null).find(s => s.layout === 'floor');
     check('a linear drain set into the floor: the floor\'s tiles end round it (its top the tiles\' face, nothing in one plane twice)', !!drain && drain.rects.every(r => r[1] <= 12 || r[0] >= 72 || r[3] <= 100 || r[2] >= 980) && drain.rects.length === 4);
     const { count } = $.layTiles(face, tile, { dir: 'x', pattern: 'grid', offset: [0, 14] });
     check('the wall laid as a floor is (u along it, h up), from its point: counted', count.tiles > 0 && count.area === Math.round((3000 * 2586 - 900 * 2036) / 1e4) / 100);
@@ -79,7 +72,7 @@ export default async function (check) {
   /* --- use case: a casing against two walls (an outer corner): the tiles a slab 12 deep off what they lie on; where two meet
      one runs on over the other's end, the corners closed, no slab in another --- */
   {
-    const S = $.tiledSurfaces({ rects: [[0, 2510, 0, 2390]], height: 2720, slopes: [], walls: wallsRound([[0, 2510, 0, 2390]], []), built: [{ box: [2230, 2510, 0, 850, 0, 2720] }] }, null, { depth: 12, joint: 2 });
+    const S = $.tiledSurfaces({ rects: [[0, 2510, 0, 2390]], height: 2720, slopes: [], walls: wallsRound([[0, 2510, 0, 2390]], []), doorways: [], built: [{ box: [2230, 2510, 0, 850, 0, 2720] }] }, null, { depth: 12, joint: 2 });
     const front = /** @type {import('../../room/tiles.js').Surface} */ (S.find(s => s.axis === 1 && s.at === 2218)), side = /** @type {import('../../room/tiles.js').Surface} */ (S.find(s => s.axis === 0 && s.at === 862));
     check('the casing\'s front (along y) past the outer corner (to 862), its side (along x) to it (from 2230)', front?.rects.some(r => r[1] === 862) && side?.rects.some(r => r[0] === 2230));
     /** a surface's slabs, boxes in the room's axes @param {import('../../room/tiles.js').Surface} s */
@@ -94,7 +87,7 @@ export default async function (check) {
   /* --- use case: a knee wall under the roof (h = 1200.4 + 0.9 · y over the room): its tiles end level with its top, where they
      lie on it, in whole mm (1200: the part of a mm is nothing), not on their face (1211.2); a casing against it a tile lower (1188), its top's tiles end level with it --- */
   {
-    const S = $.tiledSurfaces({ rects: [[0, 2000, 0, 2000]], height: 2850, slopes: [{ a: 1200.4, s: 0.9 }], walls: wallsRound([[0, 2000, 0, 2000]], []),
+    const S = $.tiledSurfaces({ rects: [[0, 2000, 0, 2000]], height: 2850, slopes: [{ a: 1200.4, s: 0.9 }], walls: wallsRound([[0, 2000, 0, 2000]], []), doorways: [],
       built: [{ box: [0, 250, 0, 1000, 0, 1188] }] }, { depth: 12 }, { depth: 12, joint: 2 });
     const knee = S.find(s => s.axis === 0 && s.at === 12), top = S.find(s => s.axis === 2 && s.layout === 'walls');
     const high = (/** @type {any} */ s) => Math.max(...s.rects.flatMap((/** @type {any} */ r) => { const P = under(r, s.lines); return P ? P.map(q => q[1]) : []; }));

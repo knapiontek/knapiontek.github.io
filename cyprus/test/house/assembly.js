@@ -125,11 +125,16 @@ export default async function (check) {
     check('a room\'s ceiling: the slab over the kitchen, 2720; the Attic\'s over bathroom 5, 5910 − 3060', kitchen.ceilingHeight === 2720 && bath5.ceilingHeight === 2850);
     const under = (/** @type {number} */ y) => Math.min(...bath5.slopes.map((/** @type {any} */ l) => l.a + l.s * y));
     check('a room\'s slopes: the roof\'s underside over it, its two slopes (in the room\'s axes: 42° up from the eaves)', bath5.slopes.length === 2 && Math.abs(bath5.slopes[0].s - Math.tan(42 * Math.PI / 180)) < 1e-9 && under(0) < under(1500));
-    /** a room's openings, through its walls @param {any} room @returns {{ box: number[], passage: boolean }[]} */
+    /** a room's openings, through its walls @param {any} room @returns {{ box: number[], type: string }[]} */
     const openingsOf = room => room.walls.flatMap((/** @type {any} */ w) => w.openings);
     const door = openingsOf(bath5).find(o => o.box[1] - o.box[0] === 900 && o.box[4] === 0);
-    check('a room\'s walls, their openings in its axes, as their types say: bathroom 5\'s door (900, from its floor, a passage), the garden window of the kitchen (not)', !!door?.passage
-      && openingsOf(kitchen).some(o => o.box[3] - o.box[2] === 6000 && !o.passage));
+    check('a room\'s walls, their openings in its axes and their types: bathroom 5\'s door (900, from its floor), the garden window of the kitchen',
+      door?.type === 'door' && openingsOf(kitchen).some(o => o.box[3] - o.box[2] === 6000 && o.type === 'window'));
+    /* its doorways: its part of each door, from its side to the door's line (the leaf's middle, 40 deep, flush with one face of
+       the wall: 20 in from that face, not the wall's middle); the rooms on the two sides meet there */
+    check('bathroom 5\'s doorway: from its side (y 3010) to the door\'s line (3110: the leaf flush with the hall\'s face, 3130)', bath5.doorways.length === 1 && bath5.doorways[0].join() === '1000,1900,3010,3110');
+    const bath7 = at('ground/bathroom_7'), b7 = bath7.doorways[0], k7 = kitchen.doorways.find((/** @type {number[]} */ d) => d[0] + kitchen.offset[0] === b7[0] + bath7.offset[0]);
+    check('two rooms meet at a door\'s line: bathroom 7 and the kitchen, at the same y in the house', !!b7 && !!k7 && b7[3] + bath7.offset[1] === k7[2] + kitchen.offset[1]);
     check('a room\'s walls: the sides of its floor (bathroom 5: four), an opening only on the side it is in', bath5.walls.length === 4 && bath5.walls.filter((/** @type {any} */ w) => w.openings.includes(door)).length === 1);
   }
 

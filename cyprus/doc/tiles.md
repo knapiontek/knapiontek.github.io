@@ -22,6 +22,7 @@ Rules for the tiler, in words. Every tile is 8 mm, laid on 4 mm of glue: 12 mm e
 
 - The floor's tiles are one slab of the same depth over the whole floor of a layout (every room of it, through the doors): their face over the floor, the slab down into it; its edges only round its outline and round what stands on it, none where two rooms or two parts of a floor meet. Seen from below, the floor's tiles hide with the floor.
 - The grout lies under the tiles' face, as on a wall.
+- **At a door** the floor's tiles run into the doorway and end on the door's line: where its leaf (or a glazed door's frame) stands, its middle, as the house draws it. An expansion joint there. A door is flush with one face of its wall, so that is not the middle of the wall. The house gives each room its doorways (its part of each door, from its wall's face to the door's line); the floors of the two rooms meet there.
 - A house's floor takes its tiles from the node above that sets them (its floor), or sets its own (a room with an origin of its own: a layout of its own); a room with its own design (a bathroom) lays its own floor.
 
 ## 4. A casing and a shower

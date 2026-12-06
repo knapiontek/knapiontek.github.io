@@ -279,7 +279,7 @@
  * @property {{ name: string, notes: Record<string, any>[] }[]} notes
  */
 /** @typedef {{ scene: SceneFile, cabinets?: CabinetsFile }} Files  a room's files, as read */
-/** @typedef {import('./core/geometry.js').FootprintSide & { openings: { box: number[], passage: boolean }[] }} RoomWall  a side of a room's footprint, as the house tells it: the openings of its walls on it, each its box in the room's axes, a passage (a door: walked through) or not (a window) */
+/** @typedef {import('./core/geometry.js').FootprintSide & { openings: { box: number[], type: string }[] }} RoomWall  a side of a room's footprint, as the house tells it: the openings of its walls on it, each its box in the room's axes and its type as the model names it (door, window …) */
 /** @typedef {{ files: Files, cabinets: Cabinets | null }} AssembledRoom  a room as assembled: its files as read (or the drafts in their place), its cabinets built from them once (none: no cabinets file); what the documents take */
 
 export {};
