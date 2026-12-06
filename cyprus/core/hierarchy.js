@@ -23,7 +23,7 @@
  * @property {string} [mover]  it moves, all of it, with this mover: its own, or the nearest one round it (up its parents, then down)
  * @property {HierarchyNode[]} [children]
  */
-/** @typedef {{ name: string, about: string, items: string[], info?: boolean }} Check  OK when items is empty; info: to know, not to correct */
+/** @typedef {{ name: string, about: string, items: string[] }} Check  OK when items is empty */
 
 import { turned } from './geometry.js';
 
@@ -120,7 +120,7 @@ export function createHierarchy(root) {
    */
   function checks(known) {
     /** @type {string[][]} */
-    const [shape, ids, twice, empty, below, broken, unknown] = [[], [], [], [], [], [], []];
+    const [shape, ids, twice, empty, broken, unknown] = [[], [], [], [], [], []];
     const vector = (/** @type {unknown} */ v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
     walk(n => {
       const at = path(n) || '(' + (n.name || n.type || 'a node') + ')';
@@ -135,8 +135,6 @@ export function createHierarchy(root) {
         return;
       }
       AXES.forEach((a, i) => { if (n.size[i] === 0) empty.push(`${at}: size ${a} ${n.size[i]}`); });
-      const p = place(n), low = AXES.map((a, i) => p[i] < 0 ? `${a} ${p[i]}` : '').filter(Boolean);
-      if (low.length) below.push(`${at}: ${low.join(', ')}`);
     });
     (function siblings(/** @type {N} */ n) {
       const seen = new Set();
@@ -147,7 +145,6 @@ export function createHierarchy(root) {
       { name: 'Hierarchy: ids without spaces or slashes', about: 'An id is one step of a path, so it holds letters, digits, - and _ only.', items: ids },
       { name: 'Hierarchy: ids unique among siblings', about: 'Two children of one node with the same id would have the same path: one of them could not be found.', items: twice },
       { name: 'Hierarchy: sizes not 0', about: 'Every node has a size along x, y and h, none of them 0: from its zero to its opposite corner (a cabinet from the wall at negative y).', items: empty },
-      { name: 'Hierarchy: what lies below the zero', about: 'To know, not a fault: the nodes at negative numbers from the root\'s zero.', items: below, info: true },
       { name: 'Hierarchy: every ref is the path of a node', about: 'A node may refer to others by their paths; every such path leads to a node.', items: broken },
       ...(known ? [{ name: 'Hierarchy: every layer and floor is known', about: 'A node\'s layer is one of the layers there are, its floor one of the floors.', items: unknown }] : [])];
   }

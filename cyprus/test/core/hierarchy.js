@@ -103,9 +103,9 @@ export default async function (check) {
     check('the sink refers to its carcass', H.refs(sink)[0] === H.parent(sink));
   }
 
-  /* --- use case: the test: what to correct in a hierarchy, what to know --- */
+  /* --- use case: the test: what to correct in a hierarchy --- */
   {
-    check('the house: nothing to correct (what lies below a zero is to know, not a fault)', H.checks().filter(c => !c.info).every(c => c.items.length === 0));
+    check('the house: nothing to correct', H.checks().every(c => c.items.length === 0));
     const bad = counted(/** @type {HierarchyNode} */ ({ id: 'a', type: 't', offset: [0, 0, 0], size: [1, 1, 1], children: [
       { id: 'b c', type: 't', offset: [0, 0, 0], size: [0, 1, 1] },
       { id: 'd', type: 't', offset: [0, 0, 0], size: [1, 1, 1], refs: ['nowhere'] },
@@ -117,7 +117,6 @@ export default async function (check) {
       && found['Hierarchy: sizes not 0'].join() === 'b c: size x 0' && found['Hierarchy: ids unique among siblings'].join() === 'd'
       && found['Hierarchy: every ref is the path of a node'].join() === 'd: nowhere' && found['Hierarchy: every node has a type, an offset and a size'].join() === 'e: size,f: turn 5'
       && found['Hierarchy: every layer and floor is known'].join() === 'f: layer nolayer');
-    check('below the zero: to know, not to correct', found['Hierarchy: what lies below the zero'].join() === 'd: x -5' && bad.checks().find(c => c.name === 'Hierarchy: what lies below the zero')?.info === true);
   }
 
   /* every call in a use case: the module's exports and the hierarchy's */

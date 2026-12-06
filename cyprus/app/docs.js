@@ -35,15 +35,15 @@ export function elementsSheet(H, node, title) {
   return sheet;
 }
 
-/** the sheet Test: each check, its result (OK; how many to correct, listed under it; i: to know), what it checks @param {string} title @param {Check[]} checks @returns {Sheet} */
+/** the sheet Test: each check, its result (✓; ✗ and how many to correct, listed under it), what it checks @param {string} title @param {Check[]} checks @returns {Sheet} */
 export function testSheet(title, checks) {
   const sheet = /** @type {Sheet & { rows: Row[] }} */ ({ name: 'Test', tree: 'open', cols: [{ width: 44, share: 2 }, { width: 70, share: 4 }, { width: 10, fix: 8 }],
     rows: [{ kind: 'title', cells: [title] }, { kind: 'head', cells: ['Test', 'Details: what it checks', 'Result'] }] });
   for (const c of checks) {
-    sheet.rows.push({ level: 0, cells: [c.name, c.about, c.info ? 'i' : c.items.length ? String(c.items.length) : 'OK'] });
+    sheet.rows.push({ level: 0, cells: [c.name, c.about, c.items.length ? { text: '✗ ' + c.items.length, mark: 'fail' } : { text: '✓', mark: 'ok' }] });
     for (const i of c.items) sheet.rows.push({ level: 1, cells: [i, '', ''] });
   }
-  sheet.rows.push({ cells: ['Result: OK, nothing to correct; a number, how many to correct (listed under it); i, to know, not a fault.'] });
+  sheet.rows.push({ cells: ['Result: ✓ nothing to correct; ✗ and how many to correct (listed under it).'] });
   return sheet;
 }
 
@@ -109,6 +109,7 @@ function grid(sheet, open, original) {
       else if (cell && typeof cell === 'object' && 'v' in cell && !cell.input) { td.cls = 'n'; td.html = esc(shown(cell.v, d, cell.pct)); }
       else if (cell && cell.input) { td.cls = 'n'; td.html = `<input type="number" step="any" value="${esc(cell.v)}" data-cell="${ri}:${ci}"${cell.v !== original.get(cell) ? ' class="changed"' : ''}>`; }
       else if (cell && cell.f) { td.cls = 'n'; td.title = '=' + cell.f; td.f = [ci, ri + 1, d, cell.pct]; }
+      else if (cell && cell.mark) { td.cls = 'mark ' + cell.mark; td.html = esc(cell.text); }
       else if (cell && cell.href) td.html = anchor(cell);
       else if (cell && cell.links) td.html = (cell.text ? linked(cell.text + '\n') : '') + cell.links.map(anchor).join(' · ');
       else if (cell !== null && cell !== undefined) td.html = linked(String(cell));

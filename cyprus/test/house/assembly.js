@@ -34,7 +34,7 @@ export default async function (check) {
   {
     check('assembleHouse: the site at the root, the house on it', H.root.id === 'site' && (H.root.children || []).map(n => n.id).join() === 'house' && !('format' in H.root));
     check('the house: its branches foundation, the two floors, facade, roof, stair', (house.children || []).map(n => n.id).join() === 'foundation,ground,upper,facade,roof,stair');
-    const faults = H.checks(known).filter(c => !c.info && c.items.length);
+    const faults = H.checks(known).filter(c => c.items.length);
     check('checks: nothing to correct, every layer and floor in app.json' + (faults.length ? ': ' + faults.map(c => c.name + ' ' + c.items.slice(0, 3).join('; ')).join(' | ') : ''), faults.length === 0);
     const types = geometry.types, GROUPS = ['site', 'house', 'assembly', 'floor'];
     /** @type {string[]} */

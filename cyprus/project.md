@@ -38,7 +38,7 @@ The flow: the files → one transformation (`assembleHouse`) → the outputs (3D
 3. **Real products only**: a maker's, with its sizes and rules; nothing guessed. None in the size needed: made to measure, marked so.
 4. **The data give parameters, the code a drawing's form.** A product names its drawing (`draw`, the simplest too: a box, a pipe) and gives its sizes; it is whole, nothing shared because it is equal today; what may be chosen of it (a metal, a colour, a length) its own options.
 5. **A person's file keeps the person's measures**: a cabinets file x and h as drawn, depths from the wall. The engine turns them into the model's coordinates once, where it reads them: right-handed, zero at the wall, the front at −y; placed by offsets and quarter turns, never a mirror. Every size in millimetres, and less than a millimetre is nothing: a thinner piece is none, two points nearer are one (core/geometry.js `MM`); no tolerance of a module's own.
-6. **English** in code and data; Polish only for proper and trade names. Notes are a person's only: the designer's, in a cabinets file.
+6. **English** in code and data; Polish only for proper and trade names. **Notes are a person's, for the user**: the house's changes to archon, a room's Documents, the designer's cabinets; kept. None of the LLM's own.
 
 ### The code
 7. **One question, one place.** Find where the answer lives; use it or extend it there. Knowledge written twice is a fault.

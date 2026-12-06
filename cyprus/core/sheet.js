@@ -16,6 +16,7 @@
 //          { f: 'C5*(1+$C$2)' }  a formula: A1, Notes!A1 and 'Other sheet'!A1 references, ranges, + - * / ( ), SUM, ROUND, ROUNDUP, MIN, MAX
 //          { text, href }        a link; href '#Sheet!A12' opens that sheet at that row; a bare address shows its site
 //          { text, links }       a text, its links after it (each { text, href }); in the XLSX their names follow it
+//          { text, mark }        a result: mark 'ok' (green) or 'fail' (red)
 //        any number may add digits (its decimals; else its column's), pct, z (else its column's)
 
 /** @typedef {{ width?: number, fix?: number, share?: number, min?: number, max?: number, digits?: number, z?: string }} Column */
@@ -102,6 +103,7 @@ export function worksheet(sheet, value) {
     else if (typeof cell === 'number') ws[ref] = { t: 'n', v: cell };
     else if ('v' in cell) ws[ref] = { t: 'n', v: Number(cell.v) || 0 };
     else if (cell.f) ws[ref] = { t: 'n', f: cell.f, v: value(sheet, ci, ri + 1) };
+    else if (cell.mark) ws[ref] = { t: 's', v: cell.text };
     else if (cell.href) { ws[ref] = { t: 's', v: linkText(cell) }; links.push([ref, cell.href]); }
     else if (cell.links) { ws[ref] = { t: 's', v: [cell.text, cell.links.map(linkText).join(' · ')].filter(Boolean).join('\n') }; if (cell.links.length) links.push([ref, cell.links[0].href]); }
     else ws[ref] = { t: 's', v: String(cell) };

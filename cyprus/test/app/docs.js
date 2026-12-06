@@ -23,11 +23,10 @@ export default async function (check) {
     && E.rows.some((/** @type {any} */ r) => r.level === 2 && r.cells[1] === 'house/ground/room_356/g1/worktop') && E.rows[2].cells.length === 8 && E.tree === 'closed');
   check('Elements: as many rows as nodes under the room (and the title, the head, the note)', E.rows.length === 3 + (function count(/** @type {any} */ n) { return 1 + (n.children || []).reduce((/** @type {number} */ s, /** @type {any} */ c) => s + count(c), 0); })(room));
   const T = /** @type {any} */ (book.sheets[1]);
-  check('Test: each check, its result (OK, or how many to correct, listed under it)', T.rows.some((/** @type {any} */ r) => r.cells[0] === 'Cabinets: what is wrong in their files' && r.cells[2] === '1')
-    && T.rows.some((/** @type {any} */ r) => r.level === 1 && r.cells[0] === 'room_356: a fault') && T.rows.some((/** @type {any} */ r) => r.cells[2] === 'OK'));
-  check('Test: to know, not a fault (i)', T.rows.some((/** @type {any} */ r) => r.cells[2] === 'i'));
+  check('Test: each check, its result (✓, or ✗ and how many to correct, listed under it)', T.rows.some((/** @type {any} */ r) => r.cells[0] === 'Cabinets: what is wrong in their files' && r.cells[2]?.mark === 'fail' && r.cells[2].text === '✗ 1')
+    && T.rows.some((/** @type {any} */ r) => r.level === 1 && r.cells[0] === 'room_356: a fault') && T.rows.some((/** @type {any} */ r) => r.cells[2]?.mark === 'ok' && r.cells[2].text === '✓'));
   check('a sheet of its own, by itself: Elements of the house, Test of nothing to correct', $.elementsSheet(H, /** @type {any} */ (H.node('house')), 'The house').rows?.[2].cells[0] !== undefined
-    && $.testSheet('Test', [{ name: 'a', about: 'b', items: [] }]).rows?.[2].cells[2] === 'OK');
+    && /** @type {any} */ ($.testSheet('Test', [{ name: 'a', about: 'b', items: [] }]).rows?.[2].cells[2])?.mark === 'ok');
 
   /* the screen and the XLSX: a page's (a canvas, a download) */
   check('the API: every function in a use case' + (missing().filter(k => k !== 'saveXlsx').length ? ': not ' + missing().join(', ') : ''), missing().filter(k => k !== 'saveXlsx').length === 0);

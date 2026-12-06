@@ -52,7 +52,7 @@ export default async function (check) {
   check('every node from its zero at its back toward the room: a negative y', groups.flatMap(sizes).every(n => n.size[1] < 0 && n.size[0] > 0 && n.size[2] > 0));
   const H = createHierarchy(/** @type {CabinetNode} */ (JSON.parse(JSON.stringify(g1))));
   check('K11 in its group, 28 – 578 from the wall at y −28 – −578', H.box(/** @type {CabinetNode} */ (H.node('worktop/K11'))).join() === '59,859,-578,-28,150,870');
-  check('a group, a hierarchy: sound', H.checks().filter(c => !c.info).every(c => c.items.length === 0));
+  check('a group, a hierarchy: sound', H.checks().every(c => c.items.length === 0));
 
   /* --- use case: the maker cuts the boards: every body a board of the library, a material, or the room's metal --- */
   {

@@ -144,6 +144,7 @@ table.sheet{border-collapse:collapse;font-size:12.5px;min-width:100%}
 table.sheet td{border:1px solid var(--line);padding:4px 7px;vertical-align:top;white-space:pre-line;overflow-wrap:anywhere}
 table.sheet tr.flash td{animation:sheetflash 1.6s ease-out}
 @keyframes sheetflash{from{background:#fde68a}}
+table.sheet td.mark{text-align:center;font-weight:700}table.sheet td.mark.ok{color:var(--ok)}table.sheet td.mark.fail{color:var(--warn)}
 table.sheet td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 table.sheet tr.title td{font:700 14px var(--f-display);border:0;padding:8px 7px}
 table.sheet tr.head td{font:600 11px var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg)}

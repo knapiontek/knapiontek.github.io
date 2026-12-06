@@ -6,7 +6,6 @@ viewing.
 
 ### 1. The model and the documents
 - [ ] The ring beam round every load-bearing wall, the slab within it. Today `slab` holds its ring beam and `ringBeam` only the pieces over the portal wing: the concrete counted may be off.
-- [ ] Notes against rule 6 (a person's only, in a cabinets file): the house's 7 in `model.json`, every room's in its `docs.json`: drop them, or change the rule.
 
 ### 2. The tiles (a step of its own)
 - [ ] How a layout is laid and managed: an origin per surface (each wall, a casing's face, the floor), the rows round a room, the floors' joints through the doors (the expansion joints from the chimney); then Finish over it. Patterns later: wood-look planks at a quarter, controlled chaos.
@@ -17,7 +16,6 @@ viewing.
 - [ ] The site in the House view.
 - [ ] 2D: a door's swing (the dashed line) drawn to the wrong side.
 - [ ] Bathroom 5: with the tiles off, the riser's top and the casing's top in one plane flicker (both 1188): the riser ends lower.
-- [ ] Wardrobes, carcasses and fronts off: 2 short lines at the corners (a back 1 mm short of the side wall), 3 at one carcass.
 
 ### 4. The model's form
 - [ ] `size` only where it means something: a group (house, floor, room, cabinet group) and an element drawn from its box (wall, slab, window). A node whose parts give its shape has none; its box, where needed, from its parts; neither: a fault.

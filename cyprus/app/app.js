@@ -122,13 +122,15 @@ page('sketch', {
     if (!SITE || !CATALOG || !PLAN) return;
     this.plan = planOf(/** @type {any} */ (SITE), CATALOG, PLAN);
   },
-  /* Documents: the book of what is shown (docs.js): the house, a room; its checks: the hierarchy's, the cabinets' files' */
+  /* Documents: the book of what is shown (docs.js): the house, a room; its checks: the house's the hierarchy's (every floor and
+     layer of app.json known), a room's its own (its cabinets' files, its docs file) */
   docs: /** @type {import('./docs.js').Docs | null} */ (null),
   async documents() {
     if (!SITE) return;
     const path = ['house', this.state.floor, this.state.room].filter(Boolean).join('/'), node = SITE.node(path) || SITE.node('house');
     const problems = PROBLEMS.filter(p => !this.state.room || p.room === this.state.room);
-    const checks = SITE.checks({ layers: Object.keys(ABOVE), floors: this.places.map((/** @type {Floor} */ f) => f.id) });
+    const floors = Object.keys(this.layerBlocks.find((/** @type {any} */ b) => b.id === 'floors')?.tree || {});
+    const checks = this.scope === 'house' ? SITE.checks({ layers: Object.keys(ABOVE).filter(k => !floors.includes(k)), floors }) : [];
     const files = /** @type {any} */ (node).files || [];
     /** @type {import('../core/sheet.js').Sheet[]} */
     let own = [];   // the house: its rooms, tiles, doors, notes; a furnished room: its estimate, cut list, assembly, notes
