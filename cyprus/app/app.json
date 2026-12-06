@@ -4,12 +4,11 @@
    "floors": { "name": "Floors", "layers": { "ground": "Ground", "upper": "Upper", "attic": "Attic" } },
    "construction": { "name": "Construction", "layers": {
      "foundation": { "name": "Foundation", "layers": { "footings": "Footings", "foundationWalls": "Foundation walls", "groundSlab": "Ground slab" } },
-     "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney" } },
+     "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney", "eps": { "name": "EPS", "layers": { "facade": "Facade" } } } },
      "slabs": { "name": "Slabs", "layers": { "ringBeams": "Ring beams", "slab": "Slab", "ceiling": "Attic ceiling" } },
      "roof": { "name": "Roof", "layers": { "roofPlanes": "Roof planes", "roofWindows": "Roof windows" } },
      "openings": { "name": "Openings", "layers": { "windows": "Windows", "outerDoors": "Outer doors", "innerDoors": "Inner doors" } },
      "stair": "Stair",
-     "insulation": { "name": "Insulation", "layers": { "eps": { "name": "EPS", "layers": { "facade": "Facade" } } } },
      "site": { "name": "Site", "layers": { "lawn": "Lawn", "terraces": "Terraces", "paving": "Paving" } }
    } },
    "interiors": { "name": "Interiors", "layers": {

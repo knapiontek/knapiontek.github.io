@@ -590,7 +590,7 @@ const NEEDS = {
   leg: ['radius', 'footRadius', 'footHeight'],
   plinthGrille: ['width', 'height'],
   towelRail: ['rail.radius', 'bracket.radius', 'bracket.at', 'inlet.radius', 'inlet.h0', 'inlet.h1', 'bar.radius', 'bar.length', 'bar.pitch', 'bar.groups'],
-  wcFrame: ['plate.width', 'plate.height', 'plate.centre', 'plate.fromWall', 'plate.thickness', 'plate.slot', 'frame.profile', 'frame.fromWall', 'frame.rail',
+  wcFrame: ['plate.width', 'plate.height', 'plate.centre', 'plate.thickness', 'plate.slot', 'frame.profile', 'frame.fromWall', 'frame.rail',
     'cistern.inset', 'cistern.fromWall', 'cistern.h0', 'cistern.h1', 'feet.width', 'feet.fromWall', 'feet.height'],
   showerCorner: ['glass', 'front', 'side', 'fixed', 'height', 'door.angle', 'door.sign'],
   showerSet: ['arm.x', 'arm.h', 'arm.reach', 'arm.rise', 'head.radius', 'thermostat.x0', 'thermostat.x1', 'thermostat.h', 'handset.x', 'handset.h'],
@@ -669,16 +669,17 @@ function towelRail(A, [w, d, h]) {
   return D.S;
 }
 
-/* a WC's frame in the wall: its button plate on the finished wall, two posts, a rail and its top, the cistern between them,
-   the feet. A: plate {width, height, centre, fromWall, thickness, slot: [width, height]}, frame {profile, fromWall: [back,
-   front], rail}, cistern {inset, fromWall, h0, h1}, feet {width, fromWall, height}. Distances from the wall: positive */
+/* a WC's frame in the wall: its button plate on the finished wall (its depth: from the wall to the tiles' face, as the scene
+   places it), two posts, a rail and its top, the cistern between them, the feet. A: plate {width, height, centre, thickness,
+   slot: [width, height]}, frame {profile, fromWall: [back, front], rail}, cistern {inset, fromWall, h0, h1}, feet {width,
+   fromWall, height}. Distances from the wall: positive */
 /** @param {any} A @param {Vec} size */
 function wcFrame(A, [w, d, h]) {
   const D = describe([w, d, h]), { plate, frame, cistern, feet } = A, c = w / 2, t = frame.profile;
   /** @type {[number, number]} */
   const fy = [-frame.fromWall[1], -frame.fromWall[0]];
-  D.box([c - plate.width / 2, c + plate.width / 2, -plate.fromWall, plate.thickness - plate.fromWall, plate.centre - plate.height / 2, plate.centre + plate.height / 2], 'metal');
-  D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -plate.fromWall, 1 - plate.fromWall, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');
+  D.box([c - plate.width / 2, c + plate.width / 2, -d - plate.thickness, -d, plate.centre - plate.height / 2, plate.centre + plate.height / 2], 'metal');
+  D.box([c - plate.slot[0] / 2, c + plate.slot[0] / 2, -d - plate.thickness - 1, -d - plate.thickness, plate.centre - plate.slot[1] / 2, plate.centre + plate.slot[1] / 2], 'slot');
   D.box([0, t, ...fy, 0, h], 'frameSteel');
   D.box([w - t, w, ...fy, 0, h], 'frameSteel');
   D.box([0, w, ...fy, h - t, h], 'frameSteel');

@@ -160,11 +160,11 @@ export default async function (check) {
     check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
   }
 
-  /* --- use case: the house's own check (its Documents' Test): no solid of the house in another, nor in what stands in a room;
-     each meeting listed: today the doors' frames, on the raw floor, in the floor's tiles of their doorways --- */
+  /* --- use case: the house's own check (its Documents' Test): no solid of the house in another, nor in what stands in a room
+     (the inner doors on the finished floor, over the doorways' tiles) --- */
   {
-    const [c] = $.houseChecks(H, H.root, catalog), doors = c.items.filter(t => / innerDoors × .*\/floorTiles floorTiles$/.test(t));
-    check('the house: no solid in another, but the 8 doors in their doorways\' tiles' + (doors.length !== c.items.length ? ': ' + c.items.filter(t => !doors.includes(t)).slice(0, 4).join(' | ') : ''), c.name === 'House: no solid in another' && doors.length === 8 && c.items.length === 8);
+    const [c] = $.houseChecks(H, H.root, catalog);
+    check('the house: no solid in another' + (c.items.length ? ': ' + c.items.slice(0, 4).join(' | ') : ''), c.name === 'House: no solid in another' && c.items.length === 0);
   }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);

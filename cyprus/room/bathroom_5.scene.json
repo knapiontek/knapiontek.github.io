@@ -21,7 +21,7 @@
   "riser": {"product": "riser-pvc-160", "front": "E", "offset": [30, 30, 0], "layer": "riser", "height": 1170},
   "outlet": {"product": "pvc-pipe-90", "front": "E", "offset": [105, 110, 185], "layer": "riser", "length": 1350},
   "hatch": {"product": "inspection-hatch-200", "front": "E", "offset": [262, 100, 250], "layer": "casings"},
-  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "E", "offset": [50, 1210, 0], "layer": "wcFrame", "depth": 200},
+  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "E", "offset": [50, 1210, 0], "layer": "wcFrame", "depth": 212},
   "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "E", "offset": [272, 1280, 0], "layer": "wc"}
  },
  "builtIns": [

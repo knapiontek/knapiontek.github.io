@@ -203,11 +203,12 @@ export function houseShapes(H, HOUSE) {
   }
 
   /* ---------- 5b. the inner doors: hidden doors, the leaf flush with the wall on the door's flush side, a frame of two steps;
-     the leaf and its handles turn about the hinge (the node's mover 'leaf') ---------- */
+     the leaf and its handles turn about the hinge (the node's mover 'leaf'); all on the finished floor (floorFinish over the
+     raw one: the tiles), the frame's head where the opening's is ---------- */
   for (const o of OPENINGS) {
     const K = TYPES[o.kind], D = K.door && F.doors[K.door];
     if (!D) continue;
-    const [x1, x2, y1, y2, h1, h2] = o.b, alongX = x2 - x1 > y2 - y1;
+    const [x1, x2, y1, y2] = o.b, h1 = o.b[4] + D.floorFinish, h2 = o.b[5], alongX = x2 - x1 > y2 - y1;
     const [u1, u2] = alongX ? [x1, x2] : [y1, y2], [n1, n2] = alongX ? [y1, y2] : [x1, x2];
     const sign = SIDE[o.opens].sign, flushSign = SIDE[o.flush].sign;
     const flush = flushSign > 0 ? n2 : n1, back = flush - flushSign * D.depth, middle = (flush + back) / 2;
