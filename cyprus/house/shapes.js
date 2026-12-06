@@ -5,12 +5,12 @@
 // (frames, glass, leaves), the inner doors (frame, leaf, handles); the stair's treads. Worked in the house's axes, each part
 // given to its node in the node's own axes.
 
-import { DEG, INF, MM, SIDES, ccw, rect2, clipHalf, leftOf, edgesOf, intersect2, minus2, prism, emptyPrism, centreH,
+import { DEG, INF, MM, SIDES, heightAt, lineUnder, ccw, rect2, clipHalf, leftOf, edgesOf, intersect2, minus2, prism, emptyPrism, centreH,
   prismIntersect, prismMinus, splitH, subtractAll } from '../core/geometry.js';
 
 /** @typedef {import('../core/geometry.js').Prism} Prism */
 /** @typedef {import('../core/geometry.js').Poly} Poly */
-/** @typedef {import('../core/geometry.js').Line} Line */
+/** @typedef {import('../core/geometry.js').Slope} Slope */
 /** @typedef {import('../core/geometry.js').Box} Box */
 /** @typedef {import('../types.js').Part} Part */
 /** @typedef {import('./assembly.js').HouseNode} HouseNode */
@@ -79,21 +79,21 @@ export function houseShapes(H, HOUSE) {
   /* ---------- 1. the roof's lines, over y, h: under h = a + s·y ---------- */
   const TAN = Math.tan(ROOF.pitch * DEG), WIDTH = ROOF.width;
   const ROOF_DEPTH = ROOF.thickness / Math.cos(ROOF.pitch * DEG);   // the data gives it across the slope, the prisms vertically
-  /** @param {HouseLine} l @returns {Line} */
-  const line = l => ({ p: -l.pitch * TAN, q: 1, c: l.h - l.pitch * TAN * l.y });
-  /** @type {Line[]} */
-  const ROOF_UNDER = [{ p: -TAN, q: 1, c: ROOF.eave }, { p: TAN, q: 1, c: ROOF.eave + TAN * WIDTH }];
+  /** a line of the data (its height h at y, its pitch: up, 1, or down, −1, the roof's) as a slope @param {HouseLine} l @returns {Slope} */
+  const slopeOf = l => ({ a: l.h - l.pitch * TAN * l.y, s: l.pitch * TAN });
+  /** @type {Slope[]} the roof's underside: up from either eave */
+  const ROOF_UNDER = [{ a: ROOF.eave, s: TAN }, { a: ROOF.eave + TAN * WIDTH, s: -TAN }];
   const floorOf = (/** @type {number} */ h) => h < GEO.split ? FLOORS[0].floor : TOP_FLOOR.floor;
-  /** a slab of the roof between y1 and y2 along line l, from d[0] to d[1] over it @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Line} l @param {number[]} d @returns {Prism} */
-  const slopeSlab = (x1, x2, y1, y2, l, d) => { const h = (/** @type {number} */ y) => (l.c - l.p * y) / l.q; return { x1, x2, poly: ccw([
+  /** a slab of the roof between y1 and y2 along slope l, from d[0] to d[1] over it @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Slope} l @param {number[]} d @returns {Prism} */
+  const slopeSlab = (x1, x2, y1, y2, l, d) => { const h = (/** @type {number} */ y) => heightAt(l, y); return { x1, x2, poly: ccw([
     [y1, h(y1) + d[0]], [y2, h(y2) + d[0]], [y2, h(y2) + d[1]], [y1, h(y1) + d[1]]]) }; };
 
   /* ---------- 2. the prisms of the data ---------- */
-  const elementPrism = (/** @type {any} */ e) => prism(e.b, e.below.map(line).concat(e.top === 'roof' ? ROOF_UNDER : []));
-  const openingPrism = (/** @type {any} */ o) => prism(o.b, o.below.map(line));
+  const elementPrism = (/** @type {any} */ e) => prism(e.b, e.below.map(slopeOf).concat(e.top === 'roof' ? ROOF_UNDER : []).map(lineUnder));
+  const openingPrism = (/** @type {any} */ o) => prism(o.b, o.below.map(slopeOf).map(lineUnder));
   /** @param {string} id @returns {Prism[]} */
   const cutPrisms = id => ELEMENT[id] ? [elementPrism(ELEMENT[id])] : VOID[id] ? VOID[id].boxes.map(b => prism(b)) : [];
-  const regionPrism = (/** @type {any} */ r) => { const [x, y, h] = [range(r.x), range(r.y), range(r.h)]; return prism([x[0], x[1], y[0], y[1], h[0], h[1]], (r.below || []).map(line)); };
+  const regionPrism = (/** @type {any} */ r) => { const [x, y, h] = [range(r.x), range(r.y), range(r.h)]; return prism([x[0], x[1], y[0], y[1], h[0], h[1]], (r.below || []).map(slopeOf).map(lineUnder)); };
   const OPENING_PRISMS = OPENINGS.map(openingPrism);
 
   /* ---------- 3. the elements: cut, split between the floors, finished ---------- */

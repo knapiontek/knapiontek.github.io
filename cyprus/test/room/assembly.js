@@ -160,7 +160,7 @@ export default async function (check) {
     check('from a joint (2) over the floor\'s tiles (12): no wall\'s tile lower than 14', W.every(s => s.b[4] >= 14 - 1e-6));
     /** a prism's section: [y, h] (a wall along y: its outline; along x: across it) */
     /** how far a point [y, h] is over the roof (mm, across it; under it: less than 0) @param {number[]} q */
-    const past = q => Math.max(q[1] - bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (l.p * q[0] + l.q * q[1] - l.c) / Math.hypot(l.p, l.q)));
+    const past = q => Math.max(q[1] - bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (q[1] - l.a - l.s * q[0]) / Math.hypot(l.s, 1)));
     const over = W.filter(s => (s.poly || [[s.b[2], s.b[5]], [s.b[3], s.b[5]]]).some(q => past(q) >= 1));   // within a millimetre: on it
     check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => s.poly && s.poly.length !== 4));
     const face = (/** @type {number[]} */ b) => b[1] - b[0] <= 1 + 1e-6 ? [b[0], b[1]] : [b[2], b[3]];   // across its millimetre

@@ -31,7 +31,6 @@ in the browser and a look at the page (rule 20).
 What is left; the rules that keep it: `project.md`, Rules.
 
 ### T. Types and merges (first; one step at a time, each agreed)
-- [ ] T5. The room's slopes as slopes (`{a, s}`: h = a + s·y), the house's to say; the geometry makes its lines where it cuts.
 - [ ] T7. The diagrams' notes: not read from the `.md` files (rule 17); a type's maker not found by searching the code for its name.
 
 ### C. Generalisation (they change the data's format)

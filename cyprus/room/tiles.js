@@ -6,13 +6,14 @@
 // room's surfaces to tile (its floor, its walls, the faces of what is built before the tiles), each the plane of the tiles' face.
 // Rectangles [x0, x1, y0, y1] in mm, in the room's axes. Knows no house, draws nothing.
 
-import { MM, area2, hash01, rectsMinus, under } from '../core/geometry.js';
+import { MM, area2, hash01, heightAt, lineUnder, rectsMinus, under } from '../core/geometry.js';
 
 /** a polygon's area @param {number[][]} P */
 const areaOf = P => Math.abs(area2(/** @type {any} */ (P)));
 /** @typedef {import('../types.js').Rect} Rect */
 /** @typedef {import('../types.js').TileSize} TileSize */
 /** @typedef {import('../types.js').Line} Line */
+/** @typedef {import('../core/geometry.js').Slope} Slope */
 /** @typedef {{ dir: 'x' | 'y', pattern: string, offset: number[], under?: Line[] }} Laying  under: the lines the tiles stay under */
 /** @typedef {{ rect: Rect, tile: string, at: number[], whole: boolean, small: boolean, poly?: number[][] }} TilePiece  tile: the tile it is cut from (its row and column); at: that tile's corner [u, v] (its photo from there); poly: its outline [u, v], counter-clockwise, where a line cuts it (rect: its box) */
 /** @typedef {{ area: number, tiles: number, whole: number, cut: number, small: number }} TileCount  area in m² */
@@ -154,7 +155,7 @@ export function wallsOf(rects) {
  * floor, against the walls: none under it, none behind it. Its faces toward the room tiled (the same at its corners), its top
  * past its free edges (over its faces' tops), a cut's reveals, floor and top (to the mouth); at the mouth the face's hole that
  * deep smaller each way (it covers their ends).
- * @param {{ rects: Rect[], height: number, slopes: Line[], openings: number[][], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
+ * @param {{ rects: Rect[], height: number, slopes: Slope[], openings: number[][], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
  *   rects: its floor; slopes: the roof's underside, lines over y, h; openings: boxes through its walls (a door's at the floor)
  * @param {{ depth: number } | null} floor  the floor's tiles (null: none) @param {{ depth: number, joint: number } | null} walls  the walls' (null: none)
  * @returns {Surface[]}
@@ -163,7 +164,7 @@ export function tiledSurfaces(room, floor, walls) {
   const { rects, height: C, built } = room, out = /** @type {Surface[]} */ ([]), near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < MM;
   const W = wallsOf(rects), F = floor ? floor.depth : 0, D = walls ? walls.depth : 0, v0 = floor && walls ? F + walls.joint : 0;
   /* the lines a face stays under: the ceiling, the roof's slopes over y (a wall along y: slanted; along x: level at its line) */
-  const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? l : { p: 0, q: l.q, c: l.c - l.p * at })];
+  const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? lineUnder(l) : { p: 0, q: 1, c: heightAt(l, at) })];
   /** a vertical face: its line (axis, at the raw face), the way it looks, from … to along it, h0 … h1, less holes */
   const face = (/** @type {0 | 1} */ axis, /** @type {number} */ at, /** @type {number} */ n, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ h0, /** @type {number} */ h1, /** @type {Rect[]} */ holes, /** @type {string} */ id) => {
     if (to - from < MM || h1 - h0 < MM) return;
@@ -173,7 +174,7 @@ export function tiledSurfaces(room, floor, walls) {
   /** a level face: on h, looking up (1) or down (-1), its rectangles in x, y */
   const level = (/** @type {number} */ h, /** @type {number} */ n, /** @type {Rect[]} */ rs, /** @type {string} */ id, /** @type {'floor' | 'walls'} */ layout) => {
     const plane = h + n * (layout === 'floor' ? F : D);
-    const lines = n > 0 ? [{ p: 0, q: 0, c: C - plane }, ...room.slopes.map(l => ({ p: 0, q: l.p, c: l.c - l.q * plane }))] : [];   // its face under the roof
+    const lines = n > 0 ? [{ p: 0, q: 0, c: C - plane }, ...room.slopes.map(l => ({ p: 0, q: -l.s, c: l.a - plane }))] : [];   // its face under the roof: plane ≤ a + s · y
     if (rs.length) out.push({ id, layout, axis: 2, at: plane, n: [0, 0, n], rects: rs, lines });
   };
   const side = (/** @type {number[]} */ q) => /** @type {[0 | 1, number, number, number, number][]} */ ([[0, q[2], -1, q[0], q[1]], [0, q[3], 1, q[0], q[1]], [1, q[0], -1, q[2], q[3]], [1, q[1], 1, q[2], q[3]]]);   // a box's sides: line, at, the way out, along

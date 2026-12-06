@@ -16,8 +16,9 @@ export default async function (check) {
   /* --- use case: the gable wall of Upper, 240 thick along x, 9100 across y, from 3060 up to the roof's two slopes
      (h = 3864 + tan 42° · y, and from the other side) --- */
   {
-    const TAN = Math.tan(42 * $.DEG), roof = [{ p: -TAN, q: 1, c: 3864 }, { p: TAN, q: 1, c: 3864 + TAN * 9100 }];
-    const gable = $.prism([12760, 13000, 0, 9100, 3060, 9000], roof);
+    const TAN = Math.tan(42 * $.DEG), slopes = [{ a: 3864, s: TAN }, { a: 3864 + TAN * 9100, s: -TAN }];
+    check('the roof\'s slopes: their heights, the same at the ridge', near($.heightAt(slopes[0], 0), 3864) && near($.heightAt(slopes[0], 4550), $.heightAt(slopes[1], 4550)));
+    const gable = $.prism([12760, 13000, 0, 9100, 3060, 9000], slopes.map($.lineUnder));
     const [lo, hi] = $.hRange(gable);
     check('the wall as a prism, its top cut by the roof: its ridge at y 4550', lo === 3060 && near(hi, 3864 + TAN * 4550) && gable.poly.some(p => near(p[0], 4550)));
     const s = /** @type {number[]} */ ($.sectionAt(gable, 5000));

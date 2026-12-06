@@ -13,7 +13,7 @@
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, shapeOf, tileOf } from '../library/shapes.js';
-import { MM, boxesMinus, clipHalf, hash01, under, zeroAt } from '../core/geometry.js';
+import { MM, boxesMinus, clipHalf, hash01, lineUnder, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -42,7 +42,7 @@ const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2
  */
 function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
-  const slopes = /** @type {import('../types.js').Line[]} */ (room.slopes?.length ? [{ p: 0, q: 1, c: C }, ...room.slopes] : []);   // the roof's underside over y, h, and the ceiling (none: a flat ceiling)
+  const slopes = /** @type {import('../types.js').Line[]} */ (room.slopes?.length ? [{ p: 0, q: 1, c: C }, ...room.slopes.map(lineUnder)] : []);   // the roof's underside over y, h, and the ceiling (none: a flat ceiling)
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built, inFloor },
