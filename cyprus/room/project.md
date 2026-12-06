@@ -10,10 +10,11 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `<room>.docs.json` | what a room's Documents say beyond the model: estimate items, cut-list blocks, notes |
 | `assembly.js` | a room, given its node only (`assembleRoom`): its cabinets, fixtures, built-ins, lamps and tiles under its node; the room as assembled (its files, its cabinets built once). A room's files (`readFiles`: its scene; its cabinets file when the scene places cabinets), the scene's one reader |
 | `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults; the one reader of a cabinets file (`readCabinets`), and its writer |
-| `tiles.js` | the surfaces to tile, the tiles laid on them (by their patterns), counted |
+| `tiles.js` | the surfaces to tile (from what the house tells), the tiles laid on them, counted (`doc/tiles.md`) |
 | `docs.js` | a room's Documents: Estimate, Cut list, Notes; from the room as assembled and its docs file (its one reader) |
 | `finish.js` | a room's finish over its files: metal, boards, floor tiles; its check; the floor's patterns; the files a finish changes (Export). Finish's one way into `room/` |
 
+- **What the house tells a room** (`house/assembly.js`): its ceiling height, the roof's slopes over it, its walls (the sides of its floor) with their openings and their types, its doorways (to each door's line). The room guesses none of it.
 - **Axes:** right-handed (`core/project.md`). A cabinets file gives x and h as the designer draws them and depths from the wall; per group: zero at the wall (an island: the back of its worktop), at its left end as one faces the fronts, on the floor, the cabinets before it at negative y. The scene's `offset` is that zero in the room, always the wall line; `front` its quarter turn (S 0, E 1, N 2, W 3).
 - **What a product's maker says** (a drawer's box, a hinge's drilling, a runner's lengths, a sink's cut-out) is the product's, in the library. A room's file picks the product and its option, the same way everywhere (`{product, chosen}`, types.js `ChosenProduct`): each of `settings.hardware` and `settings.appliances`, a scene's fixture; a group of carcasses of another depth its own runner (`groups[].carcass.runner`). The engine builds it as chosen and says when it does not fit; it chooses nothing.
 - **The tree:** a group → what runs along it (worktop, panels, plasterboard, strips, plinth) → the carcasses → their modules and fronts. A group knows no other; where it meets one, its spaces stand in for it.

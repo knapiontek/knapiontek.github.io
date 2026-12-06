@@ -14,4 +14,4 @@ its value among them (a name, a price, links, a length). A room names one by its
 | `hardware.json` | hinges, drawers and runners, handles, legs, plinth clips, bins, shelf pins |
 | `sanitary.json` | basins, taps, traps, bath, radiators, WC, mirror, wall cabinet, showers, drain |
 | `services.json` | work bought: cutting, edging |
-| `tiles.json` | tiles: size, joint, smallest piece, pattern |
+| `tiles.json` | tiles: sizes, joint, pattern |

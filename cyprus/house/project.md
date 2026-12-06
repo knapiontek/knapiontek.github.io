@@ -5,8 +5,8 @@ The site and the house as built, checked against archon's drawings (`doc/archon.
 | File | What |
 |---|---|
 | `model.json` | the site and the house as a tree of nodes; the types of its elements; the rooms |
-| `assembly.js` | `model.json` as the hierarchy; each room with a scene handed its node, what stands in it added there (`room/assembly.js`); the floors and their rooms (`placesOf`) |
-| `shapes.js` | what is drawn: every element a prism, cut by the roof, its `cuts` and its openings |
+| `assembly.js` | `model.json` as the hierarchy; what it tells each room (ceiling, slopes, walls and their openings, doorways); each room with a scene handed its node (`room/assembly.js`); the floors and their rooms (`placesOf`) |
+| `shapes.js` | what is drawn: every element a prism, cut by the roof, its `cuts` and its openings; each door's line (`doorLine`: where its leaf or frame stands) |
 | `docs.js` | the house's Documents: rooms, tiles, doors, notes |
 
 ## model.json
