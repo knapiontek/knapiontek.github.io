@@ -7,7 +7,7 @@
 
 import { download, page, sunStore } from '../core/ui.js';
 import { openCatalog } from '../library/catalog.js';
-import { assembleHouse, placesOf } from '../house/assembly.js';
+import { assembleHouse, houseChecks, placesOf } from '../house/assembly.js';
 import { roomChecks } from '../room/assembly.js';
 import { coversOf, createView3d } from './view3d.js';
 import { planOf } from './view2d.js';
@@ -124,14 +124,14 @@ page('sketch', {
     this.plan = planOf(/** @type {any} */ (SITE), CATALOG, PLAN);
   },
   /* Documents: the book of what is shown (docs.js): the house, a room; its checks: the house's the hierarchy's (every floor and
-     layer of app.json known), a room's its own (no solid in another, its cabinets' files, its docs file) */
+     layer of app.json known; no solid in another), a room's its own (no solid in another, its cabinets' files, its docs file) */
   docs: /** @type {import('./docs.js').Docs | null} */ (null),
   async documents() {
     if (!SITE) return;
     const path = ['house', this.state.floor, this.state.room].filter(Boolean).join('/'), node = SITE.node(path) || SITE.node('house');
     const problems = PROBLEMS.filter(p => !this.state.room || p.room === this.state.room);
     const floors = Object.keys(this.layerBlocks.find((/** @type {any} */ b) => b.id === 'floors')?.tree || {});
-    const checks = this.scope === 'house' ? SITE.checks({ layers: Object.keys(ABOVE).filter(k => !floors.includes(k)), floors }) : CATALOG ? roomChecks(SITE, /** @type {any} */ (node), CATALOG) : [];
+    const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k => !floors.includes(k)), floors }), ...houseChecks(SITE, SITE.root, CATALOG)] : roomChecks(SITE, /** @type {any} */ (node), CATALOG);
     const files = /** @type {any} */ (node).files || [];
     /** @type {import('../core/sheet.js').Sheet[]} */
     let own = [];   // the house: its rooms, tiles, doors, notes; a furnished room: its estimate, cut list, assembly, notes

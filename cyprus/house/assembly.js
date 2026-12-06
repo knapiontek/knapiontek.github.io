@@ -10,7 +10,7 @@ import { createHierarchy } from '../core/hierarchy.js';
 import { MM, outlineOf } from '../core/geometry.js';
 import { readFormat } from '../core/tools.js';
 import { houseShapes } from './shapes.js';
-import { assembleRoom } from '../room/assembly.js';
+import { assembleRoom, meetings } from '../room/assembly.js';
 
 /** @typedef {import('../core/hierarchy.js').HierarchyNode} HierarchyNode */
 /** @typedef {import('../types.js').Part} Part */
@@ -151,4 +151,16 @@ export function placesOf(H) {
     id: F.id, name: F.name || F.id,
     rooms: (F.children || []).filter((/** @type {any} */ n) => n.area).map((/** @type {any} */ r) => ({ id: r.id, number: r.number, name: r.name || r.id, files: r.files || [] }))
   }));
+}
+
+/**
+ * The house's own check of its solids, for its Documents' Test: no solid of the house (its walls, slabs, roof, EPS, openings,
+ * foundations, stair, site) in another, nor in what stands in a room (a door in the floor's tiles); what stands in a room
+ * against itself is the room's check.
+ * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} site @param {import('../types.js').Catalog} catalog @returns {import('../core/hierarchy.js').Check[]}
+ */
+export function houseChecks(H, site, catalog) {
+  const inRoom = (/** @type {import('../core/hierarchy.js').HierarchyNode} */ n) => H.chain(n).slice(0, -1).some(m => /** @type {any} */ (m).area);
+  const { items, solids } = meetings(/** @type {any} */ (H), site, catalog, (a, b) => !inRoom(a) || !inRoom(b));
+  return [{ name: 'House: no solid in another', about: `Every solid of the house (${solids}, the rooms' too) against every other, but what stands in a room against itself (the room's own Test): each meeting listed.`, items }];
 }

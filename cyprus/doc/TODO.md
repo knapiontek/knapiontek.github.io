@@ -15,7 +15,7 @@ viewing.
 - [ ] The rest of the movers: the entrance's leaf, the gate, the windows.
 - [ ] The site in the House view.
 - [ ] 2D: a door's swing (the dashed line) drawn to the wrong side.
-- [ ] Bathroom 5: with the tiles off, the riser's top and the casing's top in one plane flicker (both 1188): the riser ends lower.
+- [ ] The doors stand on the raw floor: their frames in their doorways' tiles (the house's Test, 8): on the tiles, or the tiles to the frame.
 
 ### 4. The model's form
 - [ ] `size` only where it means something: a group (house, floor, room, cabinet group) and an element drawn from its box (wall, slab, window). A node whose parts give its shape has none; its box, where needed, from its parts; neither: a fault.

@@ -14,7 +14,7 @@ import { uses } from '../uses.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(API);
-  const { hierarchy: H, problems } = await $.assembleHouse(await openCatalog());
+  const catalog = await openCatalog(), { hierarchy: H, problems } = await $.assembleHouse(catalog);
   /** @type {Record<string, any>} */
   const { layers: blocks } = await (await fetch(new URL('../../app/app.json', import.meta.url))).json();
   /** @type {string[]} */
@@ -158,6 +158,13 @@ export default async function (check) {
     const own = places.flatMap(f => f.rooms).filter(r => r.files.length).map(r => r.id);
     check('a room with files of its own: the seven furnished', own.join() === 'room_356,bathroom_7,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,wardrobe_8');
     check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
+  }
+
+  /* --- use case: the house's own check (its Documents' Test): no solid of the house in another, nor in what stands in a room;
+     each meeting listed: today the doors' frames, on the raw floor, in the floor's tiles of their doorways --- */
+  {
+    const [c] = $.houseChecks(H, H.root, catalog), doors = c.items.filter(t => / innerDoors × .*\/floorTiles floorTiles$/.test(t));
+    check('the house: no solid in another, but the 8 doors in their doorways\' tiles' + (doors.length !== c.items.length ? ': ' + c.items.filter(t => !doors.includes(t)).slice(0, 4).join(' | ') : ''), c.name === 'House: no solid in another' && doors.length === 8 && c.items.length === 8);
   }
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);

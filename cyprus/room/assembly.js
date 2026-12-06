@@ -245,33 +245,44 @@ export async function assembleRoom(room, catalog, draft = {}) {
 }
 
 /**
- * A room's own checks, for its Documents' Test: no solid in another, of whatever stands in it (boards, fronts, drawers,
- * fittings, appliances, worktops, fixtures, casings, its tiles), each meeting listed, the accepted ones too (two plinths crossing
- * in a corner, a loose shelf at a hinge post): seen, so known to be checked. Not the parts of one product (drawn as one), nor
- * what a casing hides (the WC's frame, the riser: inside it, as built).
- * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @returns {import('../core/hierarchy.js').Check[]}
+ * The solids under a node that meet (more than a touch): each pair by their paths from the node and their layers. Not the
+ * parts of one product (drawn as one), nor what a casing hides (the WC's frame, the riser). keep: which pairs count.
+ * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} node @param {Catalog} catalog
+ * @param {(a: HierarchyNode, b: HierarchyNode) => boolean} keep @returns {{ items: string[], solids: number }}
  */
-export function roomChecks(H, room, catalog) {
-  /** @type {{ S: NonNullable<ReturnType<typeof solidOf>>, b: number[], what: string, layer: string, product: string }[]} */
+export function meetings(H, node, catalog, keep) {
+  /** @type {{ S: NonNullable<ReturnType<typeof solidOf>>, b: number[], n: HierarchyNode, what: string, layer: string, product: string }[]} */
   const solids = [];
   H.walk(n => {
-    if (n === room || !H.chain(n).includes(room)) return;
+    if (n === node || !H.chain(n).includes(node)) return;
     const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts;
     for (const p of N.parts || shapeOfNode(N, catalog)?.parts || []) {
       const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';
       if (!S) continue;
       const ys = S.poly.map(q => q[0]), [h0, h1] = hRange(S);
-      solids.push({ S, b: [S.x1, S.x2, Math.min(...ys), Math.max(...ys), h0, h1], what: H.path(n).slice(H.path(room).length + 1) + ' ' + layer, layer, product: product ? H.path(n) : '' });
+      solids.push({ S, b: [S.x1, S.x2, Math.min(...ys), Math.max(...ys), h0, h1], n, what: H.path(n).slice(H.path(node).length + 1) + ' ' + layer, layer, product: product ? H.path(n) : '' });
     }
   });
-  const HIDDEN = ['wcFrame', 'riser'], clashes = new Set();
+  const HIDDEN = ['wcFrame', 'riser'], items = new Set();
   for (let i = 0; i < solids.length; i++) for (let j = i + 1; j < solids.length; j++) {
     const a = solids[i], b = solids[j];
     if (a.product && a.product === b.product) continue;
     if ((a.layer === 'casings' && HIDDEN.includes(b.layer)) || (b.layer === 'casings' && HIDDEN.includes(a.layer))) continue;
+    if (!keep(a.n, b.n)) continue;
     if (![0, 1, 2].every(k => Math.min(a.b[2 * k + 1], b.b[2 * k + 1]) - Math.max(a.b[2 * k], b.b[2 * k]) >= MM)) continue;
     const common = prismIntersect(a.S, b.S);
-    if (common && (common.x2 - common.x1) * area2(common.poly) >= MM * MM * MM) clashes.add(`${a.what} × ${b.what}`);
+    if (common && (common.x2 - common.x1) * area2(common.poly) >= MM * MM * MM) items.add(`${a.what} × ${b.what}`);
   }
-  return [{ name: 'Room: no solid in another', about: `Every solid in the room (${solids.length}) against every other: each meeting listed, the accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post). Not the parts of one product, nor what a casing hides (the WC's frame, the riser).`, items: [...clashes] }];
+  return { items: [...items], solids: solids.length };
+}
+
+/**
+ * A room's own checks, for its Documents' Test: no solid in another, of whatever stands in it (boards, fronts, drawers,
+ * fittings, appliances, worktops, fixtures, casings, its tiles), each meeting listed, the accepted ones too (two plinths crossing
+ * in a corner, a loose shelf at a hinge post): seen, so known to be checked.
+ * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @returns {import('../core/hierarchy.js').Check[]}
+ */
+export function roomChecks(H, room, catalog) {
+  const { items, solids } = meetings(H, room, catalog, () => true);
+  return [{ name: 'Room: no solid in another', about: `Every solid in the room (${solids}) against every other: each meeting listed, the accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post). Not the parts of one product, nor what a casing hides (the WC's frame, the riser).`, items }];
 }

@@ -46,6 +46,7 @@ export default async function (check) {
     const [c] = $.roomChecks(H, /** @type {HouseNode} */ (H.node('house/' + id)), catalog), want = id === 'ground/room_356' ? 'g1/worktop/K13 shelves × g1/worktop/K13 boards,g1/plinth plinth × g2/plinth plinth' : '';
     check(`${id.split('/')[1]}: no solid in another, the meetings listed` + (c.items.join() !== want ? ': ' + c.items.slice(0, 6).join(' | ') : ''), c.name === 'Room: no solid in another' && c.items.join() === want);
   }
+  check('the meetings under a node, those kept: the kitchen\'s plinths only', $.meetings(H, /** @type {HouseNode} */ (H.node('house/ground/room_356')), catalog, (a, b) => a.layer === 'plinth' && b.layer === 'plinth').items.join() === 'g1/plinth plinth × g2/plinth plinth');
 
   /* --- use case: what reaches the ceiling: the hood's chimney --- */
   check('the hood\'s chimney up to the ceiling (2720)', H.box(/** @type {HouseNode} */ (H.node(room + 'g1/hood')))[5] - zero[2] === 2720);

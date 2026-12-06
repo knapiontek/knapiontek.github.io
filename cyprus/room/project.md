@@ -8,7 +8,7 @@ What stands in the rooms. A room's things know nothing of the house; its scene s
 | `<room>.scene.json` | where things stand: cabinet groups, fixtures, built-ins, lamps, the room's metal, its tiles. No scene: an empty room |
 | `<room>.cabinets.json` | the designer's cabinets for the maker: materials, settings, groups (columns), components, notes |
 | `<room>.docs.json` | what a room's Documents say beyond the model: estimate items, cut-list blocks, notes |
-| `assembly.js` | a room, given its node only (`assembleRoom`): its cabinets, fixtures, built-ins, lamps and tiles under its node; the room as assembled (its files, its cabinets built once). A room's files (`readFiles`: its scene; its cabinets file when the scene places cabinets), the scene's one reader |
+| `assembly.js` | a room, given its node only (`assembleRoom`): its cabinets, fixtures, built-ins, lamps and tiles under its node; the room as assembled (its files, its cabinets built once). A room's files (`readFiles`: its scene; its cabinets file when the scene places cabinets), the scene's one reader; its check, no solid in another (`roomChecks`) |
 | `cabinets.js` | the cabinets engine: the layout, the tree, the pieces to cut, the fronts, the counts, the faults; the one reader of a cabinets file (`readCabinets`), and its writer |
 | `tiles.js` | the surfaces to tile (from what the house tells), the tiles laid on them, counted (`doc/tiles.md`) |
 | `docs.js` | a room's Documents: Estimate, Cut list, Notes; from the room as assembled and its docs file (its one reader) |
