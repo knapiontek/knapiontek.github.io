@@ -22,6 +22,27 @@ export function turned([x, y, h], t) {
   const k = ((t % 4) + 4) % 4;
   return k === 0 ? [x, y, h] : k === 1 ? [-y, x, h] : k === 2 ? [-x, -y, h] : [y, -x, h];
 }
+/** @typedef {{ axis: 0 | 1, at: number, inward: 1 | -1, from: number, to: number }} FootprintSide  a side of a footprint: along x (0) or y (1), at its line, the footprint on its inward side, from … to along it */
+
+/**
+ * The sides round a footprint (its rectangles): each rectangle's sides, less what another rectangle covers beyond it.
+ * @param {Rect[]} rects @returns {FootprintSide[]}
+ */
+export function outlineOf(rects) {
+  /** @type {FootprintSide[]} */
+  const out = [];
+  for (const q of rects) for (const [axis, at, inward, from, to] of /** @type {[0 | 1, number, 1 | -1, number, number][]} */ ([[0, q[2], 1, q[0], q[1]], [0, q[3], -1, q[0], q[1]], [1, q[0], 1, q[2], q[3]], [1, q[1], -1, q[2], q[3]]])) {
+    let parts = [[from, to]];
+    for (const o of rects) if (o !== q) {   /* another rectangle beyond the side, touching it: no wall there */
+      const lo = axis === 0 ? o[0] : o[2], hi = axis === 0 ? o[1] : o[3], line = axis === 0 ? [o[2], o[3]] : [o[0], o[1]];
+      if (inward > 0 ? Math.abs(line[1] - at) > MM : Math.abs(line[0] - at) > MM) continue;
+      parts = parts.flatMap(([a, b]) => [[a, Math.min(b, lo)], [Math.max(a, hi), b]].filter(([c, d]) => d - c > MM));
+    }
+    for (const [a, b] of parts) out.push({ axis, at, inward, from: a, to: b });
+  }
+  return out;
+}
+
 /** a slope's height over y @param {Slope} l @param {number} y */
 export const heightAt = (l, y) => l.a + l.s * y;
 /** what lies under a slope, as a cut takes it: the half-plane h ≤ a + s · y over y, h @param {Slope} l @returns {Line} */
@@ -60,8 +81,8 @@ export const leftOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/**
 const rightOf = (/** @type {Point2} */ a, /** @type {Point2} */ b) => (/** @type {Point2} */ p) => -leftOf(a, b)(p);
 /** the edges of a polygon, each [p, q] @template T @param {T[]} P @returns {T[][]} */
 export const edgesOf = P => P.map((p, i) => [p, P[(i + 1) % P.length]]);
-/* a polygon counts only if it is wider than a millimetre, so slivers never become faces */
-const solidPoly = (/** @type {Poly} */ P) => P.length >= 3 && area2(P) > MM * perimeter(P);
+/* a polygon counts only if it is a millimetre wide or more (a strip w × L: w · L ≥ w + L − 1 just when w ≥ 1), so slivers never become faces */
+const solidPoly = (/** @type {Poly} */ P) => P.length >= 3 && area2(P) >= MM * (perimeter(P) / 2 - MM);
 const perimeter = (/** @type {Poly} */ P) => edgesOf(P).reduce((s, [p, q]) => s + Math.hypot(q[0] - p[0], q[1] - p[1]), 0);
 
 /** @param {Poly} A @param {Poly} B @returns {Poly | null} */

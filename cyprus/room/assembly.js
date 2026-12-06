@@ -11,9 +11,9 @@
 // chimney) is made as tall as the room over it.
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
-import { PATTERNS, layTiles, pointOf, tiledSurfaces } from './tiles.js';
+import { PATTERNS, SHIFT, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, shapeOf, tileOf } from '../library/shapes.js';
-import { MM, boxesMinus, clipHalf, hash01, lineUnder, under, zeroAt } from '../core/geometry.js';
+import { boxesMinus, clipHalf, lineUnder, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -26,15 +26,13 @@ import { jsonText, readFormat } from '../core/tools.js';
 
 const VERSION = 1;   // of the format scene
 /** @typedef {import('./tiles.js').Surface} Surface */
-const FACE = 1;   // mm: a tile's own thickness over the slab (the joints that deep)
-/** a tile's number by chance, the same for the same tile @param {string} id */
-const hashOf = id => Math.floor(hash01(...[...id].map(c => c.charCodeAt(0))) * 2 ** 32);
 
 /**
  * A room's tiles, as its scene lays them over its surfaces (room/tiles.js: the floor, the walls, the faces of what is built
- * before them): on each a slab in the grout's colour (material grout, its color) from what it lies on to a millimetre (FACE) short of the tiles' face, and
- * on it each tile, that thick: solids as the house's are (core/surfaces: nothing in one plane twice), the grout seen in the
- * joints; a tile's photo the whole tile from its corner (one of the product's images, turned, by chance: its part's product and tile), no lines of its own; a small cut marked over it (layer smallCuts). Two nodes under the room:
+ * before them): on each one layer, from what it lies on to the tiles' face, as the walls' blocks and the facade's EPS are
+ * (core/surfaces: nothing in one plane twice); its look the tiles' (its part's product and tile: their size, joint, the rows'
+ * shift, from the point they are laid from; the grout its colour). The single tiles (their pieces, a small cut) only counted
+ * here: drawn one by one, later, by a tiles' engine. Two nodes under the room:
  * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too); what was laid, counted, beside them (Laid).
  * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {NonNullable<SceneFile['tiles']>} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
  * @param {number[][]} inFloor  what is set into the floor, its box in the room's axes: the floor's tiles end round it @param {Catalog} catalog
@@ -45,16 +43,18 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const slopes = /** @type {import('../types.js').Line[]} */ (room.slopes?.length ? [{ p: 0, q: 1, c: C }, ...room.slopes.map(lineUnder)] : []);   // the roof's underside over y, h, and the ceiling (none: a flat ceiling)
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
-  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], openings: room.openings, built, inFloor },
+  const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, built, inFloor },
     tiles.floor ? { depth: tiles.floor.depth } : null, tiles.walls ? { depth: tiles.walls.depth, joint: tile.walls.joint } : null);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];
     if (!t) continue;
-    const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], grout = { material: 'grout', color: t.grout }, parts = /** @type {any[]} */ ([]);
+    const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], parts = /** @type {any[]} */ ([]);
+    /* the tiles' look: their photo a tile at its size, the joints between in the grout's colour, a row shifted along the length */
+    const look = { product: t.product, tile: { size: [U, V], joint: T.joint, shift: SHIFT[t.pattern] || 0, along: t.dir === 'x' ? 0 : 1 }, color: t.grout };
     const total = { area: 0, tiles: 0, whole: 0, cut: 0, small: 0 };
     for (const s of surfaces.filter(x => x.layout === k)) {
       const offset = s.axis === 2 ? [t.offset[0], t.offset[1]] : [t.offset[s.axis], t.offset[t.offset.length - 1]];   // a wall's point: along it, h
-      const { pieces, count } = layTiles(s.rects, T, { dir: t.dir, pattern: t.pattern, offset, under: s.lines });
+      const { count } = layTiles(s.rects, T, { dir: t.dir, pattern: t.pattern, offset, under: s.lines });
       for (const c of /** @type {(keyof typeof total)[]} */ (Object.keys(total))) total[c] += count[c];
       /** across the plane: from o0 to o1 off the face (negative: behind it) @param {number} o0 @param {number} o1 */
       const across = (o0, o1) => { const [a, b] = [s.at + o0 * (s.n[0] + s.n[1] + s.n[2]), s.at + o1 * (s.n[0] + s.n[1] + s.n[2])]; return [Math.min(a, b), Math.max(a, b)]; };
@@ -75,17 +75,8 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
         return { form: 'box', box: s.axis === 0 ? [u0, u1, a, b, v0, v1] : [u0, u1, v0, v1, a, b], ...what };
       };
       const put = (/** @type {any} */ p) => { if (p) parts.push(p); };
-      /* the slab: from what it lies on to FACE short of the tiles' face, a solid in the grout's colour (the house's surfaces:
-         what touches welded, what is covered not drawn, its edges); seen in the joints */
-      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(r, poly, -d, -FACE, grout)); }
-      /* each tile on it, FACE thick: its photo from its corner over the whole tile (one of the product's images, turned, by
-         chance); no lines of its own; a small cut marked over it */
-      for (const p of pieces) {
-        const poly = p.poly || [[p.rect[0], p.rect[2]], [p.rect[1], p.rect[2]], [p.rect[1], p.rect[3]], [p.rect[0], p.rect[3]]];
-        const h = hashOf(k + s.id + p.tile), turn = T.len === T.wid ? h % 4 : 2 * (h % 2);
-        put(solid(p.rect, poly, -FACE, 0, { product: t.product, tile: { face: (h >>> 4) % 8, size: [U, V], turn }, uvAt: pointOf(s, p.at), edges: false }));
-        if (p.small) put(solid(p.rect, poly, 0, MM, { material: 'smallCut', layer: 'smallCuts', edges: false }));
-      }
+      /* the layer: from what it lies on to the tiles' face, the texture's zero where the tiles are laid from */
+      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(r, poly, -d, 0, { ...look, uvAt: pointOf(s, offset) })); }
     }
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';

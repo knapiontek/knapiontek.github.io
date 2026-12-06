@@ -1,10 +1,11 @@
 // @ts-check
 // house/assembly.js: the site and its house from their model (model.json, next to this file) as a hierarchy (core/hierarchy.js):
 // the site at the root, the house on it, its assemblies and floors, their elements, the openings in their walls, the rooms as
-// places, what stands in them (room/assembly.js); what it tells a room of itself (roomFacts: its ceiling, its openings). A node without its own layer or floor takes its type's (geometry.types): the model names them once, per type. What is
+// places, what stands in them (room/assembly.js); what it tells a room of itself (roomFacts: its ceiling, its slopes, its walls and their openings). A node without its own layer or floor takes its type's (geometry.types): the model names them once, per type. What is
 // drawn of the house: house/shapes.js; of the site: its lawn round the house and its surfaces.
 
 import { createHierarchy } from '../core/hierarchy.js';
+import { MM, outlineOf } from '../core/geometry.js';
 import { readFormat } from '../core/tools.js';
 import { houseShapes } from './shapes.js';
 import { assembleRoom } from '../room/assembly.js';
@@ -40,7 +41,7 @@ export async function assembleHouse(catalog, drafts = {}) {
   const built = createHierarchy(/** @type {HouseNode} */ (root));
   houseShapes(built, house);
   root.parts = siteParts(built, root, house);
-  built.walk(n => { if (/** @type {HouseNode} */ (n).area) Object.assign(n, roomFacts(built, house, /** @type {HouseNode} */ (n))); });
+  built.walk(n => { if (/** @type {HouseNode} */ (n).area) Object.assign(n, roomFacts(built, house, /** @type {HouseNode} */ (n), types)); });
   /* each room with a scene: its node handed to it, what stands in it added under it there */
   /** @type {HouseNode[]} */
   const withScene = [];
@@ -59,23 +60,40 @@ export async function assembleHouse(catalog, drafts = {}) {
   return { hierarchy, problems, laid, rooms };
 }
 
-/** @type {string[]} the openings a room has in its walls: a door, a gate, a window */
-const OPENINGS = ['door', 'glassDoor', 'gate', 'entrance', 'window'];
 
 /**
  * What the house tells a room of itself, in the room's axes: its ceilingHeight (the lowest slab or ceiling of the house over its
  * footprint, from its floor; none: the room's height), its slopes (the roof's underside over it, each h = a + s · y) and its
- * openings (each a box through its wall, within 600 of its footprint).
- * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], openings: number[][] }}
+ * walls: the sides of its footprint (its area), each with the openings of the walls on it (a wall: of a type that hosts
+ * openings, its face on the side's line; an opening: a child of the wall, its box, a passage or not, as its type says).
+ * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @param {Record<string, HouseType>} types
+ * @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], walls: import('../types.js').RoomWall[] }}
  */
-function roomFacts(H, house, room) {
-  const r = H.box(room), zero = H.place(room), near = (/** @type {number[]} */ b, /** @type {number} */ m) => b[0] < r[1] + m && b[1] > r[0] - m && b[2] < r[3] + m && b[3] > r[2] - m;
+function roomFacts(H, house, room, types) {
+  const r = H.box(room), zero = H.place(room), near = (/** @type {number[]} */ b) => b[0] < r[1] && b[1] > r[0] && b[2] < r[3] && b[3] > r[2];
+  const inRoom = (/** @type {number[]} */ b) => b.map((v, i) => v - zero[i >> 1]);
   let low = r[5];
-  /** @type {number[][]} */
-  const openings = [];
+  /** @type {number[][]} the host walls in the room's axes, with their openings */
+  const hosts = [];
+  /** @type {{ box: number[], passage: boolean }[][]} */
+  const theirs = [];
   H.walk(n => {
-    if ((n.type === 'slab' || n.type === 'ceiling')) { const b = H.box(n); if (near(b, 0) && b[4] > r[4] + 100) low = Math.min(low, b[4]); }
-    if (OPENINGS.includes(n.type)) { const b = H.box(n); if (near(b, 600) && b[4] < r[5] && b[5] > r[4]) openings.push(b.map((v, i) => v - zero[i >> 1])); }
+    if ((n.type === 'slab' || n.type === 'ceiling')) { const b = H.box(n); if (near(b) && b[4] > r[4] + 100) low = Math.min(low, b[4]); }
+    if (types[n.type]?.host) {
+      const b = H.box(n);
+      if (b[4] < r[5] && b[5] > r[4]) { hosts.push(inRoom(b)); theirs.push((n.children || []).map(o => ({ box: inRoom(H.box(o)), passage: !!types[o.type]?.passage }))); }
+    }
+  });
+  /* each side of its footprint: the openings on it of the walls along it (a wall runs along its length) whose face toward the
+     room is on its line */
+  const along = (/** @type {0 | 1} */ axis, /** @type {number[]} */ b) => axis === 0 ? [b[0], b[1]] : [b[2], b[3]];
+  const walls = outlineOf(room.area || [[0, r[1] - r[0], 0, r[3] - r[2]]]).map(e => {
+    const openings = hosts.flatMap((b, k) => {
+      const runs = b[1] - b[0] >= b[3] - b[2] ? 0 : 1, face = e.axis === 0 ? (e.inward > 0 ? b[3] : b[2]) : (e.inward > 0 ? b[1] : b[0]);
+      if (runs !== e.axis || Math.abs(face - e.at) >= MM) return [];
+      return theirs[k].filter(o => { const [a0, a1] = along(e.axis, o.box); return a0 < e.to && a1 > e.from; });
+    });
+    return { ...e, openings };
   });
   /* the roof's underside, its two slopes up from the eaves to the ridge: in the house's axes h = eave + tan · y, and from the other eave */
   const roof = /** @type {HouseNode | null} */ (H.node('house/roof')), /** @type {import('../core/geometry.js').Slope[]} */ slopes = [];
@@ -83,7 +101,7 @@ function roomFacts(H, house, room) {
     const tan = Math.tan(roof.pitch * Math.PI / 180), h = H.place(house), dy = r[2] - h[1], dh = r[4] - h[2];
     slopes.push({ a: roof.eave - dh + tan * dy, s: tan }, { a: roof.eave - dh + tan * (roof.width - dy), s: -tan });
   }
-  return { ceilingHeight: low - r[4], slopes, openings };
+  return { ceilingHeight: low - r[4], slopes, walls };
 }
 
 /**

@@ -125,8 +125,12 @@ export default async function (check) {
     check('a room\'s ceiling: the slab over the kitchen, 2720; the Attic\'s over bathroom 5, 5910 − 3060', kitchen.ceilingHeight === 2720 && bath5.ceilingHeight === 2850);
     const under = (/** @type {number} */ y) => Math.min(...bath5.slopes.map((/** @type {any} */ l) => l.a + l.s * y));
     check('a room\'s slopes: the roof\'s underside over it, its two slopes (in the room\'s axes: 42° up from the eaves)', bath5.slopes.length === 2 && Math.abs(bath5.slopes[0].s - Math.tan(42 * Math.PI / 180)) < 1e-9 && under(0) < under(1500));
-    const door = bath5.openings.find((/** @type {number[]} */ b) => b[1] - b[0] === 900 && b[4] === 0);
-    check('a room\'s openings, in its axes: bathroom 5\'s door (900, from its floor), the garden window of the kitchen', !!door && kitchen.openings.some((/** @type {number[]} */ b) => b[3] - b[2] === 6000));
+    /** a room's openings, through its walls @param {any} room @returns {{ box: number[], passage: boolean }[]} */
+    const openingsOf = room => room.walls.flatMap((/** @type {any} */ w) => w.openings);
+    const door = openingsOf(bath5).find(o => o.box[1] - o.box[0] === 900 && o.box[4] === 0);
+    check('a room\'s walls, their openings in its axes, as their types say: bathroom 5\'s door (900, from its floor, a passage), the garden window of the kitchen (not)', !!door?.passage
+      && openingsOf(kitchen).some(o => o.box[3] - o.box[2] === 6000 && !o.passage));
+    check('a room\'s walls: the sides of its floor (bathroom 5: four), an opening only on the side it is in', bath5.walls.length === 4 && bath5.walls.filter((/** @type {any} */ w) => w.openings.includes(door)).length === 1);
   }
 
   /* --- use case: the entrance's leaf and the window beside it: its child nodes, each drawn at its offset (the window 0 – 600

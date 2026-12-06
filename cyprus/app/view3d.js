@@ -196,35 +196,54 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         m.map = t; m.color.set(0xffffff); m.needsUpdate = true; redraw();
       }));
     },
-    image(d, m) {                          // a photo of textures, its size in mm; face: which of its images; turn: its u along the face's v
-      catalog.texture(d.key).then(T => loadImage(T.faces[(d.face || 0) % T.faces.length], im => {
+    image(d, m) {                          // a photo of textures, its size in mm; turn: its u along the face's v; sheet: tiles laid of it
+      catalog.texture(d.key).then(T => loadImage(T.faces[0], im => {
+        if (d.sheet) { m.map = tileSheet(d.sheet, T, im); m.needsUpdate = true; redraw(); return; }
         const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        if (d.tile && T.kind === 'stone') {   // a tile of stone (its uv in mm from its corner): one image, the whole tile, turned about its middle
-          const [U, V] = d.tile;
-          t.repeat.set(1 / U, 1 / V); t.center.set(U / 2, V / 2); t.offset.set(0.5 - U / 2, 0.5 - V / 2); t.rotation = (d.turn || 0) * Math.PI / 2;
-        }
-        else if (d.tile) { t.repeat.set(1 / T.size[0], 1 / T.size[1]); t.offset.set(hash01(d.face, 1), hash01(d.face, 2)); }   // a plank: a piece of the photo, by chance
-        else if (d.turn) { t.repeat.set(1 / T.size[1], 1 / T.size[0]); t.rotation = Math.PI / 2; } else t.repeat.set(1 / T.size[0], 1 / T.size[1]);
+        if (d.turn) { t.repeat.set(1 / T.size[1], 1 / T.size[0]); t.rotation = Math.PI / 2; } else t.repeat.set(1 / T.size[0], 1 / T.size[1]);
         t.needsUpdate = true; m.map = t; m.needsUpdate = true; redraw();
       }));
     }
   };
+  /**
+   * Tiles laid, as a texture (uv in mm from where they are laid from): a tile at its size, the joint round it in the grout's
+   * colour, the rows each shifted along the length by a part of a tile; its photo the whole tile (stone), or a piece of it
+   * (wood, a plank's, the same row by row). One period of the pattern: a tile and its joint along, its rows across.
+   * @param {{ size: number[], joint: number, shift: number, along: 0 | 1, grout: string }} s @param {any} T  the texture's data @param {HTMLImageElement} im
+   */
+  function tileSheet(s, T, im) {
+    const a = s.size[s.along], b = s.size[1 - s.along], J = s.joint, rows = s.shift ? Math.round(1 / s.shift) : 1;
+    const Pa = a + J, Pb = (b + J) * rows, k = Math.min(1, 2048 / Math.max(Pa, Pb));   // the period (mm); pixels a mm
+    const canvas = document.createElement('canvas'), ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+    [canvas.width, canvas.height] = (s.along === 0 ? [Pa, Pb] : [Pb, Pa]).map(v => Math.max(1, Math.round(v * k)));
+    if (s.along === 0) ctx.setTransform(k, 0, 0, k, 0, 0); else ctx.setTransform(0, k, k, 0, 0, 0);   // drawn along (a) and across (b)
+    ctx.fillStyle = s.grout; ctx.fillRect(0, 0, Pa, Pb);
+    const px = im.width / T.size[0];   // the photo's pixels a mm
+    for (let r = 0; r < rows; r++) for (const c of [-1, 0, 1]) {
+      const a0 = (c + r * (s.shift || 0)) * Pa, b0 = r * (b + J);
+      if (T.kind === 'stone') ctx.drawImage(im, a0, b0, a, b);
+      else ctx.drawImage(im, hash01(r, 1) * Math.max(0, im.width - a * px), hash01(r, 2) * Math.max(0, im.height - b * px), Math.min(im.width, a * px), Math.min(im.height, b * px), a0, b0, a, b);
+    }
+    const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1 / (s.along === 0 ? Pa : Pb), 1 / (s.along === 0 ? Pb : Pa));
+    return t;
+  }
   /** @type {Map<string, any>} the three.js material of a look, by its key */
   const MATERIALS = new Map();
-  /** @typedef {{ material?: string, color?: string, product?: string, tile?: { face: number, size: number[], turn: number }, bare?: boolean, turned?: boolean }} Look
+  /** @typedef {{ material?: string, color?: string, product?: string, tile?: { size: number[], joint: number, shift: number, along: 0 | 1 }, bare?: boolean, turned?: boolean }} Look
    *  a look as drawn: a part's (types.js Part), in the fittings' metal where it is 'metal'; a board's face its bare core (bare), its photo turned a quarter (turned) */
   /** @type {Map<string, Look>} every look drawn, by its key */
   const LOOKS = new Map();
   /** the key a look is drawn by (one material, one batch each), the look kept by it @param {Look} look @returns {string} */
   const keyOf = look => { const k = JSON.stringify(look); if (!LOOKS.has(k)) LOOKS.set(k, look); return k; };
-  /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's: a board's, its bare core, its photo turned; a tile's, one photo of its at its size, turned @param {Look} look @returns {Record<string, any>} */
-  function productLook({ product, tile, bare, turned }) {
+  /** a product's look (the library's lookOf: a photo or a colour, its finish) as a material's: a board's, its bare core, its photo turned; tiles laid of its photo (tileSheet), the joints in its colour @param {Look} look @returns {Record<string, any>} */
+  function productLook({ product, tile, color, bare, turned }) {
     const L = lookOf(catalog.product(/** @type {string} */ (product)));
     if (bare && L.core) return L.core.surface === 'chipboard' ? { color: L.core.color, roughness: 0.95, reflect: 0.3, chipboard: { tile: 120 } }   // the chips of a bare edge, plain to see
       : { color: L.core.color, roughness: 0.92, reflect: 0.3, texture: { strength: 0.6, grain: 1, tile: 60 } };
     return {
       decor: { color: '#ffffff', image: { key: L.texture, ...(turned ? { turn: 1 } : {}) }, roughness: 0.58, clearcoat: 0.12, clearcoatRoughness: 0.55, reflect: 0.5 },
-      tile: { color: '#ffffff', image: { key: L.texture, ...(tile ? { face: tile.face, tile: tile.size, turn: tile.turn } : {}) }, roughness: 0.45, reflect: 0.6 },
+      tile: { color: '#ffffff', image: { key: L.texture, ...(tile ? { sheet: { ...tile, grout: color || '#808080' } } : {}) }, roughness: 0.45, reflect: 0.6 },
       lacquer: { color: L.color, roughness: 0.42, clearcoat: 0.2, clearcoatRoughness: 0.45, reflect: 0.7 },
       matt: { color: L.color, roughness: 0.8, reflect: 0.45 }
     }[L.finish];

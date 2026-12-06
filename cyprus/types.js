@@ -33,7 +33,7 @@
  * @property {'box' | 'prism' | 'cylinder' | 'ring' | 'disc' | 'plane' | 'sphere' | 'torus' | 'extrude' | 'tube' | 'mesh' | 'text'} form
  * @property {string} [material]  its look: a key of materials.json, or 'metal': the fittings' metal, set by Finish
  * @property {string} [product]  or its look a product's of the library: a board's (its decor, lacquer or colour; its core on a bare edge), a tile's (its photo)
- * @property {{ face: number, size: number[], turn: number }} [tile]  a tile's: which of its product's photos, its size on the face (mm), its quarter turns
+ * @property {{ size: number[], joint: number, shift: number, along: 0 | 1 }} [tile]  tiles': a tile's size on the face (u, v; mm), the joint between, a row's shift (a part of a tile) along u (0) or v (1); its color the grout's
  * @property {string} [color]  over its material's colour (a grout's, the scene's)
  * @property {string} [layer]  its own layer, before its node's
  * @property {string} [floor]  its own floor, before its node's (what lies over both floors, split)
@@ -279,6 +279,7 @@
  * @property {{ name: string, notes: Record<string, any>[] }[]} notes
  */
 /** @typedef {{ scene: SceneFile, cabinets?: CabinetsFile }} Files  a room's files, as read */
+/** @typedef {import('./core/geometry.js').FootprintSide & { openings: { box: number[], passage: boolean }[] }} RoomWall  a side of a room's footprint, as the house tells it: the openings of its walls on it, each its box in the room's axes, a passage (a door: walked through) or not (a window) */
 /** @typedef {{ files: Files, cabinets: Cabinets | null }} AssembledRoom  a room as assembled: its files as read (or the drafts in their place), its cabinets built from them once (none: no cabinets file); what the documents take */
 
 export {};

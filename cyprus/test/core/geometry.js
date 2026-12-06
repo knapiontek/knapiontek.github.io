@@ -39,7 +39,7 @@ export default async function (check) {
     const eps = $.prism([13000, 13200, 440, 8660, -920, 9000]), floors = $.splitH(eps, 2720);
     check('split at 2720: below and above, the same volume', floors.length === 2 && $.hRange(floors[0])[1] === 2720 && $.hRange(floors[1])[0] === 2720 && near(volume(floors[0]) + volume(floors[1]), volume(eps)));
     check('a storey\'s middle height', $.centreH($.prism([0, 1, 0, 1, 0, 2720])) === 1360);
-    check('a sliver thinner than a millimetre is nothing', $.emptyPrism($.prism([0, $.MM / 2, 0, 1000, 0, 1000])) && !$.emptyPrism(eps));
+    check('a sliver thinner than a millimetre is nothing; a strip a millimetre wide (a back short of the wall beside) is', $.emptyPrism($.prism([0, 1000, 0, $.MM / 2, 0, 1000])) && !$.emptyPrism($.prism([0, 1000, 0, $.MM, 0, 1000])) && !$.emptyPrism(eps));
   }
 
   /* --- use case: a wall's face in its plane (y, h): clipped by a line, its window taken out --- */
@@ -87,6 +87,9 @@ export default async function (check) {
   check('a quarter turn counterclockwise: x to y; four, none', $.turned([1, 0, 5], 1).join() === '0,1,5' && $.turned([0, 1, 5], 1).join() === '-1,0,5' && $.turned([3, 4, 5], 4).join() === '3,4,5' && $.turned([3, 4, 5], -1).join() === $.turned([3, 4, 5], 3).join());
   check('a product placed: its anchor at the point (a sink\'s middle at 300: its zero at 0); turned a quarter, its anchor turned; none, its zero', $.zeroAt([300, 0, 900], [300, 0, 0]).join() === '0,0,900'
     && $.zeroAt([1000, 0, 0], [300, 0, 0], 1).join() === '1000,-300,0' && $.zeroAt([5, 6, 7], undefined).join() === '5,6,7');
+  const sides = $.outlineOf([[0, 2000, 0, 1000], [0, 800, 1000, 2000]]);
+  check('a footprint\'s outline, an L: its sides (seven: the long side in two, one per rectangle), none on the line between its rectangles', sides.length === 7 && !sides.some(w => w.axis === 0 && w.at === 1000 && w.from < 800)
+    && sides.some(w => w.axis === 0 && w.at === 1000 && w.from === 800 && w.to === 2000 && w.inward === -1));
   const turnedHalf = { at: [1000, 500, 0], turn: 2 };
   check('a point of a frame: turned, then moved ([10, 20, 5] half a turn at [1000, 500, 0]: [990, 480, 5])', $.put(turnedHalf, [10, 20, 5]).join() === '990,480,5');
   const box = $.solidOf({ form: 'box', box: [0, 100, 0, 50, 0, 10] }, { at: [1000, 0, 0], turn: 1 });

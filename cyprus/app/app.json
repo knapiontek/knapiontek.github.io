@@ -13,7 +13,7 @@
      "site": { "name": "Site", "layers": { "lawn": "Lawn", "terraces": "Terraces", "paving": "Paving" } }
    } },
    "interiors": { "name": "Interiors", "layers": {
-     "tiles": { "name": "Tiles", "layers": { "floorTiles": "Floor tiles", "wallTiles": "Wall tiles", "smallCuts": "Small cuts" } },
+     "tiles": { "name": "Tiles", "layers": { "floorTiles": "Floor tiles", "wallTiles": "Wall tiles" } },
      "carcasses": { "name": "Carcasses", "layers": { "boards": "Boards", "backs": "Backs", "shelves": "Shelves", "drawers": "Drawers", "hardware": "Hinges and runners", "holes": "Holes", "legs": "Legs" } },
      "fronts": { "name": "Fronts", "layers": { "doorsAndDrawers": "Doors and drawers", "handles": "Handles", "strips": "Front strips", "frontPanels": "Panels", "plinth": "Plinth" } },
      "worktops": { "name": "Worktops", "layers": { "worktop": "Worktop", "endPanels": "End panels", "wallPanel": "Wall panel" } },
