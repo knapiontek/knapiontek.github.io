@@ -140,4 +140,4 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 
 - Faults in the data are reported: a missing type, gaps or hinges' side, a tag on the wrong type, a worktop's material too shallow.
 - A component without one type, without a height in whole millimetres, without columns in its group, running out of its columns or over another component gets a remark and is not drawn.
-- No solid in another: the tests check every furnished room as built (test/room/assembly.js), but two plinths crossing in a corner (bought by the metre, cut on site), the parts of one product, what a casing hides (the WC's frame, the riser), and in the kitchen's corner carcass K13 its loose shelf at the hinge post (as designed, accepted).
+- **No solid in another:** each room's Documents, Test: every meeting listed, the accepted ones too (two plinths crossing in a corner, cut on site; K13's loose shelf at its hinge post), so they stay in sight. Not the parts of one product, nor what a casing hides (the WC's frame, the riser).

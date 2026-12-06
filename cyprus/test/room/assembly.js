@@ -10,11 +10,7 @@ import * as API from '../../room/assembly.js';
 import { assembleHouse } from '../../house/assembly.js';
 import { openCatalog } from '../../library/catalog.js';
 import { uses } from '../uses.js';
-import { area2, hRange, prismIntersect, solidOf } from '../../core/geometry.js';
 
-/** a prism's volume: the test's own measure @param {any} S */
-const volume = S => (S.x2 - S.x1) * area2(S.poly);
-import { shapeOfNode } from '../../library/shapes.js';
 
 /** @typedef {import('../../house/assembly.js').HouseNode} HouseNode */
 
@@ -44,55 +40,11 @@ export default async function (check) {
   const [k21, k1x] = [box('g2/plasterboard_1/K21'), box('g1/worktop/K1X')].map(b => b.split(',').map(Number));
   check('K21 of group 2 on the worktop of group 1 (920), over K1X, the carcass under it', k21[4] === 920 && k21[0] < k1x[1] && k1x[0] < k21[1] && k21[2] < k1x[3] && k1x[2] < k21[3]);
   check('group 3, the island: fronts South (turn 0), its zero at the back of its worktop', box('g3/worktop').startsWith('7564,9300,2058,2958,882,'));
-  /* --- use case: the groups meet as the designer drew them (their spaces stand in for each other): no body of one in another's;
-     two plinths may cross in a corner, as the maker knows --- */
-  /** @type {{ g: string, path: string, box: number[] }[]} */
-  const bodies = [];
-  const kitchen = /** @type {HouseNode} */ (H.node(room.slice(0, -1)));
-  H.walk(n => {
-    const g = H.chain(n).find(m => m.type === 'cabinetGroup');
-    if (!g || !H.chain(n).includes(kitchen)) return;
-    for (const p of /** @type {HouseNode} */ (n).parts || []) if (p.form === 'box') {
-      const b = /** @type {number[]} */ (p.box), a = H.toRoot(n, [b[0], b[2], b[4]]), c = H.toRoot(n, [b[1], b[3], b[5]]);
-      bodies.push({ g: g.id, path: H.path(n) + ' ' + (p.layer || H.layer(n)), box: [0, 1, 2].flatMap(i => [Math.min(a[i], c[i]), Math.max(a[i], c[i])]) });
-    }
-  });
-  const hits = new Set();
-  const plinths = (/** @type {{ path: string }} */ a, /** @type {{ path: string }} */ b) => a.path.endsWith(' plinth') && b.path.endsWith(' plinth');
-  for (const a of bodies) for (const b of bodies) if (a.g < b.g && !plinths(a, b) && [0, 1, 2].every(i => Math.min(a.box[2 * i + 1], b.box[2 * i + 1]) - Math.max(a.box[2 * i], b.box[2 * i]) > 0.5)) hits.add(a.path.split('room_356/')[1] + ' × ' + b.path.split('room_356/')[1]);
-  check('groups: no body of one in another\'s (plinths may cross)' + (hits.size ? ': ' + [...hits].join(' | ') : ''), hits.size === 0);
-  /* --- use case: every furnished room as built: no solid in another, of whatever (boards, fronts, drawers, fittings,
-     appliances, worktops, fixtures, casings, the tiles); but the parts of one product (drawn as one), two plinths crossing in a
-     corner, K13's loose shelf at its hinge post (the kitchen's corner, accepted), and what a casing hides (the WC's frame, the riser: inside it, as built) --- */
+  /* --- use case: every furnished room as built: no solid in another (roomChecks, its Documents' Test), each meeting listed:
+     the kitchen's two, accepted and shown (K13's loose shelf at its hinge post, two plinths crossing in a corner), none else --- */
   for (const id of ['ground/room_356', 'ground/bathroom_7', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/bathroom_5', 'upper/bedroom_6', 'upper/wardrobe_8']) {
-    const R = /** @type {HouseNode} */ (H.node('house/' + id)), name = id.split('/')[1];
-    /** @type {{ S: any, b: number[], what: string, layer: string, product: string }[]} */ const solids = [];
-    H.walk(n => {
-      if (!H.chain(n).includes(R)) return;
-      const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts;
-      const parts = N.parts || shapeOfNode(N, catalog)?.parts || [];
-      for (const p of parts) {
-        const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';
-        if (!S) continue;
-        const ys = S.poly.map((/** @type {number[]} */ q) => q[0]), [h0, h1] = hRange(S);
-        solids.push({ S, b: [S.x1, S.x2, Math.min(...ys), Math.max(...ys), h0, h1], what: H.path(n).split(name + '/')[1] + ' ' + layer, layer, product: product ? H.path(n) : '' });
-      }
-    });
-    const HIDDEN = ['wcFrame', 'riser'];
-    /** @type {string[]} */ const clashes = [];
-    for (let i = 0; i < solids.length; i++) for (let j = i + 1; j < solids.length; j++) {
-      const a = solids[i], b = solids[j];
-      if ((a.product && a.product === b.product) || (a.layer === 'plinth' && b.layer === 'plinth')) continue;
-      if ((a.layer === 'casings' && HIDDEN.includes(b.layer)) || (b.layer === 'casings' && HIDDEN.includes(a.layer))) continue;
-      if (![0, 1, 2].every(k => Math.min(a.b[2 * k + 1], b.b[2 * k + 1]) - Math.max(a.b[2 * k], b.b[2 * k]) > 0.1)) continue;
-      const common = prismIntersect(a.S, b.S);
-      if (!common || volume(common) <= 1) continue;
-      /* accepted, as designed: in the corner carcass K13 its loose shelf meets the hinge post (18 × 62 × 18) */
-      if (name === 'room_356' && [a.what, b.what].sort().join() === 'g1/worktop/K13 boards,g1/worktop/K13 shelves' && Math.abs(volume(common) - 18 * 62 * 18) < 1) continue;
-      clashes.push(`${a.what} × ${b.what}`);
-    }
-    const kinds = [...new Set(clashes)];
-    check(`${name}: no solid in another (${solids.length} solids)` + (kinds.length ? `: ${clashes.length}: ` + kinds.slice(0, 6).join(' | ') : ''), clashes.length === 0);
+    const [c] = $.roomChecks(H, /** @type {HouseNode} */ (H.node('house/' + id)), catalog), want = id === 'ground/room_356' ? 'g1/worktop/K13 shelves × g1/worktop/K13 boards,g1/plinth plinth × g2/plinth plinth' : '';
+    check(`${id.split('/')[1]}: no solid in another, the meetings listed` + (c.items.join() !== want ? ': ' + c.items.slice(0, 6).join(' | ') : ''), c.name === 'Room: no solid in another' && c.items.join() === want);
   }
 
   /* --- use case: what reaches the ceiling: the hood's chimney --- */

@@ -15,8 +15,8 @@
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, SHIFT, layTiles, pointOf, tiledSurfaces } from './tiles.js';
-import { bodyOf, formatsOf, shapeOf, tileOf } from '../library/shapes.js';
-import { boxesMinus, under, zeroAt } from '../core/geometry.js';
+import { bodyOf, formatsOf, shapeOf, shapeOfNode, tileOf } from '../library/shapes.js';
+import { MM, area2, boxesMinus, hRange, prismIntersect, solidOf, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -242,4 +242,36 @@ export async function assembleRoom(room, catalog, draft = {}) {
   }
   for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
   return { problems, laid, assembled };
+}
+
+/**
+ * A room's own checks, for its Documents' Test: no solid in another, of whatever stands in it (boards, fronts, drawers,
+ * fittings, appliances, worktops, fixtures, casings, its tiles), each meeting listed, the accepted ones too (two plinths crossing
+ * in a corner, a loose shelf at a hinge post): seen, so known to be checked. Not the parts of one product (drawn as one), nor
+ * what a casing hides (the WC's frame, the riser: inside it, as built).
+ * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {Catalog} catalog @returns {import('../core/hierarchy.js').Check[]}
+ */
+export function roomChecks(H, room, catalog) {
+  /** @type {{ S: NonNullable<ReturnType<typeof solidOf>>, b: number[], what: string, layer: string, product: string }[]} */
+  const solids = [];
+  H.walk(n => {
+    if (n === room || !H.chain(n).includes(room)) return;
+    const N = /** @type {any} */ (n), frame = { at: H.place(n), turn: H.turnOf(n) }, product = N.product && !N.parts;
+    for (const p of N.parts || shapeOfNode(N, catalog)?.parts || []) {
+      const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';
+      if (!S) continue;
+      const ys = S.poly.map(q => q[0]), [h0, h1] = hRange(S);
+      solids.push({ S, b: [S.x1, S.x2, Math.min(...ys), Math.max(...ys), h0, h1], what: H.path(n).slice(H.path(room).length + 1) + ' ' + layer, layer, product: product ? H.path(n) : '' });
+    }
+  });
+  const HIDDEN = ['wcFrame', 'riser'], clashes = new Set();
+  for (let i = 0; i < solids.length; i++) for (let j = i + 1; j < solids.length; j++) {
+    const a = solids[i], b = solids[j];
+    if (a.product && a.product === b.product) continue;
+    if ((a.layer === 'casings' && HIDDEN.includes(b.layer)) || (b.layer === 'casings' && HIDDEN.includes(a.layer))) continue;
+    if (![0, 1, 2].every(k => Math.min(a.b[2 * k + 1], b.b[2 * k + 1]) - Math.max(a.b[2 * k], b.b[2 * k]) >= MM)) continue;
+    const common = prismIntersect(a.S, b.S);
+    if (common && (common.x2 - common.x1) * area2(common.poly) >= MM * MM * MM) clashes.add(`${a.what} × ${b.what}`);
+  }
+  return [{ name: 'Room: no solid in another', about: `Every solid in the room (${solids.length}) against every other: each meeting listed, the accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post). Not the parts of one product, nor what a casing hides (the WC's frame, the riser).`, items: [...clashes] }];
 }
