@@ -13,7 +13,7 @@
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, SHIFT, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, shapeOf, tileOf } from '../library/shapes.js';
-import { boxesMinus, clipHalf, lineUnder, under, zeroAt } from '../core/geometry.js';
+import { boxesMinus, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -31,8 +31,7 @@ const VERSION = 1;   // of the format scene
  * A room's tiles, as its scene lays them over its surfaces (room/tiles.js: the floor, the walls, the faces of what is built
  * before them): on each one layer, from what it lies on to the tiles' face, as the walls' blocks and the facade's EPS are
  * (core/surfaces: nothing in one plane twice); its look the tiles' (its part's product and tile: their size, joint, the rows'
- * shift, from the point they are laid from; the grout its colour). The single tiles (their pieces, a small cut) only counted
- * here: drawn one by one, later, by a tiles' engine. Two nodes under the room:
+ * shift, from the point they are laid from; the grout its colour). The single tiles only counted here. Two nodes under the room:
  * floorTiles (layer floorTiles), wallTiles (wallTiles: the casings' too); what was laid, counted, beside them (Laid).
  * @param {Hierarchy} H @param {HierarchyNode & Record<string, any>} room @param {NonNullable<SceneFile['tiles']>} tiles  the scene's @param {import('./tiles.js').BuiltIn[]} built
  * @param {number[][]} inFloor  what is set into the floor, its box in the room's axes: the floor's tiles end round it @param {Catalog} catalog
@@ -40,7 +39,6 @@ const VERSION = 1;   // of the format scene
  */
 function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
-  const slopes = /** @type {import('../types.js').Line[]} */ (room.slopes?.length ? [{ p: 0, q: 1, c: C }, ...room.slopes.map(lineUnder)] : []);   // the roof's underside over y, h, and the ceiling (none: a flat ceiling)
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, built, inFloor },
@@ -51,7 +49,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
     const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], parts = /** @type {any[]} */ ([]);
     /* the tiles' look: their photo a tile at its size, the joints between in the grout's colour, a row shifted along the length */
     const look = { product: t.product, tile: { size: [U, V], joint: T.joint, shift: SHIFT[t.pattern] || 0, along: t.dir === 'x' ? 0 : 1 }, color: t.grout };
-    const total = { area: 0, tiles: 0, whole: 0, cut: 0, small: 0 };
+    const total = { area: 0, tiles: 0, whole: 0, cut: 0 };
     for (const s of surfaces.filter(x => x.layout === k)) {
       const offset = s.axis === 2 ? [t.offset[0], t.offset[1]] : [t.offset[s.axis], t.offset[t.offset.length - 1]];   // a wall's point: along it, h
       const { count } = layTiles(s.rects, T, { dir: t.dir, pattern: t.pattern, offset, under: s.lines });
@@ -59,29 +57,24 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
       /** across the plane: from o0 to o1 off the face (negative: behind it) @param {number} o0 @param {number} o1 */
       const across = (o0, o1) => { const [a, b] = [s.at + o0 * (s.n[0] + s.n[1] + s.n[2]), s.at + o1 * (s.n[0] + s.n[1] + s.n[2])]; return [Math.min(a, b), Math.max(a, b)]; };
       /**
-       * A solid of an outline in the plane (u, v) between o0 and o1 off the face: a box; a prism along x where the roof cuts it
-       * (a wall along y: its outline cut on the slant; a wall along x: its section across, y and h, under the roof's slope).
-       * @param {number[]} r  its rectangle, uncut @param {number[][]} poly  its outline under the lines @param {number} o0 @param {number} o1 @param {Record<string, any>} what @returns {any}
+       * A solid of an outline in the plane (u, v) between o0 and o1 off the face: a box; a prism along x where the roof cuts a
+       * wall along y on the slant (its outline under the lines; a wall along x ends level under the roof, room/tiles.js).
+       * @param {number[][]} poly  its outline under the lines @param {number} o0 @param {number} o1 @param {Record<string, any>} what @returns {any}
        */
-      const solid = (r, poly, o0, o1, what) => {
+      const solid = (poly, o0, o1, what) => {
         const [a, b] = across(o0, o1);
         if (s.axis === 1) return { form: 'prism', x: [a, b], poly, ...what };
         const [u0, u1, v0, v1] = [Math.min(...poly.map(q => q[0])), Math.max(...poly.map(q => q[0])), Math.min(...poly.map(q => q[1])), Math.max(...poly.map(q => q[1]))];
-        if (s.axis === 0 && slopes.length) {
-          let P = [[a, r[2]], [b, r[2]], [b, r[3]], [a, r[3]]];   // its section across, cut by the roof over its thickness
-          for (const l of slopes) P = clipHalf(P, q => (l.c - l.p * q[0] - l.q * q[1]) / Math.hypot(l.p, l.q));
-          return P.length >= 3 ? { form: 'prism', x: [u0, u1], poly: P, ...what } : null;
-        }
         return { form: 'box', box: s.axis === 0 ? [u0, u1, a, b, v0, v1] : [u0, u1, v0, v1, a, b], ...what };
       };
       const put = (/** @type {any} */ p) => { if (p) parts.push(p); };
       /* the layer: from what it lies on to the tiles' face, the texture's zero where the tiles are laid from */
-      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(r, poly, -d, 0, { ...look, uvAt: pointOf(s, offset) })); }
+      for (const r of s.rects) { const poly = under(r, s.lines); if (poly) put(solid(poly, -d, 0, { ...look, uvAt: pointOf(s, offset) })); }
     }
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';
     H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], size: [room.size[0], room.size[1], k === 'floor' ? d : C], parts });
-    laid.push({ room: room.id, where: k, tiles: t, count: total, tile: T, surfaces: surfaces.filter(x => x.layout === k).map(x => ({ rects: x.rects, lines: x.lines })) });
+    laid.push({ room: room.id, where: k, tiles: t, count: total });
   }
   return laid;
 }

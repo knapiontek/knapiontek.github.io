@@ -7,7 +7,7 @@
 
 /** @typedef {{ group: string, name: string, unit?: string, price?: number | null, priced?: string, shop?: string, metal?: string, material?: string, options?: Record<string, Record<string, Record<string, unknown>>> } & Record<string, unknown>} Product  a product as bought: price in zł gross per unit (null: not known), as last checked: priced, the month (YYYY-MM; none: not known), shop, where; draw, the drawing it is drawn by (library/shapes.js), its sizes its own; options, what may be chosen of it, by field (metal, material, code, length), each by its value: its own fields (its value among them: the key), over the product's when chosen; the other fields of its group pass through as the shop and the maker give them */
 /** @typedef {Product & { thickness: number, length?: number, width?: number }} Board  a board (group boards), as an estimate and the cabinets read it: a sheet length × width */
-/** @typedef {Product & { texture: string, len: number, wid: number, joint: number, minCut: number[], pattern: string }} Tile  a tile (group tiles), as a layout reads it: len × wid, the joint, the smallest piece [along, across] */
+/** @typedef {Product & { texture: string, len: number, wid: number, joint: number, pattern: string }} Tile  a tile (group tiles), as a layout reads it: len × wid, the joint */
 /** @typedef {Record<string, unknown>} Material  how a material looks; the scene reads it (its type comes with the scene) */
 /** @typedef {{ kind: 'wood' | 'stone', size: number[], faces: string[] }} Texture  an image: size, mm one image covers [along, across]; faces, data URLs */
 /** @typedef {{ name: string }} Shop */
@@ -197,9 +197,9 @@
 
 /* its tiles: as laid, beside the tree */
 /** @typedef {import('./core/geometry.js').Rect} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
-/** @typedef {{ len: number, wid: number, joint: number, minCut: number[] }} TileSize  the tile as laid: len along dir, wid across */
+/** @typedef {{ len: number, wid: number, joint: number }} TileSize  the tile as laid: len along dir, wid across */
 /** @typedef {import('./core/geometry.js').Line} Line  a limit over a surface (a sloped ceiling over a wall, over a casing's top) */
-/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number, small: number }, tile: TileSize, surfaces: { rects: Rect[], lines: Line[] }[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted; the tile as laid and the surfaces it lies on (an origin fitted over them) */
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number } }} Laid  a room's tiles as laid: the scene's (product, size …), counted */
 /** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
 
 /* its finish: what the viewer chooses (Finish), over the room's files */

@@ -2,7 +2,7 @@
 // test/room/finish.js: room/finish.js by use cases, as Finish uses it on the rooms' files: the metals; a board's stand-ins; a
 // bathroom in another metal (its taps and radiator: their metal chosen); the kitchen's boards swapped (the worktop as thick as its
 // board); the floor's tiles; the files as the repo has them pass the checks, and the files themselves are not changed; Export:
-// the files a finish changes; the floor's origin fitted. Every function in one.
+// the files a finish changes; the floor's patterns. Every function in one.
 
 import * as API from '../../room/finish.js';
 import { openCatalog } from '../../library/catalog.js';
@@ -77,14 +77,8 @@ export default async function (check) {
     check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#000000"'));
   }
 
-  /* --- use case: the floor's origin fitted (Finish's Fit): over the kitchen's floor as laid; its patterns, Finish's choice --- */
-  {
-    const { assembleHouse } = await import('../../house/assembly.js');
-    const { laid } = await assembleHouse(catalog), floor = laid.find(l => l.room === 'room_356' && l.where === 'floor');
-    const o = floor ? $.originOf(floor) : [];
-    check('the kitchen\'s floor: an origin of whole mm (x, y); the patterns Finish offers: grid, half, third, quarter, random', o.length === 2 && o.every(Number.isInteger)
-      && API.PATTERNS.join() === 'grid,half,third,quarter,random');
-  }
+  /* --- use case: the floor's patterns Finish offers --- */
+  check('the patterns Finish offers: grid, half, third, quarter', API.PATTERNS.join() === 'grid,half,third,quarter');
 
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }

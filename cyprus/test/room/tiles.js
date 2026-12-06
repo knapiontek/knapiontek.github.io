@@ -1,11 +1,11 @@
 // @ts-check
 // test/room/tiles.js: room/tiles.js by use cases, as a room asks for it: a floor of whole tiles; a floor laid from a point
-// inside it; rows shifted; along y; a small cut; an L-shaped floor; the floor running into a door; a bathroom's walls round an L,
-// a wall's face less its door; an origin fitted. Every exported function in one.
+// inside it; rows shifted; along y; an L-shaped floor; the floor running into a door; a bathroom's walls round an L, a wall's
+// face less its door; a knee wall under the roof. Every exported function in one.
 
 import * as API from '../../room/tiles.js';
-import { doorHalves, fitOrigin, layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
-import { outlineOf } from '../../core/geometry.js';
+import { doorHalves, layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
+import { outlineOf, under } from '../../core/geometry.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
@@ -13,12 +13,12 @@ export default async function (check) {
   const used = new Set();
   /** @template {(...a: any[]) => any} F @param {string} name @param {F} f @returns {F} */
   const api = (name, f) => /** @type {F} */ ((...a) => { used.add(name); return f(...a); });
-  const $ = { fitOrigin: api('fitOrigin', fitOrigin), layTiles: api('layTiles', layTiles), doorHalves: api('doorHalves', doorHalves), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf) };
+  const $ = { layTiles: api('layTiles', layTiles), doorHalves: api('doorHalves', doorHalves), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf) };
   /** the walls round a floor as the house tells them (house/assembly.js): its sides, each with its openings (here: given) @param {number[][]} rects @param {{ box: number[], passage: boolean }[]} openings */
   const wallsRound = (rects, openings) => outlineOf(/** @type {import('../../types.js').Rect[]} */ (rects)).map(e => ({ ...e,
     openings: openings.filter(o => e.axis === 0 ? (o.box[2] <= e.at && e.at <= o.box[3] && o.box[0] < e.to && o.box[1] > e.from) : (o.box[0] <= e.at && e.at <= o.box[1] && o.box[2] < e.to && o.box[3] > e.from)) }));
-  /* a tile as the library gives it (library/shapes.js tileOf): 600 long, 300 wide, joint 2, the smallest cut 100 × 100 */
-  const tile = { len: 600, wid: 300, joint: 2, minCut: [100, 100] };
+  /* a tile as the library gives it (library/shapes.js tileOf): 600 long, 300 wide, joint 2 */
+  const tile = { len: 600, wid: 300, joint: 2 };
 
   /* --- use case: a floor 1202 × 904, laid from its corner: whole tiles only --- */
   {
@@ -39,12 +39,6 @@ export default async function (check) {
     check('half bond: the second row shifted by half a tile (301)', pieces.some(p => p.rect[2] === 302 && p.rect[0] === 301));
     const along = $.layTiles([[0, 300, 0, 600]], tile, { dir: 'y', pattern: 'grid', offset: [0, 0] }).pieces;
     check('along y: the tile\'s length along y', along.length === 1 && along[0].rect.join() === '0,300,0,600' && along[0].whole);
-  }
-
-  /* --- use case: a floor 650 long: the last piece too narrow to cut well --- */
-  {
-    const { pieces, count } = $.layTiles([[0, 650, 0, 300]], tile, { dir: 'x', pattern: 'grid', offset: [0, 0] });
-    check('a small cut: 48 of a tile (under its 100), marked and counted', count.small === 1 && pieces.some(p => p.small && p.rect.join() === '602,650,0,300'));
   }
 
   /* --- use case: an L-shaped floor of two rectangles: a tile across the line between them --- */
@@ -97,13 +91,17 @@ export default async function (check) {
     check('a point of a surface: in the room\'s axes, off its face along its way', $.pointOf(front, [500, 1000]).join() === '2218,500,1000' && $.pointOf(front, [500, 1000], -12).join() === '2230,500,1000');
   }
 
-  /* --- use case: Finish fits a floor's origin: 700 × 300 from its corner leaves a strip of 98 (under the smallest cut);
-     fitted, two cut tiles over 100 and no small cut, whole mm within a tile's pitch --- */
+  /* --- use case: a knee wall under the roof (h = 1200.4 + 0.9 · y over the room): its tiles end level with its top, where they
+     lie on it, in whole mm (1200: the part of a mm is nothing), not on their face (1211.2); a casing against it a tile lower (1188), its top's tiles end level with it --- */
   {
-    const floor = [{ rects: /** @type {import('../../types.js').Rect[]} */ ([[0, 700, 0, 300]]) }], lay = { dir: /** @type {'x'} */ ('x'), pattern: 'grid' };
-    const from0 = $.layTiles(floor[0].rects, tile, { ...lay, offset: [0, 0] }).count, o = $.fitOrigin(floor, tile, lay), fitted = $.layTiles(floor[0].rects, tile, { ...lay, offset: o }).count;
-    check('from its corner: a small cut (98)', from0.small === 1);
-    check('fitted: no small cut, the cut tiles over the smallest cut; whole mm, within a pitch (602, 302)', fitted.small === 0 && o.every(Number.isInteger) && o[0] >= 0 && o[0] < 602 && o[1] >= 0 && o[1] < 302);
+    const S = $.tiledSurfaces({ rects: [[0, 2000, 0, 2000]], height: 2850, slopes: [{ a: 1200.4, s: 0.9 }], walls: wallsRound([[0, 2000, 0, 2000]], []),
+      built: [{ box: [0, 250, 0, 1000, 0, 1188] }] }, { depth: 12 }, { depth: 12, joint: 2 });
+    const knee = S.find(s => s.axis === 0 && s.at === 12), top = S.find(s => s.axis === 2 && s.layout === 'walls');
+    const high = (/** @type {any} */ s) => Math.max(...s.rects.flatMap((/** @type {any} */ r) => { const P = under(r, s.lines); return P ? P.map(q => q[1]) : []; }));
+    check('the knee wall\'s tiles: up to 1200, level, whole mm', !!knee && high(knee) === 1200 && knee.lines.some(l => l.p === 0 && l.q === 1 && l.c === 1200));
+    const area = (/** @type {number[][]} */ rs) => rs.reduce((t, r) => t + (r[1] - r[0]) * (r[3] - r[2]), 0);
+    check('the casing\'s top: its tiles 1188 … 1200, past its free sides over their tiles (262, 1012), but not in the corner the knee wall\'s tiles run into (12 × 12); nothing cut by the roof',
+      !!top && top.at === 1200 && area(top.rects) === 262 * 1012 - 12 * 12 && top.rects.every(r => !!under(r, top.lines)));
   }
 
   /* every function of the API in a use case */

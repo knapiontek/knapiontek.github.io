@@ -1,13 +1,12 @@
 # Tiles: how they are laid
 
-Rules for the tiler, in words. Every tile is 8 mm, laid on 4 mm of glue: 12 mm everywhere (a room's scene gives the depth); a thicker tile is not used. Other numbers are not here: tile size, joint, smallest cut are the library product's; glue depth, reserve and layouts are in the data (a room's scene); counts in Documents. One mechanism (room/tiles.js) for the house's floors and a room's walls, floor and shower.
+Rules for the tiler, in words. Every tile is 8 mm, laid on 4 mm of glue: 12 mm everywhere (a room's scene gives the depth); a thicker tile is not used. Other numbers are not here: tile size and joint are the library product's; glue depth, reserve and layouts are in the data (a room's scene); counts in Documents. One mechanism (room/tiles.js) for the house's floors and a room's walls, floor and shower.
 
 ## 1. The tile and its layout
 
-- **A tile is a product of a shop**: its picture, its size, its grout and the smallest cut it allows make one whole, and its link leads to that very product. A page chooses a product, never its parts.
-- **The layout belongs to what is tiled** (a floor, a room, a wall, a shower): its pattern (a grid, a half, a third or a quarter offset, random), its direction (the tiles' length along it), the grout's colour, its origin.
-- **The origin** is where the grid starts. Given in the data, it is kept. Without one: on a wall the rows start from the floor and the tiles are moved along the wall; on a floor the grid is moved to the origin with the fewest small cuts.
-- **A small cut** is a cut piece narrower than the product's smallest cut. It is counted, and shown red in 3D while its layer is on, so the layout can be moved before a tile is cut.
+- **A tile is a product of a shop**: its picture, its size and its grout make one whole, and its link leads to that very product. A page chooses a product, never its parts.
+- **The layout belongs to what is tiled** (a floor, a room, a wall, a shower): its pattern (a grid, a half, a third or a quarter offset), its direction (the tiles' length along it), the grout's colour, its origin.
+- **The origin** is where the grid starts: a point the joints go through, given in the data (a room's scene: the floor's [x, y], the walls' [x, y, h]). Nothing moves it.
 
 ## 2. On a wall
 
@@ -15,6 +14,7 @@ Rules for the tiler, in words. Every tile is 8 mm, laid on 4 mm of glue: 12 mm e
 - The slab's edges are closed from the wall to the face, round its outline and round every opening (a door, a window, a niche).
 - **Corners:** at an inside corner one wall's tiles end short by the slab's depth and the other's run into the corner over them; at an outside corner the tiles run past the corner by the slab's depth, so the edge is covered.
 - Under a sloping ceiling (the roof's underside) the tiles are cut along the slope; under a flat ceiling they stop at it.
+- **The tiles go no higher than what they lie on:** the roof cuts them where they lie on the wall, not on their face. A knee wall's tiles end level with its top, in whole mm (down: never over the wall); a casing against it stands a tile lower than the knee wall (its top's tile ends level with it).
 - What stands on a tiled wall (a mirror, a radiator, a cabinet, a WC's frame behind it) is placed on the tiles' face, not on the blocks.
 - A wall's tiles go with the wall: hidden when the wall is hidden (a room's view, the camera behind it; the layer Blocks), their edges too, and the edges of the tiles that run in under them.
 
@@ -31,5 +31,5 @@ Rules for the tiler, in words. Every tile is 8 mm, laid on 4 mm of glue: 12 mm e
 
 ## 5. Counting and buying
 
-- For each layout: the whole tiles, the cut ones, the small cuts, the area. What is bought is the area with the reserve for cuts (the price is per square metre).
+- For each layout: the whole tiles, the cut ones, the area. What is bought is the area with the reserve for cuts (the price is per square metre).
 - The Documents list the tiles of each surface with the product's link and its price.

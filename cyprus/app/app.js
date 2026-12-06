@@ -33,8 +33,6 @@ let CATALOG = null;
 let PROBLEMS = [];
 /** @type {import('../types.js').Laid[]} the rooms' tiles as the repo's files lay them, counted (the documents count them) */
 let LAID = [];
-/** @type {import('../types.js').Laid[]} the rooms' tiles as shown (Finish's drafts in place of the files) */
-let SHOWN = [];
 /** @type {Record<string, import('../types.js').AssembledRoom>} the rooms as the repo's files assemble them: their files, their cabinets built (the documents take them) */
 let ROOMS = {};
 /** @type {import('./view2d.js').PlanSettings | null} app.json: view.plan */
@@ -54,9 +52,9 @@ async function showDrafts(id, files) {
   /** @type {{ cabinets?: import('../types.js').CabinetsFile, scene?: import('../types.js').SceneFile }} a file null: the repo's again */
   const next = Object.fromEntries(Object.entries({ ...DRAFTS[id], ...files }).filter(([, v]) => v !== null));
   try {
-    const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
+    const { hierarchy: site, problems } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
     if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];
-    SITE = site; PROBLEMS = problems; SHOWN = laid;
+    SITE = site; PROBLEMS = problems;
     PLOT.show(site, /** @type {any} */ (site.node('house')), { keep: true });   // the camera where it is
     return '';
   } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
@@ -168,8 +166,7 @@ page('sketch', {
         const said = await showDrafts(id, files ? { scene: files.scene, cabinets: files.cabinets ?? null } : { scene: null, cabinets: null });
         if (!said) page.onLayers();
         return said;
-      },
-      floor: id => SHOWN.find(l => l.room === id && l.where === 'floor') || null
+      }
     });
   },
   /* greyed where they do not apply: Cabinet, a room with its cabinets file only; Finish, a room only */
@@ -197,7 +194,7 @@ page('sketch', {
       for (const [k, l] of Object.entries(t)) { ABOVE[k] = up; if (typeof l !== 'string') above(l.layers, [...up, k]); }
     })(Object.fromEntries(Object.values(layers).flatMap(b => Object.entries(b.layers))), []);
     const catalog = await openCatalog(), { hierarchy: site, problems, laid, rooms } = await assembleHouse(catalog);
-    PROBLEMS = problems; CATALOG = catalog; LAID = laid; SHOWN = laid; ROOMS = rooms; PLAN = view.plan;
+    PROBLEMS = problems; CATALOG = catalog; LAID = laid; ROOMS = rooms; PLAN = view.plan;
     const house = /** @type {any} */ (site.node('house'));
     const sun = sunStore(view.sun);   // app.json's, or the one stored over it
     this.house = { name: house.name };

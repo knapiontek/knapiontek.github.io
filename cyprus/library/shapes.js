@@ -549,16 +549,16 @@ export function lookOf(A) {
 }
 
 /**
- * A tile as laid: the size chosen (one of its formats, its length the longer side; none: its own), its joint, its smallest cut.
+ * A tile as laid: the size chosen (one of its formats, its length the longer side; none: its own), its joint.
  * null: not a tile, or a size it is not made in.
- * @param {any} A @param {number[]} [size] @returns {{ len: number, wid: number, joint: number, minCut: number[] } | null}
+ * @param {any} A @param {number[]} [size] @returns {{ len: number, wid: number, joint: number } | null}
  */
 export function tileOf(A, size) {
   if (A.group !== 'tiles') return null;
   const key = (/** @type {number[]} */ s) => [...s].sort((a, b) => a - b).join();
   if (size && !(Array.isArray(size) && size.length === 2 && formatsOf(A).some(f => key(f) === key(size)))) return null;
   const [len, wid] = size ? [Math.max(...size), Math.min(...size)] : [A.len, A.wid];
-  return { len, wid, joint: A.joint, minCut: A.minCut };
+  return { len, wid, joint: A.joint };
 }
 /** the sizes a tile is made in, [a, b] each @param {any} A @returns {number[][]} */
 export const formatsOf = A => (A.formats || [`${A.len}x${A.wid}`]).map((/** @type {string} */ f) => f.split('x').map(Number));

@@ -113,8 +113,8 @@ export default async function (check) {
     const GROUP = {
       appliances: p => p.body && is(p.body.width, 'number') && is(p.body.depth, 'number'),
       boards: p => is(p.thickness, 'number') && is(p.color, 'string'),
-      tiles: p => is(p.texture, 'string') && is(p.len, 'number') && is(p.wid, 'number') && is(p.joint, 'number') && numbers(p.minCut, 2)
-        && ['grid', 'half', 'third', 'quarter', 'random'].includes(p.pattern)
+      tiles: p => is(p.texture, 'string') && is(p.len, 'number') && is(p.wid, 'number') && is(p.joint, 'number')
+        && ['grid', 'half', 'third', 'quarter'].includes(p.pattern)
     };
     /** a product as it is bought: each of its options chosen, or itself @param {string} k @returns {any[]} */
     const bought = k => { const o = L.product(k).options || {}, [f] = Object.keys(o); return f ? Object.keys(o[f]).map(v => L.product(k, { [f]: v })) : [L.product(k)]; };
@@ -153,10 +153,10 @@ export default async function (check) {
     const nickel = catalog.product(tap, { metal: 'nickel' });
     check('Finish: the tap in nickel, its own name and price', nickel.metal === 'nickel' && nickel.name.includes('73010000') && nickel.price === 599.99);
 
-    /* --- use case: a tile layout: a tile's size, joint, smallest piece; its texture, loaded when the tiles are drawn --- */
+    /* --- use case: a tile layout: a tile's size, joint; its texture, loaded when the tiles are drawn --- */
     const tile = /** @type {Tile} */ (catalog.product('paradyz-authority-graphite'));
-    check('tiles: 898 × 898, joint 2, smallest piece 300 × 300, laid in a grid',
-      tile.group === 'tiles' && tile.len === 898 && tile.wid === 898 && tile.joint === 2 && tile.minCut.join() === '300,300' && tile.pattern === 'grid');
+    check('tiles: 898 × 898, joint 2, laid in a grid',
+      tile.group === 'tiles' && tile.len === 898 && tile.wid === 898 && tile.joint === 2 && tile.pattern === 'grid');
     const image = await catalog.texture(tile.texture);
     check('tiles: its texture, stone, one image covers 898 × 898', image.kind === 'stone' && image.size.join() === '898,898' && image.faces.length > 0);
 

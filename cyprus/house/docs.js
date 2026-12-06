@@ -39,7 +39,7 @@ export function roomsSheet(house) {
 
 /**
  * The tiles laid in the rooms (their scenes: the floor's, the walls'), each as laid: its product, its room, how many tiles
- * (whole, cut, small cuts), the area, the price a m² (the viewer may change it), the value; the sums. No reserve: the tiles
+ * (whole, cut), the area, the price a m² (the viewer may change it), the value; the sums. No reserve: the tiles
  * counted are the tiles bought.
  * @param {Node} house @param {Catalog} catalog @param {import('../types.js').Laid[]} laid  the rooms' tiles as laid (beside the tree) @returns {Sheet}
  */
@@ -53,7 +53,7 @@ export function tilesSheet(house, catalog, laid) {
     if (!L) continue;
     const P = /** @type {any} */ (catalog.product(L.tiles.product)), c = L.count, r = sheet.rows.length + 1;
     const name = P.links?.length ? { text: P.name, links: P.links.map((/** @type {{ name: string, url: string }} */ l) => ({ text: l.name, href: l.url })) } : P.name;
-    sheet.rows.push({ cells: [name, roomName(room), where, `${c.tiles} tiles: ${c.whole} whole, ${c.cut} cut, ${c.small} small cuts`, c.area,
+    sheet.rows.push({ cells: [name, roomName(room), where, `${c.tiles} tiles: ${c.whole} whole, ${c.cut} cut`, c.area,
       P.price !== null && P.price !== undefined ? { v: P.price, input: true } : '', { f: `E${r}*F${r}` }] });
   }
   const last = sheet.rows.length;

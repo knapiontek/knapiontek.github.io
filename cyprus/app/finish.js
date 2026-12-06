@@ -5,14 +5,13 @@
 // readFiles). The page gives a host: the catalog, a room shown, its floor laid.
 
 import { component, download, part, words } from '../core/ui.js';
-import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, originOf, readFiles, standIns } from '../room/finish.js';
+import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, readFiles, standIns } from '../room/finish.js';
 
 /** @typedef {import('../types.js').Catalog} Catalog */
 /** @typedef {import('../types.js').Choice} Choice */
 /** @typedef {import('../types.js').Files} Files */
 /**
- * @typedef {{ catalog: () => Catalog | null, show: (id: string, files: Files | null) => Promise<string>,
- *   floor: (id: string) => import('../types.js').Laid | null }} Host  show: the room's files in place of the repo's (null: the repo's); floor: its floor's tiles as laid now
+ * @typedef {{ catalog: () => Catalog | null, show: (id: string, files: Files | null) => Promise<string> }} Host  show: the room's files in place of the repo's (null: the repo's)
  */
 
 /**
@@ -45,8 +44,7 @@ part('finish', `<div x-data="finishPanel(finishHost)" x-effect="tab === 'finish'
       <label>Direction<select @change="set('dir', null, $event.target.value)"><template x-for="d in rows.floor.dirs" :key="d"><option :value="d" :selected="d === rows.floor.dir" x-text="d"></option></template></select></label></div>
     <div class="row"><label>Origin x (mm)<input type="number" step="1" :value="rows.floor.offset[0]" @change="set('x', null, $event.target.value)"></label>
       <label>Origin y (mm)<input type="number" step="1" :value="rows.floor.offset[1]" @change="set('y', null, $event.target.value)"></label></div>
-    <div class="row"><label>Grout<input type="color" :value="rows.floor.grout" @change="set('grout', null, $event.target.value)"></label>
-      <label>&nbsp;<button class="btn ghost" @click="fit()">Fit the origin</button></label></div>
+    <div class="row"><label>Grout<input type="color" :value="rows.floor.grout" @change="set('grout', null, $event.target.value)"></label></div>
   </div></section></template>
   <section x-show="tab === 'finish' && rows" x-cloak>
     <p class="note" x-show="note" x-text="note"></p>
@@ -92,18 +90,6 @@ component('finishPanel', (/** @type {Host} */ host) => ({
       if (!Object.keys(fl).length) delete c.floor;
     }
     await this.apply(c);
-  },
-  /* the floor's origin with the fewest small cuts, over the floor as laid now */
-  /** @this {any} */
-  async fit() {
-    const L = host.floor(this.id);
-    if (!L || !this.files) return;
-    const c = /** @type {Choice} */ (JSON.parse(JSON.stringify(CHOICES.get(this.id) || {})));
-    c.floor = { ...c.floor, offset: originOf(L) };
-    if (JSON.stringify(c.floor.offset) === JSON.stringify(this.files.scene.tiles.floor.offset)) delete c.floor.offset;
-    if (!Object.keys(c.floor).length) delete c.floor;
-    await this.apply(c);
-    this.note = 'The origin fitted: ' + (finishOf(this.files, c, /** @type {Catalog} */ (host.catalog())).scene.tiles?.floor?.offset.join(', ')) + '.';
   },
   /** the choice shown (none: the repo's files) @this {any} @param {Choice} c */
   async apply(c) {

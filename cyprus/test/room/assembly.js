@@ -63,7 +63,7 @@ export default async function (check) {
   check('groups: no body of one in another\'s (plinths may cross)' + (hits.size ? ': ' + [...hits].join(' | ') : ''), hits.size === 0);
   /* --- use case: every furnished room as built: no solid in another, of whatever (boards, fronts, drawers, fittings,
      appliances, worktops, fixtures, casings, the tiles); but the parts of one product (drawn as one), two plinths crossing in a
-     corner, K13's loose shelf at its hinge post (the kitchen's corner, accepted), a small cut's mark on its tile, and what a casing hides (the WC's frame, the riser: inside it, as built) --- */
+     corner, K13's loose shelf at its hinge post (the kitchen's corner, accepted), and what a casing hides (the WC's frame, the riser: inside it, as built) --- */
   for (const id of ['ground/room_356', 'ground/bathroom_7', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/bathroom_5', 'upper/bedroom_6', 'upper/wardrobe_8']) {
     const R = /** @type {HouseNode} */ (H.node('house/' + id)), name = id.split('/')[1];
     /** @type {{ S: any, b: number[], what: string, layer: string, product: string }[]} */ const solids = [];
@@ -137,7 +137,7 @@ export default async function (check) {
   const ft = /** @type {any} */ (H.node(room + 'floorTiles')), counted = (/** @type {string} */ r, /** @type {string} */ w) => /** @type {any} */ (laid.find(l => l.room === r && l.where === w)?.count);
   const fc = counted('room_356', 'floor');   // beside the tree
   check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), as deep as the scene says (12)', ft?.layer === 'floorTiles' && ft.size[2] === 12);
-  check('floor tiles: the kitchen counted beside the tree (m², tiles, whole, cut, small): ' + JSON.stringify(fc), fc?.area > 50.55 && fc.tiles === fc.whole + fc.cut && fc.tiles > 60);
+  check('floor tiles: the kitchen counted beside the tree (m², tiles, whole, cut): ' + JSON.stringify(fc), fc?.area > 50.55 && fc.tiles === fc.whole + fc.cut && fc.tiles > 60);
   /** a node's solids: each its box (a prism's box), its part (its look), where its photo starts, its layer @param {any} node @returns {{ b: number[], p: import('../../types.js').Part, uvAt?: number[], layer?: string, poly?: number[][] }[]} */
   const solidsOf = node => node.parts.map((/** @type {any} */ p) => ({ p, uvAt: p.uvAt, layer: p.layer, poly: p.poly,
     b: p.form === 'box' ? p.box : [p.x[0], p.x[1], Math.min(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.min(...p.poly.map((/** @type {number[]} */ q) => q[1])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[1]))] }));
@@ -211,7 +211,7 @@ export default async function (check) {
     check('a draft scene: its metal and its floor\'s grout; a draft cabinets file: no groups, none placed', R.settings?.metal === 'brass' && L.some(l => l.room === 'bathroom_5' && l.where === 'floor' && l.tiles.grout === '#000000')
       && !(R.children || []).some((/** @type {any} */ n) => n.type === 'cabinetGroup'));
     const floor = L.find(l => l.room === 'bathroom_5' && l.where === 'floor');
-    check('a floor as laid: its tile and its surfaces (an origin fitted over them)', !!floor && floor.tile.len > 0 && floor.surfaces.length > 0 && floor.surfaces.every(f => f.rects.length > 0));
+    check('a floor as laid: counted (m², tiles, whole, cut)', !!floor && floor.count.area > 0 && floor.count.tiles === floor.count.whole + floor.count.cut);
   }
 
   check('the API: every function in a use case' + (left.length ? ': not ' + left.join(', ') : ''), left.length === 0 && /** @type {any} */ (H.node(room + 'g1')).type === 'cabinetGroup');

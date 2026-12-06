@@ -2,11 +2,10 @@
 // room/tiles.js: a room's tiles (the floor's, the walls'), laid as the room's scene says: the tiles' grid from its point (offset) in every
 // direction, along x or y, its rows shifted by the pattern; cut by the floor: the room's rectangles and, at each door, the half
 // of the opening on the room's side (the tiles end at the middle of the door: an expansion joint there). What it gives: the
-// pieces (whole, cut, small: a piece narrower than the tile's smallest cut) and the count (m², tiles, whole, cut, small); a
-// room's surfaces to tile (its floor, its walls, the faces of what is built before the tiles), each the plane of the tiles' face.
+// pieces (whole or cut) and the count (m², tiles, whole, cut); a room's surfaces to tile (its floor, its walls, the faces of what is built before the tiles), each the plane of the tiles' face.
 // Rectangles [x0, x1, y0, y1] in mm, in the room's axes. Knows no house, draws nothing.
 
-import { MM, area2, hash01, heightAt, lineUnder, rectsMinus, under } from '../core/geometry.js';
+import { MM, area2, heightAt, lineUnder, rectsMinus, under } from '../core/geometry.js';
 
 /** a polygon's area @param {number[][]} P */
 const areaOf = P => Math.abs(area2(/** @type {any} */ (P)));
@@ -16,12 +15,12 @@ const areaOf = P => Math.abs(area2(/** @type {any} */ (P)));
 /** @typedef {import('../core/geometry.js').Slope} Slope */
 /** @typedef {import('../types.js').RoomWall} RoomWall */
 /** @typedef {{ dir: 'x' | 'y', pattern: string, offset: number[], under?: Line[] }} Laying  under: the lines the tiles stay under */
-/** @typedef {{ rect: Rect, tile: string, at: number[], whole: boolean, small: boolean, poly?: number[][] }} TilePiece  tile: the tile it is cut from (its row and column); at: that tile's corner [u, v] (its photo from there); poly: its outline [u, v], counter-clockwise, where a line cuts it (rect: its box) */
-/** @typedef {{ area: number, tiles: number, whole: number, cut: number, small: number }} TileCount  area in m² */
+/** @typedef {{ rect: Rect, tile: string, at: number[], whole: boolean, poly?: number[][] }} TilePiece  tile: the tile it is cut from (its row and column); at: that tile's corner [u, v] (its photo from there); poly: its outline [u, v], counter-clockwise, where a line cuts it (rect: its box) */
+/** @typedef {{ area: number, tiles: number, whole: number, cut: number }} TileCount  area in m² */
 
-/** @type {Record<string, number | null>} a row's shift along the length, as a part of the tile; null: at random */
-export const SHIFT = { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4, random: null };
-/** the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile, at random */
+/** @type {Record<string, number>} a row's shift along the length, as a part of the tile */
+export const SHIFT = { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4 };
+/** the tiles' patterns: a row's shift along the length, none, a half, a third, a quarter of a tile */
 export const PATTERNS = Object.keys(SHIFT);
 
 
@@ -68,7 +67,7 @@ export function layTiles(rects, tile, lay) {
   /** @type {Map<string, number>} a tile's area laid */
   const laid = new Map();
   for (let k = Math.floor((b0 - ob) / pitchB) - 1; k <= Math.ceil((b1 - ob) / pitchB); k++) {
-    const tb0 = ob + k * pitchB, tb1 = tb0 + tile.wid, s = (shift === null ? hash01(k) : (((shift * k) % 1) + 1) % 1) * pitchA;
+    const tb0 = ob + k * pitchB, tb1 = tb0 + tile.wid, s = (((shift * k) % 1) + 1) % 1 * pitchA;
     for (let i = Math.floor((a0 - oa - s) / pitchA) - 1; i <= Math.ceil((a1 - oa - s) / pitchA); i++) {
       const ta0 = oa + s + i * pitchA, ta1 = ta0 + tile.len, id = `${k}:${i}`;
       for (const r of R) {
@@ -79,43 +78,16 @@ export function layTiles(rects, tile, lay) {
         const cut = poly && areaOf(poly) < (rect[1] - rect[0]) * (rect[3] - rect[2]) - MM;
         const along = p[1] - p[0], across = p[3] - p[2], area = cut ? areaOf(/** @type {number[][]} */ (poly)) : along * across;
         laid.set(id, (laid.get(id) || 0) + area);
-        pieces.push({ rect, tile: id, at: A === 0 ? [ta0, tb0] : [tb0, ta0], whole: false, small: along < tile.minCut[0] - MM || across < tile.minCut[1] - MM, ...(cut ? { poly: /** @type {number[][]} */ (poly) } : {}) });
+        pieces.push({ rect, tile: id, at: A === 0 ? [ta0, tb0] : [tb0, ta0], whole: false, ...(cut ? { poly: /** @type {number[][]} */ (poly) } : {}) });
       }
     }
   }
   const full = tile.len * tile.wid - MM * (tile.len + tile.wid);
-  for (const p of pieces) { p.whole = (laid.get(p.tile) || 0) >= full; if (p.whole) p.small = false; }
+  for (const p of pieces) p.whole = (laid.get(p.tile) || 0) >= full;
   const whole = [...laid.values()].filter(v => v >= full).length;
   const area = rects.reduce((s, r) => s + (lay.under?.length ? areaOf(under(r, lay.under) || [[0, 0]]) : (r[1] - r[0]) * (r[3] - r[2])), 0) / 1e6;
-  return { pieces, count: { area: Math.round(area * 100) / 100, tiles: laid.size, whole, cut: laid.size - whole, small: pieces.filter(p => p.small).length } };
+  return { pieces, count: { area: Math.round(area * 100) / 100, tiles: laid.size, whole, cut: laid.size - whole } };
 }
-
-/**
- * The grid's origin with the fewest and largest cuts over the surfaces (a floor's: its rectangles and the lines its tiles stay
- * under): a small cut (under the tile's minCut) weighs most, then each cut tile; a coarse grid over one period of the tiles,
- * then a finer one round the best; whole mm, within a period. Returns the laying's offset (x, y).
- * @param {{ rects: Rect[], lines?: Line[] }[]} surfaces @param {TileSize} tile @param {{ dir: 'x' | 'y', pattern: string }} lay @returns {number[]}
- */
-export function fitOrigin(surfaces, tile, lay) {
-  const A = lay.dir === 'x' ? 0 : 1, pa = tile.len + tile.joint, pb = tile.wid + tile.joint;
-  /** @param {number} oa @param {number} ob */
-  const score = (oa, ob) => surfaces.reduce((s, f) => {
-    const offset = A === 0 ? [oa, ob] : [ob, oa], { count } = layTiles(f.rects, tile, { dir: lay.dir, pattern: lay.pattern, offset, under: f.lines });
-    return s + count.small * 4 + count.cut * 0.03;
-  }, 0);
-  const sa = Math.max(20, Math.round(pa / 20)), sb = Math.max(10, Math.round(pb / 30));
-  let best = { oa: 0, ob: 0, s: Infinity };
-  /** @param {number} a0 @param {number} a1 @param {number} da @param {number} b0 @param {number} b1 @param {number} db */
-  const search = (a0, a1, da, b0, b1, db) => { for (let ob = b0; ob < b1; ob += db) for (let oa = a0; oa < a1; oa += da) { const s = score(oa, ob); if (s < best.s) best = { oa, ob, s }; } };
-  search(0, pa, sa, 0, pb, sb);
-  const c = { ...best };
-  search(c.oa - sa, c.oa + sa + 1e-6, Math.max(1, Math.round(sa / 4)), c.ob - sb, c.ob + sb + 1e-6, Math.max(1, Math.round(sb / 4)));
-  const wrap = (/** @type {number} */ v, /** @type {number} */ p) => Math.round(((v % p) + p) % p);
-  const oa = wrap(best.oa, pa), ob = wrap(best.ob, pb);
-  return A === 0 ? [oa, ob] : [ob, oa];
-}
-
-
 
 /**
  * A surface to tile: its layout (floor: the floor's tiles; walls: the walls'), its plane (the tiles' face: along x (axis 0, at
@@ -144,18 +116,20 @@ export function fitOrigin(surfaces, tile, lay) {
 export function tiledSurfaces(room, floor, walls) {
   const { rects, height: C, built } = room, out = /** @type {Surface[]} */ ([]), near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < MM;
   const W = room.walls, F = floor ? floor.depth : 0, D = walls ? walls.depth : 0, v0 = floor && walls ? F + walls.joint : 0;
-  /* the lines a face stays under: the ceiling, the roof's slopes over y (a wall along y: slanted; along x: level at its line) */
-  const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? lineUnder(l) : { p: 0, q: 1, c: heightAt(l, at) })];
+  /* the lines a face stays under, where it lies on what it covers (the tiles go no higher than that): the ceiling, the roof's
+     slopes over y (a wall along y: slanted; along x: level, at the wall's own face, in whole mm: a knee wall's tiles end level
+     with its top, as a casing a tile lower does; a part of a mm would be welded away unevenly and leave lines) */
+  const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? lineUnder(l) : { p: 0, q: 1, c: Math.floor(heightAt(l, at) / MM) * MM })];   // a level: whole mm, down (never over the wall)
   /** a vertical face: its line (axis, at the raw face), the way it looks, from … to along it, h0 … h1, less holes */
   const face = (/** @type {0 | 1} */ axis, /** @type {number} */ at, /** @type {number} */ n, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ h0, /** @type {number} */ h1, /** @type {Rect[]} */ holes, /** @type {string} */ id) => {
     if (to - from < MM || h1 - h0 < MM) return;
     const plane = at + n * D, rs = rectsMinus([[from, to, h0, h1]], holes);
-    if (rs.length) out.push({ id, layout: 'walls', axis, at: plane, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, plane) });
+    if (rs.length) out.push({ id, layout: 'walls', axis, at: plane, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, at) });
   };
   /** a level face: on h, looking up (1) or down (-1), its rectangles in x, y */
   const level = (/** @type {number} */ h, /** @type {number} */ n, /** @type {Rect[]} */ rs, /** @type {string} */ id, /** @type {'floor' | 'walls'} */ layout) => {
     const plane = h + n * (layout === 'floor' ? F : D);
-    const lines = n > 0 ? [{ p: 0, q: 0, c: C - plane }, ...room.slopes.map(l => ({ p: 0, q: -l.s, c: l.a - plane }))] : [];   // its face under the roof: plane ≤ a + s · y
+    const lines = n > 0 ? [{ p: 0, q: 0, c: C - h }, ...room.slopes.map(l => ({ p: 0, q: -l.s, c: l.a - h }))] : [];   // what it lies on under the roof: h ≤ a + s · y
     if (rs.length) out.push({ id, layout, axis: 2, at: plane, n: [0, 0, n], rects: rs, lines });
   };
   const side = (/** @type {number[]} */ q) => /** @type {[0 | 1, number, number, number, number][]} */ ([[0, q[2], -1, q[0], q[1]], [0, q[3], 1, q[0], q[1]], [1, q[0], -1, q[2], q[3]], [1, q[1], 1, q[2], q[3]]]);   // a box's sides: line, at, the way out, along
@@ -191,9 +165,12 @@ export function tiledSurfaces(room, floor, walls) {
         const open = (/** @type {number} */ e) => axis === 0 ? near(e, q[0]) || near(e, q[1]) : near(e, q[2]) || near(e, q[3]);
         face(axis, at, -n, from + (open(from) ? 0 : end(axis, true, 1)), to + (open(to) ? 0 : end(axis, true, -1)), c[4] > q[4] + MM ? c[4] + D : c[4], c[5] < q[5] - MM ? c[5] - D : c[5], [], `b${i + 1}c${k + 1}s${s}`);
       }));
-      /* its top (under the ceiling, nothing built on it): past its free edges, over its sides' tiles; a cut's floor and top */
+      /* its top (under the ceiling, nothing built on it): past its free edges, over its sides' tiles, but not where a wall along
+         x runs on into the corner over a side's end (an inner corner, as above); a cut's floor and top */
       const free = (/** @type {0 | 1} */ axis, /** @type {number} */ e) => !atWall(axis, e) ? D : 0;   // axis: the line of the edge's wall
-      if (q[5] < C - MM) level(q[5], 1, rectsMinus([[q[0] - free(0, q[0]), q[1] + free(0, q[1]), q[2] - free(1, q[2]), q[3] + free(1, q[3])]], built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4)))), `b${i + 1}t`, 'walls');
+      const past = [[q[0] - free(0, q[0]), q[0]], [q[1], q[1] + free(0, q[1])]].filter(([u0, u1]) => u1 - u0 > MM);   // over its sides' tiles along y
+      const corners = past.flatMap(([u0, u1]) => [[q[2], q[2] + D], [q[3] - D, q[3]]].filter((_, k) => atWall(1, q[2 + k])).map(([v0, v1]) => /** @type {Rect} */ ([u0, u1, v0, v1])));
+      if (q[5] < C - MM) level(q[5], 1, rectsMinus([[q[0] - free(0, q[0]), q[1] + free(0, q[1]), q[2] - free(1, q[2]), q[3] + free(1, q[3])]], [...built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4))), ...corners]), `b${i + 1}t`, 'walls');
       cuts.forEach((c, k) => {
         if (c[4] > q[4] + MM) level(c[4], 1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}f`, 'walls');
         if (c[5] < q[5] - MM) level(c[5], -1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}t`, 'walls');

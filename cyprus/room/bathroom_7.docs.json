@@ -159,7 +159,7 @@
     {
      "id": "tiles",
      "topic": "The tiles",
-     "description": "The walls, the casing and the floor; the shower's walls and floor apart. Each wall laid from the floor up, its tiles moved along it for the fewest small cuts; a narrow face (a casing's side) is a small cut by its size.",
+     "description": "The walls, the casing and the floor; the shower's walls and floor apart. The walls laid from the floor's tiles up, from the scene's one point (its offset): the joints the same round the room.",
      "assumed": "the prototype's tiles and formats",
      "decide": ""
     },

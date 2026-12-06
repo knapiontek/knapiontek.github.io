@@ -9,6 +9,7 @@ import * as API from '../../app/view3d.js';
 import { openCatalog } from '../../library/catalog.js';
 import { assembleHouse } from '../../house/assembly.js';
 import { createHierarchy } from '../../core/hierarchy.js';
+import { MM } from '../../core/geometry.js';
 
 /** @typedef {import('../../app/view3d.js').Node} Node */
 
@@ -123,6 +124,18 @@ export default async function (check) {
     check('three\'s axes: ours as they are (x East, y North, h up), in metres', p.toArray().map((/** @type {number} */ v) => Math.round(v * 1000)).join() === '12760,440,0');
     check('a prism\'s faces by their side: the roof, graphite tiles, a white underside, graphite eaves', ['roofGraphite', 'plasterWhite', 'graphite'].every(k => of('roofPlanes', 'attic').some((/** @type {any} */ m) => m.userData.look.material === k)));
     check('drawn: the windows\' frames and glass', ['frame', 'glass'].every(k => of('windows', 'ground').some((/** @type {any} */ m) => m.userData.look.material === k)));
+    /* the tiles' edges stick to them: every line of the tiles along an axis or up the roof's slope (within a mm), none under a
+       mm (a part of a mm welded away unevenly leaves a slanted line across the tiles) */
+    const tan = Math.tan(/** @type {any} */ (H.node('house/roof')).pitch * Math.PI / 180), stray = /** @type {string[]} */ ([]);
+    for (const l of scene.lines().filter((/** @type {any} */ l) => /Tiles$/.test(l.userData.layer))) {
+      const a = l.geometry.attributes.position.array;
+      for (let i = 0; i < a.length; i += 6) {
+        const d = [0, 1, 2].map(k => Math.abs(a[i + 3 + k] - a[i + k])), L = Math.hypot(...d), [, m, n] = [...d].sort((p, q) => q - p);
+        const along = Math.hypot(m, n) < MM, up = d[0] < MM && Math.abs(d[2] - tan * d[1]) < MM;   // off an axis, off the slope: under a mm is nothing
+        if (L < MM || !(along || up)) stray.push([0, 1, 2, 3, 4, 5].map(k => Math.round(a[i + k])).join());
+      }
+    }
+    check('the tiles\' edges: along an axis or up the roof, none under a mm' + (stray.length ? ': ' + stray.slice(0, 3).join(' | ') : ''), stray.length === 0);
   }
 
   /* --- use case: the panel switches layers, floors, the Attic, the facade, edges --- */

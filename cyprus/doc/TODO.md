@@ -33,7 +33,6 @@ What is left; the rules that keep it: `project.md`, Rules.
 ### T. Types and merges (first; one step at a time, each agreed)
 - [ ] T7. The diagrams' notes: not read from the `.md` files (rule 17); a type's maker not found by searching the code for its name.
 
-### C. Generalisation (they change the data's format)
-Order: C2 and C1 (the lining, with the house).
-- [ ] C1. One lining: a layer of a depth over surfaces, holes for the openings, who runs on at a corner, a pattern on its face. Today twice: the house's EPS and facade by hand (`model.json` `finishes`, `house/shapes.js`), the room's tiles computed (`room/tiles.js` `tiledSurfaces`).
-- [ ] C2. The room guesses what the house knows: `room/tiles.js` rebuilds the walls (`wallsOf`) and guesses an opening (thinner than 600; a door at the floor ±50). The house should give a room its walls as segments with their openings.
+### Tiles (a step of its own)
+- [ ] The tiles' engine: how a layout is laid and managed (a floor's point for a whole storey, the walls' per wall), then Finish over it. A pattern later: controlled chaos (wood-look planks at random but controlled).
+- [ ] A pipe (a cylinder) in nothing solid: the check "no solid in another" takes boxes and prisms only (a riser through a casing's tiles went unseen).
