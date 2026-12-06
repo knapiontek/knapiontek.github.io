@@ -7,7 +7,6 @@ viewing.
 ### 1. The model and the documents
 - [ ] The ring beam round every load-bearing wall, the slab within it. Today `slab` holds its ring beam and `ringBeam` only the pieces over the portal wing: the concrete counted may be off.
 - [ ] Notes against rule 6 (a person's only, in a cabinets file): the house's 7 in `model.json`, every room's in its `docs.json`: drop them, or change the rule.
-- [ ] Bathroom 7's shower screen, made to measure (976 between the tiles; glass 376 + door 600): a glazier's quote.
 
 ### 2. The tiles (a step of its own)
 - [ ] How a layout is laid and managed: an origin per surface (each wall, a casing's face, the floor), the rows round a room, the floors' joints through the doors (the expansion joints from the chimney); then Finish over it. Patterns later: wood-look planks at a quarter, controlled chaos.
@@ -24,7 +23,3 @@ viewing.
 - [ ] `size` only where it means something: a group (house, floor, room, cabinet group) and an element drawn from its box (wall, slab, window). A node whose parts give its shape has none; its box, where needed, from its parts; neither: a fault.
 - [ ] The model exported as JSON (the hierarchy, or a branch); its format to settle.
 - [ ] A pipe (a cylinder) in nothing solid: the check "no solid in another" takes boxes and prisms only (a riser through a casing's tiles went unseen).
-
-### 5. Last: the products, checked when the kitchen is ordered (one not confirmed yet is said to be so)
-- [ ] The makers' data against their drawings: Blum's hinge plate and arm; Häfele's ball runners' holes (37, 229, 421) and full extension; MOVENTO's holes; the bins' place in the drawer.
-- [ ] The fridge's doors as movers, the front on them (KIS86AFE0's opening angle from Bosch); no front or handle meets another.

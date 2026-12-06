@@ -14,4 +14,5 @@ It imports nothing from the project.
 | `shops.json` | the shops and workshops |
 
 A product holds what is technical: name, maker, spec, sizes, the maker's rules, the source of each, links; and its price as
-last checked (`price`, `priced` YYYY-MM, `shop`). No notes. Made to measure: `madeToMeasure`, its price a quote to get.
+last checked (`price`, `priced` YYYY-MM, `shop`). No notes. Made to measure: `madeToMeasure`, its price a quote to get. Not
+checked yet against its maker: `unconfirmed` (what), checked before it is bought.
