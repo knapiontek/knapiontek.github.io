@@ -12,7 +12,7 @@
   "hardwareLayout": {"leg": {"fromSide": 50, "fromBack": 62, "fromFront": 95}}
  },
  "groups": [
-  {"group": 1, "name": "the niche", "carcass": {"depth": 807, "offset": 3}, "columns": [400, 400, 400, 400, 400, 400, 305, 305]}
+  {"group": 1, "name": "the niche", "carcass": {"depth": 807, "offset": 10}, "columns": [400, 400, 400, 400, 400, 400, 305, 305]}
  ],
  "components": [
   {"group": 1, "column": 1, "span": 8, "type": "plinth", "height": 50},
