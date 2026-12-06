@@ -145,21 +145,21 @@
     {
      "id": "vanity",
      "topic": "The vanity",
-     "description": "Hung on the wall on hidden hangers, its bottom 324 above the floor, the top at 760; two carcasses side by side, drawers push to open; carcasses, fronts and the top of one decor board.",
-     "assumed": "two carcasses of 600; the kitchen's drawers in NL 400",
+     "description": "Hung on hidden hangers, drawers push to open; carcasses, fronts and the top of one decor board.",
+     "assumed": "two carcasses side by side; the kitchen's drawers",
      "decide": ""
     },
     {
      "id": "top",
      "topic": "The top",
-     "description": "One layer of the same 18 mm board, banded all round (a wet room), 10 in front of the fronts; the basin's holes from its template once it is bought.",
+     "description": "One layer of the same board, banded all round (a wet room); the basin's holes from its template once it is bought.",
      "assumed": "no bought worktop",
      "decide": ""
     },
     {
      "id": "tiles",
      "topic": "The tiles",
-     "description": "The walls, the casing and the floor; the shower's walls and floor apart. The walls laid from the floor's tiles up, from the scene's one point (its offset): the joints the same round the room.",
+     "description": "",
      "assumed": "the prototype's tiles and formats",
      "decide": ""
     },
@@ -168,18 +168,6 @@
      "topic": "The WC casing",
      "description": "Plasterboard on a frame, by the owner: over the WC frame and the riser, with a niche for the wall cabinet; tiled like the walls.",
      "assumed": "the prototype's sizes",
-     "decide": ""
-    }
-   ]
-  },
-  {
-   "name": "PRICES AND SCOPE",
-   "notes": [
-    {
-     "id": "prices",
-     "topic": "Prices",
-     "description": "Where a product has no price yet it is marked to check or to choose; the total counts only what has one.",
-     "assumed": "",
      "decide": ""
     }
    ]

@@ -141,7 +141,7 @@
     {
      "id": "stacked",
      "topic": "Carcasses one on another",
-     "description": "No carcass is taller than 1316: where a run goes higher, a second carcass stands on the lower one at 1366 (the fixed shelf’s line), screwed to it through its bottom from inside, the backs in one plane.",
+     "description": "Where a run goes higher than one carcass, a second stands on the lower one on the fixed shelf's line, screwed through its bottom from inside, the backs in one plane.",
      "assumed": "4 screws 4 × 30 per pair",
      "decide": ""
     },
@@ -152,7 +152,13 @@
      "assumed": "a gap",
      "decide": "a gap, an end panel or a filler"
     },
-    {"id":"rails","topic":"Hanging rails","description":"No rails for hanging clothes yet.","assumed":"none","decide":"rails: where and how high"}
+    {
+     "id": "rails",
+     "topic": "Hanging rails",
+     "description": "No rails for hanging clothes yet.",
+     "assumed": "none",
+     "decide": "rails: where and how high"
+    }
    ]
   },
   {
@@ -164,13 +170,6 @@
      "description": "The cheapest plain white melamine, {t:carcass} for the carcasses, {t:drawerBox} for the drawers.",
      "assumed": "{t:carcass} mm",
      "decide": "16 or 18 mm for the carcasses"
-    },
-    {
-     "id": "prices",
-     "topic": "Prices to check",
-     "description": "The white boards, the HDF, the runners, the feet and the plinth have no price yet.",
-     "assumed": "no price: 0 in the totals",
-     "decide": "products and prices"
     }
    ]
   }

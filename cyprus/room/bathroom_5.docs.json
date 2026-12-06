@@ -155,8 +155,8 @@
     {
      "id": "vanity",
      "topic": "The vanity",
-     "description": "Hung on the wall on hidden hangers, its bottom 324 above the floor; two carcasses of 800, a drawer under each basin, push to open; carcasses, fronts and the top of one decor board (H1180).",
-     "assumed": "the prototype's basins at 400 and 1200 from its end by the door",
+     "description": "Hung on hidden hangers, a drawer under each basin, push to open; carcasses, fronts and the top of one decor board (H1180).",
+     "assumed": "the prototype's basin places",
      "decide": ""
     },
     {
@@ -169,34 +169,22 @@
     {
      "id": "tiles",
      "topic": "The tiles",
-     "description": "Light grey: the walls up to the roof (cut along its slope), the casing and the floor; the shower's walls upright, its floor 598 × 598.",
+     "description": "",
      "assumed": "the prototype's tiles and formats",
      "decide": ""
     },
     {
      "id": "casing",
      "topic": "The WC casing",
-     "description": "Plasterboard on a frame, by the owner, 250 deep and 1200 high, over the frame and the riser in the corner; a white shelf on top.",
+     "description": "Plasterboard on a frame, by the owner, over the WC frame and the riser in the corner; tiled.",
      "assumed": "the prototype's sizes",
      "decide": ""
     },
     {
      "id": "bath",
      "topic": "The bath",
-     "description": "Freestanding, in the middle of the free floor; its tap on the floor in the corner by the knee wall.",
+     "description": "",
      "assumed": "the prototype's places",
-     "decide": ""
-    }
-   ]
-  },
-  {
-   "name": "PRICES AND SCOPE",
-   "notes": [
-    {
-     "id": "prices",
-     "topic": "Prices",
-     "description": "Where a product has no price yet it is marked to check or to choose; the total counts only what has one.",
-     "assumed": "",
      "decide": ""
     }
    ]

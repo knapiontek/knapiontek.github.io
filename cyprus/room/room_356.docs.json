@@ -512,7 +512,7 @@
      "topic": "The L corner – the corner carcass",
      "description": "Carcass K13: a door, a front panel {i:K13/frontPanel.width} and a hidden filler.\nThe hinge post: {m:carcass}, depth {h:hinge.post}, carries the hinges.\nThe inset panel: behind the panel {i:K13/frontPanel.width}, from the post to the carcass's side.\nThe plinths of groups 1 and 2: the cut list gives both full lengths, cut one on site.",
      "assumed": "Connectors: one pack.",
-     "decide": "The shelf in K13: the hinge post cuts through it (the 3D view reports a clash).\nA wall strip under the worktop in the corner?"
+     "decide": "The shelf in K13: the hinge post cuts through it (the room's Test lists it).\nA wall strip under the worktop in the corner?"
     },
     {
      "id": "stripsPanels",
@@ -570,13 +570,6 @@
      "description": "The LILLVIKEN trap comes with the sink; the Deante ZXY 9917 leaves room for the drawer with bins (see {note:sinkCabinet}).",
      "assumed": "Black; IKEA's trap not used.",
      "decide": "Does IKEA's trap fit over the drawer with bins? If so, no Deante trap."
-    },
-    {
-     "id": "hood",
-     "appliance": "hood",
-     "topic": "Hood Electrolux LFV416K – the mode",
-     "description": "Extraction: the hood + a Ø150 duct to the ventilation shaft.",
-     "decide": "Extraction or recirculation (a carbon filter, outside the estimate)?"
     }
    ]
   },
@@ -588,12 +581,15 @@
      "topic": "The island worktop's overhang on the stools' side",
      "description": "The worktop stands {g:3.geometry.carcassBack} past the carcasses (with the back panel), the island's worktop {w:3.depth}. See the 3D view: good for stools, tight for chairs."
     },
-    {"id":"islandSocket","topic":"A socket in the island","description":"Not in the design; plan it before the floor."},
-    {"id":"hiddenSides","topic":"The carcasses' unseen sides","description":"Covered by front strips, end panels or the wall: no lacquered covers."},
     {
-     "id": "summary",
-     "topic": "Summary",
-     "description": "Carcasses {n:carcasses}, fronts {n:fronts}, handles {n:handles}.\nHinges {n:hinges}, legs {n:legs}.\nDrawers: {n:drawersD} D + {n:drawersM} M + {n:innerDrawers} inner.\nShelves: {n:shelvesAdjustable} adjustable + {n:shelvesFixed} fixed."
+     "id": "islandSocket",
+     "topic": "A socket in the island",
+     "description": "Not in the design; plan it before the floor."
+    },
+    {
+     "id": "hiddenSides",
+     "topic": "The carcasses' unseen sides",
+     "description": "Covered by front strips, end panels or the wall: no lacquered covers."
     }
    ]
   }
