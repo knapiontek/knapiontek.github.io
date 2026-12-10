@@ -76,7 +76,7 @@ export default async function (check) {
   /* --- use case: the designer's tiles in the scene: the floor's and the walls', checked; none without a scene --- */
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
-  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '9775,7910' && !tiled('ground/room_356').walls);
+  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '8570,8220' && !tiled('ground/room_356').walls);
   check('tiles: bathroom 5, floor and walls, each its grout; no depth (the tiles have no thickness)', ['floor', 'walls'].every(k => !('depth' in tiled('upper/bathroom_5')[k])) && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
   check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
   /* --- use case: each surface laid from its own point: named, its cuts at its edges; a surface without one, the scene not read --- */

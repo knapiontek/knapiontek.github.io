@@ -273,6 +273,8 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   let H = null;
   /** @type {Node | null} the node drawn: its axes the view's */
   let DRAWN = null;
+  /** @type {string | null} what the cameras frame when on no node (a path: the house on its site); none: all that is shown */
+  let AROUND = null;
   /** @type {{ mesh: any, layer?: string, floor?: string, cabinets?: string, finish: { layer: string, on: any, off: any } | null, base: any }[]} the meshes, each of one group */
   let MESHES = [];
   /** @type {{ mesh: any, layer?: string, floor?: string, cabinets?: string, hideWhen: { layer?: string, floor?: string, cabinets?: string }[][] }[]} */
@@ -306,11 +308,12 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   const groupOf = (layer, floor, cabinets) => { const k = (layer ?? '') + '|' + (floor ?? '') + '|' + (cabinets ?? ''); if (!GROUPS.has(k)) GROUPS.set(k, { layer, floor, cabinets }); return k; };
 
   /**
-   * Draws the branch of node, in node's axes; the camera to the front, or where it is (keep: the same house drawn again).
-   * @param {Hierarchy} hierarchy @param {Node} node @param {{ keep?: boolean }} [options]
+   * Draws the branch of node, in node's axes; the camera to the front, or where it is (keep: the same house drawn again);
+   * around: the node (a path) the cameras frame when on no node (the house on its site).
+   * @param {Hierarchy} hierarchy @param {Node} node @param {{ keep?: boolean, around?: string }} [options]
    */
   function show(hierarchy, node, options = {}) {
-    clear(); H = hierarchy; DRAWN = node;
+    clear(); H = hierarchy; DRAWN = node; AROUND = options.around ?? null;
     const h = hierarchy, F = createSurfaces();
     CURRENT = F; TILED = [];
     /** @type {Cell[]} */ const still = [];
@@ -651,9 +654,9 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
    */
   function view(name, focus) {
     if (WALK) walk(false);
-    const box = new THREE.Box3(), n = focus && H && DRAWN ? H.node(focus) : null;
-    if (n && H && DRAWN) {
-      const b = H.box(n), h = H, d = /** @type {Node} */ (DRAWN);
+    const box = new THREE.Box3(), n = focus && H && DRAWN ? H.node(focus) : null, around = !n && AROUND && H ? H.node(AROUND) : null;
+    if ((n || around) && H && DRAWN) {
+      const b = H.box(/** @type {Node} */ (n || around)), h = H, d = /** @type {Node} */ (DRAWN);
       for (const x of [b[0], b[1]]) for (const y of [b[2], b[3]]) for (const z of [b[4], b[5]]) box.expandByPoint(new THREE.Vector3(...h.fromRoot(d, [x, y, z])).multiplyScalar(MM_IN_M));
     } else for (const g of MESHES) if (g.mesh.visible) box.expandByObject(g.mesh);
     if (box.isEmpty()) return;
@@ -959,11 +962,11 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     if (PAGE) W.raf = requestAnimationFrame(tick);
     return true;
   }
-  /** the walker's look turned by a drag (pixels) @param {number} dx @param {number} dy */
+  /** the walker's look turned by a drag (pixels): the scene follows the hand, as it does round the view's centre (a drag right turns left, a drag down looks up), about the eye @param {number} dx @param {number} dy */
   function walkLook(dx, dy) {
     if (!WALK || !canvas) return;
     const h = canvas.clientHeight || 1;
-    WALK.yaw -= 2 * dx / h; WALK.pitch = Math.max(-1.2, Math.min(1.2, WALK.pitch - 2 * dy / h)); WALK.looked = true;
+    WALK.yaw += 2 * dx / h; WALK.pitch = Math.max(-1.2, Math.min(1.2, WALK.pitch + 2 * dy / h)); WALK.looked = true;
   }
 
   function resize() {

@@ -9,7 +9,7 @@ for a room's floor, its walls and what is built before them.
 
 - **A tile is a shop's product**: its picture, size and grout one whole, its link to that very product. A page chooses a product, never its parts.
 - **A room has two layouts**, its floor's and its walls'. Each: the product, its size, the direction (the tiles' length along x or y; on a wall: along it or up), the pattern (`grid`, or rows overlapped by `half`, `third`, `quarter` of a tile), the joint's width (none: the product's), the grout's colour.
-- **Each surface its own point** (the floor, each wall, each face of a casing): a point the joints go through, set near its middle so the cuts at its edges look right; on the floor the room's x, y, on a wall x along it and y up from the floor. Finish shows each surface's smallest piece at each edge.
+- **Each surface its own point** (the floor, each wall, each face of a casing): a point the joints go through, by default where whole tiles lie away from the door (on a wall, at its end farther from it, a whole row on the floor; on a floor, its corner farther from it), the cuts toward the door; on the floor the room's x, y, on a wall x along it and y up from the floor. Finish shows each surface's smallest piece at each edge.
 
 ## 2. On a wall
 

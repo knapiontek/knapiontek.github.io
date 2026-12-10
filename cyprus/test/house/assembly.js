@@ -77,6 +77,11 @@ export default async function (check) {
     check('§ 13: Upper bathroom door, x 6060 – 6960', box('upper/upper3b/door_hall_1_bathroom_5') === '6060,6960,3450,3570,3060,5110');
     check('§ 10: the garden gable window, x 12760 – 13200, h 3060 → 6520', box('upper/gableGarden/window_bedroom_2') === '12760,13200,1550,7550,3060,6520');
     check('§ 6: the roof window above the stairs, x 5870 – 6810, y 7820 – 8860', box('roof/roofWindow_hall_1').startsWith('5870,6810,7820,8860'));
+    /* square to the roof (42°): each prism of the window (bars, glass) and the roof's edges round its hole, their short sides across the slope */
+    const square = (/** @type {number[][]} */ P) => P.every((a, i) => { const b = P[(i + 1) % P.length], dy = b[0] - a[0], dh = b[1] - a[1], L = Math.hypot(dy, dh);
+      return L < 1 || Math.abs(Math.abs(dh / L) - Math.sin(42 * Math.PI / 180)) < 1e-6 || Math.abs(Math.abs(dy / L) - Math.sin(42 * Math.PI / 180)) < 1e-6; });
+    const win = /** @type {any} */ (at('roof/roofWindow_hall_1')).parts;
+    check('a roof window square to the roof: its frame and glass, their sides along the slope or square to it (none vertical)', win.length === 5 && win.every((/** @type {any} */ p) => p.form === 'prism' && square(p.poly)));
     check('§ 5, § 6: the roof underside at the outer face, 3864', at('roof').eave === 3864);
     check('§ 5: the floors split at the slab, 2720; the body x 0 – 13200', geometry.split === 2720 && geometry.body.join() === '0,13200');
     const band = geometry.finishes.find((/** @type {any} */ f) => f.material === 'plasterWhite');

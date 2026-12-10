@@ -58,7 +58,7 @@ async function showDrafts(id, files) {
     const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
     if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];
     SITE = site; PROBLEMS = problems; LAID = laid;
-    PLOT.show(site, /** @type {any} */ (site.node('house')), { keep: true });   // the camera where it is
+    PLOT.show(site, /** @type {any} */ (site.root), { keep: true, around: 'house' });   // the site and its house; the camera where it is
     return '';
   } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
 }
@@ -227,7 +227,7 @@ page('sketch', {
       if (v) PLOT?.toggle(v);
       down = null;
     });
-    PLOT.show(site, house);
+    PLOT.show(site, /** @type {any} */ (site.root), { around: 'house' });   // the site (its lawn, terraces, paving) and its house, the cameras on the house
     PLOT.sun(sun.state);
     this.fillGroups();
     this.uncover();

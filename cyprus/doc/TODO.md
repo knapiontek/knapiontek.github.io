@@ -10,4 +10,3 @@ viewing.
 
 ### 2. Viewing
 - [ ] The rest of the movers: the entrance's leaf, the gate, the windows.
-- [ ] The site in the House view.

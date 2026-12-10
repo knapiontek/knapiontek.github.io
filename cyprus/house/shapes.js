@@ -87,6 +87,13 @@ export function houseShapes(H, HOUSE) {
   /** a slab of the roof between y1 and y2 along slope l, from d[0] to d[1] over it @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Slope} l @param {number[]} d @returns {Prism} */
   const slopeSlab = (x1, x2, y1, y2, l, d) => { const h = (/** @type {number} */ y) => heightAt(l, y); return { x1, x2, poly: ccw([
     [y1, h(y1) + d[0]], [y2, h(y2) + d[0]], [y2, h(y2) + d[1]], [y1, h(y1) + d[1]]]) }; };
+  /** a slab of the roof square to slope l: between the lines square to it through the roof's top at y1 and y2, from d[0] to
+   * d[1] over its underside (a roof window, its hole) @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Slope} l @param {number[]} d @returns {Prism} */
+  const squareSlab = (x1, x2, y1, y2, l, d) => {
+    /* through the top at y: the point d over the underside on the line square to the slope */
+    const at = (/** @type {number} */ y, /** @type {number} */ dd) => { const t = (dd - ROOF_DEPTH) / (1 + l.s * l.s); return [y - l.s * t, heightAt(l, y) + ROOF_DEPTH + t]; };
+    return { x1, x2, poly: ccw([at(y1, d[0]), at(y2, d[0]), at(y2, d[1]), at(y1, d[1])]) };
+  };
 
   /* ---------- 2. the prisms of the data ---------- */
   const elementPrism = (/** @type {any} */ e) => prism(e.b, e.below.map(slopeOf).concat(e.top === 'roof' ? ROOF_UNDER : []).map(lineUnder));
@@ -116,7 +123,8 @@ export function houseShapes(H, HOUSE) {
   /* ---------- 4. the roof: two slopes less its cuts and the roof windows; its faces by their side ---------- */
   {
     const slopes = [slopeSlab(ROOF.x[0], ROOF.x[1], 0, WIDTH / 2, ROOF_UNDER[0], [0, ROOF_DEPTH]), slopeSlab(ROOF.x[0], ROOF.x[1], WIDTH / 2, WIDTH, ROOF_UNDER[1], [0, ROOF_DEPTH])];
-    const holes = (ROOF.cuts || []).flatMap(cutPrisms).concat(ROOF_WINDOWS.map(w => prism([w.x[0], w.x[1], w.y[0], w.y[1], -INF, INF])));
+    /* a roof window's hole square to its slope, through the roof's whole thickness */
+    const holes = (ROOF.cuts || []).flatMap(cutPrisms).concat(ROOF_WINDOWS.map(w => squareSlab(w.x[0], w.x[1], w.y[0], w.y[1], ROOF_UNDER[(w.y[0] + w.y[1]) / 2 > WIDTH / 2 ? 1 : 0], [-ROOF_DEPTH, 2 * ROOF_DEPTH])));
     for (const S of subtractAll(slopes, holes)) give(ROOF, { S, material: ROOF.faces.top, faces: ROOF.faces, eaves: [0, WIDTH], cap: ROOF.cap, layer: 'roofPlanes' });
   }
 
@@ -193,13 +201,13 @@ export function houseShapes(H, HOUSE) {
       leafFixtures(o, c, plane, stripOf(plane.outline, a1, a2), c.handle === undefined ? undefined : a1 + c.handle);
     }
   }
-  /* the roof windows lie in the slope: four bars and the glass between lines parallel to it */
+  /* the roof windows lie in the slope: four bars and the glass between lines parallel to it, their ends square to it */
   for (const w of ROOF_WINDOWS) {
     const W = ROOF.windowFrame, across = W.width * Math.cos(ROOF.pitch * DEG), l = ROOF_UNDER[(w.y[0] + w.y[1]) / 2 > WIDTH / 2 ? 1 : 0];
     const over = (/** @type {number[]} */ d) => [ROOF_DEPTH + d[0], ROOF_DEPTH + d[1]];
     const [x1, x2] = w.x, [y1, y2] = w.y, xi1 = x1 + W.width, xi2 = x2 - W.width;
-    for (const b of [[x1, xi1, y1, y2], [xi2, x2, y1, y2], [xi1, xi2, y1, y1 + across], [xi1, xi2, y2 - across, y2]]) give(w.node, { S: slopeSlab(b[0], b[1], b[2], b[3], l, over(W.frame)), material: W.material, cap: W.material, edges: false });
-    give(w.node, { S: slopeSlab(xi1, xi2, y1 + across, y2 - across, l, over(W.glass)), material: W.glazing, cap: W.glazing, edges: false });
+    for (const b of [[x1, xi1, y1, y2], [xi2, x2, y1, y2], [xi1, xi2, y1, y1 + across], [xi1, xi2, y2 - across, y2]]) give(w.node, { S: squareSlab(b[0], b[1], b[2], b[3], l, over(W.frame)), material: W.material, cap: W.material, edges: false });
+    give(w.node, { S: squareSlab(xi1, xi2, y1 + across, y2 - across, l, over(W.glass)), material: W.glazing, cap: W.glazing, edges: false });
   }
 
   /* ---------- 5b. the inner doors: hidden doors, the leaf flush with the wall on the door's flush side, a frame of two steps;
