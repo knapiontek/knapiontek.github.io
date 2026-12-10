@@ -39,8 +39,8 @@ export default async function (check) {
   /** a node by its path in a group @param {CabinetNode} g @param {string} path */
   const at = (g, path) => path.split('/').reduce((/** @type {CabinetNode | undefined} */ n, id) => n?.children?.find(c => c.id === id), g);
   const [g1, g2, g3] = groups, k11 = at(g1, 'worktop/K11');
-  check('K11 under the worktop, measured from it: 59 from its left, 28 from the wall, 720 under it', k11?.offset.join() === '59,-28,-720' && k11?.size.join() === '800,-550,720');
-  check('the worktop from the wall (its zero) to 20 before the fronts: 28 + 550 + 2 + 18 + 20', at(g1, 'worktop')?.offset.join() === '0,0,870' && at(g1, 'worktop')?.size.join() === '3513,-618,38');
+  check('K11 under the worktop, measured from it: 59 from its left, 28 from the wall, 720 under it', k11?.offset.join() === '59,-28,-720' && k11?.size?.join() === '800,-550,720');
+  check('the worktop from the wall (its zero) to 20 before the fronts: 28 + 550 + 2 + 18 + 20', at(g1, 'worktop')?.offset.join() === '0,0,870' && at(g1, 'worktop')?.size?.join() === '3513,-618,38');
   check('the tall units under the plasterboard over them, 14 from it', ['K21', 'K23', 'K25', 'K27', 'K29'].every(k => at(g2, 'plasterboard_1/' + k)?.offset[1] === -14) && at(g2, 'plasterboard_1/K21')?.offset[2] === 908 - 2568);
   check('the island\'s carcasses 310 from the back of its worktop; its back panel', at(g3, 'worktop/K31')?.offset[1] === -310 && !!at(g3, 'islandBackPanel'));
   check('a carcass\'s modules bottom up: the oven, the microwave in K25', (at(g2, 'plasterboard_1/K25')?.children || []).filter(c => c.type !== 'product').map(c => c.id).join() === 'cabinet_1,oven,microwave,cabinet_2');
@@ -49,7 +49,7 @@ export default async function (check) {
   /* --- use case: right-handed: the designer measures depths from the wall; before the wall is negative y --- */
   /** @param {CabinetNode} n @returns {CabinetNode[]} */
   const sizes = n => [n, ...(n.children || []).flatMap(sizes)];
-  check('every node from its zero at its back toward the room: a negative y', groups.flatMap(sizes).every(n => n.size[1] < 0 && n.size[0] > 0 && n.size[2] > 0));
+  check('every node from its zero at its back toward the room: a negative y', groups.flatMap(sizes).every(n => !!n.size && n.size[1] < 0 && n.size[0] > 0 && n.size[2] > 0));
   const H = createHierarchy(/** @type {CabinetNode} */ (JSON.parse(JSON.stringify(g1))));
   check('K11 in its group, 28 – 578 from the wall at y −28 – −578', H.box(/** @type {CabinetNode} */ (H.node('worktop/K11'))).join() === '59,859,-578,-28,150,870');
   check('a group, a hierarchy: sound', H.checks().every(c => c.items.length === 0));

@@ -45,7 +45,7 @@ export function planOf(H, catalog, settings) {
   const P = planDrawer(materials), S = P.SIZE, house = /** @type {Node} */ (H.node('house')), zero = H.place(house);
   const FLOORS = /** @type {Node[]} */ ((house.children || []).filter(n => n.type === 'floor')), TOP = FLOORS[FLOORS.length - 1];
   const roof = /** @type {Node} */ (H.node('house/roof')), WIDTH = roof.width, TAN = Math.tan(roof.pitch * Math.PI / 180);
-  const level = (/** @type {Node} */ F) => H.place(F)[2], floorTop = (/** @type {Node} */ F) => level(F) + F.size[2];
+  const level = (/** @type {Node} */ F) => H.place(F)[2], floorTop = (/** @type {Node} */ F) => H.box(F)[5];
   const cutOf = (/** @type {Node} */ F) => { const c = settings.cut[F.id]; if (!c) throw new Error(`${F.id}: no view.plan cut`); return c; };
   const floorAt = (/** @type {number} */ h) => (h - zero[2] < house.geometry.split ? FLOORS[0] : TOP);   // the floor a height is on
   const frame = (/** @type {Node} */ n) => ({ at: H.place(n), turn: H.turnOf(n) });

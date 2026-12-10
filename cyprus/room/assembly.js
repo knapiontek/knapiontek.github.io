@@ -41,7 +41,7 @@ const VERSION = 1;   // of the format scene
  * @returns {Laid[]}
  */
 function roomTiles(H, room, tiles, built, inFloor, catalog) {
-  const rects = room.area || [[0, room.size[0], 0, room.size[1]]], C = room.ceilingHeight;
+  const size = /** @type {number[]} */ (room.size), rects = room.area || [[0, size[0], 0, size[1]]], C = room.ceilingHeight;
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, doorways: room.doorways || [], built, inFloor }, !!tiles.floor, !!tiles.walls);
@@ -61,7 +61,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
     }
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';
-    H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], size: [room.size[0], room.size[1], C], parts });   // the room's: its faces on its floor, walls and casings
+    H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], parts });   // no size: its faces give its box
     laid.push({ room: room.id, where: k, tiles: t, count: total });
   }
   return laid;
@@ -209,7 +209,7 @@ export async function assembleRoom(room, catalog, draft = {}) {
   /* lamps: under the ceiling over the room, at their place in its axes */
   const ceiling = room.ceilingHeight;
   for (const [id, l] of Object.entries(scene.lamps || {})) {
-    H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], size: [1, 1, ceiling], ...lampOf(l.kind, ceiling, l.bottom) });
+    H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', offset: [l.at[0], l.at[1], 0], ...lampOf(l.kind, ceiling, l.bottom) });
   }
   if (!scene.cabinets || !files.cabinets) return { problems, laid, assembled };
   const built = cabinetsOf(files.cabinets, catalog);
@@ -220,7 +220,7 @@ export async function assembleRoom(room, catalog, draft = {}) {
     if (!at) { problems.push({ room: room.id, index: null, text: `Group ${n} is not in the scene - not placed.`, skipped: true }); continue; }
     H.add(room, Object.assign(group, { offset: at.offset, turn: FRONT[at.front] }));
     /* what reaches the ceiling (a hood's chimney): as tall as the room over it */
-    H.walk(n => { if (n.ceiling && H.chain(n).includes(group)) n.size[2] = room.size[2] - H.fromRoot(room, H.place(n))[2]; });
+    H.walk(n => { if (n.ceiling && n.size && H.chain(n).includes(group)) n.size[2] = /** @type {number[]} */ (room.size)[2] - H.fromRoot(room, H.place(n))[2]; });
   }
   for (const n of Object.keys(scene.cabinets)) if (!built.groups.some(g => g.id === 'g' + n)) problems.push({ room: room.id, index: null, text: `The scene places group ${n}, the cabinets have none.`, skipped: false });
   return { problems, laid, assembled };

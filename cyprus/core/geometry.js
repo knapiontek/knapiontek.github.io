@@ -122,6 +122,24 @@ export function under(r, lines) {
 /** a point of a frame's axes in the axes it is given in @param {Frame} f @param {number[]} v */
 export const put = (f, v) => turned(v, f.turn).map((c, i) => c + f.at[i]);
 /**
+ * A part's extent in its node's axes, [x0, x1, y0, y1, h0, h1]: a box, a prism, a face; a round form along x, y or h (a
+ * cylinder, a disc, a ring, a torus) or a sphere; null: another form (a mesh, a tube, a text, an extrusion, a slanted axis).
+ * @param {Record<string, any>} p @returns {number[] | null}
+ */
+export function extentOf(p) {
+  const span = (/** @type {number[][]} */ P) => [0, 1, 2].flatMap(k => [Math.min(...P.map(q => q[k])), Math.max(...P.map(q => q[k]))]);
+  if (p.form === 'box') return [...p.box];
+  if (p.form === 'prism') return [p.x[0], p.x[1], ...span(p.poly.map((/** @type {number[]} */ q) => [0, q[0], q[1]])).slice(2)];
+  if (p.form === 'face') return span(p.points);
+  const at = p.at || [0, 0, 0], r = Math.max(...(p.radius || [0])) + (p.tube || 0);
+  if (p.form === 'sphere') return [0, 1, 2].flatMap(k => [at[k] - r, at[k] + r]);
+  const axis = p.axis || [0, 0, 1], k = [0, 1, 2].find(i => Math.abs(axis[i]) === 1);
+  if (k === undefined || !['cylinder', 'disc', 'ring', 'torus'].includes(p.form)) return null;
+  const half = p.form === 'cylinder' ? p.length / 2 : p.form === 'torus' ? /** @type {number} */ (p.tube) : 0;
+  return [0, 1, 2].flatMap(i => (i === k ? [at[i] - half, at[i] + half] : [at[i] - r, at[i] + r]));
+}
+
+/**
  * A part (types.js: Part) of a node as a prism in the axes its frame is given in: a box, or a prism along x (turned half a
  * turn at most); null: another form, or a prism turned a quarter (along y: not yet).
  * @param {{ form: string, box?: number[], x?: number[], poly?: number[][] }} p @param {Frame} f @returns {Prism | null}

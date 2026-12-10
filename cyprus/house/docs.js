@@ -29,7 +29,7 @@ export function roomsSheet(house) {
   for (const F of floorsOf(house)) {
     sheet.rows.push({ kind: 'cat', cells: [F.name] });
     const first = sheet.rows.length + 1;
-    for (const r of roomsOf(F)) sheet.rows.push({ cells: [roomName(r), areaOf(r.area || [[0, r.size[0], 0, r.size[1]]]), r.archonArea ?? null, r.note || ''] });
+    for (const r of roomsOf(F)) sheet.rows.push({ cells: [roomName(r), areaOf(r.area || [[0, /** @type {number[]} */ (r.size)[0], 0, /** @type {number[]} */ (r.size)[1]]]), r.archonArea ?? null, r.note || ''] });
     const last = sheet.rows.length;
     sheet.rows.push({ kind: 'sum', cells: ['Total', { f: `SUM(B${first}:B${last})` }, { f: `SUM(C${first}:C${last})` }] });
   }

@@ -11,7 +11,3 @@ viewing.
 - [ ] Browsing without going through anything: the camera stopped by what is shown (`core/walk.js`), each move tested along its way.
 - [ ] The rest of the movers: the entrance's leaf, the gate, the windows.
 - [ ] The site in the House view.
-
-### 3. The model's form
-- [ ] `size` only where it means something: a group (house, floor, room, cabinet group) and an element drawn from its box (wall, slab, window). A node whose parts give its shape has none; its box, where needed, from its parts; neither: a fault.
-- [ ] The model exported as JSON (the hierarchy, or a branch); its format to settle.

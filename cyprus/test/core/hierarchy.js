@@ -111,12 +111,13 @@ export default async function (check) {
       { id: 'd', type: 't', offset: [0, 0, 0], size: [1, 1, 1], refs: ['nowhere'] },
       { id: 'd', type: 't', offset: [-5, 0, 0], size: [1, 1, 1] },
       { id: 'e', type: 't', offset: [0, 0, 0] },
+      /** @type {any} */ ({ id: 'g', type: 't', offset: [0, 0, 0], parts: [{ form: 'box', box: [0, 100, 0, 50, 0, 20] }] }),
       { id: 'f', type: 't', offset: [0, 0, 0], size: [1, 1, 1], turn: 5, layer: 'nolayer' }] }));
     const found = Object.fromEntries(bad.checks({ floors: [], layers: [] }).map(c => [c.name, c.items]));
-    check('a faulty one: a bad id, a flat size, the same id twice, a broken ref, no size, a turn not 0 – 3, a layer no one knows', found['Hierarchy: ids without spaces or slashes'].join() === 'b c: id "b c"'
+    check('a faulty one: a bad id, a flat size, the same id twice, a broken ref, no size nor parts, a turn not 0 – 3, a layer no one knows; no size but parts: its box round them', found['Hierarchy: ids without spaces or slashes'].join() === 'b c: id "b c"'
       && found['Hierarchy: sizes not 0'].join() === 'b c: size x 0' && found['Hierarchy: ids unique among siblings'].join() === 'd'
-      && found['Hierarchy: every ref is the path of a node'].join() === 'd: nowhere' && found['Hierarchy: every node has a type, an offset and a size'].join() === 'e: size,f: turn 5'
-      && found['Hierarchy: every layer and floor is known'].join() === 'f: layer nolayer');
+      && found['Hierarchy: every ref is the path of a node'].join() === 'd: nowhere' && found['Hierarchy: every node has a type, an offset and a size or parts'].join() === 'e: size (or parts),f: turn 5'
+      && found['Hierarchy: every layer and floor is known'].join() === 'f: layer nolayer' && bad.box(/** @type {any} */ (bad.node('g'))).join() === '0,100,0,50,0,20');
   }
 
   /* every call in a use case: the module's exports and the hierarchy's */

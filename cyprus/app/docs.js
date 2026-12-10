@@ -28,7 +28,7 @@ export function elementsSheet(H, node, title) {
   const sheet = /** @type {Sheet & { rows: Row[] }} */ ({ name: 'Elements', tree: 'closed', cols: [{ width: 44, share: 3 }, { width: 40, share: 2 }, ...Array(6).fill({ width: 9, fix: 7 })],
     rows: [{ kind: 'title', cells: [title] }, { kind: 'head', cells: ['Node', 'Path', 'x', 'y', 'h', 'Size x', 'Size y', 'Size h'] }] });
   (function walk(/** @type {Node} */ n, /** @type {number} */ level) {
-    sheet.rows.push({ level, ...(level ? {} : { kind: 'cat' }), cells: [n.name || n.id, H.path(n), ...n.offset.map(mm), ...n.size.map(mm)] });
+    sheet.rows.push({ level, ...(level ? {} : { kind: 'cat' }), cells: [n.name || n.id, H.path(n), ...n.offset.map(mm), ...(n.size ? n.size.map(mm) : [null, null, null])] });   // no size: its parts give its shape
     for (const c of n.children || []) walk(c, level + 1);
   })(node, 0);
   sheet.rows.push({ cells: ['A node at its offset from its parent\'s zero, in its parent\'s axes (turned by its parent\'s quarter turns); its size to its opposite corner (a cabinet from its wall: y below 0).'] });

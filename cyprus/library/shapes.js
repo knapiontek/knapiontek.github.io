@@ -846,11 +846,11 @@ function riser(A, [w, d, h]) {
 /**
  * A node's product's shape: the one rule the views draw by (a node that gives its own parts: none, it is drawn by them; a
  * product with no drawing: none). Computed when asked; a view keeps it while it draws.
- * @param {{ product?: string, chosen?: Record<string, string>, size: Vec, options?: ShapeOptions, parts?: Part[] }} n  a node: its product, the options chosen of it, its size, its options
+ * @param {{ product?: string, chosen?: Record<string, string>, size?: Vec, options?: ShapeOptions, parts?: Part[] }} n  a node: its product, the options chosen of it, its size, its options
  * @param {{ product: (key: string, chosen?: Record<string, string>) => Product }} catalog @returns {Shape | null}
  */
 export function shapeOfNode(n, catalog) {
-  if (n.parts || !n.product) return null;
+  if (n.parts || !n.product || !n.size) return null;
   const product = catalog.product(n.product, n.chosen);
   return product?.draw ? shapeOf(product, n.size.map(Math.abs), n.options) : null;
 }

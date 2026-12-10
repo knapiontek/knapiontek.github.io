@@ -65,11 +65,11 @@ export default async function (check) {
   check('a casing less its niche: its boxes round the cut', (/** @type {HouseNode} */ (H.node('house/ground/bathroom_7/builtIn1')).parts || []).length > 1);
   /* --- use case: the lamps under the ceiling the house gives the room, lit at night --- */
   const lamp = (/** @type {string} */ p) => /** @type {HouseNode} */ (H.node('house/' + p));
-  check('lamps: the kitchen\'s under its ceiling (the slab, 2720): a downlight\'s tube there, its spot down', lamp('ground/room_356/downlight1').size[2] === 2720
+  check('lamps: the kitchen\'s under its ceiling (the slab, 2720): a downlight\'s tube there, its spot down', H.box(lamp('ground/room_356/downlight1'))[5] - H.place(lamp('ground/room_356'))[2] === 2720 && !lamp('ground/room_356/downlight1').size
     && lamp('ground/room_356/downlight1').lights?.[0].kind === 'spot' && lamp('ground/room_356/downlight1').layer === 'downlights');
   check('lamps: two pendants over the island, 776 apart, their shades\' rims at 1750', Math.abs(at('ground/room_356/pendant2')[0] - at('ground/room_356/pendant1')[0]) === 776 && lamp('ground/room_356/pendant1').layer === 'pendants');
   check('lamps: the downlight between the sink and the hob, 402 from the wall', H.fromRoot(lamp('ground/room_356'), H.place(lamp('ground/room_356/downlight1'))).slice(0, 2).join() === '4190,402');
-  check('lamps: bathroom 5\'s under the Attic\'s ceiling (5910 − 3060 = 2850)', lamp('upper/bathroom_5/downlight1').size[2] === 2850);
+  check('lamps: bathroom 5\'s under the Attic\'s ceiling (5910 − 3060 = 2850)', H.box(lamp('upper/bathroom_5/downlight1'))[5] - H.place(lamp('upper/bathroom_5'))[2] === 2850);
   /* --- use case: Finish: the room's one metal for what stands in it; its floor --- */
   check('the room\'s metal, from its scene, for what stands in it', H.setting(/** @type {HouseNode} */ (H.node(room + 'g1/worktop/K11')), 'metal')?.value === 'brass');
   check('floor: what stands in the room on the room\'s', H.floor(/** @type {HouseNode} */ (H.node(room + 'g1/worktop/K11'))) === 'ground');

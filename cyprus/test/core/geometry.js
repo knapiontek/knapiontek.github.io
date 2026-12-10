@@ -98,5 +98,11 @@ export default async function (check) {
   check('a prism half a turned: along x, its polygon mirrored in y, still counter-clockwise; a quarter turn: none (not yet)', !!pr && pr.x1 === 800 && pr.x2 === 1000 && $.area2(pr.poly) > 0
     && $.solidOf({ form: 'prism', x: [0, 1], poly: [[0, 0], [1, 0], [0, 1]] }, { at: [0, 0, 0], turn: 1 }) === null && $.solidOf({ form: 'cylinder' }, turnedHalf) === null);
 
+  /* --- use case: a part's extent in its node's axes: a box, a prism, a face, a cylinder along h, a sphere; a mesh: none --- */
+  check('extents: a box its own, a prism along x round its section, a face round its points, a cylinder along h, a sphere; a mesh none',
+    $.extentOf({ form: 'box', box: [0, 1, 2, 3, 4, 5] })?.join() === '0,1,2,3,4,5' && $.extentOf({ form: 'prism', x: [0, 10], poly: [[0, 0], [5, 0], [0, 7]] })?.join() === '0,10,0,5,0,7'
+    && $.extentOf({ form: 'face', points: [[0, 0, 0], [10, 0, 0], [10, 0, 20]] })?.join() === '0,10,0,0,0,20' && $.extentOf({ form: 'cylinder', radius: [35, 35], length: 100, at: [0, 0, 2670], axis: [0, 0, 1] })?.join() === '-35,35,-35,35,2620,2720'
+    && $.extentOf({ form: 'sphere', radius: [150], at: [0, 0, 1810] })?.join() === '-150,150,-150,150,1660,1960' && $.extentOf({ form: 'mesh' }) === null);
+
   check('the API: every function in a use case' + (missing().length ? ': not ' + missing().join(', ') : ''), missing().length === 0);
 }

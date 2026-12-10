@@ -14,7 +14,9 @@
  * @property {string} type
  * @property {number[]} offset  [x, y, h] mm: its zero in its parent's axes
  * @property {number} [turn]  its axes: its parent's turned about h by quarter turns, counterclockwise (0 to 3); none: 0
- * @property {number[]} size  [x, y, h] mm: from its zero to its opposite corner; a part may be negative (a cabinet lies from the wall, its zero, at negative y)
+ * @property {number[]} [size]  [x, y, h] mm: a group's or an element's box, from its zero to its opposite corner; a part may be
+ *   negative (a cabinet lies from the wall, its zero, at negative y); none: its parts (its own field, types.js Part) give its
+ *   shape, and its box
  * @property {Record<string, any>} [settings]  the defaults of its branch
  * @property {string[]} [refs]  the paths of the nodes it refers to (what for, its type says)
  * @property {string} [layer]  what it is, as the panel switches it; none: its parent's
@@ -25,7 +27,7 @@
  */
 /** @typedef {{ name: string, about: string, items: string[] }} Check  OK when items is empty */
 
-import { turned } from './geometry.js';
+import { extentOf, turned } from './geometry.js';
 
 const AXES = ['x', 'y', 'h'];
 const ID = /^[A-Za-z0-9_-]+$/;   // no spaces, no '/': an id is a step of a path
@@ -82,9 +84,17 @@ export function createHierarchy(root) {
   const fromRoot = (n, v) => chain(n).slice(1).reduce((p, m) => turned(p.map((c, i) => c - m.offset[i]), 4 - (m.turn || 0)), v);
   /** the node's zero in the root's axes @param {N} n @returns {number[]} */
   const place = n => toRoot(n, [0, 0, 0]);
-  /** the box [x1, x2, y1, y2, h1, h2] in the root's axes between the node's zero and its opposite corner @param {N} n @returns {import('./geometry.js').Box} */
+  /** the corners of its box in its own axes: its size's, or round its parts (none: neither) @param {N} n @returns {number[][] | null} */
+  const corners = n => {
+    if (n.size) return [[0, 0, 0], n.size];
+    const E = /** @type {number[][]} */ ((/** @type {any} */ (n).parts || []).map(extentOf).filter((/** @type {number[] | null} */ e) => e !== null));
+    return E.length ? [[0, 2, 4].map(i => Math.min(...E.map(e => e[i]))), [1, 3, 5].map(i => Math.max(...E.map(e => e[i])))] : null;
+  };
+  /** the box [x1, x2, y1, y2, h1, h2] in the root's axes: its size's (from its zero to its opposite corner), or round its parts @param {N} n @returns {import('./geometry.js').Box} */
   const box = n => {
-    const a = toRoot(n, [0, 0, 0]), b = toRoot(n, n.size);
+    const c = corners(n);
+    if (!c) throw new Error(`hierarchy: ${path(n)}: no size and no parts to give a box`);
+    const a = toRoot(n, c[0]), b = toRoot(n, c[1]);
     return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.max(a[2], b[2])];
   };
   /**
@@ -130,21 +140,22 @@ export function createHierarchy(root) {
       if (known && n.floor !== undefined && !known.floors.includes(n.floor)) unknown.push(`${at}: floor ${n.floor}`);
       if (typeof n.id !== 'string' || !ID.test(n.id)) ids.push(`${at}: id ${JSON.stringify(n.id)}`);
       if (n.turn !== undefined && ![0, 1, 2, 3].includes(n.turn)) shape.push(`${at}: turn ${JSON.stringify(n.turn)}`);
-      if (!n.type || !vector(n.offset) || !vector(n.size)) {
-        shape.push(`${at}: ${[!n.type && 'type', !vector(n.offset) && 'offset', !vector(n.size) && 'size'].filter(Boolean).join(', ')}`);
+      const sized = n.size !== undefined ? vector(n.size) : corners(n) !== null;   // a size, or parts that give its box
+      if (!n.type || !vector(n.offset) || !sized) {
+        shape.push(`${at}: ${[!n.type && 'type', !vector(n.offset) && 'offset', !sized && 'size (or parts)'].filter(Boolean).join(', ')}`);
         return;
       }
-      AXES.forEach((a, i) => { if (n.size[i] === 0) empty.push(`${at}: size ${a} ${n.size[i]}`); });
+      if (n.size) AXES.forEach((a, i) => { if (/** @type {number[]} */ (n.size)[i] === 0) empty.push(`${at}: size ${a} ${/** @type {number[]} */ (n.size)[i]}`); });
     });
     (function siblings(/** @type {N} */ n) {
       const seen = new Set();
       for (const c of /** @type {N[]} */ (n.children || [])) { if (seen.has(c.id)) twice.push((path(n) ? path(n) + '/' : '') + c.id); seen.add(c.id); siblings(c); }
     })(root);
     return [
-      { name: 'Hierarchy: every node has a type, an offset and a size', about: 'Each node says what it is and where it stands: a type, an offset [x, y, h] and a size [x, y, h]; a turn, if any, of 0 to 3 quarter turns.', items: shape },
+      { name: 'Hierarchy: every node has a type, an offset and a size or parts', about: 'Each node says what it is and where it stands: a type, an offset [x, y, h], and a size [x, y, h] (a group, an element drawn from its box) or the parts that give its shape (its box round them); a turn, if any, of 0 to 3 quarter turns.', items: shape },
       { name: 'Hierarchy: ids without spaces or slashes', about: 'An id is one step of a path, so it holds letters, digits, - and _ only.', items: ids },
       { name: 'Hierarchy: ids unique among siblings', about: 'Two children of one node with the same id would have the same path: one of them could not be found.', items: twice },
-      { name: 'Hierarchy: sizes not 0', about: 'Every node has a size along x, y and h, none of them 0: from its zero to its opposite corner (a cabinet from the wall at negative y).', items: empty },
+      { name: 'Hierarchy: sizes not 0', about: 'A size is along x, y and h, none of them 0: from its zero to its opposite corner (a cabinet from the wall at negative y).', items: empty },
       { name: 'Hierarchy: every ref is the path of a node', about: 'A node may refer to others by their paths; every such path leads to a node.', items: broken },
       ...(known ? [{ name: 'Hierarchy: every layer and floor is known', about: 'A node\'s layer is one of the layers there are, its floor one of the floors.', items: unknown }] : [])];
   }
