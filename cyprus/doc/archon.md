@@ -272,7 +272,7 @@ archon's areas are after plaster: 2–4 % smaller.
 | window | 2200/2850 | front gable | 0 – 440 | 5220 – 7420 | 3060 → 5910, top: h = 5910 − tan 42° · (y − 5220); transom at 3900 |
 | window | 2200/2850 | front gable | 0 – 440 | 1680 – 3880 | 3060 → 5910, top: h = 5910 − tan 42° · (3880 − y); transom at 3900 |
 | door | 890/2050 (900, § 13) | #6 | 7730 – 7850 | 3620 – 4510 | 3060 → 5110 |
-| door | 900/2050 | #3 | 6000 – 6900 | 3450 – 3570 | 3060 → 5110 (as built; design x 5800 – 6700, § 13) |
+| door | 900/2050 | #3 | 5800 – 6700 (6060 – 6960, § 13) | 3450 – 3570 | 3060 → 5110 |
 | door | 820/2050 (700, § 13) | #12 | 4070 – 4190 | 6500 – 7320 | 3060 → 5110 |
 | door | 940/2050 (900, § 13) | #12 | 4070 – 4190 | 4690 – 5630 | 3060 → 5110 |
 | door | 900/2050 | #12 | 4070 – 4190 | 3630 – 4530 | 3060 → 5110 |
@@ -345,7 +345,7 @@ The owner's decisions and what was built otherwise.
 |---|---|---|
 | Ground shower recess (bathroom 7) | 840 × 1370, x 3350 – 4190, y 440 – 1810 | 900 × 1000: x 3350 – 4250 (900 from the glass line at x 4250), y 440 – 1440 (1000 along the window wall). Walls: #7 from y 1440, #8 at y 1440 – 1560, #10 to y 1560 |
 | Upper shower 1000 × 1000 (bathroom 5) | x 6830 – 7730, y 2400 – 3450 (garden end) | x 5000 – 6000, y 2450 – 3450 (front end, by the door wall) |
-| Upper bathroom door 900/2050 (#3) | x 5800 – 6700 | x 6000 – 6900 (200 toward the garden, clears the shower) |
+| Upper bathroom door 900/2050 (#3) | x 5800 – 6700 | x 6060 – 6960 (260 toward the garden, clears the shower) |
 | Chimney and wall #2 | chimney y 4550 – 5310; #2 block 120, x 7730 – 7850 | chimney y 4750 – 5510 (760 × 760, face flush with #4 at y 4750); #2 block 240, x 7730 – 7970, y 5510 – 8660 (living room 4910 → 4790), load-bearing: on a foundation wall and a footing like #4 and #7 (§ 7.1); Upper #5 and #6 run to the chimney (y 5510, 4750) |
 | Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground), x 4190 – 4880 / y 2840 – 3450 (Upper), second stack on the roof | heat pump, one chimney (living room); no vent shaft, no second stack: the space goes to the hall (Ground) and room 6 (Upper); Upper wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
 | Wall under the stair (garage) | diagonal, (7730, ≈ 6390) → (6780, ≈ 5870) | none: the stair floats; the garage outline keeps y 6130 toward the stair |

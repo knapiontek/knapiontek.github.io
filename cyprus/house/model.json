@@ -93,7 +93,7 @@
    "source": "Geometry from the archon.pl plans (±23 mm), with the build changes.",
    "notes": [
     "A heat pump instead of a gas boiler: one chimney (the living room), no ventilation shaft and no second chimney.",
-    "Build changes: the shower niche in the Ground bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the Upper bathroom door moved 200 mm toward the garden, a cathedral ceiling over the bedroom.",
+    "Build changes: the shower niche in the Ground bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the Upper bathroom door moved 260 mm toward the garden, a cathedral ceiling over the bedroom.",
     "A cantilevered stair (no stringers), no wall under the flight.",
     "Wardrobes 3 and 4 on Upper with narrow doors 700/2050 from the bedroom (archon: an opening without a door and without the wall).",
     "Upper room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.",
@@ -2033,7 +2033,7 @@
          "name": "Door 900/2050",
          "type": "door",
          "offset": [
-          1810,
+          1870,
           0,
           0
          ],

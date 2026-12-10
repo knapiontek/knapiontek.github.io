@@ -770,7 +770,11 @@ function groupNode(G, C, warn) {
       const y0 = worktop.y0 + (G.island ? settings.worktop.endPanelOverhang : 0), y1 = worktop.y1 - settings.worktop.endPanelOverhang, use = G.island ? ISLAND_END_PANEL_USE : 'endPanel';
       const d = draft('endPanel', 'End panel', 'endPanel', [x0, x1, ...fromWall(y0, y1), h0, h1], i); whole(d, use); const P = topPiece(use, d.box, i); for (const b of d.bodies) Object.assign(b, { piece: P, grain: 'h' }); along.push(d);
     }
-    else if (i.type === 'wallPanel') { const d = draft('wallPanel', 'Wall panel', 'wallPanel', [x0, x1, ...fromWall(0, thickness('wallPanel')), h0, h1], i); whole(d, 'wallPanel', { id: 'wallPanel', name: 'Wall panel ' + thickness('wallPanel'), item: i }); along.push(d); }
+    else if (i.type === 'wallPanel') {
+      /* its top banded, unless something of the group stands on it */
+      const covered = G.items.some(o => o !== i && o.type !== 'space' && o.h0 === h1 && o.x0 < x1 && o.x1 > x0);
+      const d = draft('wallPanel', 'Wall panel', 'wallPanel', [x0, x1, ...fromWall(0, thickness('wallPanel')), h0, h1], i); whole(d, 'wallPanel', { id: 'wallPanel', name: 'Wall panel ' + thickness('wallPanel'), item: i, edges: covered ? [] : ['top'] }); along.push(d);
+    }
     else if (i.type === 'plasterboard') {
       const P = settings.plasterboard, depth = P.depth, d = draft('plasterboard', 'Plasterboard casing', 'plasterboard', [x0, x1, ...fromWall(0, depth), h0, h1], i);
       d.bodies.push({ form: 'box', box: d.box, material: 'plasterWhite', layer: 'plasterboard' });

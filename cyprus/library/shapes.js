@@ -15,7 +15,7 @@
 /** @typedef {import('../core/geometry.js').Box} Box */
 /** @typedef {import('../types.js').ShapeOptions} ShapeOptions */
 
-const X = [1, 0, 0], FRONT = [0, -1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];   // FRONT: out of a face toward the front
+const X = [1, 0, 0], FRONT = [0, -1, 0], BACK = [0, 1, 0], H = [0, 0, 1], DOWN = [0, 0, -1];   // FRONT: out of a face toward the front; BACK: into it
 
 /** a shape being described: its parts, moving parts, lights, the boxes documents give @param {Vec} size */
 function describe(size) {
@@ -415,7 +415,7 @@ function shelfPin(A, { hand = 'left' }) {
 }
 /* ---------- a cup handle: a flange on the front, the shell over it open toward the hand (lying: down; on a side, toward the
    edge), in the fittings' metal; its holes through the front. Anchor: its middle on the front's face. options.hand: lying, left
-   or right (the edge it is by); front: the front's thickness ---------- */
+   or right (the edge it is by); front: the front's thickness. Its holes drilled from the front's face, under the flange ---------- */
 /** @param {any} A @param {ShapeOptions} options */
 function cupHandle(A, { hand = 'lying', front = 19 }) {
   const D = describe([1, 1, 1]), L = A.length / 2, W = A.width / 2, d = A.depth, s = 3;
@@ -426,7 +426,7 @@ function cupHandle(A, { hand = 'lying', front = 19 }) {
   shell([-L, L, s, d, W - s, W]);           // the shell's back, over the hand
   shell([-L, L, d - s, d, -W, W]);          // its face
   for (const u of [-L, L - s]) shell([u, u + s, s, d - s, -W, W - s]);   // its ends
-  for (const u of [-A.holes.spacing / 2, A.holes.spacing / 2]) { const [hx, , , , hh] = at3([u, u, 0, 0, 0, 0]); marker(D, 'handle', [hx, front, hh], A.holes.diameter, front, FRONT); }
+  for (const u of [-A.holes.spacing / 2, A.holes.spacing / 2]) { const [hx, , , , hh] = at3([u, u, 0, 0, 0, 0]); marker(D, 'handle', [hx, 0, hh], A.holes.diameter, front, BACK); }
   return settle(D.S);
 }
 /* ---------- a leg under a carcass: its column and its foot. Anchor: its axis on the floor. options.height: the carcass's bottom ---------- */
