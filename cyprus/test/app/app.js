@@ -27,8 +27,9 @@ export default async function (check) {
       else walk(l.layers);
     }
   };
-  walk(blocks);
-  check('blocks: Floors, Construction, Interiors, Drawing', Object.keys(blocks).join() === 'floors,construction,interiors,drawing');
+  walk(Object.fromEntries(Object.entries(blocks).filter(([k]) => k !== 'groups')));
+  check('blocks: Floors, Groups, Construction, Interiors, Drawing', Object.keys(blocks).join() === 'floors,groups,construction,interiors,drawing');
+  check('Groups: its name, no layers in the file (the open room\'s cabinet groups fill it)', blocks.groups?.name === 'Groups' && Object.keys(blocks.groups.layers).length === 0);
   check('blocks: each with its name and its layers', Object.values(blocks).every(b => typeof b === 'object'));
   check('a layer: its name, or its name and the layers under it' + (bad.length ? ': not ' + bad.join(', ') : ''), bad.length === 0);
   const twice = keys.filter((k, i) => keys.indexOf(k) !== i);

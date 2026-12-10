@@ -60,7 +60,7 @@ function builtIn(type, A, { feet = 0 }) {
   /* the door: an oven's below its control panel, full width; a microwave's over the body opening, left of its control column */
   const door = type === 'oven' ? { x0, x1, h0, h1: h1 - A.controlPanelHeight } : { x0: bx0 + 2, x1: x1 - A.controlColumnWidth, h0: b0 + 4, h1: b0 + bh - 4 };
   const hinge = A.door.hinge, bottom = hinge === 'bottom';
-  D.S.movers.push({ id: 'door', pivot: bottom ? [0, face, door.h0] : [hinge === 'left' ? door.x0 : door.x1, face, 0], axis: bottom ? X : H, sign: hinge === 'left' ? -1 : 1, travel: 90 });
+  D.S.movers.push({ id: 'door', pivot: bottom ? [0, face, door.h0] : [hinge === 'left' ? door.x0 : door.x1, face, 0], axis: bottom ? X : H, sign: hinge === 'left' ? -1 : 1, travel: A.door.angle });
   D.S.anchor = [xc, front, floor];   // the fascia's middle, at the carcass's front, on the board under it
   const fixedBox = (/** @type {Box} */ b, /** @type {string} */ m) => box(b, m), doorBox = (/** @type {Box} */ b, /** @type {string} */ m) => box(b, m, 'door');
   /** @param {(b: Box, m: string) => void} put @param {number} out @param {number} back @param {number} lo @param {number} hi @param {number} a0 @param {number} a1 @param {string} m */
@@ -163,10 +163,10 @@ function hood(A, size, { worktop }) {
   return D.S;
 }
 
-/* ---------- a built-in fridge-freezer: the body, open at its door plane, its doors in front of it. Its doors move with the
-   cabinet fronts they carry (movers 'freezer' and 'fridge': the room's) ---------- */
-/** @param {any} A */
-function fridgeFreezer(A) {
+/* ---------- a built-in fridge-freezer: the body, open at its door plane, its doors in front of it. Its doors (movers 'freezer'
+   and 'fridge') turn on the hand's side by the maker's angle and carry the cabinet fronts. options.hand: the fronts' hinges ---------- */
+/** @param {any} A @param {ShapeOptions} options */
+function fridgeFreezer(A, { hand = 'right' }) {
   const { width: w, height: h1, depth } = A.body, front = -depth, doorPlane = front + A.doorDepth, x0 = 0, x1 = w, h0 = 0;
   const D = describe([w, depth, h1]), f = (/** @type {Box} */ b, /** @type {string} */ m) => D.box(b, m);
   D.S.anchor = [w / 2, front, 0];   // its middle, at its front, on the board under it
@@ -178,6 +178,7 @@ function fridgeFreezer(A) {
   const f0 = h0 + 24, f1 = split - 14, dh = (f1 - f0) / 3;
   for (let j = 0; j < 3; j++) f([x0 + 34, x1 - 34, front + 84, -50, f0 + j * dh + 8, f0 + (j + 1) * dh - 8], 'frost');
   f([x0 + 140, x1 - 140, -316, -226, top - 5, top], 'led');
+  for (const m of ['freezer', 'fridge']) D.S.movers.push({ id: m, pivot: [hand === 'left' ? x0 : x1, front, 0], axis: H, sign: hand === 'left' ? -1 : 1, travel: A.doors.angle });
   for (const freezer of [true, false]) {
     const Dr = freezer ? A.doors.freezer : A.doors.fridge, d0 = h0 + Dr.bottom, d1 = h0 + Dr.top, m = freezer ? 'freezer' : 'fridge';
     D.box([x0, x1, front + 2, doorPlane, d0, d1], 'fridgeWhite', m);
@@ -193,7 +194,7 @@ function dishwasher(A) {
   const { width: w, height: bodyTop, depth } = A.body, front = -depth, db = bodyTop - A.door.height, xc = w / 2, t0 = db, t1 = bodyTop - 6;
   const D = describe([w, depth, bodyTop]);
   D.S.anchor = [xc, front, 0];   // its middle, at its front, on the floor (its feet)
-  D.S.movers.push({ id: 'door', pivot: [0, front, db], axis: X, sign: 1, travel: 90 });
+  D.S.movers.push({ id: 'door', pivot: [0, front, db], axis: X, sign: 1, travel: A.door.angle });
   D.openFront([3, w - 3, front + 24, -8, t0, t1], 2, 'steelPolished');                 // the tub
   for (const [lo, hi] of [[t0 + 80, t0 + 220], [t1 - 380, t1 - 250]]) D.openTop([29, w - 29, front + 50, -40, lo, hi], 3, 'wire');   // racks
   D.box([xc - 200, xc + 200, front / 2 - 25, front / 2 + 25, t0 + 63, t0 + 71], 'steelPolished');   // spray arm
@@ -570,8 +571,10 @@ export function bodyOf(A, own = {}) {
 
 /** @type {Record<string, string[]>} what each drawing needs of its product */
 const NEEDS = {
-  oven: ['body.width', 'body.height', 'body.depth', 'fascia.width', 'fascia.height', 'fascia.thickness', 'fascia.bottom', 'door.hinge', 'controlPanelHeight'],
-  microwave: ['body.width', 'body.height', 'body.depth', 'fascia.width', 'fascia.height', 'fascia.thickness', 'fascia.bottom', 'door.hinge', 'controlColumnWidth'],
+  oven: ['body.width', 'body.height', 'body.depth', 'fascia.width', 'fascia.height', 'fascia.thickness', 'fascia.bottom', 'door.hinge', 'door.angle', 'controlPanelHeight'],
+  microwave: ['body.width', 'body.height', 'body.depth', 'fascia.width', 'fascia.height', 'fascia.thickness', 'fascia.bottom', 'door.hinge', 'door.angle', 'controlColumnWidth'],
+  dishwasher: ['body.width', 'body.height', 'body.depth', 'door.height', 'door.angle'],
+  fridgeFreezer: ['body.width', 'body.height', 'body.depth', 'doorDepth', 'doors.freezer.bottom', 'doors.freezer.top', 'doors.fridge.bottom', 'doors.fridge.top', 'doors.angle'],
   sink: ['body.width', 'body.depth', 'bowl.width', 'bowl.height', 'bowl.depth', 'rim', 'wall', 'cutout.width', 'cutout.depth'],
   hob: ['body.width', 'body.height', 'body.depth', 'glass.width', 'glass.depth', 'cutout.width', 'cutout.depth'],
   kitchenTap: ['height', 'length', 'base.diameter', 'base.height', 'tube', 'bend', 'spout.height', 'spout.reach', 'lever.height', 'lever.length'],
@@ -881,7 +884,7 @@ function described(product, size, options = {}) {
     case 'sink': return sink(A);
     case 'hob': return hob(A);
     case 'hood': return hood(A, size, options);
-    case 'fridgeFreezer': return fridgeFreezer(A);
+    case 'fridgeFreezer': return fridgeFreezer(A, options);
     case 'dishwasher': return dishwasher(A);
     case 'coffeeMachine': return coffeeMachine(A);
     case 'basin': return basin(A);

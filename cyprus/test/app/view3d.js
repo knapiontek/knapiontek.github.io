@@ -242,6 +242,16 @@ export default async function (check) {
       check('then out on its own; the drawer before it closed, it closes too', out === 1 && /** @type {number} */ (inner.progress) === 0);
     } else check('an inner drawer in the kitchen', false);
     check('no page: no mover under a point', scene.moverAt(10, 10) === null);
+    const fridge = key('#fridge'), freezer = key('#freezer');
+    check('the fridge\'s and the freezer\'s doors: about h by the maker\'s angle (90°), the fronts with them', fridge?.m.travel === 90 && freezer?.m.travel === 90 && !fridge.m.slide
+      && all.filter(v => v.key.endsWith('#fridge') || v.key.endsWith('#freezer')).length === 2);
+    /* the Groups: what a cabinet group holds hides with it, the rest stays */
+    const island = 'house/ground/room_356/g3', meshes = scene.meshes(), inIsland = meshes.filter((/** @type {any} */ m) => m.userData.cabinets === island);
+    check('the Groups: each mesh of the kitchen\'s cabinets in its group (g1, g2, g3), the room\'s own in none', inIsland.length > 0
+      && [...new Set(meshes.map((/** @type {any} */ m) => m.userData.cabinets ?? ''))].sort().join() === ',house/ground/room_356/g1,house/ground/room_356/g2,house/ground/room_356/g3');
+    scene.visible(k => k !== island);
+    check('the island off: its meshes hidden, the others shown', inIsland.every((/** @type {any} */ m) => !m.visible) && meshes.filter((/** @type {any} */ m) => m.userData.cabinets !== island).every((/** @type {any} */ m) => m.visible));
+    scene.visible(() => true);
   }
 
   /* --- use case: the page without a canvas (a test, a worker): resize and the sun do nothing; closed, nothing left drawn --- */

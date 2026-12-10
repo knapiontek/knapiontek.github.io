@@ -100,6 +100,7 @@ page('sketch', {
   /** @param {string | null} room */
   show(room) {
     this.state.room = room; this.state.floor = this.floor?.id ?? null;
+    this.fillGroups();
     this.uncover();
     if (this.mode === '3d') this.aim(); else this.aimed = false;
     if (this.modeOff(this.mode)) this.state.mode = '3d';
@@ -110,6 +111,14 @@ page('sketch', {
   /* the 3D view on a room: what covers it switched off in the panel (the floors over it; on its floor, the layers wholly over
      it: the slab), and left so (the panel switches them on again) */
   get focus() { return this.room && this.floor ? `house/${this.floor.id}/${this.room.id}` : undefined; },
+  /* Groups (app.json's block, its layers none): the open room's cabinet groups, by their paths; all on again when the room changes */
+  fillGroups() {
+    const b = this.layerBlocks.find((/** @type {any} */ b) => b.id === 'groups'), site = SITE;
+    if (!b || !site) return;
+    for (const k of Object.keys(b.tree)) delete this.state.layers[k];
+    const room = /** @type {any} */ (this.focus ? site.node(this.focus) : null);
+    b.tree = Object.fromEntries((room?.children || []).filter((/** @type {any} */ n) => n.type === 'cabinetGroup').map((/** @type {any} */ n) => [site.path(n), n.name]));
+  },
   uncover() {
     if (SITE && this.focus) for (const k of coversOf(SITE, this.focus, Object.keys(this.layerBlocks.find((/** @type {any} */ b) => b.id === 'floors')?.tree || {}))) this.state.layers[k] = false;
     this.onLayers();
@@ -219,6 +228,7 @@ page('sketch', {
     });
     PLOT.show(site, house);
     PLOT.sun(sun.state);
+    this.fillGroups();
     this.uncover();
     if (this.mode === '3d') this.aim();
     if (this.mode === 'documents') this.documents();

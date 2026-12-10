@@ -847,7 +847,8 @@ function groupNode(G, C, warn) {
     }
     /* a fridge-freezer on the bottom board, its doors carried by the fronts */
     if (c.flags.includes('fridge') && C.appliance('fridgeFreezer')) {
-      node.children.push(appliance('fridgeFreezer', [xc, -carcassFront, c.h0 + thickness('carcass')], 'fridge'));
+      const hand = c.boxes.find(b => hasTag(b, 'fridge', 'freezer'))?.hinge === 'left' ? 'left' : 'right';   // its doors' hinges: its fronts'
+      node.children.push(appliance('fridgeFreezer', [xc, -carcassFront, c.h0 + thickness('carcass')], 'fridge', { hand }));
       for (const b of c.boxes.filter(b => hasTag(b, 'fridge', 'freezer'))) b.fit = fitAt(C.appliance('fridgeFreezer'), c.h0 + thickness('carcass'));
     }
     /* a coffee machine on its pull-out shelf, 20 behind its front */

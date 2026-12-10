@@ -96,7 +96,6 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 - **A hinge cup:** in the back of the door, at every hinge, at a set distance from the hinges' edge.
 - **A bumper:** in the front edge of the side opposite the hinge, at its height.
 - **A hinge's mounting plate:** two holes on the inside of the side or of the hinge post, at a set distance from the front, symmetric about the hinge's height.
-- **A handle:** its holes through the front, drilled from the front's face, under the handle.
 - **Shelf supports:** under every loose shelf, in both sides, at the front and at the back.
 - **Drawer runners and a pull-out shelf's runners:** in both sides (by a spacer board: in it), at a set distance under the drawer's bottom (an inner drawer's too) and under the pull-out shelf, at the positions from the front given in the data.
 - **A system drawer's height:** its bottom the maker's lift over the board under it; the lowest one's over the bottom board's top (the sides run past the bottom board, down to the carcass's foot).

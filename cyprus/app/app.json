@@ -2,6 +2,7 @@
  "format": "app", "version": 1,
  "layers": {
    "floors": { "name": "Floors", "layers": { "foundation": "Foundation", "ground": "Ground", "upper": "Upper", "attic": "Attic" } },
+   "groups": { "name": "Groups", "layers": {} },
    "construction": { "name": "Construction", "layers": {
      "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney", "eps": { "name": "EPS", "layers": { "facade": "Facade" } } } },
      "slab": "Slabs",

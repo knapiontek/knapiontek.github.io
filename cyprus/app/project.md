@@ -14,4 +14,5 @@ The page's modes over the house as built (`house/assembly.js`), and the app's se
 
 - **Drafts:** Cabinet and Finish put their files in place of the repo's (`assembleHouse(catalog, drafts)`) until a reload; nothing is kept in the browser. Export downloads the file as the repo writes it.
 - **Redrawing keeps the camera** (a Finish change, a draft shown).
+- **Groups:** a block of the panel after Floors, its layers none in `app.json`: the open room's cabinet groups, all on again when the room changes; a mesh shows when its layer, its floor and its cabinet group are on.
 - **The walk:** the eye 1.6 m over what one stands on; a step up to 300 (tiles, a tread); walls, windows, the balustrade, furniture and closed doors block, open doors pass; Space opens a door ahead or stoops to 1.2 m under a slope; Esc ends.

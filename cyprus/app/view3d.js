@@ -273,13 +273,13 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   let H = null;
   /** @type {Node | null} the node drawn: its axes the view's */
   let DRAWN = null;
-  /** @type {{ mesh: any, layer?: string, floor?: string, finish: { layer: string, on: any, off: any } | null, base: any }[]} the meshes, each of one group */
+  /** @type {{ mesh: any, layer?: string, floor?: string, cabinets?: string, finish: { layer: string, on: any, off: any } | null, base: any }[]} the meshes, each of one group */
   let MESHES = [];
-  /** @type {{ mesh: any, layer?: string, floor?: string, hideWhen: { layer?: string, floor?: string }[][] }[]} */
+  /** @type {{ mesh: any, layer?: string, floor?: string, cabinets?: string, hideWhen: { layer?: string, floor?: string, cabinets?: string }[][] }[]} */
   let LINES = [];
-  /** @type {Map<string, { layer?: string, floor?: string }>} a group's layer and floor */
+  /** @type {Map<string, { layer?: string, floor?: string, cabinets?: string }>} a group's layer, floor and cabinet group (its path) */
   let GROUPS = new Map();
-  /** @type {{ light: any, layer?: string, floor?: string }[]} the lamps' lights, each of one group: lit at night, while its group shows */
+  /** @type {{ light: any, layer?: string, floor?: string, cabinets?: string }[]} the lamps' lights, each of one group: lit at night, while its group shows */
   let LIGHTS = [];
   let showEdges = true, skipped = 0, pieceCount = 0, night = false;
   /** @type {any} where what is drawn goes: the world, or a moving part's group */
@@ -298,8 +298,8 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     for (const { light } of LIGHTS) { scene.remove(light); if (light.target) scene.remove(light.target); light.dispose(); }
     MESHES = []; LINES = []; LIGHTS = []; GROUPS = new Map(); MOVERS = new Map(); SOLIDS = []; skipped = 0; pieceCount = 0; into = world;
   }
-  /** a group's key @param {string | undefined} layer @param {string | undefined} floor */
-  const groupOf = (layer, floor) => { const k = (layer ?? '') + '|' + (floor ?? ''); if (!GROUPS.has(k)) GROUPS.set(k, { layer, floor }); return k; };
+  /** a group's key @param {string | undefined} layer @param {string | undefined} floor @param {string | undefined} cabinets  the cabinet group it is in (its path) */
+  const groupOf = (layer, floor, cabinets) => { const k = (layer ?? '') + '|' + (floor ?? '') + '|' + (cabinets ?? ''); if (!GROUPS.has(k)) GROUPS.set(k, { layer, floor, cabinets }); return k; };
 
   /**
    * Draws the branch of node, in node's axes; the camera to the front, or where it is (keep: the same house drawn again).
@@ -341,9 +341,13 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     };
     /** @type {Map<Node, string | undefined>} the moving part each node moves with, all of it */
     const NODE_MOVER = new Map();
+    /** @type {Map<Node, string | undefined>} the cabinet group each node is in (its path) */
+    const CABINETS = new Map();
     /** @param {Node} n */
     (function collect(n) {
       const shape = shapeOnce(n);
+      const cabinets = n.type === 'cabinetGroup' ? h.path(n) : CABINETS.get(/** @type {Node} */ (h.parent(n)));
+      CABINETS.set(n, cabinets);
       const parts = n.parts || shape?.parts || null;
       const nodeMover = moverKey(n, n.mover, n === node ? undefined : NODE_MOVER.get(/** @type {Node} */ (h.parent(n))));
       NODE_MOVER.set(n, nodeMover);
@@ -351,7 +355,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       const at = { at: h.fromRoot(node, h.place(n)), turn: (h.turnOf(n) - h.turnOf(node) + 4) % 4 };
       for (const part of parts || []) {
         const look = keyOf({ material: part.material === 'metal' ? metalOf(n) : part.material, color: part.color, product: part.product, tile: part.tile });
-        const group = groupOf(part.layer ?? h.layer(n), part.floor ?? h.floor(n));
+        const group = groupOf(part.layer ?? h.layer(n), part.floor ?? h.floor(n), cabinets);
         const S = solidOf(part, at), key = part.mover ? moverKey(n, part.mover, nodeMover) : nodeMover;
         if (!S) {
           if (key) (movingOther.get(key) || movingOther.set(key, []).get(key))?.push({ part, look, at, group });
@@ -367,7 +371,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         if (key) (moving.get(key) || moving.set(key, []).get(key))?.push(cell); else still.push(cell);
         SOLIDS.push(key ? { S, mover: key } : { S });   // the walk's: every solid, shown or not
       }
-      for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n)));
+      for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n), cabinets));
       (n.children || []).forEach(collect);
     })(node);
     draw(F.piecesOf(still));
@@ -438,8 +442,8 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       const mesh = batch.mesh(material(key)), g = GROUPS.get(cell.group) || {};
       into.add(mesh);
       const finish = cell.finish && key !== cell.raw ? { layer: cell.finish, on: material(key), off: material(cell.raw) } : null;
-      MESHES.push({ mesh, layer: g.layer, floor: g.floor, finish, base: mesh.material });
-      Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, look: LOOKS.get(key) });
+      MESHES.push({ mesh, layer: g.layer, floor: g.floor, cabinets: g.cabinets, finish, base: mesh.material });
+      Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, cabinets: g.cabinets, look: LOOKS.get(key) });
     }
     if (edgeLook) lines(pieces);
   }
@@ -492,7 +496,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v.p, 3));
       const mesh = new THREE.LineSegments(geo, edgeLook); into.add(mesh);
       const g = GROUPS.get(v.group) || {};
-      LINES.push({ mesh, layer: g.layer, floor: g.floor, hideWhen: v.hideWhen.map(h => h.map(k => GROUPS.get(k) || {})) });
+      LINES.push({ mesh, layer: g.layer, floor: g.floor, cabinets: g.cabinets, hideWhen: v.hideWhen.map(h => h.map(k => GROUPS.get(k) || {})) });
       Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, hideWhen: v.hideWhen });
     }
   }
@@ -565,8 +569,8 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     node.position.set(...at.at); node.rotation.z = at.turn * Math.PI / 2;
     node.add(mesh); into.add(node);
     const g = GROUPS.get(group) || {};
-    MESHES.push({ mesh, layer: g.layer, floor: g.floor, finish: null, base: mesh.material });
-    Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, look: LOOKS.get(look) });
+    MESHES.push({ mesh, layer: g.layer, floor: g.floor, cabinets: g.cabinets, finish: null, base: mesh.material });
+    Object.assign(mesh.userData, { layer: g.layer, floor: g.floor, cabinets: g.cabinets, look: LOOKS.get(look) });
   }
   /**
    * A lamp's light, in its group: a point or a spot (to its target), in the node's axes; lit at night (setSun).
@@ -580,7 +584,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     light.castShadow = false;
     scene.add(light);
     const g = GROUPS.get(group) || {};
-    LIGHTS.push({ light, layer: g.layer, floor: g.floor });
+    LIGHTS.push({ light, layer: g.layer, floor: g.floor, cabinets: g.cabinets });
   }
   /** the fittings' metal where node stands: the setting metal @param {Node} n */
   function metalOf(n) {
@@ -590,12 +594,12 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   }
 
   /* ================= WHAT THE PANEL SWITCHES =================
-     A mesh shows when its layer and its floor are on; with its finish's layer off, its raw material; a line also hides while all
+     A mesh shows when its layer, its floor and its cabinet group are on; with its finish's layer off, its raw material; a line also hides while all
      the groups of one of its hiding sets show. */
-  /** @param {(key: string | undefined) => boolean} on  a layer's or a floor's key, or none (on) */
+  /** @param {(key: string | undefined) => boolean} on  a layer's, a floor's or a cabinet group's key, or none (on) */
   function visible(on) {
     ON = on;
-    const shown = (/** @type {{ layer?: string, floor?: string }} */ g) => !!on(g.layer) && !!on(g.floor);
+    const shown = (/** @type {{ layer?: string, floor?: string, cabinets?: string }} */ g) => !!on(g.layer) && !!on(g.floor) && !!on(g.cabinets);
     for (const g of MESHES) { g.mesh.visible = shown(g); g.mesh.material = g.finish ? (on(g.finish.layer) ? g.finish.on : g.finish.off) : g.base; }
     for (const l of LINES) l.mesh.visible = showEdges && shown(l) && !l.hideWhen.some(h => h.every(shown));
     for (const l of LIGHTS) l.light.visible = night && shown(l);
@@ -953,7 +957,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     show, visible, view, resize, dispose, sun: setSun, edges: showEdgesOf,
     /** the view's camera */
     camera,
-    /** the meshes drawn, each of one group and one material (userData: layer, floor, material) */
+    /** the meshes drawn, each of one group and one material (userData: layer, floor, cabinets, material) */
     meshes: () => MESHES.map(g => g.mesh),
     /** the edges drawn, each a set of lines of one group */
     lines: () => LINES.map(l => l.mesh),

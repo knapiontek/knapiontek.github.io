@@ -35,9 +35,12 @@ export default async function (check) {
     const unknown = [];
     for (const k of drawn) for (const p of shapes[k].parts) if (p.material !== 'metal' && !materials.has(p.material ?? '')) unknown.push(k + ': ' + p.material);
     check('materials: of materials.json, or metal' + (unknown.length ? ': not ' + [...new Set(unknown)].join(', ') : ''), unknown.length === 0);
-    const ROOM = ['freezer', 'fridge', 'door'];   // the room's: carried by the cabinet fronts (a fridge's doors), a hinge's cup with the door it hangs
+    const ROOM = ['door'];   // the room's: a hinge's cup with the door it hangs
     check('movers: a part moves with a mover of its shape, or the room\'s', drawn.every(k => shapes[k].parts.every(p => !p.mover
       || shapes[k].movers.some(m => m.id === p.mover) || ROOM.includes(p.mover))));
+    const turns = drawn.flatMap(k => shapes[k].movers.filter(m => !m.slide).map(m => [k, m.travel]));
+    check('a door turns by its maker\'s angle (the product\'s): every turning mover, a fridge\'s doors and an oven\'s, a dishwasher\'s too: ' + turns.map(t => t.join(' ')).join(', '), turns.length > 0 && turns.every(t => Number.isFinite(t[1]) && /** @type {number} */ (t[1]) > 0)
+      && ['freezer', 'fridge'].every(id => drawn.some(k => shapes[k].movers.some(m => m.id === id && m.travel === 90))));
     check('boxes: x0 < x1, y0 < y1, h0 < h1', drawn.every(k => shapes[k].parts.every(p => p.form !== 'box'
       || (p.box && p.box[0] < p.box[1] && p.box[2] < p.box[3] && p.box[4] < p.box[5]))));
     const sizes = (/** @type {Shape} */ s) => s.size.length === 3 && s.size.every(v => v > 0);
