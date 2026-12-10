@@ -57,7 +57,7 @@ export default async function (check) {
   /* --- use case: the floor's tiles: what is chosen over the scene's, the rest as it is --- */
   {
     const files = await filesOf('room_356'), done = /** @type {any} */ ($.finishOf(files, { floor: { product: 'paradyz-authority-grey', offset: [100, 200] } }, catalog)), f = done.scene.tiles.floor;
-    check('the floor: its tile and origin as chosen, its depth, way, pattern and grout as the scene has them', f.product === 'paradyz-authority-grey' && f.offset.join() === '100,200' && f.depth === 12 && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
+    check('the floor: its tile and origin as chosen, its way, pattern and grout as the scene has them (no depth: its floor\'s finish)', f.product === 'paradyz-authority-grey' && f.offset.join() === '100,200' && f.depth === undefined && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
   }
 
   /* --- use case: the rooms as the repo has them: nothing to say --- */

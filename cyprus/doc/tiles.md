@@ -1,6 +1,6 @@
 # Tiles: how they are laid
 
-Rules for the tiler, in words. A tile 8 mm on 4 mm of glue: 12 mm everywhere (the scene gives the depth). The tile's size and
+Rules for the tiler, in words. A tile 8 mm on 4 mm of glue: 12 mm everywhere (a floor's: its floor's finish, `floorFinish` in the house, the inner doors standing on it; a wall's: the scene's). The tile's size and
 joint are the library product's; the layout is the room's scene; the counts are in Documents. One mechanism (room/tiles.js)
 for a room's floor, its walls and what is built before them.
 

@@ -146,7 +146,7 @@ export default async function (check) {
     scene.visible(k => k !== 'ground');
     check('Ground off hides its walls and the EPS below 2720, not above', hidden(of('blocks', 'ground')) && hidden(of('eps', 'ground')) && shown(of('eps', 'upper')));
     scene.visible(k => k !== 'attic');
-    check('Attic off hides the roof, its windows, the ceiling', hidden(of('roofPlanes', 'attic')) && hidden(of('roofWindows', 'attic')) && hidden(of('ceiling', 'attic')) && shown(of('blocks', 'upper')));
+    check('Attic off hides the roof, its windows, the ceiling', hidden(of('roofPlanes', 'attic')) && hidden(of('roofWindows', 'attic')) && hidden(of('slab', 'attic')) && shown(of('blocks', 'upper')));
     scene.visible(k => k !== 'facade');
     check('Facade off: the EPS raw', of('eps', 'ground').every((/** @type {any} */ m) => colour(m) === catalog.material('insulation').color));
     scene.visible(() => true);
@@ -257,7 +257,7 @@ export default async function (check) {
     const hierarchy = H, floors = ['ground', 'upper', 'attic'];
     used.add('coversOf');
     const kitchen = API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/room_356', floors), bath = API.coversOf(/** @type {any} */ (hierarchy), 'house/upper/bathroom_5', floors);
-    check('the kitchen (ground): the upper floor, the attic, the slab and ring beams over it', [...kitchen].sort().join() === 'attic,ringBeams,slab,upper');
+    check('the kitchen (ground): the upper floor, the attic, the slabs over it', [...kitchen].sort().join() === 'attic,slab,upper');
     check('a bathroom (upper): the attic (the roof, the attic\'s ceiling)', bath.join() === 'attic');
     check('no room: nothing', API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/nowhere', floors).length === 0);
   }

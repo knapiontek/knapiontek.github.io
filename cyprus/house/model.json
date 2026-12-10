@@ -118,20 +118,23 @@
       "material": "concrete",
       "cap": "concrete",
       "thickness": 400,
-      "layer": "footings"
+      "floor": "foundation",
+      "layer": "slab"
      },
      "foundation": {
       "name": "foundation wall",
       "material": "concrete",
       "cap": "concrete",
       "thickness": 240,
-      "layer": "foundationWalls"
+      "floor": "foundation",
+      "layer": "blocks"
      },
      "chimneyFoundation": {
       "name": "chimney foundation",
       "material": "concrete",
       "cap": "concrete",
-      "layer": "foundationWalls"
+      "floor": "foundation",
+      "layer": "chimney"
      },
      "groundSlab": {
       "name": "ground slab",
@@ -139,7 +142,8 @@
       "cap": "concrete",
       "thickness": 360,
       "walkable": true,
-      "layer": "groundSlab"
+      "floor": "foundation",
+      "layer": "slab"
      },
      "block240": {
       "name": "block 240 mm",
@@ -190,7 +194,7 @@
       "material": "plasterInside",
       "cap": "concrete",
       "thickness": 240,
-      "layer": "ringBeams"
+      "layer": "slab"
      },
      "balustrade": {
       "name": "stair balustrade (plain, assumed: not in the drawings)",
@@ -213,7 +217,7 @@
       "cap": "insulation",
       "thickness": 390,
       "floor": "attic",
-      "layer": "ceiling"
+      "layer": "slab"
      },
      "window": {
       "glazed": {
@@ -271,7 +275,6 @@
        "gap": 3,
        "bottom": 10,
        "depth": 40,
-       "floorFinish": 12,
        "angle": 90,
        "material": "doorWhite",
        "frameMaterial": "doorFrame",
@@ -905,6 +908,7 @@
      "id": "ground",
      "name": "Ground",
      "type": "floor",
+     "floorFinish": 12,
      "offset": [
       0,
       0,
@@ -1763,6 +1767,7 @@
      "id": "upper",
      "name": "Upper",
      "type": "floor",
+     "floorFinish": 12,
      "offset": [
       0,
       0,

@@ -71,7 +71,8 @@ export async function assembleHouse(catalog, drafts = {}) {
  * doorways: its part of each passage on its sides (a door, as its type says), from the side's line to the door's line (where
  * its leaf or frame stands, house/shapes.js): the rooms on the two sides of a door end there.
  * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @param {Record<string, HouseType>} types
- * @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], walls: import('../types.js').RoomWall[], doorways: import('../types.js').Rect[] }}
+ * its floor's finish (floorFinish: the tiles' depth over the raw floor, the house's per floor).
+ * @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], walls: import('../types.js').RoomWall[], doorways: import('../types.js').Rect[], floorFinish: number }}
  */
 function roomFacts(H, house, room, types) {
   const r = H.box(room), zero = H.place(room), near = (/** @type {number[]} */ b) => b[0] < r[1] && b[1] > r[0] && b[2] < r[3] && b[3] > r[2];
@@ -121,7 +122,9 @@ function roomFacts(H, house, room, types) {
     const tan = Math.tan(roof.pitch * Math.PI / 180), h = H.place(house), dy = r[2] - h[1], dh = r[4] - h[2];
     slopes.push({ a: roof.eave - dh + tan * dy, s: tan }, { a: roof.eave - dh + tan * (roof.width - dy), s: -tan });
   }
-  return { ceilingHeight: low - r[4], slopes, walls, doorways };
+  const storey = /** @type {HouseNode | undefined} */ (H.chain(room).find(n => n.type === 'floor'));
+  if (!Number.isFinite(storey?.floorFinish)) throw new Error(`house: ${room.id}: its floor has no floorFinish (mm)`);
+  return { ceilingHeight: low - r[4], slopes, walls, doorways, floorFinish: /** @type {number} */ (storey?.floorFinish) };
 }
 
 /**

@@ -77,19 +77,20 @@ export default async function (check) {
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
   check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.join() === '9775,7910' && !tiled('ground/room_356').walls);
-  check('tiles: bathroom 5, floor and walls, each its depth and grout', ['floor', 'walls'].every(k => tiled('upper/bathroom_5')[k].depth === 12 && /^#/.test(tiled('upper/bathroom_5')[k].grout)));
+  check('tiles: bathroom 5, floor and walls, each its grout; the walls\' depth the scene\'s (12), the floor\'s its floor\'s finish (no depth in the scene)', tiled('upper/bathroom_5').walls.depth === 12 && tiled('upper/bathroom_5').floor.depth === undefined && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
   check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
-  const good = { product: 'paradyz-authority-grey', depth: 12, dir: 'x', pattern: 'grid', offset: [0, 0], grout: '#202020' };
-  check('tiles: a good floor, a size of its formats', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0);
+  const good = { product: 'paradyz-authority-grey', dir: 'x', pattern: 'grid', offset: [0, 0], grout: '#202020' };
+  check('tiles: a good floor (its depth the house\'s), a size of its formats; good walls, their depth', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0
+    && tilesFaults({ walls: { ...good, depth: 12, offset: [0, 0, 0] } }, catalog).length === 0);
   const faults = tilesFaults({ shower: {}, floor: { ...good, size: [600, 600], depth: 0, dir: 'z', pattern: 'herring', grout: 'grey', top: 3 }, walls: { ...good } }, catalog);
-  check('tiles: what is wrong, each' + ' (' + faults.length + ')', faults.length === 8 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('top: not known')));
-  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { floor: { ...good, depth: 0 } } }, catalog);
+  check('tiles: what is wrong, each (a floor\'s depth among the unknown: the house\'s; walls without theirs)' + ' (' + faults.length + ')', faults.length === 8 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('depth, top: not known')) && faults.some(f => f.includes('walls: depth')));
+  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { walls: { ...good, offset: [0, 0, 0] } } }, catalog);
   check('a scene: every fault in one list (a fixture\'s product and front, a lamp, a group\'s place, its tiles) (' + scene.length + ')', scene.length === 5
-    && scene.some(f => f.includes('fixture a: no product')) && scene.some(f => f.includes('fixture a: front')) && scene.some(f => f.includes('lamp b')) && scene.some(f => f.includes('cabinets 1')) && scene.some(f => f.includes('floor: depth')));
+    && scene.some(f => f.includes('fixture a: no product')) && scene.some(f => f.includes('fixture a: front')) && scene.some(f => f.includes('lamp b')) && scene.some(f => f.includes('cabinets 1')) && scene.some(f => f.includes('walls: depth')));
   /* --- use case: the floor's tiles laid over the floor and the doors' halves, the grout under them, counted --- */
   const ft = /** @type {any} */ (H.node(room + 'floorTiles')), counted = (/** @type {string} */ r, /** @type {string} */ w) => /** @type {any} */ (laid.find(l => l.room === r && l.where === w)?.count);
   const fc = counted('room_356', 'floor');   // beside the tree
-  check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), as deep as the scene says (12)', ft?.layer === 'floorTiles' && ft.size[2] === 12);
+  check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), as deep as its floor\'s finish (12, the house\'s)', ft?.layer === 'floorTiles' && ft.size[2] === 12);
   check('floor tiles: the kitchen counted beside the tree (m², tiles, whole, cut): ' + JSON.stringify(fc), fc?.area > 50.55 && fc.tiles === fc.whole + fc.cut && fc.tiles > 60);
   /** a node's solids: each its box (a prism's box), its part (its look), where its photo starts, its layer @param {any} node @returns {{ b: number[], p: import('../../types.js').Part, uvAt?: number[], layer?: string, poly?: number[][] }[]} */
   const solidsOf = node => node.parts.map((/** @type {any} */ p) => ({ p, uvAt: p.uvAt, layer: p.layer, poly: p.poly,

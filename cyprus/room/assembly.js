@@ -45,11 +45,11 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, doorways: room.doorways || [], built, inFloor },
-    tiles.floor ? { depth: tiles.floor.depth } : null, tiles.walls ? { depth: tiles.walls.depth, joint: tile.walls.joint } : null);
+    tiles.floor ? { depth: room.floorFinish } : null, tiles.walls ? { depth: /** @type {number} */ (tiles.walls.depth), joint: tile.walls.joint } : null);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];
     if (!t) continue;
-    const d = t.depth, [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], parts = /** @type {any[]} */ ([]);
+    const d = /** @type {number} */ (k === 'floor' ? room.floorFinish : t.depth), [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], parts = /** @type {any[]} */ ([]);
     /* the tiles' look: their photo a tile at its size, the joints between in the grout's colour, a row shifted along the length */
     const look = { product: t.product, tile: { size: [U, V], joint: T.joint, shift: SHIFT[t.pattern] || 0, along: t.dir === 'x' ? 0 : 1 }, color: t.grout };
     const total = { area: 0, tiles: 0, whole: 0, cut: 0 };
@@ -127,12 +127,12 @@ function tilesFaults(tiles, catalog) {
     try { p = catalog.product(t.product); } catch { /* below */ }
     if (!p || !tileOf(p)) { faults.push(`tiles.${k}: product: not a tile (${t.product})`); continue; }
     if (t.size !== undefined && !tileOf(p, t.size)) faults.push(`tiles.${k}: size: one of ${formatsOf(p).map(f => f.join('x')).join(', ')}`);
-    if (!(Number.isFinite(t.depth) && t.depth > 0)) faults.push(`tiles.${k}: depth: mm > 0`);
+    if (k === 'walls' && !(Number.isFinite(t.depth) && t.depth > 0)) faults.push(`tiles.${k}: depth: mm > 0`);   // the floor's: the house's (its floor's floorFinish)
     if (!['x', 'y'].includes(t.dir)) faults.push(`tiles.${k}: dir: x or y`);
     if (!PATTERNS.includes(t.pattern)) faults.push(`tiles.${k}: pattern: ${PATTERNS.join(', ')}`);
     if (!(Array.isArray(t.offset) && t.offset.length === n && t.offset.every(Number.isFinite))) faults.push(`tiles.${k}: offset: ${n === 2 ? '[x, y]' : '[x, y, h]'}`);
     if (!(typeof t.grout === 'string' && /^#[0-9a-f]{6}$/i.test(t.grout))) faults.push(`tiles.${k}: grout: a colour #rrggbb`);
-    const extra = Object.keys(t).filter(a => !['product', 'size', 'depth', 'dir', 'pattern', 'offset', 'grout'].includes(a));
+    const extra = Object.keys(t).filter(a => ![...['product', 'size', 'dir', 'pattern', 'offset', 'grout'], ...(k === 'walls' ? ['depth'] : [])].includes(a));
     if (extra.length) faults.push(`tiles.${k}: ${extra.join(', ')}: not known`);
   }
   return faults;
@@ -234,7 +234,7 @@ export async function assembleRoom(room, catalog, draft = {}) {
     const n = group.id.slice(1), at = scene.cabinets[n];
     if (!at) { problems.push({ room: room.id, index: null, text: `Group ${n} is not in the scene - not placed.`, skipped: true }); continue; }
     /* on a tiled floor a group stands on the tiles (the plasterboard on them, before the cabinets): its h their depth at least */
-    const tiled = scene.tiles?.floor?.depth;
+    const tiled = scene.tiles?.floor ? room.floorFinish : 0;
     if (tiled && at.offset[2] < tiled) problems.push({ room: room.id, index: null, text: `Group ${n} stands in the floor's tiles: its h ${at.offset[2]}, the tiles ${tiled} deep.`, skipped: false });
     H.add(room, Object.assign(group, { offset: at.offset, turn: FRONT[at.front] }));
     /* what reaches the ceiling (a hood's chimney): as tall as the room over it */

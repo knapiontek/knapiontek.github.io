@@ -37,7 +37,7 @@ export default async function (check) {
 
   /* the hierarchy's nodes name the file's keys: a floor of the Floors block, a layer of the others */
   const floors = Object.keys(blocks.floors.layers), known = { floors, layers: keys.filter(k => k !== 'floors' && !floors.includes(k)) };
-  check('floors: Ground, Upper, Attic', floors.join() === 'ground,upper,attic');
+  check('floors: Foundation, Ground, Upper, Attic', floors.join() === 'foundation,ground,upper,attic');
   const h = createHierarchy({ id: 'house', type: 'house', offset: [0, 0, 0], size: [1, 1, 1], children: [
     { id: 'wall', type: 'wall', offset: [0, 0, 0], size: [1, 1, 1], floor: 'ground', layer: 'blocks' },
     { id: 'lamp', type: 'lamp', offset: [0, 0, 0], size: [1, 1, 1], floor: 'cellar', layer: 'lamps' }] });

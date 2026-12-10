@@ -53,7 +53,8 @@ export default async function (check) {
     check('a wall of Ground: blocks, ground', both('ground/blockGarden') === 'blocks ground');
     check('the garage window in its wall: windows, not blocks', both('ground/blockLeft/window_garage_2') === 'windows ground');
     check('an inner door of Upper: innerDoors', both('upper/upper3b/door_hall_1_bathroom_5') === 'innerDoors upper');
-    check('the ceiling under the roof: ceiling, in the Attic', both('roof/ceiling') === 'ceiling attic');
+    check('the ceiling under the roof: a slab, in the Attic', both('roof/ceiling') === 'slab attic');
+    check('the footings and the foundation walls: in the Foundation, a slab and blocks', both('foundation/footingLeft') === 'slab foundation' && both('foundation/foundationLeft') === 'blocks foundation');
     check('the wall by the cathedral ceiling: blocks, Upper\'s (the bedroom\'s wall)', both('roof/loftWall') === 'blocks upper');
     check('a roof window: roofWindows, the roof\'s floor, the Attic', both('roof/roofWindow_hall_1') === 'roofWindows attic' && H.layer(at('roof')) === 'roof');
     check('the site: site', H.layer(H.root) === 'site');
@@ -159,6 +160,9 @@ export default async function (check) {
     check('a room with files of its own: the seven furnished', own.join() === 'room_356,bathroom_7,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,wardrobe_8');
     check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
   }
+
+  /* --- use case: what the house tells a room of its floor: its finish (the tiles' depth over the raw floor), its floor's */
+  check('a room\'s floor finish: its floor\'s (12 on Ground and Upper)', at('ground/room_356').floorFinish === 12 && at('upper/bathroom_5').floorFinish === 12);
 
   /* --- use case: the house's own check (its Documents' Test): no solid of the house in another, nor in what stands in a room
      (the inner doors on the finished floor, over the doorways' tiles) --- */

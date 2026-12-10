@@ -253,9 +253,9 @@
  * @property {'scene'} format
  * @property {number} version
  * @property {string} [metal]  the room's one metal
- * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], depth: number, dir: 'x' | 'y', pattern: string,
- *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the depth it lies, the way it runs, its
- *   pattern, the point it is laid from, the grout's colour
+ * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], depth?: number, dir: 'x' | 'y', pattern: string,
+ *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the depth it lies (the walls'; the floor's:
+ *   its floor's floorFinish, the house's), the way it runs, its pattern, the point it is laid from, the grout's colour
  * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
  *   number): its zero in the room (at the wall), the way its fronts face
  * @property {Record<string, { product: string, chosen?: Record<string, string>, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,
