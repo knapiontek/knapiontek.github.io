@@ -138,7 +138,7 @@ export function planOf(H, catalog, settings) {
     if (!leaf) return [];
     const corners = [[leaf[0], leaf[2]], [leaf[1], leaf[2]], [leaf[1], leaf[3]], [leaf[0], leaf[3]]];
     const free = corners.reduce((best, p) => (Math.hypot(p[0] - pivot[0], p[1] - pivot[1]) > Math.hypot(best[0] - pivot[0], best[1] - pivot[1]) ? p : best));
-    return [{ leaf: corners.map(turn).map(p => uv(p[0], p[1])), hinge: uv(pivot[0], pivot[1]), free: uv(free[0], free[1]), open: uv(...(/** @type {[number, number]} */ (turn(free)))), sweep: /** @type {0 | 1} */ (a > 0 ? 1 : 0) }];
+    return [{ leaf: corners.map(turn).map(p => uv(p[0], p[1])), hinge: uv(pivot[0], pivot[1]), free: uv(free[0], free[1]), open: uv(...(/** @type {[number, number]} */ (turn(free)))), sweep: /** @type {0 | 1} */ (a > 0 ? 0 : 1) }];   // the plan keeps the turn (u −y, v −x), an SVG arc's sweep 1 is clockwise on the page
   });
   /* the whole house's dimensions on each side: the openings of that side's walls on this floor, then the whole */
   /** @type {Record<string, 'top' | 'bottom' | 'left' | 'right'>} the house's sides on the plan */

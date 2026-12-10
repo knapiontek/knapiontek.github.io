@@ -29,6 +29,16 @@ export default async function (check) {
     check('the stair: its treads outlined, full under the cut, dashed over it', count(ground, /<rect[^>]*fill="none" stroke="#5f6a66"/g) > 5 && count(ground, /<rect[^>]*fill="none" stroke="#8a8d88"/g) > 0);
     check('the terrace window labelled 6000/2400, the outer doors and windows too', ground.includes('>6000<') && ground.includes('>2400<') && count(ground, /<circle/g) >= 8);
     check('the inner doors open: their swing', count(ground, /<path d="M [^"]* A /g) >= 4);
+    /* a swing turns round its hinge: of the two centres an arc from the free edge to the open one may have, the one its sweep
+       picks is at the open leaf (the other a leaf's width away) */
+    const swings = [...house.matchAll(/<polygon points="([^"]*)" fill="#fff"[^>]*\/><path d="M ([-\d.]+),([-\d.]+) A ([\d.]+) [\d.]+ 0 0 ([01]) ([-\d.]+),([-\d.]+)"/g)].map(m => {
+      const leaf = m[1].trim().split(/\s+/).map(p => p.split(',').map(Number)), [x0, y0, r, s, x1, y1] = [2, 3, 4, 5, 6, 7].map(i => Number(m[i]));
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), k = Math.sqrt(Math.max(0, r * r - L * L / 4)) * (s ? 1 : -1);
+      const c = [(x0 + x1) / 2 - dy / L * k, (y0 + y1) / 2 + dx / L * k], o = [(x0 + x1) / 2 + dy / L * k, (y0 + y1) / 2 - dx / L * k];
+      const near = (/** @type {number[]} */ p) => Math.min(...leaf.map(q => Math.hypot(q[0] - p[0], q[1] - p[1])));
+      return near(c) < near(o);
+    });
+    check('every door\'s swing round its hinge, toward the side it opens to (' + swings.length + ' doors)', swings.length >= 8 && swings.every(Boolean));
     check('the rooms: number, name, area', ['Vestibule', 'Garage', 'Bathroom', 'Room'].every(n => ground.includes(`>${n}<`)) && ground.includes(' m²'));
     check('the furniture seen: the kitchen\'s carcasses, worktop, sink', count(ground, /fill="#fbfaf7"/g) >= 10);
     check('the dimensions: the house\'s 9100 and 13200, the openings\' along the sides', ground.includes('>9100<') && ground.includes('>13200<') && ground.includes('>1550<'));
