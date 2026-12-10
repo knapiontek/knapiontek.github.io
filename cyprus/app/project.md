@@ -9,7 +9,7 @@ The page's modes over the house as built (`house/assembly.js`), and the app's se
 | `view2d.js` | 2D: a sheet a floor, cut over its level, seen from above |
 | `docs.js` | Documents: the book of the house or a room, its formulas live; the XLSX (SheetJS) |
 | `cabinet.js` | Cabinet: a room's cabinets file in tables, its fronts drawn, its faults; Show in 3D, Export |
-| `finish.js` | Finish (the panel): a room's metal, boards, floor tiles; shown at once; Export |
+| `finish.js` | Finish (the panel): a room's metal, boards, floor and wall tiles; shown at once; Export |
 | `app.json` | the panel's layers; the sun as it starts, edges, light, plan cuts, the walker |
 
 - **Drafts:** Cabinet and Finish put their files in place of the repo's (`assembleHouse(catalog, drafts)`) until a reload; nothing is kept in the browser. Export downloads the file as the repo writes it.

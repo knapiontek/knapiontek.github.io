@@ -205,8 +205,8 @@
 /** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
 
 /* its finish: what the viewer chooses (Finish), over the room's files */
-/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} FloorChoice  the floor's tiles: what changes */
-/** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: FloorChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor */
+/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} TilesChoice  a layout's tiles (the floor's, the walls'): what changes */
+/** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: TilesChoice, walls?: TilesChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor's tiles, the walls' */
 /* its files: their formats (room/project.md; doc/cabinets.md), as read */
 /** @typedef {{ product: string, chosen?: Record<string, string> }} ChosenProduct  a product of the library as a file names it: its key, the options chosen of it */
 /**

@@ -1,7 +1,7 @@
 // @ts-check
 // room/finish.js: a room's finish as the viewer chooses it over its files (its scene, its cabinets): the metal of every metal
-// part (handles, taps, profiles, radiators), a board in place of a board, the floor's tiles; the files as finished, and their
-// checks; the floor's patterns; the files a finish changes, as the repo writes them (Export). Finish's one
+// part (handles, taps, profiles, radiators), a board in place of a board, the floor's tiles and the walls'; the files as finished,
+// and their checks; the tiles' patterns; the files a finish changes, as the repo writes them (Export). Finish's one
 // way into room/. It knows the files and the catalog only: what is shown, kept or downloaded is the app's.
 
 import { PATTERNS } from './tiles.js';
@@ -58,7 +58,8 @@ function chosenOf(catalog, ref, metal, codes) {
 /**
  * The room's files as finished: every product with options (a tap, a radiator) chosen in the metal chosen and in the decor of the
  * board in its board's place; the boards swapped in the cabinets' materials, a worktop of a board that board thick (whole mm, as the
- * file has it); the scene's metal; the floor's tiles as chosen (a field not chosen: the file's). The files are not changed.
+ * file has it); the scene's metal; the floor's tiles and the walls' as chosen (a field not chosen: the file's; a tile chosen: its own
+ * size). The files are not changed.
  * @param {Files} files @param {Choice} choice @param {Catalog} catalog @returns {Files}
  */
 export function finishOf(files, choice, catalog) {
@@ -69,7 +70,12 @@ export function finishOf(files, choice, catalog) {
   for (const [a, b] of Object.entries(swap)) { const A = productOf(catalog, a), B = productOf(catalog, b); if (A?.code && B?.code) codes[A.code] = B.code; }
   const out = /** @type {Files} */ (JSON.parse(JSON.stringify(files), (_, x) => (x && typeof x === 'object' && typeof x.product === 'string' ? chosenOf(catalog, x, metal, codes) : x)));
   if (metal) out.scene.metal = metal;
-  if (choice.floor && out.scene.tiles?.floor) out.scene.tiles.floor = { ...out.scene.tiles.floor, ...choice.floor };
+  for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
+    const c = choice[k], t = out.scene.tiles?.[k];
+    if (!c || !t || !out.scene.tiles) continue;
+    const { size, ...rest } = t;
+    out.scene.tiles[k] = c.product ? { ...rest, ...c } : { ...t, ...c };   // another tile: its own size
+  }
   if (out.cabinets && Object.keys(swap).length) {
     const was = out.cabinets.materials, materials = Object.fromEntries(Object.entries(was).map(([use, k]) => [use, swap[/** @type {string} */ (k)] || k]));
     const whole = (/** @type {string} */ k) => Math.round(productOf(catalog, k)?.thickness || 0);

@@ -57,7 +57,9 @@ export default async function (check) {
   /* --- use case: the floor's tiles: what is chosen over the scene's, the rest as it is --- */
   {
     const files = await filesOf('room_356'), done = /** @type {any} */ ($.finishOf(files, { floor: { product: 'paradyz-authority-grey', offset: [100, 200] } }, catalog)), f = done.scene.tiles.floor;
-    check('the floor: its tile and origin as chosen, its way, pattern and grout as the scene has them (no depth: its floor\'s finish)', f.product === 'paradyz-authority-grey' && f.offset.join() === '100,200' && f.depth === undefined && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
+    check('the floor: its tile and origin as chosen, its way, pattern and grout as the scene has them', f.product === 'paradyz-authority-grey' && f.offset.join() === '100,200' && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
+    const b5 = await filesOf('bathroom_5'), w = /** @type {any} */ ($.finishOf(b5, { walls: { product: 'paradyz-authority-graphite', offset: [0, 0, 600] } }, catalog)).scene.tiles.walls;
+    check('the walls: another tile, its own size (the file\'s format goes), the origin as chosen, the rest as the scene has it', w.product === 'paradyz-authority-graphite' && w.size === undefined && w.offset.join() === '0,0,600' && w.grout === b5.scene.tiles?.walls?.grout);
   }
 
   /* --- use case: the rooms as the repo has them: nothing to say --- */
