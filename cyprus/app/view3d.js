@@ -380,7 +380,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n), cabinets));
       (n.children || []).forEach(collect);
     })(node);
-    draw(tiled(F.piecesOf(still)));
+    draw(F.conform(tiled(F.piecesOf(still))));   // the tiles' pieces welded to their neighbours: where they meet a seam, no edge
     /* the moving parts: each a pivot on its axis (in the branch's axes), what moves with it in it, closed; one inside another's
        node in that one's group (it moves with it) */
     for (const v of /** @type {any[]} */ ([...MOVERS.values()])) {

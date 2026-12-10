@@ -142,6 +142,6 @@ function conform(pieces) {
 const piecesOf = (/** @type {Cell[]} */ cells) => conform(visiblePieces(cells.flatMap(cellFaces)));
 
 
-return { weld, piecesOf };
+return { weld, piecesOf, conform };
 }
 
