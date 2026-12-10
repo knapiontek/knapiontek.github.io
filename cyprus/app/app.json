@@ -4,7 +4,7 @@
    "floors": { "name": "Floors", "layers": { "foundation": "Foundation", "ground": "Ground", "upper": "Upper", "attic": "Attic" } },
    "groups": { "name": "Groups", "layers": {} },
    "construction": { "name": "Construction", "layers": {
-     "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney", "eps": { "name": "EPS", "layers": { "facade": "Facade" } } } },
+     "walls": { "name": "Walls", "layers": { "blocks": "Blocks", "chimney": "Chimney", "eps": "EPS", "facade": "Facade" } },
      "slab": "Slabs",
      "roof": { "name": "Roof", "layers": { "roofPlanes": "Roof planes", "roofWindows": "Roof windows" } },
      "openings": { "name": "Openings", "layers": { "windows": "Windows", "outerDoors": "Outer doors", "innerDoors": "Inner doors" } },

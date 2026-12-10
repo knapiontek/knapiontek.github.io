@@ -64,10 +64,10 @@ export function layTiles(rects, tile, lay) {
 }
 
 /**
- * A surface to tile: its layout (floor: the floor's tiles; walls: the walls'), its plane (the tiles' face: along x (axis 0, at
- * y), along y (1, at x), level (2, at h); n its side: the way the face looks) and on it, in its own coordinates (a wall: u
- * along it, v = h; level: u = x, v = y), what is tiled (rectangles, holes taken out) and the lines it stays on the side of (a
- * roof's slopes, its ceiling). Its tiles a slab from what it lies on out to the plane.
+ * A surface to tile: its layout (floor: the floor's tiles; walls: the walls'), its plane (along x (axis 0, at y), along y
+ * (1, at x), level (2, at h); n its side: the way it looks) and on it, in its own coordinates (a wall: u along it, v = h; level:
+ * u = x, v = y), what is tiled (rectangles, holes taken out) and the lines it stays on the side of (a roof's slopes, its ceiling).
+ * The tiles have no thickness: a surface on the face it covers, as a facade on its EPS.
  * @typedef {{ id: string, layout: 'floor' | 'walls', axis: 0 | 1 | 2, at: number, n: number[], rects: Rect[], lines: Line[] }} Surface
  */
 /**
@@ -75,77 +75,57 @@ export function layTiles(rects, tile, lay) {
  * @typedef {{ box: number[], cuts?: number[][] }} BuiltIn
  */
 /**
- * A room's surfaces to tile; their slabs meet, none in another. The tiles are a slab that deep off what they lie on. A wall's
- * from its floor's tiles (a joint over their face) up to the ceiling or the roof, less its openings. Where two meet one runs on
- * over the other's end: at an inner corner the wall along x to the corner (the one along y stops at its face), at an outer one
- * the wall along y past the corner (over the end of the one along x). What is built before the tiles (a casing) stands on the
- * floor, against the walls: none under it, none behind it. Its faces toward the room tiled (the same at its corners), its top
- * past its free edges (over its faces' tops), a cut's reveals, floor and top (to the mouth); at the mouth the face's hole that
- * deep smaller each way (it covers their ends).
+ * A room's surfaces to tile, each a face of what it covers. A wall's from the floor up to the ceiling or the roof, less its
+ * openings and what is built against it. What is built before the tiles (a casing) stands on the floor, against the walls:
+ * its faces toward the room, its top (under the ceiling, nothing built on it), a cut's sides, floor and top. The floor: its
+ * rectangles and its doorways, less what is built on it and what is set into it.
  * @param {{ rects: Rect[], height: number, slopes: Slope[], walls: RoomWall[], doorways: Rect[], built: BuiltIn[], inFloor?: number[][] }} room  inFloor: boxes set into the floor (its tiles end round them)
  *   rects: its floor; slopes: the roof's underside; walls: the sides of its floor, the openings through them; doorways: its part
  *   of each door, to the door's line (the house's)
- * @param {{ depth: number } | null} floor  the floor's tiles (null: none) @param {{ depth: number, joint: number } | null} walls  the walls' (null: none)
+ * @param {boolean} floor  the floor tiled @param {boolean} walls  the walls tiled
  * @returns {Surface[]}
  */
 export function tiledSurfaces(room, floor, walls) {
   const { rects, height: C, built } = room, out = /** @type {Surface[]} */ ([]), near = (/** @type {number} */ a, /** @type {number} */ b) => Math.abs(a - b) < MM;
-  const W = room.walls, F = floor ? floor.depth : 0, D = walls ? walls.depth : 0, v0 = floor && walls ? F + walls.joint : 0;
-  /* the lines a face stays under, where it lies on what it covers (the tiles go no higher than that): the ceiling, the roof's
-     slopes over y (a wall along y: slanted; along x: level, at the wall's own face, in whole mm: a knee wall's tiles end level
-     with its top, as a casing a tile lower does; a part of a mm would be welded away unevenly and leave lines) */
+  const W = room.walls;
+  /* the lines a face stays under: the ceiling, the roof's slopes over y (a wall along y: slanted; along x: level, at the wall's
+     own face, in whole mm: a part of a mm would be welded away unevenly and leave lines) */
   const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? lineUnder(l) : { p: 0, q: 1, c: Math.floor(heightAt(l, at) / MM) * MM })];   // a level: whole mm, down (never over the wall)
-  /** a vertical face: its line (axis, at the raw face), the way it looks, from … to along it, h0 … h1, less holes */
+  /** a vertical face: its line (axis, at), the way it looks, from … to along it, h0 … h1, less holes */
   const face = (/** @type {0 | 1} */ axis, /** @type {number} */ at, /** @type {number} */ n, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ h0, /** @type {number} */ h1, /** @type {Rect[]} */ holes, /** @type {string} */ id) => {
     if (to - from < MM || h1 - h0 < MM) return;
-    const plane = at + n * D, rs = rectsMinus([[from, to, h0, h1]], holes);
-    if (rs.length) out.push({ id, layout: 'walls', axis, at: plane, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, at) });
+    const rs = rectsMinus([[from, to, h0, h1]], holes);
+    if (rs.length) out.push({ id, layout: 'walls', axis, at, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, at) });
   };
   /** a level face: on h, looking up (1) or down (-1), its rectangles in x, y */
   const level = (/** @type {number} */ h, /** @type {number} */ n, /** @type {Rect[]} */ rs, /** @type {string} */ id, /** @type {'floor' | 'walls'} */ layout) => {
-    const plane = h + n * (layout === 'floor' ? F : D);
     const lines = n > 0 ? [{ p: 0, q: 0, c: C - h }, ...room.slopes.map(l => ({ p: 0, q: -l.s, c: l.a - h }))] : [];   // what it lies on under the roof: h ≤ a + s · y
-    if (rs.length) out.push({ id, layout, axis: 2, at: plane, n: [0, 0, n], rects: rs, lines });
+    if (rs.length) out.push({ id, layout, axis: 2, at: h, n: [0, 0, n], rects: rs, lines });
   };
   const side = (/** @type {number[]} */ q) => /** @type {[0 | 1, number, number, number, number][]} */ ([[0, q[2], -1, q[0], q[1]], [0, q[3], 1, q[0], q[1]], [1, q[0], -1, q[2], q[3]], [1, q[1], 1, q[2], q[3]]]);   // a box's sides: line, at, the way out, along
   const across = (/** @type {0 | 1} */ axis, /** @type {number[]} */ q) => /** @type {Rect} */ (axis === 0 ? [q[0], q[1], q[4], q[5]] : [q[2], q[3], q[4], q[5]]);
-  const top = (/** @type {number[]} */ b) => b[5] < C - MM ? b[5] + D : C;   // a built box's top tiled: the face above it stops at its tiles
-  /** an end of a face along axis, where it meets another: along x the face runs to it (inner) or stops (outer: the other runs on); along y it stops at the other's face (inner) or runs on over its end (outer) */
-  const end = (/** @type {0 | 1} */ axis, /** @type {boolean} */ inner, /** @type {number} */ sign) => axis === 0 ? 0 : (inner ? D : -D) * sign;
   if (walls) {
-    /* the walls: less the openings through them (thinner than a wall) and what is built against them */
+    /* the walls: less the openings through them and what is built against them */
     W.forEach((w, i) => {
-      const meets = (/** @type {number} */ e) => W.find(o => o.axis !== w.axis && near(o.at, e) && w.at >= o.from - MM && w.at <= o.to + MM);
-      const shift = (/** @type {number} */ e, /** @type {number} */ sign) => { const o = meets(e); return o ? end(w.axis, o.inward === sign, sign) : 0; };   // sign: +1 at the start, −1 at the end
-      const against = built.map(b => b.box).filter(q => w.axis === 0 ? near(w.inward > 0 ? q[2] : q[3], w.at) : near(w.inward > 0 ? q[0] : q[1], w.at))
-        .map(q => { const a = across(w.axis, q), g = w.axis === 1 ? D : 0; return /** @type {Rect} */ ([a[0] - g, a[1] + g, a[2], top(q)]); });   // along y: to the face of its sides' tiles
-      const openings = w.openings.map(o => across(w.axis, o.box));
-      face(w.axis, w.at, w.inward, w.from + shift(w.from, 1), w.to + shift(w.to, -1), v0, C, [...against, ...openings], 'w' + (i + 1));
+      const against = built.map(b => b.box).filter(q => w.axis === 0 ? near(w.inward > 0 ? q[2] : q[3], w.at) : near(w.inward > 0 ? q[0] : q[1], w.at)).map(q => across(w.axis, q));
+      face(w.axis, w.at, w.inward, w.from, w.to, 0, C, [...against, ...w.openings.map(o => across(w.axis, o.box))], 'w' + (i + 1));
     });
     built.forEach((b, i) => {
-      const q = b.box, cuts = b.cuts || [], atWall = (/** @type {0 | 1} */ axis, /** @type {number} */ e) => W.some(w => w.axis !== axis && near(w.at, e));
-      /* its sides toward the room (none against a wall), from the floor's tiles to its top; at the mouth of a cut its hole that deep smaller */
+      const q = b.box, cuts = b.cuts || [];
+      /* its sides toward the room (none against a wall), less what touches them and the mouths of its cuts */
       side(q).forEach(([axis, at, n, from, to], s) => {
         if (W.some(w => w.axis === axis && near(w.at, at) && w.inward === -n)) return;
         const touches = (/** @type {number[]} */ o) => axis === 0 ? near(n > 0 ? o[2] : o[3], at) : near(n > 0 ? o[0] : o[1], at);
         const opens = (/** @type {number[]} */ c) => axis === 0 ? near(n > 0 ? c[3] : c[2], at) : near(n > 0 ? c[1] : c[0], at);
-        const holes = built.filter(o => o !== b).map(o => o.box).filter(touches).map(o => across(axis, o))
-          .concat(cuts.filter(opens).map(c => across(axis, c)).map(c => /** @type {Rect} */ ([c[0] + D, c[1] - D, c[2] + (c[2] > q[4] + MM ? D : 0), c[3] - (c[3] < q[5] - MM ? D : 0)])));
-        face(axis, at, n, from + end(axis, atWall(axis, from), 1), to + end(axis, atWall(axis, to), -1), q[4] < MM ? v0 : q[4], Math.min(q[5], C), holes, `b${i + 1}s${s}`);
+        const holes = [...built.filter(o => o !== b).map(o => o.box).filter(touches), ...cuts.filter(opens)].map(o => across(axis, o));
+        face(axis, at, n, from, to, q[4], Math.min(q[5], C), holes, `b${i + 1}s${s}`);
       });
-      /* a cut's reveals, facing into it: to the mouth; inside, the same as a room's corners; on its floor's tiles, under its top's */
+      /* a cut's sides inside it, facing in; its floor and top */
       cuts.forEach((c, k) => side(c).forEach(([axis, at, n, from, to], s) => {
         const inside = axis === 0 ? at > q[2] + MM && at < q[3] - MM : at > q[0] + MM && at < q[1] - MM;
-        if (!inside) return;
-        const open = (/** @type {number} */ e) => axis === 0 ? near(e, q[0]) || near(e, q[1]) : near(e, q[2]) || near(e, q[3]);
-        face(axis, at, -n, from + (open(from) ? 0 : end(axis, true, 1)), to + (open(to) ? 0 : end(axis, true, -1)), c[4] > q[4] + MM ? c[4] + D : c[4], c[5] < q[5] - MM ? c[5] - D : c[5], [], `b${i + 1}c${k + 1}s${s}`);
+        if (inside) face(axis, at, -n, from, to, c[4], c[5], [], `b${i + 1}c${k + 1}s${s}`);
       }));
-      /* its top (under the ceiling, nothing built on it): past its free edges, over its sides' tiles, but not where a wall along
-         x runs on into the corner over a side's end (an inner corner, as above); a cut's floor and top */
-      const free = (/** @type {0 | 1} */ axis, /** @type {number} */ e) => !atWall(axis, e) ? D : 0;   // axis: the line of the edge's wall
-      const past = [[q[0] - free(0, q[0]), q[0]], [q[1], q[1] + free(0, q[1])]].filter(([u0, u1]) => u1 - u0 > MM);   // over its sides' tiles along y
-      const corners = past.flatMap(([u0, u1]) => [[q[2], q[2] + D], [q[3] - D, q[3]]].filter((_, k) => atWall(1, q[2 + k])).map(([v0, v1]) => /** @type {Rect} */ ([u0, u1, v0, v1])));
-      if (q[5] < C - MM) level(q[5], 1, rectsMinus([[q[0] - free(0, q[0]), q[1] + free(0, q[1]), q[2] - free(1, q[2]), q[3] + free(1, q[3])]], [...built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4))), ...corners]), `b${i + 1}t`, 'walls');
+      if (q[5] < C - MM) level(q[5], 1, rectsMinus([/** @type {Rect} */ (q.slice(0, 4))], built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4)))), `b${i + 1}t`, 'walls');
       cuts.forEach((c, k) => {
         if (c[4] > q[4] + MM) level(c[4], 1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}f`, 'walls');
         if (c[5] < q[5] - MM) level(c[5], -1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}t`, 'walls');

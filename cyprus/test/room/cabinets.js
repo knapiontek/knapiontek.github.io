@@ -158,8 +158,8 @@ export default async function (check) {
     check('the counts: 16 carcasses, 24 fronts, 29 hinges, 29 bumpers, drawers 4 D 3 M, 2 inner, 4 behind doors, 16 + 6 shelves, 64 pins, 40 legs, 6 wall brackets',
       counts.carcasses === 16 && counts.fronts === 24 && counts.hinges === 29 && counts.bumpers === 29 && counts.drawersD === 4 && counts.drawersM === 3 && counts.innerDrawers === 2 && counts.doorDrawers === 4
       && counts.shelvesAdjustable === 16 && counts.shelvesFixed === 6 && counts.shelfPins === 64 && counts.legs === 40 && counts.wallBrackets === 6);
-    check('… the joints of the strips (17924 screwed, 11040 from inside); the plasterboard\'s profiles (UD 10932, CD 14118, edge 5466; the casing 12 lower, on the tiles); the types and tags',
-      counts.jointLength.screwed === 17924 && counts.jointLength.fromInside === 11040 && counts.plasterUD === 10932 && counts.plasterCD === 14118 && counts.plasterEdge === 5466 && counts.type.cabinet === 16 && counts.tag.island === 1);
+    check('… the joints of the strips (17924 screwed, 11040 from inside); the plasterboard\'s profiles (UD 10956, CD 14202, edge 5478; the casing from the floor to the ceiling); the types and tags',
+      counts.jointLength.screwed === 17924 && counts.jointLength.fromInside === 11040 && counts.plasterUD === 10956 && counts.plasterCD === 14202 && counts.plasterEdge === 5478 && counts.type.cabinet === 16 && counts.tag.island === 1);
     const item = (/** @type {string} */ type, /** @type {string} */ c) => layout.flatMap(G => G.items).find(i => i.type === type && i.carcass === c);
     const { layout: L2 } = cabinetsOf(file, catalog), fit = (/** @type {string} */ t, /** @type {string} */ c) => L2.flatMap(G => G.items).find(i => (i.type === t || i.tags.includes(t)) && i.carcass === c)?.fit;
     check('the appliances\' fits: the oven on the board under it (670), its fascia to 1265; the microwave on feet 4, its fascia 13 below; the dishwasher\'s door 151 – 870; the fridge on K27\'s bottom',

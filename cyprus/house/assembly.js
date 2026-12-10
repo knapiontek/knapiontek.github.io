@@ -71,8 +71,7 @@ export async function assembleHouse(catalog, drafts = {}) {
  * doorways: its part of each passage on its sides (a door, as its type says), from the side's line to the door's line (where
  * its leaf or frame stands, house/shapes.js): the rooms on the two sides of a door end there.
  * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} house @param {HouseNode} room @param {Record<string, HouseType>} types
- * its floor's finish (floorFinish: the tiles' depth over the raw floor, the house's per floor).
- * @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], walls: import('../types.js').RoomWall[], doorways: import('../types.js').Rect[], floorFinish: number }}
+ * @returns {{ ceilingHeight: number, slopes: import('../core/geometry.js').Slope[], walls: import('../types.js').RoomWall[], doorways: import('../types.js').Rect[] }}
  */
 function roomFacts(H, house, room, types) {
   const r = H.box(room), zero = H.place(room), near = (/** @type {number[]} */ b) => b[0] < r[1] && b[1] > r[0] && b[2] < r[3] && b[3] > r[2];
@@ -122,9 +121,7 @@ function roomFacts(H, house, room, types) {
     const tan = Math.tan(roof.pitch * Math.PI / 180), h = H.place(house), dy = r[2] - h[1], dh = r[4] - h[2];
     slopes.push({ a: roof.eave - dh + tan * dy, s: tan }, { a: roof.eave - dh + tan * (roof.width - dy), s: -tan });
   }
-  const storey = /** @type {HouseNode | undefined} */ (H.chain(room).find(n => n.type === 'floor'));
-  if (!Number.isFinite(storey?.floorFinish)) throw new Error(`house: ${room.id}: its floor has no floorFinish (mm)`);
-  return { ceilingHeight: low - r[4], slopes, walls, doorways, floorFinish: /** @type {number} */ (storey?.floorFinish) };
+  return { ceilingHeight: low - r[4], slopes, walls, doorways };
 }
 
 /**
@@ -158,12 +155,12 @@ export function placesOf(H) {
 
 /**
  * The house's own check of its solids, for its Documents' Test: no solid of the house (its walls, slabs, roof, EPS, openings,
- * foundations, stair, site) in another, nor in what stands in a room (a door in the floor's tiles); what stands in a room
+ * foundations, stair, site) in another, nor in what stands in a room (a door in a fixture); what stands in a room
  * against itself is the room's check.
  * @param {ReturnType<typeof createHierarchy<HouseNode>>} H @param {HouseNode} site @param {import('../types.js').Catalog} catalog @returns {import('../core/hierarchy.js').Check[]}
  */
 export function houseChecks(H, site, catalog) {
   const inRoom = (/** @type {import('../core/hierarchy.js').HierarchyNode} */ n) => H.chain(n).slice(0, -1).some(m => /** @type {any} */ (m).area);
   const { items, solids } = meetings(/** @type {any} */ (H), site, catalog, (a, b) => !inRoom(a) || !inRoom(b));
-  return [{ name: 'House: no solid in another', about: `Every solid of the house (${solids}, the rooms' too) against every other, but what stands in a room against itself (the room's own Test): each meeting listed.`, items }];
+  return [{ name: 'House: no solid in another', about: `Every solid of the house (${solids}, the rooms' too) against every other, but what stands in a room against itself (the room's own Test): each meeting of 1 mm or more each way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows, doors, the rooms' boards). Not checked: what is round or bent (pipes, legs, hinge cups, taps, lamps, a basin's bowl), seen in the 3D view; the tiles (they have no thickness).`, items }];
 }

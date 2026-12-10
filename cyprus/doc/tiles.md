@@ -1,6 +1,7 @@
 # Tiles: how they are laid
 
-Rules for the tiler, in words. A tile 8 mm on 4 mm of glue: 12 mm everywhere (a floor's: its floor's finish, `floorFinish` in the house, the inner doors standing on it; a wall's: the scene's). The tile's size and
+Rules for the tiler, in words. The tiles have no thickness here: a surface on what they cover, as the facade on its EPS (the real
+thickness is measured on site). The tile's size and
 joint are the library product's; the layout is the room's scene; the counts are in Documents. One mechanism (room/tiles.js)
 for a room's floor, its walls and what is built before them.
 
@@ -12,11 +13,10 @@ for a room's floor, its walls and what is built before them.
 
 ## 2. On a wall
 
-- The tiles with their glue are a layer on the wall: from the blocks to the tiles' face, closed round its outline and every opening.
-- **Corners:** inside, the wall along x runs into the corner, the one along y stops at its face; outside, the tiles run past the corner by the layer's depth.
+- The tiles cover the wall's face, round its outline and every opening; at a corner each wall's to the corner.
 - **Under the roof** the tiles go no higher than what they lie on: on a wall along y they follow the slope; on a wall along x (a knee wall) they end level with its top, in whole mm, down. Under a flat ceiling they stop at it.
-- The first row stands on the floor's tiles, a joint over them.
-- What hangs on a tiled wall (a mirror, a radiator, a cabinet) is placed on the tiles' face.
+- The first row stands on the floor.
+- What hangs on a tiled wall (a mirror, a radiator, a cabinet) is placed on the wall's face.
 
 ## 3. On a floor
 

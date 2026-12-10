@@ -34,7 +34,7 @@ export default async function (check) {
   check('the fronts: the cut list\'s m² (its cell, live in the XLSX), 8.347', fronts.f === "'Cut list'!$G$26" && Math.abs(v(E, 4, item('Shaker fronts')) - 8.34735) < 1e-9);
   check('the carcass board: the sheets to buy, the m² with the waste over a sheet, up (7)', /^ROUNDUP\('Cut list'!\$G\$95\*\(1\+\$C\$3\)\/\$C\$4,0\)$/.test(E.rows?.[item('Carcass board') - 1].cells[4].f) && v(E, 4, item('Carcass board')) === 7);
   const grand = /** @type {number} */ (E.rows?.findIndex(r => r.kind === 'grand')) + 1;
-  check('the total gross: the furniture, the appliances, the reserve (36140.84; the casing 12 lower, on the tiles)', Math.abs(v(E, 7, grand) - 36140.84) < 0.005);
+  check('the total gross: the furniture, the appliances, the reserve (36140.84)', Math.abs(v(E, 7, grand) - 36140.84) < 0.005);
 
   /* --- use case: the cut list: a block a board, the parts as the order form has them --- */
   const label = (/** @type {string} */ l) => C.rows?.find(r => r.cells[0] === l)?.cells || [];

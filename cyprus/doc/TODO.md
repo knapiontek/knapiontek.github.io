@@ -4,18 +4,14 @@ One step at a time: a module's API and examples first, then its code and test; e
 browser and a look at the page (rule 20). First what could go wrong in the workshop or on site, then the model, then the
 viewing.
 
-### 1. The model
-- [ ] The house places doors 12 mm over the floor and a room uses 12mm to place tiles. This number is not synchcronized and needs a fix.
-- [ ] A pipe (a cylinder) in nothing solid: the check "no solid in another" takes boxes and prisms only (a riser through a casing's tiles went unseen).
-
-### 2. The tiles
+### 1. The tiles
 - [ ] How a layout is laid and managed: an origin per surface (each wall, a casing's face, the floor), the rows round a room, the floors' joints through the doors (the expansion joints from the chimney); then Finish over it. Patterns later: wood-look planks at a quarter, controlled chaos.
 
-### 3. Viewing
+### 2. Viewing
 - [ ] Browsing without going through anything: the camera stopped by what is shown (`core/walk.js`), each move tested along its way.
 - [ ] The rest of the movers: the entrance's leaf, the gate, the windows.
 - [ ] The site in the House view.
 
-### 4. The model's form
+### 3. The model's form
 - [ ] `size` only where it means something: a group (house, floor, room, cabinet group) and an element drawn from its box (wall, slab, window). A node whose parts give its shape has none; its box, where needed, from its parts; neither: a fault.
 - [ ] The model exported as JSON (the hierarchy, or a branch); its format to settle.

@@ -6,6 +6,6 @@
   "floor": {"product": "atlas-log-icon-oak-forest", "dir": "x", "pattern": "third", "offset": [4226, 3924], "grout": "#8a7458"}
  },
  "cabinets": {
-  "1": {"front": "W", "offset": [4440, 3010, 12]}
+  "1": {"front": "W", "offset": [4440, 3010, 0]}
  }
 }

@@ -34,12 +34,12 @@ export default async function (check) {
   check('no problems' + (problems.length ? ': ' + problems.map(p => p.text).join(' | ') : ''), problems.length === 0);
   check('the room\'s groups, under it', (/** @type {HouseNode} */ (H.node(room.slice(0, -1))).children || []).filter(n => n.type === 'cabinetGroup').map(n => n.id).join() === 'g1,g2,g3');
   /* the room at x 4190, y 440 of the house; the kitchen's West wall at x 5980 (wall 5) */
-  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner, on the floor\'s tiles (12): x 6044 – 9557, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9557,440,1068,12,'));
-  check('group 1: the sink under the kitchen window (x 6580 – 8480): K12 x 7262 – 8062', box('g1/worktop/K12') === '7262,8062,468,1018,162,882');
-  check('group 2: by the West wall, fronts East (turn 1): x 5980 – 6594 (its handles), y 440 – 3300; on the tiles, its casing up to the ceiling (2720)', box('g2') === '5980,6594,440,3300,12,2720');
+  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner, on the floor: x 6044 – 9557, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9557,440,1068,0,'));
+  check('group 1: the sink under the kitchen window (x 6580 – 8480): K12 x 7262 – 8062', box('g1/worktop/K12') === '7262,8062,468,1018,150,870');
+  check('group 2: by the West wall, fronts East (turn 1): x 5980 – 6594 (its handles), y 440 – 3300; on the floor, its casing up to the ceiling (2720)', box('g2') === '5980,6594,440,3300,0,2720');
   const [k21, k1x] = [box('g2/plasterboard_1/K21'), box('g1/worktop/K1X')].map(b => b.split(',').map(Number));
-  check('K21 of group 2 on the worktop of group 1 (920), over K1X, the carcass under it', k21[4] === 920 && k21[0] < k1x[1] && k1x[0] < k21[1] && k21[2] < k1x[3] && k1x[2] < k21[3]);
-  check('group 3, the island: fronts South (turn 0), its zero at the back of its worktop', box('g3/worktop').startsWith('7564,9300,2058,2958,882,'));
+  check('K21 of group 2 on the worktop of group 1 (908), over K1X, the carcass under it', k21[4] === 908 && k21[0] < k1x[1] && k1x[0] < k21[1] && k21[2] < k1x[3] && k1x[2] < k21[3]);
+  check('group 3, the island: fronts South (turn 0), its zero at the back of its worktop', box('g3/worktop').startsWith('7564,9300,2058,2958,870,'));
   /* --- use case: every furnished room as built: no solid in another (roomChecks, its Documents' Test), each meeting listed:
      the kitchen's two, accepted and shown (K13's loose shelf at its hinge post, two plinths crossing in a corner), none else --- */
   for (const id of ['ground/room_356', 'ground/bathroom_7', 'upper/wardrobe_3', 'upper/wardrobe_4', 'upper/bathroom_5', 'upper/bedroom_6', 'upper/wardrobe_8']) {
@@ -57,7 +57,7 @@ export default async function (check) {
   {
     const R = /** @type {HouseNode} */ (H.node('house/ground/bathroom_7')), z = H.place(R), b = H.box(/** @type {HouseNode} */ (H.node('house/ground/bathroom_7/screen'))).map((v, i) => Math.round(v - z[i >> 1]));
     const window = /** @type {any} */ (R).walls.flatMap((/** @type {any} */ w) => w.openings).map((/** @type {any} */ o) => o.box).find((/** @type {number[]} */ o) => o[3] <= 0 && o[4] > 0);
-    check('bathroom 7: the shower\'s screen, made to measure, between the recess\'s tiles (y 12 – 988), on the window\'s wall 20 short of its opening (x 775 – 800, the window from 820)', b[2] === 12 && b[3] === 988 && b[0] === 775 && b[1] === 800 && window?.[0] === 820);
+    check('bathroom 7: the shower\'s screen, made to measure, between the recess\'s walls (y 0 – 1000), on the window\'s wall 20 short of its opening (x 775 – 800, the window from 820)', b[2] === 0 && b[3] === 1000 && b[0] === 775 && b[1] === 800 && window?.[0] === 820);
   }
   const corner = at('upper/bathroom_5/corner');
   check('bathroom 5: the shower 1000 × 1000 at its front end, by the door wall (x 5000 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5000) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
@@ -77,65 +77,69 @@ export default async function (check) {
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
   check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.join() === '9775,7910' && !tiled('ground/room_356').walls);
-  check('tiles: bathroom 5, floor and walls, each its grout; the walls\' depth the scene\'s (12), the floor\'s its floor\'s finish (no depth in the scene)', tiled('upper/bathroom_5').walls.depth === 12 && tiled('upper/bathroom_5').floor.depth === undefined && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
+  check('tiles: bathroom 5, floor and walls, each its grout; no depth (the tiles have no thickness)', ['floor', 'walls'].every(k => !('depth' in tiled('upper/bathroom_5')[k])) && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
   check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
   const good = { product: 'paradyz-authority-grey', dir: 'x', pattern: 'grid', offset: [0, 0], grout: '#202020' };
-  check('tiles: a good floor (its depth the house\'s), a size of its formats; good walls, their depth', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0
-    && tilesFaults({ walls: { ...good, depth: 12, offset: [0, 0, 0] } }, catalog).length === 0);
+  check('tiles: a good floor, a size of its formats; good walls', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0
+    && tilesFaults({ walls: { ...good, offset: [0, 0, 0] } }, catalog).length === 0);
   const faults = tilesFaults({ shower: {}, floor: { ...good, size: [600, 600], depth: 0, dir: 'z', pattern: 'herring', grout: 'grey', top: 3 }, walls: { ...good } }, catalog);
-  check('tiles: what is wrong, each (a floor\'s depth among the unknown: the house\'s; walls without theirs)' + ' (' + faults.length + ')', faults.length === 8 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('depth, top: not known')) && faults.some(f => f.includes('walls: depth')));
-  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { walls: { ...good, offset: [0, 0, 0] } } }, catalog);
+  check('tiles: what is wrong, each (a depth among the unknown: the tiles have no thickness)' + ' (' + faults.length + ')', faults.length === 7 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('depth, top: not known')) && faults.some(f => f.includes('floor: depth')));
+  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { walls: { ...good, offset: [0, 0, 0], grout: 'grey' } } }, catalog);
   check('a scene: every fault in one list (a fixture\'s product and front, a lamp, a group\'s place, its tiles) (' + scene.length + ')', scene.length === 5
-    && scene.some(f => f.includes('fixture a: no product')) && scene.some(f => f.includes('fixture a: front')) && scene.some(f => f.includes('lamp b')) && scene.some(f => f.includes('cabinets 1')) && scene.some(f => f.includes('walls: depth')));
+    && scene.some(f => f.includes('fixture a: no product')) && scene.some(f => f.includes('fixture a: front')) && scene.some(f => f.includes('lamp b')) && scene.some(f => f.includes('cabinets 1')) && scene.some(f => f.includes('walls: grout')));
   /* --- use case: the floor's tiles laid over the floor and the doors' halves, the grout under them, counted --- */
   const ft = /** @type {any} */ (H.node(room + 'floorTiles')), counted = (/** @type {string} */ r, /** @type {string} */ w) => /** @type {any} */ (laid.find(l => l.room === r && l.where === w)?.count);
   const fc = counted('room_356', 'floor');   // beside the tree
-  check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), as deep as its floor\'s finish (12, the house\'s)', ft?.layer === 'floorTiles' && ft.size[2] === 12);
+  check('floor tiles: the kitchen\'s, a node of its own (layer floorTiles), its parts faces (the tiles no thickness)', ft?.layer === 'floorTiles' && ft.parts.every((/** @type {any} */ p) => p.form === 'face'));
   check('floor tiles: the kitchen counted beside the tree (m², tiles, whole, cut): ' + JSON.stringify(fc), fc?.area > 50.55 && fc.tiles === fc.whole + fc.cut && fc.tiles > 60);
   /** a node's solids: each its box (a prism's box), its part (its look), where its photo starts, its layer @param {any} node @returns {{ b: number[], p: import('../../types.js').Part, uvAt?: number[], layer?: string, poly?: number[][] }[]} */
   const solidsOf = node => node.parts.map((/** @type {any} */ p) => ({ p, uvAt: p.uvAt, layer: p.layer, poly: p.poly,
-    b: p.form === 'box' ? p.box : [p.x[0], p.x[1], Math.min(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.min(...p.poly.map((/** @type {number[]} */ q) => q[1])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[1]))] }));
+    b: p.form === 'face' ? [0, 1, 2].flatMap(k => [Math.min(...p.points.map((/** @type {number[]} */ q) => q[k])), Math.max(...p.points.map((/** @type {number[]} */ q) => q[k]))])
+      : p.form === 'box' ? p.box : [p.x[0], p.x[1], Math.min(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[0])), Math.min(...p.poly.map((/** @type {number[]} */ q) => q[1])), Math.max(...p.poly.map((/** @type {number[]} */ q) => q[1]))] }));
   /** two solids overlapping (more than a touch) @param {number[]} a @param {number[]} b */
   const meet = (a, b) => [0, 1, 2].every(k => Math.min(a[2 * k + 1], b[2 * k + 1]) - Math.max(a[2 * k], b[2 * k]) > 0.1);
+  /** two faces in one plane, overlapping there @param {number[]} a @param {number[]} b */
+  const twice = (a, b) => [0, 1, 2].some(k => a[2 * k] === a[2 * k + 1] && b[2 * k] === b[2 * k + 1] && a[2 * k] === b[2 * k]
+    && [0, 1, 2].filter(j => j !== k).every(j => Math.min(a[2 * j + 1], b[2 * j + 1]) - Math.max(a[2 * j], b[2 * j]) > 0.1));
   /** @template {{ p: import('../../types.js').Part }} S @param {S[]} ss @returns {S[]} */
   const tilesOf = ss => ss.filter(s => s.p.tile);   // a tile (not the slab)
   const floor = solidsOf(ft), floorTiles = tilesOf(floor);
-  check('floor tiles: one layer from the floor to the tiles\' face (0 … 12), as many as the floor\'s rectangles, in the tiles\' look (their product, the grout\'s colour) from where they are laid; nothing in one plane twice',
-    (floorTiles.length === floor.length && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.p.color === '#686a68' && s.b[4] === 0 && s.b[5] === 12 && s.uvAt?.[2] === 12)
-    && !floor.some((a, i) => floor.slice(i + 1).some(b => meet(a.b, b.b)))));
+  check('floor tiles: faces on the floor (0), as many as the floor\'s rectangles, in the tiles\' look (their product, the grout\'s colour) from where they are laid; nothing in one plane twice',
+    (floorTiles.length === floor.length && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.p.color === '#686a68' && s.b[4] === 0 && s.b[5] === 0 && s.uvAt?.[2] === 0)
+    && !floor.some((a, i) => floor.slice(i + 1).some(b => twice(a.b, b.b)))));
   check('the tiles\' look: a tile 898 × 898 (its size, the joint 2), the rows not shifted (a grid), along x', floorTiles.every(s => { const t = /** @type {NonNullable<import('../../types.js').Part['tile']>} */ (s.p.tile); return t.size.join() === '898,898' && t.joint === 2 && t.shift === 0 && t.along === 0; }));
   check('floor tiles: none in a room with no scene', !H.node('house/ground/garage_2/floorTiles'));
-  /* --- use case: the walls' tiles round the floor, from a joint over the floor's tiles up to the ceiling or the roof's slope,
-     less the openings; the corners meeting, no solid in another --- */
+  /* --- use case: the walls' tiles round the floor, from the floor up to the ceiling or the roof's slope, less the openings;
+     each a face on the wall it covers --- */
   {
     const wt = /** @type {any} */ (H.node('house/upper/bathroom_5/wallTiles')), wc = counted('bathroom_5', 'walls'), bath5 = /** @type {any} */ (H.node('house/upper/bathroom_5')), ft5 = /** @type {any} */ (H.node('house/upper/bathroom_5/floorTiles'));
     check('bathroom 5\'s wall tiles: a node of its own (layer wallTiles), counted: ' + JSON.stringify(wc), wt?.layer === 'wallTiles' && wc.tiles === wc.whole + wc.cut && wc.area > 15 && wc.area < 30.74);
-    const W = tilesOf(solidsOf(wt)).filter(s => s.b[5] - s.b[4] > 12);   // upright ones (not a casing's top)
-    check('from a joint (2) over the floor\'s tiles (12): no wall\'s tile lower than 14', W.every(s => s.b[4] >= 14 - 1e-6));
+    const W = tilesOf(solidsOf(wt)).filter(s => s.b[5] - s.b[4] > 1);   // upright ones (not a casing's top)
+    check('from the floor: no wall\'s tile lower than 0', W.every(s => s.b[4] >= -1e-6));
     /** a prism's section: [y, h] (a wall along y: its outline; along x: across it) */
     /** how far a point [y, h] is over the roof (mm, across it; under it: less than 0) @param {number[]} q */
     const past = q => Math.max(q[1] - bath5.ceilingHeight, ...bath5.slopes.map((/** @type {any} */ l) => (q[1] - l.a - l.s * q[0]) / Math.hypot(l.s, 1)));
-    const over = W.filter(s => (s.poly || [[s.b[2], s.b[5]], [s.b[3], s.b[5]]]).some(q => past(q) >= 1));   // within a millimetre: on it
-    check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => s.poly && s.poly.length !== 4));
-    const face = (/** @type {number[]} */ b) => b[1] - b[0] <= 12 + 1e-6 ? [b[0], b[1]] : [b[2], b[3]];   // across its 12
-    check('the tiles\' face 12 off the wall (the room 2730 × 3010; the casing\'s at 262, 1772)', W.every(s => [12, 2718, 2998, 262, 1772].some(v => face(s.b).some(f => Math.abs(f - v) < 1e-6))));
+    const over = W.filter(s => (s.p.points || []).some((/** @type {number[]} */ q) => past([q[1], q[2]]) >= 1));   // within a millimetre: on it
+    check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => (s.p.points || []).length !== 4));
+    const face = (/** @type {number[]} */ b) => b[1] - b[0] < 1e-6 ? [b[0], b[1]] : [b[2], b[3]];   // its plane
+    check('the tiles on the walls\' faces (the room 2730 × 3010; the casing\'s at 250, 1760)', W.every(s => [0, 2730, 3010, 250, 1760].some(v => face(s.b).some(f => Math.abs(f - v) < 1e-6))));
     const all = [...solidsOf(wt), ...solidsOf(ft5)];
-    check('no solid in another (slabs, tiles: nothing in one plane twice)', !all.some((a, i) => all.slice(i + 1).some(b => meet(a.b, b.b))));
+    check('the tiles: nothing in one plane twice', !all.some((a, i) => all.slice(i + 1).some(b => twice(a.b, b.b))));
     check('none where the room has no wall tiles (the kitchen)', !H.node(room + 'wallTiles'));
   }
 
   /* --- use case: a casing built before the tiles (bathroom 7: the WC's, its niche): none under it, none behind it; its faces
-     tiled, the niche's back, sides, floor and top too; at an outer corner the face along y past, over the other's end --- */
+     tiled, the niche's back, sides, floor and top too --- */
   {
     const b7 = 'house/ground/bathroom_7/', wt = /** @type {any} */ (H.node(b7 + 'wallTiles')), ft7 = /** @type {any} */ (H.node(b7 + 'floorTiles'));
     const S = [...solidsOf(wt), ...solidsOf(ft7)], F = tilesOf(S);
-    const casing = [2230, 2510, 0, 850, 0, 2720], niche = [2230, 2380, 373, 797, 1188, 2012];
+    const casing = [2230, 2510, 0, 850, 0, 2720], niche = [2230, 2380, 385, 785, 1200, 2000];
     check('nothing in the casing (under it, behind it), but in its niche', !S.some(s => meet(s.b, casing) && !meet(s.b, niche)));
-    check('its front tiled, its face 12 in front of it (2218), to the outer corner past (862)', F.some(s => s.b[0] === 2218 && s.b[1] === 2230 && s.b[3] === 862));
-    check('the niche: its back (2368), sides (385, 785), floor (1200) and top (2000) tiled', [F.some(s => s.b[0] === 2368 && s.b[1] === 2380), F.some(s => s.b[3] === 385), F.some(s => s.b[2] === 785), F.some(s => s.b[5] === 1200), F.some(s => s.b[4] === 2000)].every(Boolean));
+    check('its front tiled (2230), to the outer corner (850)', F.some(s => s.b[0] === 2230 && s.b[1] === 2230 && s.b[3] === 850));
+    check('the niche: its back (2380), sides (385, 785), floor (1200) and top (2000) tiled', [F.some(s => s.b[0] === 2380 && s.b[1] === 2380), F.some(s => s.b[3] === 385), F.some(s => s.b[2] === 785), F.some(s => s.b[5] === 1200), F.some(s => s.b[4] === 2000)].every(Boolean));
     const cab = /** @type {any} */ (H.node(b7 + 'cabinet'));
-    check('the wall cabinet in the niche: between its tiles (400 × 800 × 150, from 1200, its front at the front\'s tiles)', !S.some(s => meet(s.b, [2218, 2368, 385, 785, 1200, 2000])) && cab.offset[0] - 150 === 2218);
-    check('no solid in another', !S.some((a, i) => S.slice(i + 1).some(b => meet(a.b, b.b))));
+    check('the wall cabinet in the niche: fills it (400 × 800 × 150, from 1200, its front at the casing\'s face)', !S.some(s => meet(s.b, [2230, 2380, 385, 785, 1200, 2000])) && cab.offset[0] - 150 === 2230);
+    check('the tiles: nothing in one plane twice', !S.some((a, i) => S.slice(i + 1).some(b => twice(a.b, b.b))));
   }
 
   /* --- use case: Export (Finish): a scene as its text, the repo's byte for byte --- */

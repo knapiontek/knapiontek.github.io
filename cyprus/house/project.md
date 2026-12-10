@@ -13,5 +13,5 @@ The site and the house as built, checked against archon's drawings (`doc/archon.
 
 - **Axes:** archon's: x East, y North, h up, zero at the front-right (South-West) corner at ±0.00. The house stands on the site by its offset.
 - **A node** is drawn at its offsets, by its type (`geometry.types`: material, thickness, layer). A wall's openings are its children; an opening's leaf and a window beside it are its children too (`leaf`, `window`), each at its own offset.
-- **Layer and floor:** a node's own, else its type's, else its parent's. Floors: `ground`, `upper`, `attic` (the roof, its windows, the ceiling). What runs over both floors (foundation, facade, roof, stair) is split at `split` when drawn.
+- **Layer and floor:** a node's own, else its type's, else its parent's. Floors: what one stands on and touches there: `foundation` (the footings, the foundation walls, the site: lawn, terraces, paving), `ground` (the ground slab, its walls), `upper` (the slab over Ground and its ring beams, its walls), `attic` (its ceiling, the roof: its walls). What runs over both floors (facade, roof, stair) is split at `split` when drawn.
 - **Rooms:** places in their floor (`area`: rectangles); `number` and `archonArea` as archon gives them; `files`: the room's scene, cabinets, docs.

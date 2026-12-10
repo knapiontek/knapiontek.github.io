@@ -203,14 +203,12 @@ export function houseShapes(H, HOUSE) {
   }
 
   /* ---------- 5b. the inner doors: hidden doors, the leaf flush with the wall on the door's flush side, a frame of two steps;
-     the leaf and its handles turn about the hinge (the node's mover 'leaf'); all on the finished floor (its floor's
-     floorFinish over the raw one: the tiles), the frame's head where the opening's is ---------- */
+     the leaf and its handles turn about the hinge (the node's mover 'leaf'); all on the floor, the frame's head where the
+     opening's is ---------- */
   for (const o of OPENINGS) {
     const K = TYPES[o.kind], D = K.door && F.doors[K.door];
     if (!D) continue;
-    const storey = FLOORS.find(F => F.floor === floorOf((o.b[4] + o.b[5]) / 2));
-    if (!Number.isFinite(storey?.floorFinish)) throw new Error(`house: ${o.node.id}: its floor has no floorFinish (mm)`);
-    const [x1, x2, y1, y2] = o.b, h1 = o.b[4] + /** @type {number} */ (storey?.floorFinish), h2 = o.b[5], alongX = x2 - x1 > y2 - y1;
+    const [x1, x2, y1, y2] = o.b, h1 = o.b[4], h2 = o.b[5], alongX = x2 - x1 > y2 - y1;
     const [u1, u2] = alongX ? [x1, x2] : [y1, y2], [n1, n2] = alongX ? [y1, y2] : [x1, x2];
     const sign = SIDE[o.opens].sign, flushSign = SIDE[o.flush].sign;
     const flush = flushSign > 0 ? n2 : n1, back = flush - flushSign * D.depth, middle = (flush + back) / 2;

@@ -117,8 +117,9 @@ export default async function (check) {
     scene.show(H, house);
     const count = scene.count();
     check('show: the house\'s parts, every one drawn', count.pieces > 1000 && count.meshes > 30 && count.lines > 30 && count.skipped === 0);
-    const blocks = of('blocks', 'ground');
-    check('a mesh per group and material: Ground\'s blocks, plaster', blocks.length === 1 && colour(blocks[0]) === catalog.material('plasterInside').color);
+    const blocks = of('blocks', 'ground'), plaster = blocks.filter((/** @type {any} */ m) => !m.userData.look.product), tiled = blocks.filter((/** @type {any} */ m) => m.userData.look.product);
+    check('a mesh per group and material: Ground\'s blocks, plaster; where tiled, the tiles\' look on them (a texture, no solid of their own)', plaster.length === 1 && colour(plaster[0]) === catalog.material('plasterInside').color
+      && tiled.length > 0 && tiled.every((/** @type {any} */ m) => m.userData.look.product.startsWith('paradyz-')));
     const p = blocks[0].position.clone().set(12760, 440, 0);
     blocks[0].localToWorld(p);
     check('three\'s axes: ours as they are (x East, y North, h up), in metres', p.toArray().map((/** @type {number} */ v) => Math.round(v * 1000)).join() === '12760,440,0');
@@ -170,7 +171,7 @@ export default async function (check) {
   /* --- use case: the site shown, with its house --- */
   {
     scene.show(H, /** @type {Node} */ (H.root));
-    check('the site: the lawn, the decking, the paving, with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', /** @type {any} */ (undefined)).some((/** @type {any} */ m) => m.userData.look.material === k)) && of('blocks', 'ground').length === 1);
+    check('the site: the lawn, the decking, the paving (on Foundation), with the house', ['lawn', 'woodHorizontal', 'paving'].every(k => of('site', 'foundation').some((/** @type {any} */ m) => m.userData.look.material === k)) && of('blocks', 'ground').filter((/** @type {any} */ m) => !m.userData.look.product).length === 1);
   }
 
   /* --- use case: a product drawn by its shape, in the room's metal (Finish) --- */
@@ -267,7 +268,7 @@ export default async function (check) {
     const hierarchy = H, floors = ['ground', 'upper', 'attic'];
     used.add('coversOf');
     const kitchen = API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/room_356', floors), bath = API.coversOf(/** @type {any} */ (hierarchy), 'house/upper/bathroom_5', floors);
-    check('the kitchen (ground): the upper floor, the attic, the slabs over it', [...kitchen].sort().join() === 'attic,slab,upper');
+    check('the kitchen (ground): the upper floor (its slab the kitchen\'s ceiling), the attic', [...kitchen].sort().join() === 'attic,upper');
     check('a bathroom (upper): the attic (the roof, the attic\'s ceiling)', bath.join() === 'attic');
     check('no room: nothing', API.coversOf(/** @type {any} */ (hierarchy), 'house/ground/nowhere', floors).length === 0);
   }

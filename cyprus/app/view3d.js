@@ -11,7 +11,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/+esm';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js/+esm';
 import { lookOf, shapeOfNode } from '../library/shapes.js';
-import { MM, cross3, dot3, edgesOf, hash01, put, solidOf, sub3, turned } from '../core/geometry.js';
+import { MM, ccw, cross3, dot3, edgesOf, hash01, intersect2, minus2, put, solidOf, sub3, turned } from '../core/geometry.js';
 import { createSurfaces } from '../core/surfaces.js';
 import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 
@@ -291,6 +291,10 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
    */
   /** @type {Map<string, ViewMover>} */
   let MOVERS = new Map();
+  /** @type {{ pts: Vec3[], n: Vec3, uvAt: Vec3, look: string, layer: string }[]} the tiles of what is drawn: where they lie, a texture on what they cover */
+  let TILED = [];
+  /** @type {any} the surfaces being drawn (their welded points) */
+  let CURRENT = null;
   /** @type {(key: string | undefined) => boolean} */
   let ON = () => true;
   function clear() {
@@ -308,6 +312,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   function show(hierarchy, node, options = {}) {
     clear(); H = hierarchy; DRAWN = node;
     const h = hierarchy, F = createSurfaces();
+    CURRENT = F; TILED = [];
     /** @type {Cell[]} */ const still = [];
     /** @type {Map<string, Cell[]>} the solids of each moving part, apart: they turn on their own */
     const moving = new Map();
@@ -355,6 +360,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       const at = { at: h.fromRoot(node, h.place(n)), turn: (h.turnOf(n) - h.turnOf(node) + 4) % 4 };
       for (const part of parts || []) {
         const look = keyOf({ material: part.material === 'metal' ? metalOf(n) : part.material, color: part.color, product: part.product, tile: part.tile });
+        if (part.form === 'face') { TILED.push({ pts: /** @type {Vec3[]} */ (part.points).map(p => put(at, p)), n: turned(/** @type {Vec3} */ (part.n), at.turn), uvAt: put(at, /** @type {Vec3} */ (part.uvAt)), look, layer: /** @type {string} */ (part.layer ?? h.layer(n)) }); continue; }
         const group = groupOf(part.layer ?? h.layer(n), part.floor ?? h.floor(n), cabinets);
         const S = solidOf(part, at), key = part.mover ? moverKey(n, part.mover, nodeMover) : nodeMover;
         if (!S) {
@@ -374,7 +380,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n), cabinets));
       (n.children || []).forEach(collect);
     })(node);
-    draw(F.piecesOf(still));
+    draw(tiled(F.piecesOf(still)));
     /* the moving parts: each a pivot on its axis (in the branch's axes), what moves with it in it, closed; one inside another's
        node in that one's group (it moves with it) */
     for (const v of /** @type {any[]} */ ([...MOVERS.values()])) {
@@ -427,6 +433,34 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     const side = n[2] > 0.3 ? F.top : n[2] < -0.3 ? F.bottom : Math.abs(n[0]) > 0.5 ? F.ends
       : eaves && pts.every(q => q[1] <= eaves[0] + MM || q[1] >= eaves[1] - MM) ? F.eaves : F.reveals;
     return keyOf({ material: side });
+  }
+  /* the tiles: a texture on what they cover, as a facade on its EPS: a face in a tile's plane takes, where the tile lies, the
+     tile's look from where it is laid; with the tiles' layer off its own (raw) */
+  /** @param {Piece[]} pieces @returns {Piece[]} */
+  function tiled(pieces) {
+    if (!TILED.length) return pieces;
+    /** @type {Piece[]} */ const out = [];
+    for (const f of pieces) {
+      const w = [0, 1, 2].reduce((a, i) => (Math.abs(f.n[i]) > Math.abs(f.n[a]) ? i : a), 0), d = f.poly[0][w];
+      const on = TILED.filter(t => dot3(t.n, f.n) > 1 - 1e-9 && Math.abs(t.pts[0][w] - d) < MM);
+      if (!on.length) { out.push(f); continue; }
+      const [a, b] = w === 0 ? [1, 2] : w === 1 ? [0, 2] : [0, 1];   // the face's uv axes (core/surfaces.js)
+      const to2 = (/** @type {number[]} */ v) => [v[a], v[b]];
+      const to3 = (/** @type {number[]} */ q) => { const v = [0, 0, 0]; v[a] = q[0]; v[b] = q[1]; v[w] = d; return CURRENT.weld(v); };
+      let rest = [ccw(f.poly.map(to2))];
+      for (const t of on) {
+        const T = ccw(t.pts.map(to2)), o = to2(t.uvAt), /** @type {number[][][]} */ next = [];
+        for (const R of rest) {
+          const I = intersect2(R, T);
+          if (!I) { next.push(R); continue; }
+          out.push({ ...f, poly: I.map(to3), uv: v => { const q = to2(v); return [q[0] - o[0], q[1] - o[1]]; }, material: t.look, cell: { ...f.cell, finish: t.layer, raw: f.material } });
+          next.push(...minus2(R, T));
+        }
+        rest = next;
+      }
+      for (const R of rest) out.push({ ...f, poly: R.map(to3) });
+    }
+    return out;
   }
   /** the pieces as meshes (one per group, material, finish) and their edges @param {Piece[]} pieces */
   function draw(pieces) {

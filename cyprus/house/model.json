@@ -85,6 +85,7 @@
  ],
  "walkable": true,
  "layer": "site",
+ "floor": "foundation",
  "children": [
   {
    "id": "house",
@@ -142,7 +143,7 @@
       "cap": "concrete",
       "thickness": 360,
       "walkable": true,
-      "floor": "foundation",
+      "floor": "ground",
       "layer": "slab"
      },
      "block240": {
@@ -194,6 +195,7 @@
       "material": "plasterInside",
       "cap": "concrete",
       "thickness": 240,
+      "floor": "upper",
       "layer": "slab"
      },
      "balustrade": {
@@ -209,6 +211,7 @@
       "cap": "concrete",
       "thickness": 340,
       "walkable": true,
+      "floor": "upper",
       "layer": "slab"
      },
      "ceiling": {
@@ -908,7 +911,6 @@
      "id": "ground",
      "name": "Ground",
      "type": "floor",
-     "floorFinish": 12,
      "offset": [
       0,
       0,
@@ -1767,7 +1769,6 @@
      "id": "upper",
      "name": "Upper",
      "type": "floor",
-     "floorFinish": 12,
      "offset": [
       0,
       0,

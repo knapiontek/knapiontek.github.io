@@ -4,26 +4,26 @@
  "metal": "brass",
  "tiles": {
   "floor": {"product": "paradyz-authority-grey", "dir": "x", "pattern": "grid", "offset": [0, 0], "grout": "#8b8a87"},
-  "walls": {"product": "paradyz-authority-graphite", "size": [1198, 598], "depth": 12, "dir": "x", "pattern": "grid", "offset": [0, 0, 0], "grout": "#686a68"}
+  "walls": {"product": "paradyz-authority-graphite", "size": [1198, 598], "dir": "x", "pattern": "grid", "offset": [0, 0, 0], "grout": "#686a68"}
  },
  "cabinets": {
-  "1": {"front": "W", "offset": [2498, 2190, 12]}
+  "1": {"front": "W", "offset": [2510, 2190, 0]}
  },
  "fixtures": {
   "riser": {"product": "riser-pvc-160", "front": "W", "offset": [2480, 190, 0], "layer": "riser"},
-  "hatch": {"product": "inspection-hatch-200", "front": "W", "offset": [2218, 270, 250], "layer": "casings"},
-  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "W", "offset": [2430, 835, 0], "layer": "wcFrame", "depth": 212},
+  "hatch": {"product": "inspection-hatch-200", "front": "W", "offset": [2230, 270, 250], "layer": "casings"},
+  "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "W", "offset": [2430, 835, 0], "layer": "wcFrame", "depth": 200},
   "outlet": {"product": "pvc-pipe-90", "front": "W", "offset": [2375, 585, 185], "layer": "riser", "length": 475},
-  "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "W", "offset": [2218, 765, 0], "layer": "wc"},
-  "cabinet": {"product": "wall-cabinet-400x800x150", "front": "W", "offset": [2368, 785, 1200], "layer": "wallCabinet"},
-  "mirror": {"product": "mirror-led-600x800", "front": "W", "offset": [2498, 1590, 1220], "layer": "mirror"},
-  "radiator": {"product": "mexen-hades-1200x400", "chosen": {"metal": "brass"}, "front": "S", "offset": [2100, 2378, 820], "layer": "radiator"},
-  "screen": {"product": "shower-screen-made-to-measure", "front": "W", "offset": [800, 988, 12], "layer": "shower"},
-  "drain": {"product": "linear-drain-vogi-duo-880", "front": "E", "offset": [12, 60, 8], "layer": "shower", "inFloor": true},
-  "shower": {"product": "shower-set-rain-thermostat", "front": "S", "offset": [300, 988, 12], "layer": "shower"}
+  "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "W", "offset": [2230, 765, 0], "layer": "wc"},
+  "cabinet": {"product": "wall-cabinet-400x800x150", "front": "W", "offset": [2380, 785, 1200], "layer": "wallCabinet"},
+  "mirror": {"product": "mirror-led-600x800", "front": "W", "offset": [2510, 1590, 1220], "layer": "mirror"},
+  "radiator": {"product": "mexen-hades-1200x400", "chosen": {"metal": "brass"}, "front": "S", "offset": [2100, 2390, 820], "layer": "radiator"},
+  "screen": {"product": "shower-screen-made-to-measure", "front": "W", "offset": [800, 1000, 0], "layer": "shower"},
+  "drain": {"product": "linear-drain-vogi-duo-880", "front": "E", "offset": [0, 60, 0], "layer": "shower", "inFloor": true},
+  "shower": {"product": "shower-set-rain-thermostat", "front": "S", "offset": [300, 1000, 0], "layer": "shower"}
  },
  "builtIns": [
-  {"name": "WC casing over the frame and the riser", "box": [2230, 2510, 0, 850, 0, 2720], "cuts": [[2230, 2380, 373, 797, 1188, 2012]], "material": "plasterWhite"}
+  {"name": "WC casing over the frame and the riser", "box": [2230, 2510, 0, 850, 0, 2720], "cuts": [[2230, 2380, 385, 785, 1200, 2000]], "material": "plasterWhite"}
  ],
  "lamps": {
   "downlight1": {"kind": "downlight", "at": [1350, 1890]},

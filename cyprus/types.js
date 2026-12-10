@@ -31,7 +31,7 @@
 /** @typedef {number[]} Vec  [x, y, h], mm, in the node's own axes, 0 its zero; the model's axes, right-handed (core/tools.js): a product's or a run of cabinets': zero at its back (the wall), its left end as one sees its front, bottom; x to the right, y toward the wall (the front at negative y), h up */
 /**
  * @typedef {object} Part  one solid of a node
- * @property {'box' | 'prism' | 'cylinder' | 'ring' | 'disc' | 'plane' | 'sphere' | 'torus' | 'extrude' | 'tube' | 'mesh' | 'text'} form
+ * @property {'box' | 'prism' | 'face' | 'cylinder' | 'ring' | 'disc' | 'plane' | 'sphere' | 'torus' | 'extrude' | 'tube' | 'mesh' | 'text'} form
  * @property {string} [material]  its look: a key of materials.json, or 'metal': the fittings' metal, set by Finish
  * @property {string} [product]  or its look a product's of the library: a board's (its decor, lacquer or colour; its core on a bare edge), a tile's (its photo)
  * @property {{ size: number[], joint: number, shift: number, along: 0 | 1 }} [tile]  tiles': a tile's size on the face (u, v; mm), the joint between, a row's shift (a part of a tile) along u (0) or v (1); its color the grout's
@@ -58,7 +58,8 @@
  * @property {'back' | 'double'} [side]  the faces drawn: inside, or both; none: outside
  * @property {number[][]} [outline]  extrude: [y, h] points of its section
  * @property {string} [ends]  extrude: the material of its two ends
- * @property {Vec[]} [points]  tube: the line it follows
+ * @property {Vec[]} [points]  tube: the line it follows; face: its outline, a convex polygon in one plane: where tiles lie (no thickness), drawn as a texture on what it covers
+ * @property {Vec} [n]  face: the way it looks (along x, y or h)
  * @property {number[]} [positions]  mesh: x, y, h of each point
  * @property {number[]} [index]  mesh: three points per triangle
  * @property {number[]} [matrix]  mesh: its rows x, y, h of the product: [a, b, c, d] each, x = a·px + b·py + c·pz + d
@@ -253,9 +254,9 @@
  * @property {'scene'} format
  * @property {number} version
  * @property {string} [metal]  the room's one metal
- * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], depth?: number, dir: 'x' | 'y', pattern: string,
- *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the depth it lies (the walls'; the floor's:
- *   its floor's floorFinish, the house's), the way it runs, its pattern, the point it is laid from, the grout's colour
+ * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], dir: 'x' | 'y', pattern: string,
+ *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the way it runs, its pattern, the point it is
+ *   laid from, the grout's colour (the tiles have no thickness)
  * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
  *   number): its zero in the room (at the wall), the way its fronts face
  * @property {Record<string, { product: string, chosen?: Record<string, string>, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,

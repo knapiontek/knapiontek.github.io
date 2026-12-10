@@ -672,7 +672,7 @@ function towelRail(A, [w, d, h]) {
   return D.S;
 }
 
-/* a WC's frame in the wall: its button plate on the finished wall (its depth: from the wall to the tiles' face, as the scene
+/* a WC's frame in the wall: its button plate on the wall's face (its depth: from the frame's back to that face, as the scene
    places it), two posts, a rail and its top, the cistern between them, the feet. A: plate {width, height, centre, thickness,
    slot: [width, height]}, frame {profile, fromWall: [back, front], rail}, cistern {inset, fromWall, h0, h1}, feet {width,
    fromWall, height}. Distances from the wall: positive */

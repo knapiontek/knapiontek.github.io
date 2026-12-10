@@ -4,7 +4,7 @@ Rules for the builder, in words, for every room (kitchen, vanities, wardrobes). 
 
 ## 1. The layout
 
-- **A group** is a run of cabinets along one wall, or an island. It has columns, each of a width in millimetres. It stands on the floor's tiles (the scene's tile depth over the slab).
+- **A group** is a run of cabinets along one wall, or an island. It has columns, each of a width in millimetres. It stands on the finished floor (the scene's heights are from it).
 - **A component** lies in a group, starts in a column and may span several. Components are stacked from the floor in the order of the list: a component stands on the highest one in its columns, or fills the gap under a wider one added before it.
 - **A place** is the group and the columns: G1[4] is group 1, column 4; G1[1-11] columns 1 to 11.
 
@@ -46,7 +46,6 @@ A component has at most one of fridge, freezer, dishwasher. These exclude each o
 
 ## 3. The carcass
 
-- **On a tiled floor** a group stands on the tiles: the tiles first, then the plasterboard casing, then the cabinets (the scene's height of the group: the tiles' depth).
 - **A carcass** is every component of one group with the same carcass name. All carcasses of a group have one depth. The gap between the carcasses' backs and the wall is set for each group (an island: to the back edge of the worktop).
 - **Kinds of carcass:**
   - base: a worktop over it; on the plinth, or hung (a vanity on hidden hangers, a pair each, nothing under it);
@@ -141,4 +140,4 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 
 - Faults in the data are reported: a missing type, gaps or hinges' side, a tag on the wrong type, a worktop's material too shallow.
 - A component without one type, without a height in whole millimetres, without columns in its group, running out of its columns or over another component gets a remark and is not drawn.
-- **No solid in another:** each room's Documents, Test: every meeting listed, the accepted ones too (two plinths crossing in a corner, cut on site; K13's loose shelf at its hinge post), so they stay in sight. Not the parts of one product, nor what a casing hides (the WC's frame, the riser).
+- **No solid in another:** each room's Documents, Test: every meeting listed, the accepted ones too (two plinths crossing in a corner, cut on site; K13's loose shelf at its hinge post), so they stay in sight. Boxes and prisms only: what is round (pipes, legs, hinge cups) is seen in 3D. Not the parts of one product, nor what a casing hides (the WC's frame, the riser).
