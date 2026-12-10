@@ -934,6 +934,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         if (v) toggle(v);
         else if (W.eye === walker.eye) W.eye = walker.low;
         else if (!blockedAt(W.block, walker, W.x, W.y, W.feet, W.feet + walker.eye + walker.head, isOpen)) W.eye = walker.eye;
+        W.looked = true;
         return;
       }
       if (/^(Arrow|[wasdWASD]$)/.test(e.key)) { e.preventDefault(); W.keys.add(e.key.toLowerCase()); }
@@ -944,12 +945,14 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       if (WALK !== W) return;
       const dt = W.last ? Math.min((now - W.last) / 1000, 0.1) : 0, k = W.keys;
       W.last = now;
-      W.yaw += ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * walker.turn * DEG * dt;
+      const turn = ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * walker.turn * DEG * dt;
+      W.yaw += turn;
       const go = ((k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0)) * walker.speed * dt, side = ((k.has('a') ? 1 : 0) - (k.has('d') ? 1 : 0)) * walker.speed * 0.7 * dt;
       const dx = Math.cos(W.yaw) * go - Math.sin(W.yaw) * side, dy = Math.sin(W.yaw) * go + Math.cos(W.yaw) * side;
+      const was = [W.x, W.y, W.feet, W.eye].join();
       if (dx || dy) { if (!stepTo(W.x + dx, W.y + dy)) { if (!stepTo(W.x + dx, W.y)) stepTo(W.x, W.y + dy); } }
-      walkCamera();
-      if (renderer) renderer.render(scene, camera);
+      /* drawn only when the view changes (a step, a turn, a look, a stoop): standing still costs nothing */
+      if (turn || W.looked || [W.x, W.y, W.feet, W.eye].join() !== was) { W.looked = false; walkCamera(); if (renderer) renderer.render(scene, camera); }
       W.raf = requestAnimationFrame(tick);
     };
     walkCamera(); redraw();
@@ -960,7 +963,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
   function walkLook(dx, dy) {
     if (!WALK || !canvas) return;
     const h = canvas.clientHeight || 1;
-    WALK.yaw -= 2 * dx / h; WALK.pitch = Math.max(-1.2, Math.min(1.2, WALK.pitch - 2 * dy / h));
+    WALK.yaw -= 2 * dx / h; WALK.pitch = Math.max(-1.2, Math.min(1.2, WALK.pitch - 2 * dy / h)); WALK.looked = true;
   }
 
   function resize() {
