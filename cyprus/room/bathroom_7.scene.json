@@ -3,8 +3,8 @@
  "version": 1,
  "metal": "brass",
  "tiles": {
-  "floor": {"product": "paradyz-authority-grey", "dir": "x", "pattern": "grid", "offset": {"f": [0, 0]}, "grout": "#8b8a87"},
-  "walls": {"product": "paradyz-authority-graphite", "size": [1198, 598], "dir": "x", "pattern": "grid", "offset": {"w1": [840, 0], "w2": [2510, 0], "w3": [1000, 0], "w4": [850, 0], "w5": [0, 0], "w6": [0, 0], "w7": [0, 0], "b1s1": [2510, 0], "b1s2": [0, 0], "b1c1s0": [2380, 1200], "b1c1s1": [2380, 1200], "b1c1s3": [385, 1200], "b1c1f": [2380, 385], "b1c1t": [2380, 385]}, "grout": "#686a68"}
+  "floor": {"product": "paradyz-authority-grey", "dir": "x", "pattern": "grid", "offset": {"f": [0, 0]}, "grout": "#000000"},
+  "walls": {"product": "paradyz-authority-graphite", "size": [1198, 598], "dir": "x", "pattern": "grid", "offset": {"w1": [840, 2720], "w2": [2510, 2720], "w3": [1000, 2720], "w4": [850, 2720], "w5": [0, 2720], "w6": [0, 2720], "w7": [0, 2720], "b1s1": [2510, 2720], "b1s2": [0, 2720], "b1c1s0": [2380, 2000], "b1c1s1": [2380, 2000], "b1c1s3": [385, 2000], "b1c1f": [2380, 385], "b1c1t": [2380, 385]}, "grout": "#ffffff"}
  },
  "cabinets": {
   "1": {"front": "W", "offset": [2510, 2190, 0]}

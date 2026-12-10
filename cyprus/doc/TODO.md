@@ -5,7 +5,7 @@ browser and a look at the page (rule 20). First what could go wrong in the works
 viewing.
 
 ### 1. The tiles
-- [ ] Herringbone (long tiles), its rows at 1/3 or 1/4; wood-look planks at a quarter, controlled chaos.
+- [ ] Herringbone (long tiles), shifted by 1/2, 1/3 or 1/4; wood-look planks at a quarter, controlled chaos.
 - [ ] The floors' joints through the doors (the expansion joints from the chimney).
 
 ### 2. Viewing

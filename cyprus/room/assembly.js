@@ -16,7 +16,7 @@
 import { cabinetsOf, readCabinets } from './cabinets.js';
 import { PATTERNS, SHIFT, edgeCuts, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, shapeOf, shapeOfNode, tileOf } from '../library/shapes.js';
-import { MM, area2, boxesMinus, hRange, prismIntersect, solidOf, under, zeroAt } from '../core/geometry.js';
+import { MM, area2, boxesMinus, hRange, lineUnder, prism, prismIntersect, solidOf, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
 import { jsonText, readFormat } from '../core/tools.js';
 
@@ -212,8 +212,10 @@ export async function assembleRoom(room, catalog, draft = {}) {
     const [x0, x1, y0, y1, h0, h1] = b.box;
     /** a box in the built-in's axes @param {import('../core/geometry.js').Box} q @returns {import('../core/geometry.js').Box} */
     const local = q => [q[0] - x0, q[1] - x0, q[2] - y0, q[3] - y0, q[4] - h0, q[5] - h0];
+    /* under the roof's slopes (the room's, in its axes): up to the ceiling, cut along them (a casing under a slope: a trapezium) */
+    const slopes = (room.slopes || []).map((/** @type {import('../core/geometry.js').Slope} */ l) => lineUnder({ a: l.a + l.s * y0 - h0, s: l.s }));
     H.add(room, { id: 'builtIn' + (k + 1), name: b.name, type: 'builtIn', layer: 'casings', offset: [x0, y0, h0], size: [x1 - x0, y1 - y0, h1 - h0],
-      parts: boxesMinus([local(b.box)], (b.cuts || []).map(local)).map(box => ({ form: 'box', box, material: b.material })) });
+      parts: boxesMinus([local(b.box)], (b.cuts || []).map(local)).map(box => { const S = prism(box, slopes); return { form: 'prism', x: [S.x1, S.x2], poly: S.poly, material: b.material }; }) });
   });
   /* lamps: under the ceiling over the room, at their place in its axes */
   const ceiling = room.ceilingHeight;

@@ -759,6 +759,17 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
     controls = new OrbitControls(camera, canvas);
     controls.addEventListener('change', redraw);
+    /* the point turned about: on the line of sight, as deep as what is under the hand (nothing there: where it was), so the view
+       does not jump and turns round what one points at */
+    canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+      if (e.button !== 0 || WALK || !controls.enabled) return;
+      const r = canvas.getBoundingClientRect(), p = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+      const ray = new THREE.Raycaster(); ray.setFromCamera(p, camera);
+      const hit = ray.intersectObjects(MESHES.filter(g => g.mesh.visible).map(g => g.mesh).concat([...MOVERS.values()].map(v => v.pivot)), true)[0];
+      if (!hit) return;
+      const dir = camera.getWorldDirection(new THREE.Vector3()), depth = hit.point.clone().sub(camera.position).dot(dir);
+      if (depth > camera.near) { controls.target.copy(camera.position).addScaledVector(dir, depth); controls.update(); }
+    });
     if (light) {
       renderer.toneMappingExposure = light.exposure;
       if (light.sky.gradient) {

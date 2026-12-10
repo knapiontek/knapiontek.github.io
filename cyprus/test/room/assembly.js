@@ -82,8 +82,10 @@ export default async function (check) {
   /* --- use case: each surface laid from its own point: named, its cuts at its edges; a surface without one, the scene not read --- */
   {
     const walls5 = laid.find(l => l.room === 'bathroom_5' && l.where === 'walls');
-    check('bathroom 5\'s walls: each surface its own point, named, its cuts (whole mm): w1 … w4, the casing\'s two faces and its top', walls5?.surfaces.map(s => s.id).join() === 'w1,w2,w3,w4,b1s1,b1s3,b1t'
-      && walls5.surfaces[0].name.startsWith('Wall 1 · along') && walls5.surfaces.find(s => s.id === 'b1t')?.name === 'Casing 1 · top' && walls5.surfaces.every(s => Object.values(s.cuts).every(Number.isInteger)));
+    check('bathroom 5\'s walls: each surface its own point, named, its cuts (whole mm): w1 … w4, the casing\'s two faces (up to the roof: no top)', walls5?.surfaces.map(s => s.id).join() === 'w1,w2,w3,w4,b1s1,b1s3'
+      && walls5.surfaces[0].name.startsWith('Wall 1 · along') && walls5.surfaces.find(s => s.id === 'b1s1')?.name === 'Casing 1 · face y+' && walls5.surfaces.every(s => Object.values(s.cuts).every(Number.isInteger)));
+    const casing5 = /** @type {any} */ (H.node('house/upper/bathroom_5/builtIn1')).parts[0], top5 = (/** @type {number[][]} */ (casing5.poly)).filter(q => q[1] > 1176);
+    check('bathroom 5\'s casing up to the roof: a trapezium under its slope (1200 at the wall, rising 0.9 in 1)', casing5.form === 'prism' && top5.length === 2 && top5.some(q => q[0] === 0 && Math.round(q[1]) === 1200) && top5.some(q => q[0] === 1760 && q[1] > 2780 && q[1] < 2790));
     const scene5 = JSON.parse(await (await fetch(new URL('../../room/bathroom_5.scene.json', import.meta.url))).text());
     const { w1, ...rest } = scene5.tiles.walls.offset;
     let said = '';
@@ -116,7 +118,7 @@ export default async function (check) {
   const tilesOf = ss => ss.filter(s => s.p.tile);   // a tile (not the slab)
   const floor = solidsOf(ft), floorTiles = tilesOf(floor);
   check('floor tiles: faces on the floor (0), as many as the floor\'s rectangles, in the tiles\' look (their product, the grout\'s colour) from where they are laid; nothing in one plane twice',
-    (floorTiles.length === floor.length && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.p.color === '#686a68' && s.b[4] === 0 && s.b[5] === 0 && s.uvAt?.[2] === 0)
+    (floorTiles.length === floor.length && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.p.color === '#ffffff' && s.b[4] === 0 && s.b[5] === 0 && s.uvAt?.[2] === 0)
     && !floor.some((a, i) => floor.slice(i + 1).some(b => twice(a.b, b.b)))));
   check('the tiles\' look: a tile 898 × 898 (its size, the joint 2), the rows not shifted (a grid), along x', floorTiles.every(s => { const t = /** @type {NonNullable<import('../../types.js').Part['tile']>} */ (s.p.tile); return t.size.join() === '898,898' && t.joint === 2 && t.shift === 0 && t.along === 0; }));
   check('floor tiles: none in a room with no scene', !H.node('house/ground/garage_2/floorTiles'));

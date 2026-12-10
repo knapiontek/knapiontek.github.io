@@ -57,9 +57,9 @@ export default async function (check) {
   /* --- use case: the floor's tiles: what is chosen over the scene's, the rest as it is --- */
   {
     const files = await filesOf('room_356'), done = /** @type {any} */ ($.finishOf(files, { floor: { product: 'paradyz-authority-grey', offset: { f: [100, 200] } } }, catalog)), f = done.scene.tiles.floor;
-    check('the floor: its tile and its point as chosen, its way, pattern and grout as the scene has them', f.product === 'paradyz-authority-grey' && f.offset.f.join() === '100,200' && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#686a68');
+    check('the floor: its tile and its point as chosen, its way, pattern and grout as the scene has them', f.product === 'paradyz-authority-grey' && f.offset.f.join() === '100,200' && f.dir === 'x' && f.pattern === 'grid' && f.grout === '#ffffff');
     const b5 = await filesOf('bathroom_5'), w = /** @type {any} */ ($.finishOf(b5, { walls: { product: 'paradyz-authority-graphite', offset: { w2: [600, 300] } } }, catalog)).scene.tiles.walls;
-    check('the walls: another tile, its own size (the file\'s format goes), one wall\'s point as chosen, the others\' and the rest as the scene has them', w.product === 'paradyz-authority-graphite' && w.size === undefined && w.offset.w2.join() === '600,300' && w.offset.w1.join() === '0,0' && w.grout === b5.scene.tiles?.walls?.grout);
+    check('the walls: another tile, its own size (the file\'s format goes), one wall\'s point as chosen, the others\' and the rest as the scene has them', w.product === 'paradyz-authority-graphite' && w.size === undefined && w.offset.w2.join() === '600,300' && w.offset.w1.join() === '250,1200' && w.grout === b5.scene.tiles?.walls?.grout);
   }
 
   /* --- use case: the rooms as the repo has them: nothing to say --- */
@@ -75,8 +75,8 @@ export default async function (check) {
     const both = $.exportsOf('bathroom_5', files, $.finishOf(files, { metal: 'brass' }, catalog));
     check('in brass: its scene and its cabinets (the basin\'s tap), as files of room/', both.map(e => e.file).join() === 'bathroom_5.scene.json,bathroom_5.cabinets.json'
       && JSON.parse(both[0].text).metal === 'brass' && JSON.parse(both[1].text).settings.appliances.basinTap.chosen.metal === 'brass');
-    const floor = $.exportsOf('bathroom_5', files, $.finishOf(files, { floor: { grout: '#000000' } }, catalog));
-    check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#000000"'));
+    const floor = $.exportsOf('bathroom_5', files, $.finishOf(files, { floor: { grout: '#808080' } }, catalog));
+    check('a grout chosen: its scene only', floor.length === 1 && floor[0].file === 'bathroom_5.scene.json' && floor[0].text.includes('"grout": "#808080"'));
   }
 
   /* --- use case: the floor's patterns Finish offers --- */
