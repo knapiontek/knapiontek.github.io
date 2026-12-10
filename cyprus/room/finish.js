@@ -58,8 +58,8 @@ function chosenOf(catalog, ref, metal, codes) {
 /**
  * The room's files as finished: every product with options (a tap, a radiator) chosen in the metal chosen and in the decor of the
  * board in its board's place; the boards swapped in the cabinets' materials, a worktop of a board that board thick (whole mm, as the
- * file has it); the scene's metal; the floor's tiles and the walls' as chosen (a field not chosen: the file's; a tile chosen: its own
- * size). The files are not changed.
+ * file has it); the scene's metal; the floor's tiles and the walls' as chosen (a field not chosen: the file's; a surface's point
+ * chosen, the others the file's; a tile chosen: its own size). The files are not changed.
  * @param {Files} files @param {Choice} choice @param {Catalog} catalog @returns {Files}
  */
 export function finishOf(files, choice, catalog) {
@@ -73,8 +73,8 @@ export function finishOf(files, choice, catalog) {
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const c = choice[k], t = out.scene.tiles?.[k];
     if (!c || !t || !out.scene.tiles) continue;
-    const { size, ...rest } = t;
-    out.scene.tiles[k] = c.product ? { ...rest, ...c } : { ...t, ...c };   // another tile: its own size
+    const { size, ...rest } = t, offset = { ...t.offset, ...c.offset };   // a surface's point chosen, the others the file's
+    out.scene.tiles[k] = { ...(c.product ? rest : t), ...c, offset };   // another tile: its own size
   }
   if (out.cabinets && Object.keys(swap).length) {
     const was = out.cabinets.materials, materials = Object.fromEntries(Object.entries(was).map(([use, k]) => [use, swap[/** @type {string} */ (k)] || k]));

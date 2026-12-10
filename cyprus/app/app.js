@@ -55,9 +55,9 @@ async function showDrafts(id, files) {
   /** @type {{ cabinets?: import('../types.js').CabinetsFile, scene?: import('../types.js').SceneFile }} a file null: the repo's again */
   const next = Object.fromEntries(Object.entries({ ...DRAFTS[id], ...files }).filter(([, v]) => v !== null));
   try {
-    const { hierarchy: site, problems } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
+    const { hierarchy: site, problems, laid } = await assembleHouse(CATALOG, { ...DRAFTS, [id]: next });
     if (Object.keys(next).length) DRAFTS[id] = next; else delete DRAFTS[id];
-    SITE = site; PROBLEMS = problems;
+    SITE = site; PROBLEMS = problems; LAID = laid;
     PLOT.show(site, /** @type {any} */ (site.node('house')), { keep: true });   // the camera where it is
     return '';
   } catch (e) { return 'Not shown: ' + (e instanceof Error ? e.message : String(e)); }
@@ -176,6 +176,7 @@ page('sketch', {
     const page = this;
     return /** @type {import('./finish.js').Host} */ ({
       catalog: () => CATALOG,
+      laid: id => LAID.filter(l => l.room === id),
       async show(id, files) {
         const said = await showDrafts(id, files ? { scene: files.scene, cabinets: files.cabinets ?? null } : { scene: null, cabinets: null });
         if (!said) page.onLayers();

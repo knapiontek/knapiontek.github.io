@@ -100,6 +100,25 @@ export default async function (check) {
     check('the walk ended', !scene.walk(false) && !scene.walking());
   }
 
+  /* --- use case: walking through a room: the whole way of a move tested (a wall in it: no move, however long the step); a layer
+     off lets one through what it holds; one stands on a slab shown or not --- */
+  {
+    const room = createHierarchy(/** @type {Node} */ ({ id: 'site', type: 'site', offset: [0, 0, 0], size: [4000, 8000, 2600], children: [
+      { id: 'slab', type: 'slab', offset: [0, 0, 0], size: [4000, 8000, 200], layer: 'slab', parts: [{ form: 'box', box: [0, 4000, 0, 8000, 0, 200], material: 'concrete' }] },
+      { id: 'wall', type: 'wall', offset: [0, 3760, 0], size: [4000, 120, 2600], layer: 'blocks', parts: [{ form: 'box', box: [0, 4000, 0, 120, 0, 2600], material: 'concrete' }] }] }));
+    scene.show(room, room.root);
+    scene.camera.position.set(-3, 2, 3); scene.camera.lookAt(2, 2, 0);
+    scene.walk(true);
+    const at = /** @type {number[]} */ (scene.walker());
+    check('a long move through a 120 wall (y 2000 → 6000, both on the slab): not made, the walker where it was', !scene.walkTo(at[0], 6000) && /** @type {number[]} */ (scene.walker())[1] === at[1]);
+    check('a move short of it: made', scene.walkTo(at[0], 3000));
+    scene.visible(k => k !== 'blocks');
+    check('the blocks off: through the wall, on the slab beyond', scene.walkTo(at[0], 6000) && /** @type {number[]} */ (scene.walker())[2] === 200);
+    scene.visible(k => k !== 'slab');
+    check('the slab off: one stands on it still (what one stands on counts, shown or not)', scene.walkTo(at[0], 6500));
+    scene.visible(() => true); scene.walk(false);
+  }
+
   /* --- use case: a turned node: a side of a carcass in a run by the East wall, fronts West (turn 3: x South, y East toward the wall);
      its zero at the wall, at its left end as one sees the fronts ---------- */
   {

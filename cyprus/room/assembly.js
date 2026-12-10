@@ -14,7 +14,7 @@
 // @diagram makes: tiles, lamp, builtIn, product
 
 import { cabinetsOf, readCabinets } from './cabinets.js';
-import { PATTERNS, SHIFT, layTiles, pointOf, tiledSurfaces } from './tiles.js';
+import { PATTERNS, SHIFT, edgeCuts, layTiles, pointOf, tiledSurfaces } from './tiles.js';
 import { bodyOf, formatsOf, shapeOf, shapeOfNode, tileOf } from '../library/shapes.js';
 import { MM, area2, boxesMinus, hRange, prismIntersect, solidOf, under, zeroAt } from '../core/geometry.js';
 import { createHierarchy } from '../core/hierarchy.js';
@@ -43,7 +43,10 @@ const VERSION = 1;   // of the format scene
 function roomTiles(H, room, tiles, built, inFloor, catalog) {
   const size = /** @type {number[]} */ (room.size), rects = room.area || [[0, size[0], 0, size[1]]], C = room.ceilingHeight;
   const tile = /** @type {Record<string, any>} */ ({}), /** @type {Laid[]} */ laid = [];
-  for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) tile[k] = tileOf(catalog.product(tiles[k].product), tiles[k].size);
+  for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) if (tiles[k]) {
+    const t = /** @type {any} */ (tiles[k]), own = /** @type {any} */ (tileOf(catalog.product(t.product), t.size));
+    tile[k] = { ...own, joint: t.joint ?? own.joint };   // its joint: the scene's, or the product's
+  }
   const surfaces = tiledSurfaces({ rects, height: C, slopes: room.slopes || [], walls: room.walls, doorways: room.doorways || [], built, inFloor }, !!tiles.floor, !!tiles.walls);
   for (const k of /** @type {('floor' | 'walls')[]} */ (['floor', 'walls'])) {
     const t = tiles[k], T = tile[k];
@@ -51,10 +54,14 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
     const [U, V] = t.dir === 'x' ? [T.len, T.wid] : [T.wid, T.len], parts = /** @type {any[]} */ ([]);
     /* the tiles' look: their photo a tile at its size, the joints between in the grout's colour, a row shifted along the length */
     const look = { product: t.product, tile: { size: [U, V], joint: T.joint, shift: SHIFT[t.pattern] || 0, along: t.dir === 'x' ? 0 : 1 }, color: t.grout };
-    const total = { area: 0, tiles: 0, whole: 0, cut: 0 };
-    for (const s of surfaces.filter(x => x.layout === k)) {
-      const offset = s.axis === 2 ? [t.offset[0], t.offset[1]] : [t.offset[s.axis], t.offset[t.offset.length - 1]];   // a wall's point: along it, h
-      const { count } = layTiles(s.rects, T, { dir: t.dir, pattern: t.pattern, offset, under: s.lines });
+    const total = { area: 0, tiles: 0, whole: 0, cut: 0 }, /** @type {import('../types.js').LaidSurface[]} */ laidSurfaces = [], mine = surfaces.filter(x => x.layout === k);
+    /* every surface its own point; none missing, none of a surface the room has not */
+    const missing = mine.filter(s => !t.offset[s.id]).map(s => s.id), unknown = Object.keys(t.offset).filter(id => !mine.some(s => s.id === id));
+    if (missing.length || unknown.length) throw new Error(`room: ${room.id}.scene.json: tiles.${k}.offset: ${[...missing.map(id => id + ': no point [x, y]'), ...unknown.map(id => id + ': no such surface')].join('; ')}`);
+    for (const s of mine) {
+      const offset = t.offset[s.id];
+      const { count, pieces } = layTiles(s.rects, T, { dir: t.dir, pattern: t.pattern, offset, under: s.lines });
+      laidSurfaces.push({ id: s.id, name: s.name, offset, cuts: edgeCuts(pieces) });
       for (const c of /** @type {(keyof typeof total)[]} */ (Object.keys(total))) total[c] += count[c];
       /* the tiles have no thickness: where they lie, a texture on what they cover (as a facade on its EPS, app/view3d.js); its zero where they are laid from */
       for (const r of s.rects) { const poly = under(r, s.lines); if (poly) parts.push({ form: 'face', points: poly.map(q => pointOf(s, q)), n: s.n, ...look, uvAt: pointOf(s, offset) }); }
@@ -62,7 +69,7 @@ function roomTiles(H, room, tiles, built, inFloor, catalog) {
     total.area = Math.round(total.area * 100) / 100;
     const id = k === 'floor' ? 'floorTiles' : 'wallTiles';
     H.add(room, { id, name: k === 'floor' ? 'Floor tiles' : 'Wall tiles', type: 'tiles', layer: id, offset: [0, 0, 0], parts });   // no size: its faces give its box
-    laid.push({ room: room.id, where: k, tiles: t, count: total });
+    laid.push({ room: room.id, where: k, tiles: t, count: total, surfaces: laidSurfaces });
   }
   return laid;
 }
@@ -97,15 +104,15 @@ export function sceneFaults(scene, catalog) {
 /**
  * A room's tiles from its scene: the floor's, the walls'. Each: a product of the tiles, its size (one of its formats; none:
  * its own), dir (x or y: the tiles' length along x, or along the wall; on a wall along y, along y), its
- * pattern, the point it is laid from (the floor: [x, y]; the walls: [x, y, h], a wall along x takes x and h, along y y and h)
- * and the grout's colour. What is wrong: a list.
+ * pattern, its joint's width (none: the product's), each surface's point it is laid from ({ id: [x, y] }, room/tiles.js) and
+ * the grout's colour. What is wrong: a list.
  * @param {any} tiles @param {Catalog} catalog @returns {string[]}
  */
 function tilesFaults(tiles, catalog) {
   const faults = [];
   if (typeof tiles !== 'object' || !tiles) return ['tiles: floor and walls'];
   for (const k of Object.keys(tiles)) if (!['floor', 'walls'].includes(k)) faults.push(`tiles: ${k}: only floor and walls`);
-  for (const [k, n] of /** @type {[string, number][]} */ ([['floor', 2], ['walls', 3]])) {
+  for (const k of ['floor', 'walls']) {
     const t = tiles[k];
     if (t === undefined) continue;
     let p = /** @type {any} */ (null);
@@ -114,9 +121,11 @@ function tilesFaults(tiles, catalog) {
     if (t.size !== undefined && !tileOf(p, t.size)) faults.push(`tiles.${k}: size: one of ${formatsOf(p).map(f => f.join('x')).join(', ')}`);
     if (!['x', 'y'].includes(t.dir)) faults.push(`tiles.${k}: dir: x or y`);
     if (!PATTERNS.includes(t.pattern)) faults.push(`tiles.${k}: pattern: ${PATTERNS.join(', ')}`);
-    if (!(Array.isArray(t.offset) && t.offset.length === n && t.offset.every(Number.isFinite))) faults.push(`tiles.${k}: offset: ${n === 2 ? '[x, y]' : '[x, y, h]'}`);
+    const point = (/** @type {any} */ p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+    if (!(t.offset && typeof t.offset === 'object' && !Array.isArray(t.offset) && Object.values(t.offset).every(point))) faults.push(`tiles.${k}: offset: each surface's point { id: [x, y] }`);
+    if (t.joint !== undefined && !(Number.isFinite(t.joint) && t.joint > 0)) faults.push(`tiles.${k}: joint: mm > 0`);
     if (!(typeof t.grout === 'string' && /^#[0-9a-f]{6}$/i.test(t.grout))) faults.push(`tiles.${k}: grout: a colour #rrggbb`);
-    const extra = Object.keys(t).filter(a => !['product', 'size', 'dir', 'pattern', 'offset', 'grout'].includes(a));
+    const extra = Object.keys(t).filter(a => !['product', 'size', 'dir', 'pattern', 'joint', 'offset', 'grout'].includes(a));
     if (extra.length) faults.push(`tiles.${k}: ${extra.join(', ')}: not known`);
   }
   return faults;

@@ -11,24 +11,25 @@ import { PATTERNS, exportsOf, finishChecks, finishOf, metalsOf, readFiles, stand
 /** @typedef {import('../types.js').Choice} Choice */
 /** @typedef {import('../types.js').Files} Files */
 /**
- * @typedef {{ catalog: () => Catalog | null, show: (id: string, files: Files | null) => Promise<string> }} Host  show: the room's files in place of the repo's (null: the repo's)
+ * @typedef {{ catalog: () => Catalog | null, laid: (id: string) => import('../types.js').Laid[], show: (id: string, files: Files | null) => Promise<string> }} Host  laid: the room's tiles as laid now (each surface: its point, its cuts); show: the room's files in place of the repo's (null: the repo's)
  */
 
 /**
- * The panel's rows of a room: its metal, each board of its cabinets (the uses it has) with its stand-ins, its floor's tiles and its walls'.
- * @param {Files} files  the repo's @param {Choice} choice @param {Catalog} catalog
+ * The panel's rows of a room: its metal, each board of its cabinets (the uses it has) with its stand-ins, its floor's tiles and its
+ * walls': the layout's fields, and each surface (as laid: its name, its point, the smallest piece at each edge).
+ * @param {Files} files  the repo's @param {Choice} choice @param {Catalog} catalog @param {import('../types.js').Laid[]} laid  the room's, as shown
  */
-export function panelOf(files, choice, catalog) {
+export function panelOf(files, choice, catalog, laid) {
   const done = finishOf(files, choice, catalog), uses = /** @type {Record<string, string[]>} */ ({});
   for (const [use, k] of Object.entries(files.cabinets?.materials || {})) (uses[/** @type {string} */ (k)] ||= []).push(words(use));
   const name = (/** @type {string} */ k) => { const p = /** @type {any} */ (catalog.product(k)); return p.code ? `${p.code} ${p.decor}` : p.name; };
   const boards = Object.entries(uses).map(([from, u]) => ({ from, value: choice.boards?.[from] || from, uses: u.join(', ').replace(/^./, c => c.toUpperCase()),
     options: standIns(catalog, from).map(k => ({ k, name: name(k) })) })).filter(b => b.options.length > 1);
   const products = catalog.products('tiles').map(k => ({ k, name: /** @type {any} */ (catalog.product(k)).name }));
-  /* each layout of tiles: its origin's fields (the floor x, y; the walls x, y, h: a wall along x takes x and h, along y y and h) */
-  const tiles = /** @type {const} */ ([['floor', 'Floor tiles', ['x', 'y']], ['walls', 'Wall tiles', ['x', 'y', 'h']]]).flatMap(([k, name, origin]) => {
-    const t = done.scene.tiles?.[k];
-    return t ? [{ k, name, ...t, origin: origin.map((/** @type {string} */ a, /** @type {number} */ i) => ({ a, v: t.offset[i] })), products, patterns: PATTERNS, dirs: ['x', 'y'] }] : [];
+  /* each layout of tiles: its fields (the joint: the scene's, or the product's), its surfaces as laid */
+  const tiles = /** @type {const} */ ([['floor', 'Floor tiles'], ['walls', 'Wall tiles']]).flatMap(([k, name]) => {
+    const t = done.scene.tiles?.[k], own = t && /** @type {any} */ (catalog.product(t.product)).joint;
+    return t ? [{ k, name, ...t, joint: t.joint ?? own, surfaces: laid.find(l => l.where === k)?.surfaces || [], products, patterns: PATTERNS, dirs: ['x', 'y'] }] : [];
   });
   return {
     metal: done.scene.metal ?? null, metals: metalsOf(catalog), boards, tiles,
@@ -46,8 +47,11 @@ part('finish', `<div x-data="finishPanel(finishHost)" x-effect="tab === 'finish'
     <label>Tile<select @change="set('product', t.k, $event.target.value)"><template x-for="p in t.products" :key="p.k"><option :value="p.k" :selected="p.k === t.product" x-text="p.name"></option></template></select></label>
     <div class="row"><label>Pattern<select @change="set('pattern', t.k, $event.target.value)"><template x-for="p in t.patterns" :key="p"><option :value="p" :selected="p === t.pattern" x-text="p"></option></template></select></label>
       <label>Direction<select @change="set('dir', t.k, $event.target.value)"><template x-for="d in t.dirs" :key="d"><option :value="d" :selected="d === t.dir" x-text="d"></option></template></select></label></div>
-    <div class="row"><template x-for="o in t.origin" :key="o.a"><label><span x-text="'Origin ' + o.a + ' (mm)'"></span><input type="number" step="1" :value="o.v" @change="set(o.a, t.k, $event.target.value)"></label></template></div>
-    <div class="row"><label>Grout<input type="color" :value="t.grout" @change="set('grout', t.k, $event.target.value)"></label></div>
+    <div class="row"><label>Joint (mm)<input type="number" step="0.5" min="0.5" :value="t.joint" @change="set('joint', t.k, $event.target.value)"></label>
+      <label>Grout<input type="color" :value="t.grout" @change="set('grout', t.k, $event.target.value)"></label></div>
+    <template x-for="s in t.surfaces" :key="s.id"><div class="surface"><div class="note" x-text="s.name + ' · cuts x ' + s.cuts.x0 + ' / ' + s.cuts.x1 + ', y ' + s.cuts.y0 + ' / ' + s.cuts.y1"></div>
+      <div class="row"><label>x (mm)<input type="number" step="1" :value="s.offset[0]" @change="set('x', t.k + ':' + s.id, $event.target.value)"></label>
+        <label>y (mm)<input type="number" step="1" :value="s.offset[1]" @change="set('y', t.k + ':' + s.id, $event.target.value)"></label></div></div></template>
   </div></section></template>
   <section x-show="tab === 'finish' && rows" x-cloak>
     <p class="note" x-show="note" x-text="note"></p>
@@ -76,23 +80,27 @@ component('finishPanel', (/** @type {Host} */ host) => ({
   /** @this {any} */
   draw() {
     const C = host.catalog();
-    this.rows = this.files && C ? panelOf(this.files, CHOICES.get(this.id) || {}, C) : null;
+    this.rows = this.files && C ? panelOf(this.files, CHOICES.get(this.id) || {}, C, host.laid(this.id)) : null;
     if (this.rows && this.rows.metal === null && !this.rows.tiles.length) this.rows = null;
   },
-  /** @this {any} a change: field metal; board (from: the file's board); a layout's tiles (from: floor or walls): product, pattern, dir, x, y, h (its origin), grout @param {string} field @param {string | null} from @param {string} value */
+  /** @this {any} a change: field metal; board (from: the file's board); a layout's tiles (from: floor or walls): product, pattern, dir, joint, grout; a surface's point (from: floor:id or walls:id): x, y @param {string} field @param {string | null} from @param {string} value */
   async set(field, from, value) {
     if (!this.files) return;
     const c = /** @type {Choice} */ (JSON.parse(JSON.stringify(CHOICES.get(this.id) || {})));
     if (field === 'metal') { if (value === this.files.scene.metal) delete c.metal; else c.metal = value; }
     else if (field === 'board' && from) { const b = c.boards || (c.boards = {}); if (value === from) delete b[from]; else b[from] = value; if (!Object.keys(b).length) delete c.boards; }
-    else if (from === 'floor' || from === 'walls') {
-      const f = /** @type {any} */ (this.files.scene.tiles?.[from]);
+    else if (from) {
+      const [k, id] = /** @type {['floor' | 'walls', string | undefined]} */ (from.split(':')), f = /** @type {any} */ (this.files.scene.tiles?.[k]);
       if (!f) return;
-      const tl = /** @type {any} */ (c[from] || (c[from] = {})), now = { ...f, ...tl }, at = ['x', 'y', 'h'].indexOf(field);
-      if (at >= 0) tl.offset = now.offset.map((/** @type {number} */ v, /** @type {number} */ i) => (i === at ? Math.round(+value) : v));
-      else tl[field] = value;
-      for (const k of Object.keys(tl)) if (JSON.stringify(tl[k]) === JSON.stringify(f[k])) delete tl[k];
-      if (!Object.keys(tl).length) delete c[from];
+      const tl = /** @type {any} */ (c[k] || (c[k] = {}));
+      if (id) {   /* a surface's point: x or y */
+        const p = [...(tl.offset?.[id] || f.offset[id])]; p[field === 'x' ? 0 : 1] = Math.round(+value);
+        tl.offset = { ...tl.offset, [id]: p };
+        if (JSON.stringify(p) === JSON.stringify(f.offset[id])) delete tl.offset[id];
+        if (!Object.keys(tl.offset).length) delete tl.offset;
+      } else tl[field] = field === 'joint' ? +value : value;
+      for (const a of Object.keys(tl)) if (a !== 'offset' && JSON.stringify(tl[a]) === JSON.stringify(f[a])) delete tl[a];
+      if (!Object.keys(tl).length) delete c[k];
     }
     await this.apply(c);
   },

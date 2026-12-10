@@ -4,7 +4,7 @@
 // face less its door; a knee wall under the roof. Every exported function in one.
 
 import * as API from '../../room/tiles.js';
-import { layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
+import { edgeCuts, layTiles, pointOf, tiledSurfaces } from '../../room/tiles.js';
 import { outlineOf, under } from '../../core/geometry.js';
 
 /** @param {(what: string, ok: boolean) => void} check */
@@ -13,7 +13,7 @@ export default async function (check) {
   const used = new Set();
   /** @template {(...a: any[]) => any} F @param {string} name @param {F} f @returns {F} */
   const api = (name, f) => /** @type {F} */ ((...a) => { used.add(name); return f(...a); });
-  const $ = { layTiles: api('layTiles', layTiles), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf) };
+  const $ = { layTiles: api('layTiles', layTiles), tiledSurfaces: api('tiledSurfaces', tiledSurfaces), pointOf: api('pointOf', pointOf), edgeCuts: api('edgeCuts', edgeCuts) };
   /** the walls round a floor as the house tells them (house/assembly.js): its sides, each with its openings (here: given) @param {number[][]} rects @param {{ box: number[], type: string }[]} openings */
   const wallsRound = (rects, openings) => outlineOf(/** @type {import('../../types.js').Rect[]} */ (rects)).map(e => ({ ...e,
     openings: openings.filter(o => e.axis === 0 ? (o.box[2] <= e.at && e.at <= o.box[3] && o.box[0] < e.to && o.box[1] > e.from) : (o.box[0] <= e.at && e.at <= o.box[1] && o.box[2] < e.to && o.box[3] > e.from)) }));
@@ -39,6 +39,13 @@ export default async function (check) {
     check('half bond: the second row shifted by half a tile (301)', pieces.some(p => p.rect[2] === 302 && p.rect[0] === 301));
     const along = $.layTiles([[0, 300, 0, 600]], tile, { dir: 'y', pattern: 'grid', offset: [0, 0] }).pieces;
     check('along y: the tile\'s length along y', along.length === 1 && along[0].rect.join() === '0,300,0,600' && along[0].whole);
+  }
+
+  /* --- use case: a wall's cuts at its edges, laid from its point: the smallest piece along each edge (for a person to judge) --- */
+  {
+    const rects = /** @type {import('../../types.js').Rect[]} */ ([[0, 3000, 0, 2600]]), { pieces } = $.layTiles(rects, tile, { dir: 'x', pattern: 'grid', offset: [100, 0] });
+    const c = $.edgeCuts(pieces);
+    check('cuts: from x 100 a 98 piece at the start (… 98, the joint to 100), 492 at the end (2508 … 3000); a whole row at the bottom (300), 184 at the top (2416 … 2600)', c.x0 === 98 && c.x1 === 492 && c.y0 === 300 && c.y1 === 184);
   }
 
   /* --- use case: an L-shaped floor of two rectangles: a tile across the line between them --- */

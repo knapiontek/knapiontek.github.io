@@ -201,11 +201,13 @@
 /** @typedef {import('./core/geometry.js').Rect} Rect  a rectangle over a surface: [u0, u1, v0, v1] */
 /** @typedef {{ len: number, wid: number, joint: number }} TileSize  the tile as laid: len along dir, wid across */
 /** @typedef {import('./core/geometry.js').Line} Line  a limit over a surface (a sloped ceiling over a wall, over a casing's top) */
-/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number } }} Laid  a room's tiles as laid: the scene's (product, size …), counted */
+/** @typedef {number[]} Point  [x, y] mm, a point of a surface: a floor's, the room's x and y; a wall's (a casing's face), x along it in the room's axes, y up from the floor */
+/** @typedef {{ id: string, name: string, offset: Point, cuts: { x0: number, x1: number, y0: number, y1: number } }} LaidSurface  a surface tiled: its id and name, its point, the smallest piece at each edge (x0 its start along x, … y1 its top), mm */
+/** @typedef {{ room: string, where: 'floor' | 'walls', tiles: NonNullable<NonNullable<SceneFile['tiles']>['floor']>, count: { area: number, tiles: number, whole: number, cut: number }, surfaces: LaidSurface[] }} Laid  a room's tiles as laid: the scene's (product, size …), counted, each surface */
 /** @typedef {Problem & { room: string }} RoomProblem  a fault in a room's cabinets file, by its room */
 
 /* its finish: what the viewer chooses (Finish), over the room's files */
-/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', offset?: number[], grout?: string }} TilesChoice  a layout's tiles (the floor's, the walls'): what changes */
+/** @typedef {{ product?: string, pattern?: string, dir?: 'x' | 'y', joint?: number, offset?: Record<string, Point>, grout?: string }} TilesChoice  a layout's tiles (the floor's, the walls'): what changes (offset: a surface's point, by its id) */
 /** @typedef {{ metal?: string, boards?: Record<string, string>, floor?: TilesChoice, walls?: TilesChoice }} Choice  a room's finish: the metal, a board in place of a board (by the file's board), the floor's tiles, the walls' */
 /* its files: their formats (room/project.md; doc/cabinets.md), as read */
 /** @typedef {{ product: string, chosen?: Record<string, string> }} ChosenProduct  a product of the library as a file names it: its key, the options chosen of it */
@@ -254,9 +256,10 @@
  * @property {'scene'} format
  * @property {number} version
  * @property {string} [metal]  the room's one metal
- * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], dir: 'x' | 'y', pattern: string,
- *   offset: number[], grout: string }>>} [tiles]  each: its product (a size of its), the way it runs, its pattern, the point it is
- *   laid from, the grout's colour (the tiles have no thickness)
+ * @property {Partial<Record<'floor' | 'walls', { product: string, size?: number[], dir: 'x' | 'y', pattern: string, joint?: number,
+ *   offset: Record<string, Point>, grout: string }>>} [tiles]  each: its product (a size of its), the way it runs, its pattern, the
+ *   joint's width (none: the product's), each surface's point its tiles are laid from (room/tiles.js: by the surface's id), the
+ *   grout's colour (the tiles have no thickness)
  * @property {Record<string, { offset: number[], front: 'N' | 'E' | 'S' | 'W' }>} [cabinets]  a group of the cabinets file (by its
  *   number): its zero in the room (at the wall), the way its fronts face
  * @property {Record<string, { product: string, chosen?: Record<string, string>, layer: string, offset: number[], front: 'N' | 'E' | 'S' | 'W', length?: number,

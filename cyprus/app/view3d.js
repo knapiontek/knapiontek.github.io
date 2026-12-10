@@ -375,7 +375,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
             : bare ? { faceMaterial: bare } : { material: look }),
           ...(part.raw ? { raw: keyOf({ material: part.raw }), finish: part.finish } : {}) };
         if (key) (moving.get(key) || moving.set(key, []).get(key))?.push(cell); else still.push(cell);
-        SOLIDS.push(key ? { S, mover: key } : { S });   // the walk's: every solid, shown or not
+        SOLIDS.push({ S, group, ...(key ? { mover: key } : {}) });   // the walk's: every solid (one stands on any; what is shown is in the way)
       }
       for (const l of /** @type {LampLight[]} */ (n.lights || shape?.lights || [])) lamp(l, at, groupOf(h.layer(n), h.floor(n), cabinets));
       (n.children || []).forEach(collect);
@@ -637,6 +637,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     for (const g of MESHES) { g.mesh.visible = shown(g); g.mesh.material = g.finish ? (on(g.finish.layer) ? g.finish.on : g.finish.off) : g.base; }
     for (const l of LINES) l.mesh.visible = showEdges && shown(l) && !l.hideWhen.some(h => h.every(shown));
     for (const l of LIGHTS) l.light.visible = night && shown(l);
+    if (WALK) WALK.block = walkMap(SOLIDS.filter(s => shown(GROUPS.get(/** @type {string} */ (s.group)) || {})));   // walking: what is shown is in the way
     redraw();
   }
   /** @param {boolean} on */
@@ -867,8 +868,9 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     for (const k of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(k, /** @type {any} */ (end));
   }
   /* ================= THE WALK =================
-     The eye at 1.6 m (stooping: 1.2 m) over where one stands, the highest top within a step (core/walk.js); nothing solid within
-     reach from a step over the feet to the head, shown or not; a door's leaf open lets one by. W / ↑ and S / ↓ go, ← → turn,
+     The eye at 1.6 m (stooping: 1.2 m) over where one stands, the highest top within a step of any solid, shown or not
+     (core/walk.js); nothing shown within reach from a step over the feet to the head, along the whole way of a move (no wall
+     passed in one frame); a layer off lets one through it; a door's leaf open lets one by. W / ↑ and S / ↓ go, ← → turn,
      A D step aside, a drag looks round; Space opens or closes the door ahead, else stoops or stands up (where the head clears);
      Esc ends the walk. */
   /** @type {import('../core/walk.js').Solid[]} the solids drawn, by their branch's axes (mm) */
@@ -883,10 +885,15 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     const d = new THREE.Vector3(Math.cos(W.yaw) * Math.cos(W.pitch), Math.sin(W.yaw) * Math.cos(W.pitch), Math.sin(W.pitch));
     camera.lookAt(camera.position.clone().add(d));
   }
-  /** a step to a point, if one may stand there: where one stands then @param {number} x @param {number} y */
+  /** a move to a point, if one may stand at every point of the way (half a reach apart): where one stands then @param {number} x @param {number} y */
   function stepTo(x, y) {
-    const W = WALK, feet = groundAt(W.map, walker, x, y, W.feet, isOpen);
-    if (feet === null || blockedAt(W.map, walker, x, y, feet, feet + W.eye + walker.head, isOpen)) return false;
+    const W = WALK, n = Math.max(1, Math.ceil(Math.hypot(x - W.x, y - W.y) / (walker.reach / 2)));
+    let feet = W.feet;
+    for (let i = 1; i <= n; i++) {
+      const px = W.x + (x - W.x) * i / n, py = W.y + (y - W.y) * i / n, f = groundAt(W.map, walker, px, py, feet, isOpen);
+      if (f === null || blockedAt(W.block, walker, px, py, f, f + W.eye + walker.head, isOpen)) return false;
+      feet = f;
+    }
     W.x = x; W.y = y; W.feet = feet; return true;
   }
   /** the door ahead within 1.5 m (its mover), else null */
@@ -909,11 +916,12 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
       return false;
     }
     const t = controls ? controls.target : new THREE.Vector3(), d = camera.getWorldDirection(new THREE.Vector3());
-    WALK = { map: walkMap(SOLIDS), x: t.x / MM_IN_M, y: t.y / MM_IN_M, feet: t.z / MM_IN_M, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
+    const shownNow = (/** @type {any} */ s) => { const g = GROUPS.get(s.group) || {}; return !!ON(g.layer) && !!ON(g.floor) && !!ON(g.cabinets); };
+    WALK = { map: walkMap(SOLIDS), block: walkMap(SOLIDS.filter(shownNow)), x: t.x / MM_IN_M, y: t.y / MM_IN_M, feet: t.z / MM_IN_M, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
     /* where one may stand: at the camera's mark, else round it (up to 3 m), on the floor under it */
     const W = WALK, x0 = W.x, y0 = W.y, start = W.feet;
     let placed = false;
-    for (let r = 0; r <= 3000 && !placed; r += 250) for (let a = 0; a < 2 * Math.PI && !placed; a += r ? 250 / r : 7) { W.feet = start; placed = stepTo(x0 + r * Math.cos(a), y0 + r * Math.sin(a)); }
+    for (let r = 0; r <= 3000 && !placed; r += 250) for (let a = 0; a < 2 * Math.PI && !placed; a += r ? 250 / r : 7) { W.feet = start; W.x = x0 + r * Math.cos(a); W.y = y0 + r * Math.sin(a); placed = stepTo(W.x, W.y); }
     if (!placed) { WALK = null; return false; }
     if (controls) controls.enabled = false;
     camera.near = 0.05; camera.updateProjectionMatrix();
@@ -925,7 +933,7 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
         const v = doorAhead();
         if (v) toggle(v);
         else if (W.eye === walker.eye) W.eye = walker.low;
-        else if (!blockedAt(W.map, walker, W.x, W.y, W.feet, W.feet + walker.eye + walker.head, isOpen)) W.eye = walker.eye;
+        else if (!blockedAt(W.block, walker, W.x, W.y, W.feet, W.feet + walker.eye + walker.head, isOpen)) W.eye = walker.eye;
         return;
       }
       if (/^(Arrow|[wasdWASD]$)/.test(e.key)) { e.preventDefault(); W.keys.add(e.key.toLowerCase()); }
@@ -1004,6 +1012,10 @@ export function createView3d({ catalog, canvas, light, edges, walker = { eye: 16
     walk,
     /** walking now */
     walking: () => !!WALK,
+    /** walking: a move to a point (mm, the branch's axes), made if nothing shown is in its way: made */
+    walkTo: (/** @type {number} */ x, /** @type {number} */ y) => !!WALK && stepTo(x, y),
+    /** walking: where the walker stands (mm) */
+    walker: () => (WALK ? [WALK.x, WALK.y, WALK.feet] : null),
     /** the solids drawn, for the walk (by the branch's axes, mm) */
     solids: () => SOLIDS
   };

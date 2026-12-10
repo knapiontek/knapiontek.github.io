@@ -7,7 +7,7 @@
 import { sectionAt } from './geometry.js';
 
 /** @typedef {import('./geometry.js').Prism} Prism */
-/** @typedef {{ S: Prism, mover?: string }} Solid  a solid; mover: the moving part it is of (its key) */
+/** @typedef {{ S: Prism, mover?: string, group?: string }} Solid  a solid; mover: the moving part it is of (its key); group: what shows and hides it (the view's) */
 /** @typedef {{ near: (x: number, y: number, r: number) => Solid[] }} WalkMap  the solids round a point */
 
 /** @typedef {{ eye: number, low: number, step: number, head: number, reach: number }} Walker  a walker (mm): its eye standing and stooping, the highest step, the room over its eye, its reach round its point */

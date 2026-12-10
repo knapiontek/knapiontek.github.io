@@ -5,9 +5,9 @@ browser and a look at the page (rule 20). First what could go wrong in the works
 viewing.
 
 ### 1. The tiles
-- [ ] How a layout is laid and managed: an origin per surface (each wall, a casing's face, the floor), the rows round a room, the floors' joints through the doors (the expansion joints from the chimney); then Finish over it. Patterns later: wood-look planks at a quarter, controlled chaos.
+- [ ] Herringbone (long tiles), its rows at 1/3 or 1/4; wood-look planks at a quarter, controlled chaos.
+- [ ] The floors' joints through the doors (the expansion joints from the chimney).
 
 ### 2. Viewing
-- [ ] Browsing without going through anything: the camera stopped by what is shown (`core/walk.js`), each move tested along its way.
 - [ ] The rest of the movers: the entrance's leaf, the gate, the windows.
 - [ ] The site in the House view.

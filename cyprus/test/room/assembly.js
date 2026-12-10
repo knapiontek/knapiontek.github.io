@@ -76,15 +76,26 @@ export default async function (check) {
   /* --- use case: the designer's tiles in the scene: the floor's and the walls', checked; none without a scene --- */
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
-  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.join() === '9775,7910' && !tiled('ground/room_356').walls);
+  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '9775,7910' && !tiled('ground/room_356').walls);
   check('tiles: bathroom 5, floor and walls, each its grout; no depth (the tiles have no thickness)', ['floor', 'walls'].every(k => !('depth' in tiled('upper/bathroom_5')[k])) && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
   check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
-  const good = { product: 'paradyz-authority-grey', dir: 'x', pattern: 'grid', offset: [0, 0], grout: '#202020' };
+  /* --- use case: each surface laid from its own point: named, its cuts at its edges; a surface without one, the scene not read --- */
+  {
+    const walls5 = laid.find(l => l.room === 'bathroom_5' && l.where === 'walls');
+    check('bathroom 5\'s walls: each surface its own point, named, its cuts (whole mm): w1 … w4, the casing\'s two faces and its top', walls5?.surfaces.map(s => s.id).join() === 'w1,w2,w3,w4,b1s1,b1s3,b1t'
+      && walls5.surfaces[0].name.startsWith('Wall 1 · along') && walls5.surfaces.find(s => s.id === 'b1t')?.name === 'Casing 1 · top' && walls5.surfaces.every(s => Object.values(s.cuts).every(Number.isInteger)));
+    const scene5 = JSON.parse(await (await fetch(new URL('../../room/bathroom_5.scene.json', import.meta.url))).text());
+    const { w1, ...rest } = scene5.tiles.walls.offset;
+    let said = '';
+    try { await assembleHouse(catalog, { bathroom_5: { scene: { ...scene5, tiles: { ...scene5.tiles, walls: { ...scene5.tiles.walls, offset: { ...rest, w9: [0, 0] } } } } } }); } catch (e) { said = String(e); }
+    check('a wall without its point, a point of no surface: the scene not read, both said', said.includes('w1: no point [x, y]') && said.includes('w9: no such surface'));
+  }
+  const good = { product: 'paradyz-authority-grey', dir: 'x', pattern: 'grid', offset: { f: [0, 0] }, grout: '#202020' };
   check('tiles: a good floor, a size of its formats; good walls', tilesFaults({ floor: good }, catalog).length === 0 && tilesFaults({ floor: { ...good, size: [598, 1198] } }, catalog).length === 0
-    && tilesFaults({ walls: { ...good, offset: [0, 0, 0] } }, catalog).length === 0);
-  const faults = tilesFaults({ shower: {}, floor: { ...good, size: [600, 600], depth: 0, dir: 'z', pattern: 'herring', grout: 'grey', top: 3 }, walls: { ...good } }, catalog);
-  check('tiles: what is wrong, each (a depth among the unknown: the tiles have no thickness)' + ' (' + faults.length + ')', faults.length === 7 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('depth, top: not known')) && faults.some(f => f.includes('floor: depth')));
-  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { walls: { ...good, offset: [0, 0, 0], grout: 'grey' } } }, catalog);
+    && tilesFaults({ walls: { ...good, offset: { w1: [0, 0], w2: [100, 0] }, joint: 3 } }, catalog).length === 0);
+  const faults = tilesFaults({ shower: {}, floor: { ...good, size: [600, 600], depth: 0, dir: 'z', pattern: 'herring', grout: 'grey', top: 3 }, walls: { ...good, offset: [0, 0, 0], joint: 0 } }, catalog);
+  check('tiles: what is wrong, each (a depth among the unknown: the tiles have no thickness; one point for all, not each surface\'s; a joint of 0)' + ' (' + faults.length + ')', faults.length === 8 && faults.some(f => f.includes('only floor and walls')) && faults.some(f => f.includes('walls: offset')) && faults.some(f => f.includes('walls: joint')) && faults.some(f => f.includes('depth, top: not known')) && faults.some(f => f.includes('floor: depth')));
+  const scene = $.sceneFaults({ fixtures: { a: { product: 'no such product', front: 'X' } }, lamps: { b: { kind: 'torch', at: [1, 2] } }, cabinets: { 1: { front: 'N', offset: [0, 0] } }, tiles: { walls: { ...good, grout: 'grey' } } }, catalog);
   check('a scene: every fault in one list (a fixture\'s product and front, a lamp, a group\'s place, its tiles) (' + scene.length + ')', scene.length === 5
     && scene.some(f => f.includes('fixture a: no product')) && scene.some(f => f.includes('fixture a: front')) && scene.some(f => f.includes('lamp b')) && scene.some(f => f.includes('cabinets 1')) && scene.some(f => f.includes('walls: grout')));
   /* --- use case: the floor's tiles laid over the floor and the doors' halves, the grout under them, counted --- */

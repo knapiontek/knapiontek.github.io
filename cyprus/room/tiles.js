@@ -64,11 +64,27 @@ export function layTiles(rects, tile, lay) {
 }
 
 /**
+ * The smallest piece at each edge of what is tiled (the pieces' box: x0 its start along x, x1 its end, y0 its bottom, y1 its
+ * top; under a slope, where the pieces end), its size across that edge; a whole tile there: its own size. For a person to judge
+ * the cuts by.
+ * @param {TilePiece[]} pieces @returns {{ x0: number, x1: number, y0: number, y1: number }}
+ */
+export function edgeCuts(pieces) {
+  const box = (/** @type {TilePiece} */ p) => p.poly ? [Math.min(...p.poly.map(q => q[0])), Math.max(...p.poly.map(q => q[0])), Math.min(...p.poly.map(q => q[1])), Math.max(...p.poly.map(q => q[1]))] : p.rect;
+  const P = pieces.map(box), B = [0, 1, 2, 3].map(k => (k % 2 ? Math.max : Math.min)(...P.map(b => b[k])));
+  const at = (/** @type {number} */ k) => P.filter(b => Math.abs(b[k] - B[k]) < MM).map(b => (k < 2 ? b[1] - b[0] : b[3] - b[2]));
+  const least = (/** @type {number[]} */ v) => Math.round(Math.min(...v));
+  return { x0: least(at(0)), x1: least(at(1)), y0: least(at(2)), y1: least(at(3)) };
+}
+
+/**
  * A surface to tile: its layout (floor: the floor's tiles; walls: the walls'), its plane (along x (axis 0, at y), along y
  * (1, at x), level (2, at h); n its side: the way it looks) and on it, in its own coordinates (a wall: u along it, v = h; level:
  * u = x, v = y), what is tiled (rectangles, holes taken out) and the lines it stays on the side of (a roof's slopes, its ceiling).
  * The tiles have no thickness: a surface on the face it covers, as a facade on its EPS.
- * @typedef {{ id: string, layout: 'floor' | 'walls', axis: 0 | 1 | 2, at: number, n: number[], rects: Rect[], lines: Line[] }} Surface
+ * Its id names it in the scene (its point: tiles.<layout>.offset[id]): f the floor; w1 … the walls, in the room's order; b1s1 … a
+ * casing's faces, b1t its top, b1c1s1 … a cut's sides, b1c1f its floor, b1c1t its top. Its name: for a person.
+ * @typedef {{ id: string, name: string, layout: 'floor' | 'walls', axis: 0 | 1 | 2, at: number, n: number[], rects: Rect[], lines: Line[] }} Surface
  */
 /**
  * A built-in, before the tiles: its box [x0, x1, y0, y1, h0, h1] in the room's axes, its cuts (a niche: a box in it).
@@ -92,23 +108,24 @@ export function tiledSurfaces(room, floor, walls) {
      own face, in whole mm: a part of a mm would be welded away unevenly and leave lines) */
   const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.map(l => axis === 1 ? lineUnder(l) : { p: 0, q: 1, c: Math.floor(heightAt(l, at) / MM) * MM })];   // a level: whole mm, down (never over the wall)
   /** a vertical face: its line (axis, at), the way it looks, from … to along it, h0 … h1, less holes */
-  const face = (/** @type {0 | 1} */ axis, /** @type {number} */ at, /** @type {number} */ n, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ h0, /** @type {number} */ h1, /** @type {Rect[]} */ holes, /** @type {string} */ id) => {
+  const face = (/** @type {0 | 1} */ axis, /** @type {number} */ at, /** @type {number} */ n, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ h0, /** @type {number} */ h1, /** @type {Rect[]} */ holes, /** @type {string} */ id, /** @type {string} */ name) => {
     if (to - from < MM || h1 - h0 < MM) return;
     const rs = rectsMinus([[from, to, h0, h1]], holes);
-    if (rs.length) out.push({ id, layout: 'walls', axis, at, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, at) });
+    if (rs.length) out.push({ id, name, layout: 'walls', axis, at, n: axis === 0 ? [0, n, 0] : [n, 0, 0], rects: rs, lines: roof(axis, at) });
   };
   /** a level face: on h, looking up (1) or down (-1), its rectangles in x, y */
-  const level = (/** @type {number} */ h, /** @type {number} */ n, /** @type {Rect[]} */ rs, /** @type {string} */ id, /** @type {'floor' | 'walls'} */ layout) => {
+  const level = (/** @type {number} */ h, /** @type {number} */ n, /** @type {Rect[]} */ rs, /** @type {string} */ id, /** @type {string} */ name, /** @type {'floor' | 'walls'} */ layout) => {
     const lines = n > 0 ? [{ p: 0, q: 0, c: C - h }, ...room.slopes.map(l => ({ p: 0, q: -l.s, c: l.a - h }))] : [];   // what it lies on under the roof: h ≤ a + s · y
-    if (rs.length) out.push({ id, layout, axis: 2, at: h, n: [0, 0, n], rects: rs, lines });
+    if (rs.length) out.push({ id, name, layout, axis: 2, at: h, n: [0, 0, n], rects: rs, lines });
   };
+  const FACING = ['y−', 'y+', 'x−', 'x+'];   // a box's sides, as side() lists them: the way each looks
   const side = (/** @type {number[]} */ q) => /** @type {[0 | 1, number, number, number, number][]} */ ([[0, q[2], -1, q[0], q[1]], [0, q[3], 1, q[0], q[1]], [1, q[0], -1, q[2], q[3]], [1, q[1], 1, q[2], q[3]]]);   // a box's sides: line, at, the way out, along
   const across = (/** @type {0 | 1} */ axis, /** @type {number[]} */ q) => /** @type {Rect} */ (axis === 0 ? [q[0], q[1], q[4], q[5]] : [q[2], q[3], q[4], q[5]]);
   if (walls) {
     /* the walls: less the openings through them and what is built against them */
     W.forEach((w, i) => {
       const against = built.map(b => b.box).filter(q => w.axis === 0 ? near(w.inward > 0 ? q[2] : q[3], w.at) : near(w.inward > 0 ? q[0] : q[1], w.at)).map(q => across(w.axis, q));
-      face(w.axis, w.at, w.inward, w.from, w.to, 0, C, [...against, ...w.openings.map(o => across(w.axis, o.box))], 'w' + (i + 1));
+      face(w.axis, w.at, w.inward, w.from, w.to, 0, C, [...against, ...w.openings.map(o => across(w.axis, o.box))], 'w' + (i + 1), `Wall ${i + 1} · along ${w.axis === 0 ? 'x' : 'y'} at ${w.axis === 0 ? 'y' : 'x'} ${w.at}`);
     });
     built.forEach((b, i) => {
       const q = b.box, cuts = b.cuts || [];
@@ -118,23 +135,23 @@ export function tiledSurfaces(room, floor, walls) {
         const touches = (/** @type {number[]} */ o) => axis === 0 ? near(n > 0 ? o[2] : o[3], at) : near(n > 0 ? o[0] : o[1], at);
         const opens = (/** @type {number[]} */ c) => axis === 0 ? near(n > 0 ? c[3] : c[2], at) : near(n > 0 ? c[1] : c[0], at);
         const holes = [...built.filter(o => o !== b).map(o => o.box).filter(touches), ...cuts.filter(opens)].map(o => across(axis, o));
-        face(axis, at, n, from, to, q[4], Math.min(q[5], C), holes, `b${i + 1}s${s}`);
+        face(axis, at, n, from, to, q[4], Math.min(q[5], C), holes, `b${i + 1}s${s}`, `Casing ${i + 1} · face ${FACING[s]}`);
       });
       /* a cut's sides inside it, facing in; its floor and top */
       cuts.forEach((c, k) => side(c).forEach(([axis, at, n, from, to], s) => {
         const inside = axis === 0 ? at > q[2] + MM && at < q[3] - MM : at > q[0] + MM && at < q[1] - MM;
-        if (inside) face(axis, at, -n, from, to, c[4], c[5], [], `b${i + 1}c${k + 1}s${s}`);
+        if (inside) face(axis, at, -n, from, to, c[4], c[5], [], `b${i + 1}c${k + 1}s${s}`, `Casing ${i + 1} · niche ${k + 1} · side ${FACING[s]}`);
       }));
-      if (q[5] < C - MM) level(q[5], 1, rectsMinus([/** @type {Rect} */ (q.slice(0, 4))], built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4)))), `b${i + 1}t`, 'walls');
+      if (q[5] < C - MM) level(q[5], 1, rectsMinus([/** @type {Rect} */ (q.slice(0, 4))], built.filter(o => o !== b && near(o.box[4], q[5])).map(o => /** @type {Rect} */ (o.box.slice(0, 4)))), `b${i + 1}t`, `Casing ${i + 1} · top`, 'walls');
       cuts.forEach((c, k) => {
-        if (c[4] > q[4] + MM) level(c[4], 1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}f`, 'walls');
-        if (c[5] < q[5] - MM) level(c[5], -1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}t`, 'walls');
+        if (c[4] > q[4] + MM) level(c[4], 1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}f`, `Casing ${i + 1} · niche ${k + 1} · floor`, 'walls');
+        if (c[5] < q[5] - MM) level(c[5], -1, [/** @type {Rect} */ (c.slice(0, 4))], `b${i + 1}c${k + 1}t`, `Casing ${i + 1} · niche ${k + 1} · top`, 'walls');
       });
     });
   }
   /* the floor: its rectangles and its doorways, less what is built on it and what is set into it (a linear drain) */
   const onFloor = [...built.map(b => b.box).filter(q => q[4] < MM), ...(room.inFloor || [])].map(q => /** @type {Rect} */ (q.slice(0, 4)));
-  if (floor) level(0, 1, rectsMinus([...rects, ...room.doorways], onFloor), 'f', 'floor');
+  if (floor) level(0, 1, rectsMinus([...rects, ...room.doorways], onFloor), 'f', 'Floor', 'floor');
   return out;
 }
 

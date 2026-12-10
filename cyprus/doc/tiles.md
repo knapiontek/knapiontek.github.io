@@ -8,8 +8,8 @@ for a room's floor, its walls and what is built before them.
 ## 1. The tile and its layout
 
 - **A tile is a shop's product**: its picture, size and grout one whole, its link to that very product. A page chooses a product, never its parts.
-- **A room has two layouts**, its floor's and its walls'. Each: the product, its size, the direction (the tiles' length along x or y; on a wall: along it or up), the pattern (`grid`, or rows overlapped by `half`, `third`, `quarter` of a tile), the grout's colour, the origin.
-- **The origin** is a point the joints go through (the floor's [x, y], the walls' [x, y, h], in the room). Nothing moves it.
+- **A room has two layouts**, its floor's and its walls'. Each: the product, its size, the direction (the tiles' length along x or y; on a wall: along it or up), the pattern (`grid`, or rows overlapped by `half`, `third`, `quarter` of a tile), the joint's width (none: the product's), the grout's colour.
+- **Each surface its own point** (the floor, each wall, each face of a casing): a point the joints go through, set near its middle so the cuts at its edges look right; on the floor the room's x, y, on a wall x along it and y up from the floor. Finish shows each surface's smallest piece at each edge.
 
 ## 2. On a wall
 
@@ -31,4 +31,4 @@ for a room's floor, its walls and what is built before them.
 ## 5. Counting and buying
 
 - For each layout: the area, the tiles, whole and cut. Bought: the area with the reserve for cuts (priced per m²), listed in Documents with the product's link and price.
-- **Drawn** as one layer per surface, the joints a texture from the same origin and pattern as the count.
+- **Drawn** as a texture on what the tiles cover, the joints from the same point and pattern as the count.

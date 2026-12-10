@@ -3,8 +3,8 @@
  "version": 1,
  "metal": "nickel",
  "tiles": {
-  "floor": {"product": "paradyz-authority-grey", "dir": "x", "pattern": "grid", "offset": [0, 0], "grout": "#8b8a87"},
-  "walls": {"product": "paradyz-authority-grey", "size": [1198, 598], "dir": "x", "pattern": "grid", "offset": [0, 0, 0], "grout": "#8b8a87"}
+  "floor": {"product": "paradyz-authority-grey", "dir": "x", "pattern": "grid", "offset": {"f": [0, 0]}, "grout": "#8b8a87"},
+  "walls": {"product": "paradyz-authority-grey", "size": [1198, 598], "dir": "x", "pattern": "grid", "offset": {"w1": [0, 0], "w2": [0, 0], "w3": [0, 0], "w4": [0, 0], "b1s1": [0, 0], "b1s3": [0, 0], "b1t": [0, 0]}, "grout": "#8b8a87"}
  },
  "cabinets": {
   "1": {"front": "W", "offset": [2730, 2810, 0]}
