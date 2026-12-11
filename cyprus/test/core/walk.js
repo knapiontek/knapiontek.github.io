@@ -10,9 +10,9 @@ import { uses } from '../uses.js';
 /** @param {(what: string, ok: boolean) => void} check */
 export default async function (check) {
   const { $, missing } = uses(API);
-  const W = { eye: 1600, low: 1200, step: 300, head: 100, reach: 150 }, TAN = Math.tan(42 * Math.PI / 180);   // the app's walker (app.json: view.walk)
+  const W = { eye: 1600, low: 500, step: 300, head: 100, reach: 150 }, TAN = Math.tan(42 * Math.PI / 180);   // the app's walker (app.json: view.walk)
   /* a room 6 × 4 m on a slab (its top at 200), tiled (12); a tread 188 over the tiles; a cabinet 900 high; a wall at y 4000 with
-     a door's leaf beside it (its mover d); a roof's slope down to the North, its underside 2800 at y 1500, falling at 42° to y 3500 */
+     a door's leaf beside it (its mover d); a roof's slope down to the North, its underside 2800 at y 1500, falling at 42° to y 3800 */
   const solids = /** @type {import('../../core/walk.js').Solid[]} */ ([
     { S: prism([0, 6000, 0, 4000, 0, 200]) },
     { S: prism([0, 6000, 0, 4000, 200, 212]) },
@@ -20,7 +20,7 @@ export default async function (check) {
     { S: prism([2000, 2600, 2500, 3100, 212, 900]) },
     { S: prism([0, 2000, 4000, 4240, 0, 2600]) },
     { S: prism([2000, 2900, 4000, 4040, 212, 2212]), mover: 'd' },
-    { S: { x1: 0, x2: 6000, poly: [[1500, 2800], [3500, 2800 - 2000 * TAN], [3500, 9000], [1500, 9000]] } }
+    { S: { x1: 0, x2: 6000, poly: [[1500, 2800], [3800, 2800 - 2300 * TAN], [3800, 9000], [1500, 9000]] } }
   ]);
   const map = $.walkMap(solids), closed = () => false, open = () => true;
 
@@ -37,7 +37,7 @@ export default async function (check) {
   check('by the cabinet: in the way', $.blockedAt(map, W, 2300, 2400, 212, head, closed));
   check('in the doorway, the door closed: in the way; open: free', $.blockedAt(map, W, 2450, 4100, 212, head, closed) && !$.blockedAt(map, W, 2450, 4100, 212, head, open));
 
-  /* --- use case: under the slope: standing, the head (1812) stopped where the roof is lower; stooping (1412) further on --- */
+  /* --- use case: under the slope: standing, the head (1912) stopped where the roof is lower; stooping (812) further on --- */
   const at = (/** @type {number} */ h) => 1500 + (2800 - h) / TAN;   // where the roof's underside is at h
   const y = at(212 + W.eye + W.head) + W.reach + 100;
   check('standing past where the roof is at the head: in the way', $.blockedAt(map, W, 4500, y, 212, 212 + W.eye + W.head, closed));

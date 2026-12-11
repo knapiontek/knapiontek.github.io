@@ -19,7 +19,9 @@ export default async function (check) {
   const house = /** @type {Node} */ (H.node('house'));
   /** @type {Set<string>} the calls a use case makes */
   const used = new Set(['createView3d']);
-  const made = /** @type {Record<string, any>} */ (API.createView3d({ catalog, edges: { color: '#7d807b', opacity: 0.45 } }));
+  /** @type {Record<string, any>} */
+  const settings = await (await fetch(new URL('../../app/app.json', import.meta.url))).json();
+  const made = /** @type {Record<string, any>} */ (API.createView3d({ catalog, edges: { color: '#7d807b', opacity: 0.45 }, walker: settings.view.walk }));
   const scene = /** @type {ReturnType<typeof API.createView3d>} */ (new Proxy(made, { get: (v, k) => { if (typeof v[/** @type {string} */ (k)] === 'function') used.add(String(k)); return v[/** @type {string} */ (k)]; } }));
   /** the meshes of a layer and floor @param {string} layer @param {string} floor */
   const of = (layer, floor) => scene.meshes().filter((/** @type {any} */ m) => m.userData.layer === layer && m.userData.floor === floor);

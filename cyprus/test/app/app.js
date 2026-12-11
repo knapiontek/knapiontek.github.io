@@ -50,7 +50,8 @@ export default async function (check) {
   const view = settings.view;
   check('view: the sun (as it starts), edges, light, plan, walk', Object.keys(view).join() === 'sun,edges,light,plan,walk' && ['az', 'el', 'k', 'clouds'].every(k => Number.isFinite(view.sun[k])));
   check('view: the edges in their layer, edges', view.edges.layer === 'edges' && keys.includes('edges'));
-  check('view.walk: the walker (mm: eye, stooping, step, head, reach; pace a second; turn ° a second)', ['eye', 'low', 'step', 'head', 'reach', 'speed', 'turn'].every(k => Number.isFinite(view.walk[k])) && view.walk.low < view.walk.eye);
+  check('view.walk: the walker (mm: eye, stooping, step, head, reach; pace a second; turn ° a second; sight °, narrowest and widest; its change ° a second)', ['eye', 'low', 'step', 'head', 'reach', 'speed', 'turn', 'zoom'].every(k => Number.isFinite(view.walk[k])) && view.walk.low < view.walk.eye
+    && view.walk.fov.length === 2 && view.walk.fov[0] < view.walk.fov[1]);
   check('view.plan: a floor\'s cut, in mm', Object.entries(view.plan.cut).every(([k, h]) => floors.includes(k) && Number.isFinite(h) && h > 0));
   check('view.plan: the clear heights under the roof, in mm, and the plan\'s note', view.plan.clearHeights.every(Number.isFinite) && typeof view.plan.note === 'string');
 
