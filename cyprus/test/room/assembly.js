@@ -60,7 +60,7 @@ export default async function (check) {
     check('bathroom 7: the shower\'s screen, made to measure, between the recess\'s walls (y 0 – 1000), on the window\'s wall 20 short of its opening (x 775 – 800, the window from 820)', b[2] === 0 && b[3] === 1000 && b[0] === 775 && b[1] === 800 && window?.[0] === 820);
   }
   const corner = at('upper/bathroom_5/corner');
-  check('bathroom 5: the shower 1000 × 1000 at its front end, by the door wall (x 5000 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5000) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
+  check('bathroom 5: the shower at its front end, by the door wall, made to measure from the casing (x 5250 – 6000, y 2450 – 3450)', Math.abs(corner[0] - 5250) < 30 && Math.abs(corner[1] - 6000) < 60 && Math.abs(corner[3] - 3450) < 30);
   check('bedroom 6: the shelving in the niche of the former shaft (x 4190 – 4880)', at('upper/bedroom_6/g1')[1] === 4880);
   check('a casing less its niche: its boxes round the cut', (/** @type {HouseNode} */ (H.node('house/ground/bathroom_7/builtIn1')).parts || []).length > 1);
   /* --- use case: the lamps under the ceiling the house gives the room, lit at night --- */
@@ -85,7 +85,8 @@ export default async function (check) {
     check('bathroom 5\'s walls: each surface its own point, named, its cuts (whole mm): w1 … w4, the casing\'s two faces (up to the roof: no top)', walls5?.surfaces.map(s => s.id).join() === 'w1,w2,w3,w4,b1s1,b1s3'
       && walls5.surfaces[0].name.startsWith('Wall 1 · along') && walls5.surfaces.find(s => s.id === 'b1s1')?.name === 'Casing 1 · face y+' && walls5.surfaces.every(s => Object.values(s.cuts).every(Number.isInteger)));
     const casing5 = /** @type {any} */ (H.node('house/upper/bathroom_5/builtIn1')).parts[0], top5 = (/** @type {number[][]} */ (casing5.poly)).filter(q => q[1] > 1176);
-    check('bathroom 5\'s casing up to the roof and the ceiling: a trapezium under its slope (1200 at the wall, 2850 where the slope meets the ceiling)', casing5.form === 'prism' && top5.length === 2 && top5.some(q => q[0] === 0 && Math.round(q[1]) === 1200) && top5.some(q => q[0] === 1832 && Math.round(q[1]) === 2850));
+    check('bathroom 5\'s casing up to the roof and the ceiling, on to the shower\'s side pane (2014): under its slope (1200 at the wall, 2850 where the slope meets the ceiling), then the ceiling', casing5.form === 'prism' && top5.length === 3
+      && top5.some(q => q[0] === 0 && Math.round(q[1]) === 1200) && top5.some(q => Math.round(q[0]) === 1832 && Math.round(q[1]) === 2850) && top5.some(q => q[0] === 2014 && q[1] === 2850));
     const scene5 = JSON.parse(await (await fetch(new URL('../../room/bathroom_5.scene.json', import.meta.url))).text());
     const { w1, ...rest } = scene5.tiles.walls.offset;
     let said = '';
@@ -135,7 +136,7 @@ export default async function (check) {
     const over = W.filter(s => (s.p.points || []).some((/** @type {number[]} */ q) => past([q[1], q[2]]) >= 1));   // within a millimetre: on it
     check('under the roof: none above its slope (cut on the slant)' + (over.length ? ': ' + over.length + ' over' : ''), over.length === 0 && W.some(s => (s.p.points || []).length !== 4));
     const face = (/** @type {number[]} */ b) => b[1] - b[0] < 1e-6 ? [b[0], b[1]] : [b[2], b[3]];   // its plane
-    check('the tiles on the walls\' faces (the room 2730 × 3010; the casing\'s at 250, 1832)', W.every(s => [0, 2730, 3010, 250, 1832].some(v => face(s.b).some(f => Math.abs(f - v) < 1e-6))));
+    check('the tiles on the walls\' faces (the room 2730 × 3010; the casing\'s at 250, 2014)', W.every(s => [0, 2730, 3010, 250, 2014].some(v => face(s.b).some(f => Math.abs(f - v) < 1e-6))));
     const all = [...solidsOf(wt), ...solidsOf(ft5)];
     check('the tiles: nothing in one plane twice', !all.some((a, i) => all.slice(i + 1).some(b => twice(a.b, b.b))));
     check('none where the room has no wall tiles (the kitchen)', !H.node(room + 'wallTiles'));

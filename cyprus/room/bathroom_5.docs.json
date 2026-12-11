@@ -96,7 +96,7 @@
   {
    "name": "Shower",
    "items": [
-    {"id":"screen","product":"shower-corner-1000x1000","use":"in the corner by the door","qty":"=1"},
+    {"id":"screen","product":"shower-corner-made-to-measure","use":"in the corner by the door","qty":"=1"},
     {"id":"drain","product":"linear-drain-vogi-duo-880","use":"at the shower's far wall","qty":"=1"},
     {"id":"showerSet","product":"shower-set-rain-thermostat","use":"on the shower's wall, in nickel (chrome)","qty":"=1"}
    ]

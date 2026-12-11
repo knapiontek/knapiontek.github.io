@@ -217,7 +217,7 @@ page('sketch', {
     SITE = site; this.places = placesOf(site);
     if (!this.room) { this.state.room = null; this.state.floor = null; }   // a place the model has not: the house
     const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('gl'));
-    PLOT = createView3d({ catalog, canvas, light: view.light, edges: view.edges, walker: view.walk });
+    PLOT = createView3d({ catalog, canvas, light: view.light, edges: view.edges, sight: view.sight, walker: view.walk });
     /* a click (no drag: a drag turns the view) opens or closes the moving part under it: a door, a drawer, a front */
     let down = /** @type {{ x: number, y: number } | null} */ (null);
     canvas.addEventListener('pointerdown', e => { down = e.button === 0 ? { x: e.offsetX, y: e.offsetY } : null; });

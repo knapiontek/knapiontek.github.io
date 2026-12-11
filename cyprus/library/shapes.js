@@ -595,7 +595,7 @@ const NEEDS = {
   towelRail: ['rail.radius', 'bracket.radius', 'bracket.at', 'inlet.radius', 'inlet.h0', 'inlet.h1', 'bar.radius', 'bar.length', 'bar.pitch', 'bar.groups'],
   wcFrame: ['plate.width', 'plate.height', 'plate.centre', 'plate.thickness', 'plate.slot', 'frame.profile', 'frame.fromWall', 'frame.rail',
     'cistern.inset', 'cistern.fromWall', 'cistern.h0', 'cistern.h1', 'feet.width', 'feet.fromWall', 'feet.height'],
-  showerCorner: ['glass', 'front', 'side', 'fixed', 'height', 'door.angle', 'door.sign'],
+  showerCorner: ['glass', 'front', 'width', 'side', 'fixed', 'height', 'door.angle', 'door.sign'],
   showerSet: ['arm.x', 'arm.h', 'arm.reach', 'arm.rise', 'head.radius', 'thermostat.x0', 'thermostat.x1', 'thermostat.h', 'handset.x', 'handset.h'],
   floorTap: ['column.x', 'column.radius', 'column.height', 'plate.radius', 'spout.reach', 'spout.h'],
   bath: ['rim', 'floor', 'material'],
@@ -693,12 +693,13 @@ function wcFrame(A, [w, d, h]) {
   return D.S;
 }
 
-/* a corner shower: a fixed pane and a door along the front line (front from the wall), a side pane along x = side, a post in
-   the corner, profiles at the walls, at the bottom and the top; the door turns on its hinges at the fixed pane's end. A: glass
-   (thick), front, side, fixed (the fixed pane's width), height (the panes'), door {angle, sign} */
+/* a corner shower: a fixed pane and a door along the front line (front from the wall), width long, a side pane along x = width,
+   side long, a post in the corner, profiles at the walls, at the bottom and the top; the door turns on its hinges at the fixed
+   pane's end. A: glass (thick), front, width (the front's, from the wall to the post), side (the side pane's, from the post to
+   its wall), fixed (the fixed pane's width), height (the panes'), door {angle, sign} */
 /** @param {any} A @param {Vec} size */
 function showerCorner(A, [w, d, h]) {
-  const D = describe([w, d, h]), g = A.glass / 2, y = -A.front, x = A.side, H1 = A.height, P = 12.5, back = y - A.side;
+  const D = describe([w, d, h]), g = A.glass / 2, y = -A.front, x = A.width, H1 = A.height, P = 12.5, back = y - A.side;
   D.S.movers.push({ id: 'door', pivot: [A.fixed, y, 0], axis: H, sign: A.door.sign, travel: A.door.angle });
   D.box([0, A.fixed, y - g, y + g, 0, H1], 'glass');
   D.box([0, 12, y - P, y + P, 0, H1], 'metal');                               // the wall profile of the front

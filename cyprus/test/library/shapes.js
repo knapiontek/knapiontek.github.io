@@ -90,6 +90,9 @@ export default async function (check) {
     const shower = of('shower-corner-1000x1000');
     check('corner shower: the door turning on its hinges at the fixed pane\'s end, its glass and its handle on it', shower.movers[0]?.pivot.join() === '400,-45,0'
       && shower.parts.filter(p => p.mover === 'door').length === 3);
+    const glass = (/** @type {import('../../types.js').Shape} */ S) => S.parts.filter(p => p.material === 'glass' && !p.mover).map(p => /** @type {number[]} */ (p.box).join());
+    check('corner shower made to measure: the front as long (1000), the side pane its own (751, from the post at x 1000)', glass(of('shower-corner-made-to-measure')).includes('996,1004,-796,-45,0,2000')
+      && glass(shower).includes('996,1004,-1045,-45,0,2000'));
     const bathS = of('castorama-bath-freestanding-170x75');
     check('bath: its shell lofted in its own axes (no room in its matrix), its waste on its floor', bathS.parts[0].form === 'mesh' && /** @type {number[]} */ (bathS.parts[0].matrix).every(v => Math.abs(v) <= 1)
       && bathS.parts[1].at?.join() === '850,-375,102');

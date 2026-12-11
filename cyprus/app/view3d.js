@@ -26,7 +26,10 @@ import { blockedAt, groundAt, walkMap } from '../core/walk.js';
 /** @typedef {ReturnType<typeof import('../core/hierarchy.js').createHierarchy<Node>>} Hierarchy */
 /** @typedef {{ az: number, el: number, k: number, clouds: number, night: boolean }} Sun  degrees (azimuth from East toward North); brightness; 0 clear to 1 overcast */
 /**
- * @typedef {import('../core/walk.js').Walker & { speed: number, turn: number, fov: [number, number], zoom: number }} Walker  the walk's: a walker (core/walk.js), its pace (mm a second), its turn (° a second), its sight up and down (°: the narrowest, as it starts, and the widest) and how fast it widens or narrows (° a second)
+ * @typedef {import('../core/walk.js').Walker & { speed: number, turn: number }} Walker  the walk's: a walker (core/walk.js), its pace (mm a second) and its turn (° a second)
+ */
+/**
+ * @typedef {{ fov: [number, number], zoom: number, wheel: number }} Sight  the camera's sight up and down (°: the narrowest, as it starts, and the widest); how fast it widens or narrows: walking, Ctrl and an arrow (° a second); Shift and the wheel (° a notch)
  */
 /**
  * @typedef {object} Light  the view's light (app.json: view.light)
@@ -96,14 +99,20 @@ export function coversOf(H, path, floors) {
 
 /**
  * The 3D view.
- * @param {{ catalog: Catalog, canvas?: HTMLCanvasElement, light?: Light, edges?: Edges, walker: Walker }} options  walker: the walk's (app.json: view.walk)
+ * @param {{ catalog: Catalog, canvas?: HTMLCanvasElement, light?: Light, edges?: Edges, sight: Sight, walker: Walker }} options  sight: the camera's (app.json: view.sight); walker: the walk's (app.json: view.walk)
  */
-export function createView3d({ catalog, canvas, light, edges, walker }) {
+export function createView3d({ catalog, canvas, light, edges, sight, walker }) {
   const scene = new THREE.Scene(), world = new THREE.Group();
   scene.backgroundRotation.set(Math.PI / 2, 0, 0); scene.environmentRotation.set(Math.PI / 2, 0, 0);   // the sky's pictures are made y up: turned to h up
   world.scale.setScalar(MM_IN_M);
   scene.add(world);
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(sight.fov[0], 1, 0.1, 500);
+  /** the sight widened (more than 0) or narrowed by d degrees, within its range: changed */
+  const widen = (/** @type {number} */ d) => {
+    const fov = Math.min(sight.fov[1], Math.max(sight.fov[0], camera.fov + d)), changed = fov !== camera.fov;
+    camera.fov = fov; camera.updateProjectionMatrix();
+    return changed;
+  };
   camera.up.copy(UP);
   const page = typeof document !== 'undefined';   // a page draws pictures; the test's worker does not
 
@@ -814,9 +823,12 @@ export function createView3d({ catalog, canvas, light, edges, walker }) {
     /** @type {HTMLElement} */ (canvas.parentElement).addEventListener('wheel', e => {   // before the controls
       if (e.target !== canvas) return;
       e.preventDefault(); e.stopPropagation();
+      /* Shift: the sight widened (back) or narrowed (forward), the camera where it is (walking too); its wheel turned, some
+         browsers give the turn across (deltaX) */
+      const turned = e.deltaY || e.deltaX, notches = Math.min(Math.abs(turned) * (e.deltaMode === 1 ? 33 : 1) / 100, 3);   // a mouse notch is 1, a touchpad many small ones
+      if (e.shiftKey) { if (widen(Math.sign(turned) * notches * sight.wheel)) redraw(); return; }
       if (WALK) return;   // the walk: no zoom
       const p = surfaceAt(ndcOf(e)) || ray.ray.at(camera.position.distanceTo(controls.target), new THREE.Vector3());
-      const notches = Math.min(Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) / 100, 3);   // a mouse notch is 1, a touchpad many small ones
       const k = e.deltaY < 0 ? 1 - Math.pow(1 - ZOOM_IN, notches) : 1 - Math.pow(1 + ZOOM_OUT, notches);
       if (k > 0 && camera.position.distanceTo(p) * (1 - k) < NEAREST) return;
       const dir = viewAxis();
@@ -885,8 +897,8 @@ export function createView3d({ catalog, canvas, light, edges, walker }) {
      The eye at its height (stooping: lower; app.json: view.walk) over where one stands, the highest top within a step of any solid, shown or not
      (core/walk.js); nothing shown within reach from a step over the feet to the head, along the whole way of a move (no wall
      passed in one frame); a layer off lets one through it; a door's leaf open lets one by. W / ↑ and S / ↓ go, ← → turn,
-     A D step aside, a drag looks round; Ctrl ↓ widens the sight, Ctrl ↑ narrows it (within the walker's fov), as long as held;
-     Space opens or closes the door ahead, else stoops or stands up (where the head clears); Esc ends the walk: the sight as it was. */
+     A D step aside, a drag looks round; Ctrl ↓ widens the sight, Ctrl ↑ narrows it (as long as held), Shift and the wheel too;
+     Space opens or closes the door ahead, else stoops or stands up (where the head clears); Esc ends the walk. */
   /** @type {import('../core/walk.js').Solid[]} the solids drawn, by their branch's axes (mm) */
   let SOLIDS = [];
   /** @type {any} */ let WALK = null;
@@ -927,20 +939,20 @@ export function createView3d({ catalog, canvas, light, edges, walker }) {
       if (WALK) {
         if (PAGE) { removeEventListener('keydown', WALK.down); removeEventListener('keyup', WALK.up); cancelAnimationFrame(WALK.raf); }
         if (controls) { controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new THREE.Vector3()), 2); controls.enabled = true; controls.update(); }
-        camera.near = 0.1; camera.fov = WALK.fov; camera.updateProjectionMatrix(); WALK = null; redraw();
+        camera.near = 0.1; camera.updateProjectionMatrix(); WALK = null; redraw();
       }
       return false;
     }
     const t = controls ? controls.target : new THREE.Vector3(), d = camera.getWorldDirection(new THREE.Vector3());
     const shownNow = (/** @type {any} */ s) => { const g = GROUPS.get(s.group) || {}; return !!ON(g.layer) && !!ON(g.floor) && !!ON(g.cabinets); };
-    WALK = { map: walkMap(SOLIDS), block: walkMap(SOLIDS.filter(shownNow)), x: t.x / MM_IN_M, y: t.y / MM_IN_M, feet: t.z / MM_IN_M, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0, fov: camera.fov };
+    WALK = { map: walkMap(SOLIDS), block: walkMap(SOLIDS.filter(shownNow)), x: t.x / MM_IN_M, y: t.y / MM_IN_M, feet: t.z / MM_IN_M, eye: walker.eye, yaw: Math.atan2(d.y, d.x), pitch: 0, keys: new Set(), last: 0, raf: 0 };
     /* where one may stand: at the camera's mark, else round it (up to 3 m), on the floor under it */
     const W = WALK, x0 = W.x, y0 = W.y, start = W.feet;
     let placed = false;
     for (let r = 0; r <= 3000 && !placed; r += 250) for (let a = 0; a < 2 * Math.PI && !placed; a += r ? 250 / r : 7) { W.feet = start; W.x = x0 + r * Math.cos(a); W.y = y0 + r * Math.sin(a); placed = stepTo(W.x, W.y); }
     if (!placed) { WALK = null; return false; }
     if (controls) controls.enabled = false;
-    camera.near = 0.05; camera.fov = walker.fov[0]; camera.updateProjectionMatrix();
+    camera.near = 0.05; camera.updateProjectionMatrix();
     W.down = (/** @type {KeyboardEvent} */ e) => {
       if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
       if (e.key === 'Escape') { walk(false); return; }
@@ -967,9 +979,7 @@ export function createView3d({ catalog, canvas, light, edges, walker }) {
       W.last = now;
       const turn = ((k.has('arrowleft') ? 1 : 0) - (k.has('arrowright') ? 1 : 0)) * walker.turn * DEG * dt;
       W.yaw += turn;
-      const fov = Math.min(walker.fov[1], Math.max(walker.fov[0], camera.fov + ((k.has('wider') ? 1 : 0) - (k.has('narrower') ? 1 : 0)) * walker.zoom * dt));
-      const widened = fov !== camera.fov;
-      camera.fov = fov; camera.updateProjectionMatrix();
+      const widened = widen(((k.has('wider') ? 1 : 0) - (k.has('narrower') ? 1 : 0)) * sight.zoom * dt);
       const go = ((k.has('arrowup') || k.has('w') ? 1 : 0) - (k.has('arrowdown') || k.has('s') ? 1 : 0)) * walker.speed * dt, side = ((k.has('a') ? 1 : 0) - (k.has('d') ? 1 : 0)) * walker.speed * 0.7 * dt;
       const dx = Math.cos(W.yaw) * go - Math.sin(W.yaw) * side, dy = Math.sin(W.yaw) * go + Math.cos(W.yaw) * side;
       const was = [W.x, W.y, W.feet, W.eye].join();

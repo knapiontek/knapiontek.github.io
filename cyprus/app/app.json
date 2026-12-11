@@ -36,6 +36,7 @@
    "inside": {"exposure": 1.05, "sun": {"intensity": 2.6, "reach": 6}, "sky": {"color": "#f4f6f9", "groundColor": "#8a8178", "intensity": 1.5}}
   },
   "plan": {"cut": {"ground": 1500, "upper": 800}, "clearHeights": [1400, 2200], "note": "Garden at the top, the front at the bottom. Hatched: EPS."},
-  "walk": {"eye": 1600, "low": 500, "step": 300, "head": 100, "reach": 150, "speed": 1400, "turn": 90, "fov": [40, 90], "zoom": 30}
+  "sight": {"fov": [40, 90], "zoom": 30, "wheel": 5},
+  "walk": {"eye": 1600, "low": 500, "step": 300, "head": 100, "reach": 150, "speed": 1400, "turn": 90}
  }
 }
