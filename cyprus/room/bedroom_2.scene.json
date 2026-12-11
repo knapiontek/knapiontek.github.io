@@ -1,0 +1,7 @@
+{
+ "format": "scene",
+ "version": 1,
+ "tiles": {
+  "floor": {"product": "atlas-log-icon-oak-forest", "dir": "x", "pattern": "third", "offset": {"f": [640, 4310]}, "grout": "#000000"}
+ }
+}
