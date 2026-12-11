@@ -40,7 +40,7 @@ they are.
   the interfaces' folder instead).
 
 **The order**: from the bottom, each interface on the agreed ones below it: `core` (geometry) → `library` → `room` → `house`
-→ `app`. Per module: the interface agreed → its code and test (a later session) → `tsc`, the tests, a look at the page
+→ `app`. Per module: what the old code asks of it, listed and agreed → the interface agreed → its code and test (a later session) → `tsc`, the tests, a look at the page
 (rule 20).
 - [ ] `core`
 - [ ] `library`: one object asked by key, its products' own types inside; the draft in `ts/library/` (18 types) to start from.
@@ -49,4 +49,5 @@ they are.
 - [ ] `app`
 
 **What carries over**: the data (`library/`, `house/model.json`, `room/*.json`, `archon/`); the library's checked against
-the first draft's types and they hold, the house's and the rooms' not yet. The JS code: only as a list of what the app does, read when a module is coded, never as its design.
+the first draft's types and they hold, the house's and the rooms' not yet. The JS code: the prototype, the source of what each module must answer; read before its interface: who calls it, with what,
+for what; that list agreed first, the interface made from it, not from the old signatures.
