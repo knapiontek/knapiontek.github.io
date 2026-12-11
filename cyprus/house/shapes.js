@@ -84,6 +84,14 @@ export function houseShapes(H, HOUSE) {
   /** @type {Slope[]} the roof's underside: up from either eave */
   const ROOF_UNDER = [{ a: ROOF.eave, s: TAN }, { a: ROOF.eave + TAN * WIDTH, s: -TAN }];
   const floorOf = (/** @type {number} */ h) => h < GEO.split ? FLOORS[0].floor : TOP_FLOOR.floor;
+  /* the stair's flights: a tread's rise, each flight's step along y; a flight's space: over its plan, from the line through its
+     treads' lower corners on the side it rises to (the landing, a flight of one: its bottom) up to the top floor; no element
+     stands in it (the wall between the flights: a trapezium under the upper flight) */
+  const BASE = level(FLOORS[0]), TOP = level(TOP_FLOOR), RISE = (TOP - BASE) / ST.risers;
+  const FLIGHTS = /** @type {{ x: number[], y: number[], first: number, count: number }[]} */ (ST.flights).map(f => {
+    const step = (f.y[1] - f.y[0]) / f.count, s = RISE / step * Math.sign(f.count - 1), a = BASE + f.first * RISE - ST.tread - s * (f.y[0] + step);
+    return { ...f, step, space: prism([Math.min(...f.x), Math.max(...f.x), Math.min(...f.y), Math.max(...f.y), BASE, TOP], [{ p: s, q: -1, c: -a }]) };
+  });
   /** a slab of the roof between y1 and y2 along slope l, from d[0] to d[1] over it @param {number} x1 @param {number} x2 @param {number} y1 @param {number} y2 @param {Slope} l @param {number[]} d @returns {Prism} */
   const slopeSlab = (x1, x2, y1, y2, l, d) => { const h = (/** @type {number} */ y) => heightAt(l, y); return { x1, x2, poly: ccw([
     [y1, h(y1) + d[0]], [y2, h(y2) + d[0]], [y2, h(y2) + d[1]], [y1, h(y1) + d[1]]]) }; };
@@ -113,7 +121,7 @@ export function houseShapes(H, HOUSE) {
   };
   for (const e of ELEMENTS) {
     const k = TYPES[e.kind];
-    let parts = subtractAll([elementPrism(e)], (e.cuts || []).flatMap(cutPrisms));
+    let parts = subtractAll([elementPrism(e)], (e.cuts || []).flatMap(cutPrisms).concat(FLIGHTS.map(f => f.space)));
     if (k.opened) parts = subtractAll(parts, OPENING_PRISMS);
     const pieces = finishesOf(e).reduce(applyFinish, parts.flatMap(S => splitH(S, GEO.split)).map(S => ({ S, material: k.material })));
     for (const t of pieces) give(e.node, { S: t.S, material: t.material, floor: e.floor || k.floor || floorOf(centreH(t.S)), cap: k.cap,
@@ -247,11 +255,9 @@ export function houseShapes(H, HOUSE) {
 
   /* ---------- 6. the stair: floating treads, the landing a flight of one ---------- */
   {
-    const base = level(FLOORS[0]), rise = (level(TOP_FLOOR) - base) / ST.risers;
-    for (const f of ST.flights) {
-      const step = (f.y[1] - f.y[0]) / f.count;
+    for (const f of FLIGHTS) {
       for (let i = 0; i < f.count; i++) {
-        const ya = f.y[0] + i * step, yb = ya + step, h = base + (f.first + i) * rise;
+        const ya = f.y[0] + i * f.step, yb = ya + f.step, h = BASE + (f.first + i) * RISE;
         const S = prism([Math.min(f.x[0], f.x[1]), Math.max(f.x[0], f.x[1]), Math.min(ya, yb), Math.max(ya, yb), h - ST.tread, h]);
         give(ST, { S, material: ST.material, floor: floorOf(centreH(S)), cap: ST.material });
       }

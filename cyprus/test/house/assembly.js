@@ -82,6 +82,9 @@ export default async function (check) {
       return L < 1 || Math.abs(Math.abs(dh / L) - Math.sin(42 * Math.PI / 180)) < 1e-6 || Math.abs(Math.abs(dy / L) - Math.sin(42 * Math.PI / 180)) < 1e-6; });
     const win = /** @type {any} */ (at('roof/roofWindow_hall_1')).parts;
     check('a roof window square to the roof: its frame and glass, their sides along the slope or square to it (none vertical)', win.length === 5 && win.every((/** @type {any} */ p) => p.form === 'prism' && square(p.poly)));
+    const between = (/** @type {any} */ (at('ground/wall3')).parts).flatMap((/** @type {any} */ p) => p.poly).map((/** @type {number[]} */ q) => q.map(Math.round).join());
+    check('the wall between the flights, y 4750 – 7665 (to the landing): under the upper flight a trapezium, 2720 to y 6568, 2110 at the landing', box('ground/wall3').startsWith('6660,6780,4750,7665')
+      && between.includes('2915,2110') && between.includes('1818,2720') && !between.includes('2915,2720'));
     check('§ 5, § 6: the roof underside at the outer face, 3864', at('roof').eave === 3864);
     check('§ 5: the floors split at the slab, 2720; the body x 0 – 13200', geometry.split === 2720 && geometry.body.join() === '0,13200');
     const band = geometry.finishes.find((/** @type {any} */ f) => f.material === 'plasterWhite');
