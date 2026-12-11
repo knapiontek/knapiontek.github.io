@@ -596,6 +596,7 @@ const NEEDS = {
   wcFrame: ['plate.width', 'plate.height', 'plate.centre', 'plate.thickness', 'plate.slot', 'frame.profile', 'frame.fromWall', 'frame.rail',
     'cistern.inset', 'cistern.fromWall', 'cistern.h0', 'cistern.h1', 'feet.width', 'feet.fromWall', 'feet.height'],
   showerCorner: ['glass', 'front', 'width', 'side', 'fixed', 'height', 'door.angle', 'door.sign'],
+  glassDoor: ['body.width', 'body.depth', 'body.height', 'material', 'angle'],
   showerSet: ['arm.x', 'arm.h', 'arm.reach', 'arm.rise', 'head.radius', 'thermostat.x0', 'thermostat.x1', 'thermostat.h', 'handset.x', 'handset.h'],
   floorTap: ['column.x', 'column.radius', 'column.height', 'plate.radius', 'spout.reach', 'spout.h'],
   bath: ['rim', 'floor', 'material'],
@@ -625,6 +626,17 @@ function wallCabinet(A, [w, d, h]) {
   const D = describe([w, d, h]);
   D.openFront([0, w, 18 - d, 0, 0, h], 16, A.material);
   D.box([1, w - 1, -d, 18 - d, 1, h - 1], A.material);
+  return D.S;
+}
+/* a glass door hung where the room hangs it (a niche): its pane, framed by the maker, the whole of its body; it turns about its
+   edge on the hinges' side (options.hand: left, its x 0; right, its x = width), out to the front by its hinges' angle. A: body,
+   material, angle */
+/** @param {any} A @param {ShapeOptions} options */
+function glassDoor(A, { hand }) {
+  if (hand !== 'left' && hand !== 'right') throw new Error(`shapes: ${A.name}: a glass door needs its hand, left or right`);
+  const { width: w, depth: d, height: h } = A.body, D = describe([w, d, h]);
+  D.box([0, w, -d, 0, 0, h], A.material, 'door');
+  D.S.movers.push({ id: 'door', pivot: [hand === 'left' ? 0 : w, -d, 0], axis: H, sign: hand === 'left' ? -1 : 1, travel: A.angle });
   return D.S;
 }
 /* a walk-in screen across the shower: a fixed pane at the end (x = w − fixed … w) and a door on it, turning about its inner
@@ -904,6 +916,7 @@ function described(product, size, options = {}) {
     case 'plinthGrille': return plinthGrille(A, options);
     case 'mirror': return mirror(A, needs('a mirror'));
     case 'wallCabinet': return wallCabinet(A, needs('a wall cabinet'));
+    case 'glassDoor': return glassDoor(A, options);
     case 'showerScreen': return showerScreen(A, needs('a shower screen'), options);
     case 'linearDrain': return linearDrain(A, needs('a drain'));
     case 'towelRail': return towelRail(A, needs('a towel rail'));

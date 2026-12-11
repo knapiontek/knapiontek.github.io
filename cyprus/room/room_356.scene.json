@@ -3,7 +3,7 @@
  "version": 1,
  "metal": "brass",
  "tiles": {
-  "floor": {"product": "paradyz-authority-graphite", "dir": "x", "pattern": "grid", "offset": {"f": [8570, 8220]}, "grout": "#ffffff"}
+  "floor": {"product": "paradyz-authority-graphite", "dir": "x", "pattern": "grid", "offset": {"f": [4300, 4310]}, "grout": "#ffffff"}
  },
  "cabinets": {
   "1": {"front": "N", "offset": [5367, 0, 0]},

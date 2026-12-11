@@ -90,7 +90,8 @@
    "items": [
     {"id":"wcFrame","product":"wc-frame-geberit-duofix","use":"in the casing, with its flush plate","qty":"=1"},
     {"id":"wcBowl","product":"wc-bowl-wall-hung-360x530","use":"on the frame","qty":"=1"},
-    {"id":"wallCabinet","product":"wall-cabinet-400x800x150","use":"in the casing's niche over the frame","qty":"=1"}
+    {"id":"wallCabinet","product":"ikea-hejsta-40x80-anthracite","use":"in the casing's niche over the frame","qty":"=1"},
+    {"id":"hinges","product":"ikea-utrusta-hinge-110","use":"the glass door's two hinges, in the niche's side","qty":"=1"}
    ]
   },
   {

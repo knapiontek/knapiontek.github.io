@@ -76,7 +76,7 @@ export default async function (check) {
   /* --- use case: the designer's tiles in the scene: the floor's and the walls', checked; none without a scene --- */
   /** the scene's tiles of a room as laid (beside the tree), by where @param {string} p */
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
-  check('tiles: the kitchen\'s floor, graphite, laid from its point; no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '8570,8220' && !tiled('ground/room_356').walls);
+  check('tiles: the kitchen\'s floor, graphite, laid from its point, the chimney\'s outer corner (x 4300, y 4310); no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '4300,4310' && !tiled('ground/room_356').walls);
   check('tiles: bathroom 5, floor and walls, each its grout; no depth (the tiles have no thickness)', ['floor', 'walls'].every(k => !('depth' in tiled('upper/bathroom_5')[k])) && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
   check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
   /* --- use case: each surface laid from its own point: named, its cuts at its edges; a surface without one, the scene not read --- */
@@ -152,7 +152,8 @@ export default async function (check) {
     check('its front tiled (2230), to the outer corner (850)', F.some(s => s.b[0] === 2230 && s.b[1] === 2230 && s.b[3] === 850));
     check('the niche: its back (2380), sides (385, 785), floor (1200) and top (2000) tiled', [F.some(s => s.b[0] === 2380 && s.b[1] === 2380), F.some(s => s.b[3] === 385), F.some(s => s.b[2] === 785), F.some(s => s.b[5] === 1200), F.some(s => s.b[4] === 2000)].every(Boolean));
     const cab = /** @type {any} */ (H.node(b7 + 'cabinet'));
-    check('the wall cabinet in the niche: fills it (400 × 800 × 150, from 1200, its front at the casing\'s face)', !S.some(s => meet(s.b, [2230, 2380, 385, 785, 1200, 2000])) && cab.offset[0] - 150 === 2230);
+    check('the glass door (IKEA HEJSTA) in the niche: its front at the casing\'s face, 1.5 round it, hinged on the riser\'s side', !S.some(s => meet(s.b, [2230, 2380, 385, 785, 1200, 2000])) && cab.offset[0] - 19 === 2230
+      && cab.options?.hand === 'right' && cab.offset[1] === 783.5 && cab.offset[2] === 1201.5);
     check('the tiles: nothing in one plane twice', !S.some((a, i) => S.slice(i + 1).some(b => twice(a.b, b.b))));
   }
 

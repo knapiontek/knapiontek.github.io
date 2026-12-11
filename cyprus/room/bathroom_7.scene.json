@@ -15,7 +15,7 @@
   "wcFrame": {"product": "wc-frame-geberit-duofix", "front": "W", "offset": [2430, 835, 0], "layer": "wcFrame", "depth": 200},
   "outlet": {"product": "pvc-pipe-90", "front": "W", "offset": [2375, 585, 185], "layer": "riser", "length": 475},
   "wc": {"product": "wc-bowl-wall-hung-360x530", "front": "W", "offset": [2230, 765, 0], "layer": "wc"},
-  "cabinet": {"product": "wall-cabinet-400x800x150", "front": "W", "offset": [2380, 785, 1200], "layer": "wallCabinet"},
+  "cabinet": {"product": "ikea-hejsta-40x80-anthracite", "front": "W", "offset": [2249, 783.5, 1201.5], "layer": "wallCabinet", "hand": "right"},
   "mirror": {"product": "mirror-led-600x800", "front": "W", "offset": [2510, 1590, 1220], "layer": "mirror"},
   "radiator": {"product": "mexen-hades-1200x400", "chosen": {"metal": "brass"}, "front": "S", "offset": [2100, 2390, 820], "layer": "radiator"},
   "screen": {"product": "shower-screen-made-to-measure", "front": "W", "offset": [800, 1000, 0], "layer": "shower"},

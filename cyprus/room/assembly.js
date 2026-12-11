@@ -191,14 +191,15 @@ export async function assembleRoom(room, catalog, draft = {}) {
   let assembled = { files, cabinets: null };
   if (scene.metal !== undefined) room.settings = { ...room.settings, metal: scene.metal };
   const builtIns = scene.builtIns || [];
-  /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned;
+  /* fixtures: a product, its body's size (or the scene's depth, length, height: as it is built here), at its zero, turned; the
+     side a door of it hangs on (hand) its option;
      one set into the floor (inFloor: a linear drain) the floor's tiles end round: its footprint in the room's axes */
   /** @type {number[][]} */
   const inFloor = [];
   for (const [id, f] of Object.entries(scene.fixtures || {})) {
-    const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height });
-    const offset = zeroAt(f.offset, shapeOf(A, size).anchor, FRONT[f.front]);   // the scene's point its anchor's (none: its zero)
-    const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, ...(f.chosen ? { chosen: f.chosen } : {}), layer: f.layer, offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
+    const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.height }), options = f.hand ? { hand: f.hand } : {};
+    const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its anchor's (none: its zero)
+    const n = H.add(room, { id, name: A.name, type: 'product', product: f.product, ...(f.chosen ? { chosen: f.chosen } : {}), ...(f.hand ? { options } : {}), layer: f.layer, offset, turn: FRONT[f.front], size: [size[0], -size[1], size[2]] });   // its depth before the wall: negative y
     if (f.inFloor) {
       const b = H.box(n), [p, q] = [[b[0], b[2], b[4]], [b[1], b[3], b[5]]].map(v => H.fromRoot(room, v));
       inFloor.push([0, 1, 2].flatMap(i => [Math.min(p[i], q[i]), Math.max(p[i], q[i])]));
