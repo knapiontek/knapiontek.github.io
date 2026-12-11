@@ -100,6 +100,7 @@ page('sketch', {
   /** @param {string | null} room */
   show(room) {
     this.state.room = room; this.state.floor = this.floor?.id ?? null;
+    PLOT?.room(this.focus);   // a room picked: only its furniture
     this.fillGroups();
     this.uncover();
     if (this.mode === '3d') this.aim(); else this.aimed = false;
@@ -229,6 +230,7 @@ page('sketch', {
     });
     PLOT.show(site, /** @type {any} */ (site.root), { around: 'house' });   // the site (its lawn, terraces, paving) and its house, the cameras on the house
     PLOT.sun(sun.state);
+    PLOT.room(this.focus);   // a room picked: only its furniture
     this.fillGroups();
     this.uncover();
     if (this.mode === '3d') this.aim();

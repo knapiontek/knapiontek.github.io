@@ -274,6 +274,14 @@ export default async function (check) {
     scene.visible(k => k !== island);
     check('the island off: its meshes hidden, the others shown', inIsland.every((/** @type {any} */ m) => !m.visible) && meshes.filter((/** @type {any} */ m) => m.userData.cabinets !== island).every((/** @type {any} */ m) => m.visible));
     scene.visible(() => true);
+    /* a room picked: only its furniture (its cabinets, its products); the rest of the room (walls, tiles, built-ins, lamps) stays */
+    const kitchenPath = 'house/ground/room_356', furniture = meshes.filter((/** @type {any} */ m) => m.userData.room === kitchenPath), rest = meshes.filter((/** @type {any} */ m) => !m.userData.room);
+    scene.room('house/upper/bathroom_5');
+    check('another room picked: the kitchen\'s furniture hidden (its cabinets and its products), the rest shown', furniture.length > inIsland.length && furniture.every((/** @type {any} */ m) => !m.visible) && rest.every((/** @type {any} */ m) => m.visible));
+    scene.room(kitchenPath);
+    const shownThere = furniture.every((/** @type {any} */ m) => m.visible);
+    scene.room(undefined);
+    check('the kitchen picked: its furniture shown; the house: all of it', shownThere && meshes.every((/** @type {any} */ m) => m.visible));
   }
 
   /* --- use case: the page without a canvas (a test, a worker): resize and the sun do nothing; closed, nothing left drawn --- */
