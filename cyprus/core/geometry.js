@@ -157,10 +157,10 @@ export function solidOf(p, f) {
   return null;
 }
 
-/** a box, cut by the lines it stays under
-    @param {Box} b @param {Line[]} [below] @returns {Prism} */
-export function prism(b, below = []) {
-  let poly = rect2(b[2], b[3], b[4], b[5]);
+/** a box (its section: its own, else the rectangle y × h), cut by the lines it stays under
+    @param {Box} b @param {Line[]} [below] @param {Poly} [section] @returns {Prism} */
+export function prism(b, below = [], section = rect2(b[2], b[3], b[4], b[5])) {
+  let poly = section;
   for (const l of below) poly = clipHalf(poly, side(l));
   return { x1: b[0], x2: b[1], poly };
 }

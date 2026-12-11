@@ -7,6 +7,7 @@
 
 import * as API from '../../house/assembly.js';
 import { openCatalog } from '../../library/catalog.js';
+import { prism, prismIntersect, solidOf } from '../../core/geometry.js';
 import { uses } from '../uses.js';
 
 /** @typedef {import('../../house/assembly.js').HouseNode} HouseNode */
@@ -82,9 +83,28 @@ export default async function (check) {
       return L < 1 || Math.abs(Math.abs(dh / L) - Math.sin(42 * Math.PI / 180)) < 1e-6 || Math.abs(Math.abs(dy / L) - Math.sin(42 * Math.PI / 180)) < 1e-6; });
     const win = /** @type {any} */ (at('roof/roofWindow_hall_1')).parts;
     check('a roof window square to the roof: its frame and glass, their sides along the slope or square to it (none vertical)', win.length === 5 && win.every((/** @type {any} */ p) => p.form === 'prism' && square(p.poly)));
+    /* the stair's flights, each its space: over its plan, from the line through its treads' lower corners on the side it rises
+       to (the landing, a flight of one: its bottom) up to the top floor; nothing of the house in it */
+    const levels = (house.children || []).filter(n => n.type === 'floor').map(F => H.place(F)[2] - zero[2]), stair = at('stair');
+    const base = levels[0], top = /** @type {number} */ (levels.at(-1)), rise = (top - base) / stair.risers;
+    const spaces = stair.flights.map((/** @type {{ x: number[], y: number[], first: number, count: number }} */ f) => {
+      const step = (f.y[1] - f.y[0]) / f.count, s = rise / step * Math.sign(f.count - 1), a = base + f.first * rise - stair.tread - s * (f.y[0] + step);
+      return prism([Math.min(...f.x), Math.max(...f.x), Math.min(...f.y), Math.max(...f.y), base, top], [{ p: s, q: -1, c: -a }]);
+    });
+    /** @type {string[]} */
+    const inFlight = [];
+    H.walk(n => {
+      if (!H.chain(n).includes(house) || n === stair || inRoom(n)) return;
+      const p = H.place(n).map((v, i) => v - zero[i]);
+      for (const part of /** @type {any[]} */ (n.parts || [])) {
+        const S = solidOf(part, { at: p, turn: n.turn || 0 });
+        if (S && spaces.some((/** @type {any} */ F) => prismIntersect(S, F))) inFlight.push(n.id);
+      }
+    });
+    check('nothing of the house in a flight\'s space (over the line under its treads)' + (inFlight.length ? ': ' + [...new Set(inFlight)].join(', ') : ''), inFlight.length === 0);
     const between = (/** @type {any} */ (at('ground/wall3')).parts).flatMap((/** @type {any} */ p) => p.poly).map((/** @type {number[]} */ q) => q.map(Math.round).join());
-    check('the wall between the flights, y 4750 – 7665 (to the landing): under the upper flight a trapezium, 2720 to y 6568, 2110 at the landing', box('ground/wall3').startsWith('6660,6780,4750,7665')
-      && between.includes('2915,2110') && between.includes('1818,2720') && !between.includes('2915,2720'));
+    check('the wall between the flights, y 4750 – 7665 (to the landing): its own section, under the upper flight a trapezium, 2720 to y 6568, 2110 at the landing',
+      box('ground/wall3').startsWith('6660,6780,4750,7665') && between.includes('2915,2110') && between.includes('1818,2720') && !between.includes('2915,2720'));
     check('§ 5, § 6: the roof underside at the outer face, 3864', at('roof').eave === 3864);
     check('§ 5: the floors split at the slab, 2720; the body x 0 – 13200', geometry.split === 2720 && geometry.body.join() === '0,13200');
     const band = geometry.finishes.find((/** @type {any} */ f) => f.material === 'plasterWhite');
