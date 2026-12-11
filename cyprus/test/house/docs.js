@@ -26,7 +26,7 @@ export default async function (check) {
   /* --- use case: the tiles as laid: each room's floor and walls, the area, its price, the value --- */
   const T = /** @type {any} */ ($.tilesSheet(house, catalog, laid));
   const rows = T.rows.filter((/** @type {any} */ r) => !r.kind && r.cells.length > 4);
-  check('the tiles laid: every room with a scene, its floor and its walls (' + rows.length + ': the kitchen\'s floor, the bathrooms\' floors and walls, the oak in four rooms)', rows.length === 9 && rows.some((/** @type {any} */ r) => r.cells[1] === '356. Room' && r.cells[2] === 'floor'));
+  check('the tiles laid: every room with a scene, its floor and its walls (' + rows.length + ': the bathrooms\' floors and walls, graphite in four rooms, oak in seven)', rows.length === 15 && rows.some((/** @type {any} */ r) => r.cells[1] === '356. Room' && r.cells[2] === 'floor'));
   check('each: its product with its shop\'s link, how many tiles (whole, cut), the area, its price a m² to change, its value', rows.every((/** @type {any} */ r) => r.cells[0].links?.length && /tiles: \d+ whole, \d+ cut$/.test(r.cells[3]) && r.cells[4] > 0 && (r.cells[5].input || r.cells[5] === '') && r.cells[6].f) && rows.some((/** @type {any} */ r) => r.cells[5].v === 119.92));
   const total = T.rows.findIndex((/** @type {any} */ r) => r.kind === 'sum') + 1, ev = evaluator({ sheets: [T] });
   check('the total: the area and the value summed', ev(T, 4, total) > 30 && Math.abs(ev(T, 6, total) - rows.reduce((/** @type {number} */ s, /** @type {any} */ r) => s + r.cells[4] * (r.cells[5].v || 0), 0)) < 1e-6);

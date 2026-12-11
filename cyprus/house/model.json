@@ -1595,6 +1595,9 @@
        "name": "Vestibule",
        "type": "vestibule",
        "number": 1,
+       "files": [
+        "scene"
+       ],
        "offset": [
         1340,
         2950,
@@ -1620,6 +1623,9 @@
        "name": "Garage",
        "type": "garage",
        "number": 2,
+       "files": [
+        "scene"
+       ],
        "offset": [
         440,
         4990,
@@ -1747,6 +1753,9 @@
        "name": "Boiler room with laundry",
        "type": "boiler",
        "number": 8,
+       "files": [
+        "scene"
+       ],
        "offset": [
         1340,
         440,
@@ -2328,6 +2337,9 @@
        "name": "Hall",
        "type": "hall",
        "number": 1,
+       "files": [
+        "scene"
+       ],
        "offset": [
         4190,
         3570,
@@ -2365,6 +2377,9 @@
        "name": "Bedroom",
        "type": "bedroom",
        "number": 2,
+       "files": [
+        "scene"
+       ],
        "offset": [
         7850,
         440,
@@ -2540,6 +2555,9 @@
        "name": "Bedroom",
        "type": "bedroom",
        "number": 7,
+       "files": [
+        "scene"
+       ],
        "offset": [
         440,
         4690,

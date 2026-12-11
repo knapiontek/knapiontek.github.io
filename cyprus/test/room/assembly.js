@@ -78,7 +78,8 @@ export default async function (check) {
   const tiled = p => Object.fromEntries(laid.filter(l => l.room === p.split('/').pop()).map(l => [l.where, l.tiles]));
   check('tiles: the kitchen\'s floor, graphite, laid from its point, the chimney\'s outer corner (x 4300, y 4310); no walls', tiled('ground/room_356').floor.product === 'paradyz-authority-graphite' && tiled('ground/room_356').floor.offset.f.join() === '4300,4310' && !tiled('ground/room_356').walls);
   check('tiles: bathroom 5, floor and walls, each its grout; no depth (the tiles have no thickness)', ['floor', 'walls'].every(k => !('depth' in tiled('upper/bathroom_5')[k])) && ['floor', 'walls'].every(k => /^#/.test(tiled('upper/bathroom_5')[k].grout)));
-  check('tiles: none in a room with no scene (the garage, the hall); nothing of them on a node (the tree draws, the documents count)', !tiled('ground/garage_2').floor && !tiled('upper/hall_1').floor && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
+  check('tiles: a room with its scene only, its floor: the garage graphite, the hall oak in thirds; nothing of them on a node (the tree draws, the documents count)', tiled('ground/garage_2').floor?.product === 'paradyz-authority-graphite'
+    && tiled('upper/hall_1').floor?.pattern === 'third' && !(/** @type {any} */ (H.node('house/ground/room_356')).tiles));
   /* --- use case: each surface laid from its own point: named, its cuts at its edges; a surface without one, the scene not read --- */
   {
     const walls5 = laid.find(l => l.room === 'bathroom_5' && l.where === 'walls');
@@ -122,7 +123,7 @@ export default async function (check) {
     (floorTiles.length === floor.length && floorTiles.length > 0 && floorTiles.every(s => s.p.product === 'paradyz-authority-graphite' && s.p.color === '#ffffff' && s.b[4] === 0 && s.b[5] === 0 && s.uvAt?.[2] === 0)
     && !floor.some((a, i) => floor.slice(i + 1).some(b => twice(a.b, b.b)))));
   check('the tiles\' look: a tile 898 × 898 (its size, the joint 2), the rows not shifted (a grid), along x', floorTiles.every(s => { const t = /** @type {NonNullable<import('../../types.js').Part['tile']>} */ (s.p.tile); return t.size.join() === '898,898' && t.joint === 2 && t.shift === 0 && t.along === 0; }));
-  check('floor tiles: none in a room with no scene', !H.node('house/ground/garage_2/floorTiles'));
+  check('floor tiles: a room with its scene only has them (the garage)', !!H.node('house/ground/garage_2/floorTiles'));
   /* --- use case: the walls' tiles round the floor, from the floor up to the ceiling or the roof's slope, less the openings;
      each a face on the wall it covers --- */
   {

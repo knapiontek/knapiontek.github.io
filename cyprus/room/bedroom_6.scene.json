@@ -3,7 +3,7 @@
  "version": 1,
  "metal": "nickel",
  "tiles": {
-  "floor": {"product": "atlas-log-icon-oak-forest", "dir": "x", "pattern": "third", "offset": {"f": [0, 0]}, "grout": "#000000"}
+  "floor": {"product": "atlas-log-icon-oak-forest", "dir": "x", "pattern": "third", "offset": {"f": [8050, 4310]}, "grout": "#000000"}
  },
  "cabinets": {
   "1": {"front": "W", "offset": [4440, 3010, 0]}

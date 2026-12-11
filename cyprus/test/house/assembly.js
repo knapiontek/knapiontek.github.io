@@ -187,8 +187,8 @@ export default async function (check) {
     check('the floors: the model\'s two, in order, named as the panel names them', places.map(f => f.id).join() === 'ground,upper' && places.map(f => f.name).join() === 'Ground,Upper');
     check('the rooms: 5 and 8, numbered and named as the model', places.map(f => f.rooms.length).join() === '5,8' && places[0].rooms.some(r => r.id === 'room_356' && r.number === 356 && r.name === 'Room'));
     const own = places.flatMap(f => f.rooms).filter(r => r.files.length).map(r => r.id);
-    check('a room with files of its own: the seven furnished', own.join() === 'room_356,bathroom_7,wardrobe_3,wardrobe_4,bathroom_5,bedroom_6,wardrobe_8');
-    check('a room without: no files, still a place', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.length === 0));
+    check('every room files of its own: a scene at least', own.length === 13 && places.flatMap(f => f.rooms).every(r => r.files.includes('scene')));
+    check('a room with its scene only (its tiles): the garage', places.flatMap(f => f.rooms).some(r => r.id === 'garage_2' && r.files.join() === 'scene'));
   }
 
   /* --- use case: the house's own check (its Documents' Test): no solid of the house in another, nor in what stands in a room --- */
