@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krzysztof Napiontek – CV</title>
+<meta name="description" content="Krzysztof Napiontek – Senior Software Engineer and Technical Service Owner. Java, C++, Python, trading and distributed systems, numerical methods. Available for B2B contracts.">
+<style>
+  :root {
+    --ink: #1d2330;
+    --muted: #5b6475;
+    --accent: #1f5fa8;
+    --line: #dde2ea;
+    --bg: #ffffff;
+    --chip: #eef3fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f4f6f9;
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main {
+    max-width: 860px;
+    margin: 32px auto;
+    padding: 40px 48px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  header { border-bottom: 2px solid var(--accent); padding-bottom: 16px; margin-bottom: 8px; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+  .headline { margin: 4px 0 4px; font-size: 17px; color: var(--accent); font-weight: 600; }
+  .subline { margin: 0 0 12px; font-size: 14.5px; color: var(--muted); }
+  .contact { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 14px; }
+  .contact a { color: inherit; }
+  .engage {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 10px;
+    background: var(--chip);
+    border-radius: 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  h2 {
+    margin: 28px 0 10px;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 4px;
+  }
+  p { margin: 0 0 10px; }
+  ul { margin: 4px 0 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .pillar {
+    background: var(--chip);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+  }
+  .pillar h3 { margin: 0 0 4px; font-size: 14.5px; }
+  .pillar p { margin: 0; color: var(--ink); }
+
+  .skills { display: grid; grid-template-columns: 170px 1fr; gap: 6px 16px; }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0; }
+
+  .job { margin: 0 0 18px; break-inside: avoid; }
+  .job-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .job-title { font-weight: 700; }
+  .job-org { color: var(--muted); }
+  .job-date { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .job-about { color: var(--muted); font-size: 14px; margin: 2px 0 4px; }
+  .job-note { color: var(--muted); font-size: 13px; font-style: italic; margin: 0 0 4px; }
+  .tech { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .tech b { color: var(--ink); font-weight: 600; }
+
+  .earlier { margin: 0; padding-left: 20px; }
+  .earlier li { margin: 4px 0; }
+  .earlier .job-date { font-size: 13px; }
+
+  .edu { display: grid; grid-template-columns: 1fr; gap: 4px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+
+  @media (max-width: 640px) {
+    main { margin: 0; padding: 24px 16px; border: 0; border-radius: 0; }
+    .skills, .two-col, .pillars { grid-template-columns: 1fr; }
+    .skills dt { margin-top: 6px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 12.5px; }
+    main { margin: 0; padding: 0; border: 0; max-width: none; }
+    a { color: var(--ink); }
+    h2 { margin-top: 18px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Krzysztof Napiontek</h1>
+  <div class="headline">Senior Software Engineer &amp; Technical Service Owner</div>
+  <div class="subline">Java · C++ · Python &nbsp;|&nbsp; Trading &amp; distributed systems &nbsp;|&nbsp; Numerical methods &amp; 3D geometry</div>
+  <div class="contact">
+    <span>Dublin, Ireland · relocating to Poland</span>
+    <a href="mailto:knapiontek@gmail.com">knapiontek@gmail.com</a>
+    <a href="tel:+353868424950">+353 86 842 4950</a>
+    <a href="https://knapiontek.github.io">knapiontek.github.io</a>
+    <a href="https://github.com/knapiontek">github.com/knapiontek</a>
+    <span>EU citizen (Polish, Irish)</span>
+  </div>
+  <div class="engage">Available for B2B contracts · remote or hybrid · EU / UK clients</div>
+</header>
+
+<h2>Profile</h2>
+<p>
+  Hands-on senior engineer who owns software services end to end. At TD Securities I am the owner of a trade
+  service: I work with the trading, client and infrastructure teams to agree what needs to change, then design,
+  build, deploy and run it myself. 25+ years of commercial experience with distributed, concurrent and
+  data-intensive systems in Java, C++ and Python, including investment-banking trading platforms, a cloud-native
+  distributed SQL database, CORBA middleware and aircraft-to-ground data replication.
+</p>
+<p>
+  Background in robotics and numerical methods (MSc Eng., PhD studies), with my own FEM solver and LLVM-based
+  compiler. AI coding assistants (GitHub Copilot, Claude) are part of my everyday workflow.
+</p>
+
+<div class="pillars">
+  <div class="pillar">
+    <h3>Service ownership</h3>
+    <p>One point of contact from requirement to production: stakeholders, design, delivery and support.</p>
+  </div>
+  <div class="pillar">
+    <h3>Hands-on engineering</h3>
+    <p>I write the code. Java, C++ and Python, concurrency, observability, AI-assisted development.</p>
+  </div>
+  <div class="pillar">
+    <h3>Maths &amp; algorithms</h3>
+    <p>Numerical methods, FEM, 3D geometry, spatial indexing, bi-temporal data models.</p>
+  </div>
+</div>
+
+<h2>Employment</h2>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Technical Service Owner &amp; Senior Software Engineer</span> · <span class="job-org">TD Securities (Toronto-Dominion), Dublin</span></div>
+    <div class="job-date">01/2021 – present</div>
+  </div>
+  <div class="job-note">Official title: IT Program Manager. The role covers ownership and hands-on development of the trade service.</div>
+  <ul>
+    <li>Owner of the trade service: single point of contact for the teams that depend on it, accountable for its roadmap, delivery and production stability.</li>
+    <li>Agree changes with business, client and infrastructure teams, turn them into a technical design, then implement and deploy them myself.</li>
+    <li>Java development on the trade platform with AI-assisted workflows (GitHub Copilot, Claude in IntelliJ IDEA) for implementation, testing and refactoring.</li>
+    <li>Introduced telemetry to the system, significantly improving observability.</li>
+    <li>Designed a bi-temporal index for trading data.</li>
+    <li>Researched a new analytics platform based on Apache Spark and Apache Druid.</li>
+    <li>Resolve production issues directly with the service's client teams.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Java, Maven, OpenTelemetry, Apache Spark, Apache Druid, GitHub Copilot, Claude, IntelliJ IDEA</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Software Developer / Data Scientist</span> · <span class="job-org">Huawei Ireland Research Centre, Dublin</span></div>
+    <div class="job-date">08/2019 – 01/2021</div>
+  </div>
+  <div class="job-about">Machine-learning research group.</div>
+  <ul>
+    <li>Designed and built a microservice for processing and aggregating data.</li>
+    <li>Aggregated, processed, stored and visualised data from an Elasticsearch / Kibana system.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Python, Dash, Flask, aiohttp, PostgreSQL, Elasticsearch</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Software Architect</span> · <span class="job-org">Danalto, Dublin</span></div>
+    <div class="job-date">02/2019 – 08/2020</div>
+  </div>
+  <div class="job-about">Management platform for IoT devices and gateways.</div>
+  <ul>
+    <li>Designed and implemented a geo-location system for IoT devices.</li>
+    <li>Set up an automated QA process with GitLab CI and AWS EC2.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Python, Django, aiohttp, PostgreSQL, Docker Swarm, Kubernetes, AWS, GitLab CI</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Python Developer</span> · <span class="job-org">RenaissanceRe, Dublin</span></div>
+    <div class="job-date">03/2018 – 02/2019</div>
+  </div>
+  <ul>
+    <li>Hardened the system's security (secrets management with Vault) and prepared it for migration to the cloud.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Python, Tornado, Celery, Redis, Vault, etcd, Docker, Kubernetes, Grafana</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Python Developer</span> · <span class="job-org">Bank of America Merrill Lynch, Dublin</span></div>
+    <div class="job-date">09/2016 – 02/2018</div>
+  </div>
+  <ul>
+    <li>Proposed and delivered an automation process that saved hundreds of customer hours.</li>
+    <li>Migrated a legacy system, writing scripts to transfer data into the new model.</li>
+    <li>Built user-facing solutions end to end (UI and back-end).</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Python, Flask, Tornado, Jinja, JavaScript, Netezza SQL</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Software Engineer</span> · <span class="job-org">NuoDB, Dublin</span></div>
+    <div class="job-date">07/2015 – 08/2016</div>
+  </div>
+  <div class="job-about">Distributed, cloud-native SQL database.</div>
+  <ul>
+    <li>Designed and implemented TLS-based security for the database (Java).</li>
+    <li>Designed and implemented LDAP authentication in C++ (OpenLDAP on Linux/macOS, Active Directory on Windows).</li>
+    <li>Built Java failover tests for the distributed engine, running in Docker and on AWS EC2.</li>
+    <li>Improved the Python test framework and implemented new features in the Python SQL client.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Java, C++, Python, Docker, AWS</div>
+</div>
+
+<div class="job">
+  <div class="job-head">
+    <div><span class="job-title">Software Engineer</span> · <span class="job-org">Micro Focus (formerly IONA Technologies), Dublin</span></div>
+    <div class="job-date">11/2007 – 06/2015</div>
+  </div>
+  <div class="job-about">Enterprise middleware (Orbix, Artix) in Java and C++.</div>
+  <ul>
+    <li>Enhanced the load balancer to choose server nodes from live network statistics.</li>
+    <li>Implemented HTTP chunked transfer encoding to reduce network latency.</li>
+    <li>Rebuilt the test framework with Maven and Python and introduced Jenkins CI.</li>
+  </ul>
+  <div class="tech"><b>Tech:</b> Java, C++, Maven, Python, Jenkins</div>
+</div>
+
+<h2>Earlier Career</h2>
+<ul class="earlier">
+  <li><b>Aircraft Management Technologies</b>, Malahide – database replication between aircraft and ground servers over intermittent links (satellite, GPRS); publish/subscribe data flow with XPath filters; Java with JNI on Boeing hardware.</li>
+  <li><b>Systherm-Info</b>, Poznań – distributed GIS systems: multidimensional spatial index for vector objects, fast geometric drawing algorithms, replication and merging of map snapshots.</li>
+  <li><b>Xnet Communications</b>, Poland – distributed file management and network transport (FTP, SMTP).</li>
+</ul>
+
+<h2>Key Skills</h2>
+<dl class="skills">
+  <dt>Languages</dt>
+  <dd><b>Java</b> (current), <b>C/C++</b> (10+ yrs), <b>Python</b> (6+ yrs), Scala, SQL, JavaScript, Matlab, Lua</dd>
+  <dt>Service ownership</dt>
+  <dd>Stakeholder and client-team liaison, requirements to design, release planning, production support, observability</dd>
+  <dt>AI-assisted development</dt>
+  <dd>GitHub Copilot, Claude in IntelliJ IDEA: code generation, refactoring, tests, legacy-code analysis, agentic tasks on multi-module Maven projects</dd>
+  <dt>Maths &amp; algorithms</dt>
+  <dd>Numerical methods, Finite Element Method, 3D geometry, spatial indexing, compilers and parsers</dd>
+  <dt>Concurrency</dt>
+  <dd>Multi-threaded and event-driven systems, atomics, lock-free techniques</dd>
+  <dt>Data &amp; analytics</dt>
+  <dd>Apache Spark, Druid, Elasticsearch, bi-temporal data modelling; PostgreSQL, Oracle (PL/SQL), SQL Server, MongoDB, Redis</dd>
+  <dt>Security</dt>
+  <dd>TLS, LDAP / Active Directory authentication, Vault secrets management</dd>
+  <dt>Cloud &amp; DevOps</dt>
+  <dd>AWS, Docker, Kubernetes, GitLab CI, Jenkins, Grafana, OpenTelemetry</dd>
+</dl>
+
+<h2>Open-Source Projects</h2>
+<ul>
+  <li><a href="https://github.com/knapiontek/therion/tree/master/fem">Finite Element Method solver</a></li>
+  <li><a href="https://github.com/knapiontek/therion/tree/master/lite">Lite</a> – compiler built on LLVM, with its own <a href="https://github.com/knapiontek/therion/tree/master/lite/src/core">C++ core library</a></li>
+  <li><a href="https://github.com/knapiontek/therion/tree/master/therion1/src/langen">LALR(1) parser generator</a></li>
+  <li><a href="https://github.com/knapiontek/therion/tree/master/eternity">Eternity II</a> puzzle solver</li>
+</ul>
+
+<h2>Education &amp; Training</h2>
+<div class="edu">
+  <span>Poznań University of Technology – <b>MSc Eng. in Automatics and Robotics</b>; thesis: 3D CAD system for FEM computations</span>
+  <span>Poznań University of Technology – PhD studies in <b>Numerical Methods</b> (one year)</span>
+  <span>Udemy – Advanced Scala and Functional Programming; TensorFlow for Deep Learning with Python</span>
+</div>
+
+<div class="two-col">
+  <div>
+    <h2>Languages</h2>
+    <ul>
+      <li>English – fluent</li>
+      <li>Polish – native</li>
+      <li>Spanish – learning</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Interests</h2>
+    <ul>
+      <li>Applied mathematics</li>
+      <li>Rock climbing, kitesurfing</li>
+    </ul>
+  </div>
+</div>
+
+<h2>References</h2>
+<p>Available on request.</p>
+
+</main>
+</body>
+</html>
