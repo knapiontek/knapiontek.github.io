@@ -4,23 +4,29 @@ The app in TypeScript, built contract first. Every change of the project is made
 
 ```
 ts/
-  project.md          this
-  tsconfig.json       one for all of ts/: strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
-  api/                the contracts, the user's: types only, no code. A change here is a decision: `git diff ts/api`
-    core/geometry.ts
-    core/…            hierarchy, tools, surfaces, walk, plan, sheet, estimate, ui
-    library/…         catalog, shapes
-  src/                the implementations, each at its contract's path: src/core/geometry.ts gives a Geometry
-  test/               the use cases, each at its contract's path, its data beside it (test/core/<module>.json)
-    uses.ts           what every use case uses: Check, near, same, throws
-    run.ts            (with the first implementation) every use case run against src/
+  project.md            this
+  tsconfig.json         strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
+  api/core/geometry.ts  the contract: types only, the user's; a change is seen in `git diff ts/api`
+  src/core/geometry.ts  the implementation: export const geometry: Geometry = { … }
+  test/core/geometry.ts the use cases: stories of the house, each line a call and what it gives
+  test/core/geometry.txt  their output, kept: `git diff` shows when what the code gives changes
+  test/show.ts          how a use case tells its story: story(), show(), thrown()
 ```
 
+Every module the same three files, at its path in the project (core/hierarchy:
+api/core/hierarchy.ts, src/core/hierarchy.ts, test/core/hierarchy.ts); a use case's data beside
+it (test/core/<module>.json).
+
 Rules:
-- `api/` imports only `api/`; it holds `export interface` and `export type` only.
-- `src/` imports `api/` (types) and `src/`; an implementation is typed by its contract (`export const geometry: Geometry`), so tsc
-  fails when the two part.
-- `test/` imports `api/` (types) and `test/uses.ts` only: a use case is given its module as an argument and knows no
-  implementation. Only `test/run.ts` imports `src/`.
+- `api/` imports only `api/`; it holds `export interface` and `export type` only. Over each
+  operation, `@usedBy`: where the prototype does it today (removed when the contracts are done).
+- `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
+  when the two part.
+- `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the
+  contract, so a use case sees the contract only.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
-- No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not be is `| undefined`.
+- No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not
+  be is `| undefined`. Lines of 100 characters at most; a step a named variable.
+
+Run a module's use cases and keep their output:
+`npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt`
