@@ -43,6 +43,16 @@ A solid turned a quarter stays a solid
 An L-shaped slab in one extrusion
   its volume, m³: 16 m² × 0.2                  3.2  ✓
 
+A roof falling along x: the same, the other way
+  the roof over x 2000                         3200  ✓
+  the wall's heights                           [0, 3380]  ✓
+  its volume, m³: as the wall along y          7.68  ✓
+
+A slab and its tiles as one solid: its surface only
+  its pieces                                   2  ✓
+  its surface, m²: a box 6 × 4 × 0.212         52.24  ✓
+  faces at 200, where the two meet             0  ✓
+
 Where one stands, and what is over one
   over the tiles: slab and tiles as one        [[0, 212]]  ✓
   over the tread                               [[0, 400]]  ✓
@@ -74,7 +84,7 @@ A worktop of two boards, drawn as one
 
 An L-shaped room: its walls from its footprint
   its walls round it, mm                       18000  ✓
-  the wall at y 0 looks in (+1)                1  ✓
+  the room lies on the + side of the wall at y 0 1  ✓
 
 A built-in less a pipe's chase through it
   its boxes: each side of the chase            2  ✓

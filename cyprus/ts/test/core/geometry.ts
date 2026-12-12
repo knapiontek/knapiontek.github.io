@@ -2,7 +2,9 @@
 // will ask it. Each story tells what happens in the house; each line what the call gives.
 // Run: npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt
 
-import type { Box, Frame, Plane, Rect, Region, Slope, Solid, Vec3 } from '../../api/core/geometry';
+import type {
+  Box, Face, Frame, Plane, Rect, Region, Slope, Solid, Vec3
+} from '../../api/core/geometry';
 import { geometry } from '../../src/core/geometry';
 import { show, story, thrown } from '../show';
 
@@ -13,6 +15,8 @@ console.log('core/geometry');
 /* ================= PLACING ================= */
 
 story('A cabinet group at the east wall, facing West', () => {
+  // prototype: core/hierarchy.js toRoot, fromRoot; app/view2d.js circle, doorsOf; app/view3d.js
+  //   lamp, moverKey
   /* its axes a quarter turned; its zero at the wall, 3200 along x, 1500 along y */
   const group: Frame = { at: [3200, 1500, 0], turn: 1 };
   /* its first carcass's front-left corner, in the group's own axes: 560 before the wall */
@@ -26,6 +30,7 @@ story('A cabinet group at the east wall, facing West', () => {
 });
 
 story('The same corner in the house, in one step', () => {
+  // prototype: core/hierarchy.js toRoot, fromRoot (a loop up the chain)
   const room: Frame = { at: [6000, 10000, 200], turn: 0 };
   const group: Frame = { at: [3200, 1500, 0], turn: 1 };
   const corner: Vec3 = [0, -560, 0];
@@ -36,6 +41,7 @@ story('The same corner in the house, in one step', () => {
 });
 
 story('The group\'s box (1800 along the wall, 560 deep) in the room', () => {
+  // prototype: core/hierarchy.js box
   const group: Frame = { at: [3200, 1500, 0], turn: 1 };
   const own: Box = { x: [0, 1800], y: [-560, 0], h: [0, 900] };
 
@@ -45,6 +51,7 @@ story('The group\'s box (1800 along the wall, 560 deep) in the room', () => {
 });
 
 story('A sink placed by its anchor, the middle of its rim', () => {
+  // prototype: room/assembly.js assembleRoom; room/cabinets.js product (zeroAt)
   const anchor: Vec3 = [430, -255, 0];
   const point: Vec3 = [1200, -300, 900];
 
@@ -59,8 +66,10 @@ story('A sink placed by its anchor, the middle of its rim', () => {
 /* ================= SOLIDS ================= */
 
 story('A wall under the roof, split between the floors', () => {
+  // prototype: house/shapes.js elementPrism, applyFinish (prism, lineUnder, splitH); app/view2d.js
+  //   planChains (cutBy, sectionAt)
   /* the roof: 5000 over y 0, falling 0.9 mm a mm */
-  const roof: Slope = { a: 5000, s: -0.9 };
+  const roof: Slope = { along: 'y', a: 5000, s: -0.9 };
   const box: Box = { x: [0, 6000], y: [1800, 2200], h: [0, 6000] };
 
   const whole = G.solid.of(box);
@@ -79,6 +88,7 @@ story('A wall under the roof, split between the floors', () => {
 });
 
 story('A wall less its window', () => {
+  // prototype: house/shapes.js applyFinish, openingPrism (prismMinus, subtractAll)
   const wall = G.solid.of({ x: [0, 4000], y: [0, 240], h: [0, 2600] });
   /* the window through the wall, a little past each face */
   const window = G.solid.of({ x: [1000, 2000], y: [-10, 250], h: [900, 2100] });
@@ -91,6 +101,7 @@ story('A wall less its window', () => {
 });
 
 story('Two things that must not overlap', () => {
+  // prototype: room/assembly.js meetings (prismIntersect, area2)
   const cabinet = G.solid.of({ x: [0, 600], y: [-560, 0], h: [100, 900] });
   const panel = G.solid.of({ x: [590, 610], y: [-560, 0], h: [0, 900] });
   const neighbour = G.solid.of({ x: [600, 1200], y: [-560, 0], h: [100, 900] });
@@ -106,6 +117,8 @@ story('Two things that must not overlap', () => {
 });
 
 story('A solid turned a quarter stays a solid', () => {
+  // prototype: app/view2d.js carcassBox, turn; room/assembly.js meetings (solidOf: null when
+  //   turned)
   /* a gable's section [y, h], along x: the prototype could not turn it */
   const section: Region = [[[0, 0], [400, 0], [0, 300]]];
   const gable = G.solid.extrude(section, 'x', [0, 1000]);
@@ -117,6 +130,7 @@ story('A solid turned a quarter stays a solid', () => {
 });
 
 story('An L-shaped slab in one extrusion', () => {
+  // prototype: house/shapes.js slopeSlab, toPrism (prism with a section)
   const big = G.region.of({ a: [0, 4000], b: [0, 3000] });
   const small = G.region.of({ a: [4000, 6000], b: [0, 2000] });
   const footprint: Region = [...big, ...small];
@@ -125,9 +139,38 @@ story('An L-shaped slab in one extrusion', () => {
   show('its volume, m³: 16 m² × 0.2', G.solid.volume(slab) / 1e9, 3.2);
 });
 
+story('A roof falling along x: the same, the other way', () => {
+  // prototype: none (house/shapes.js knows roofs over y only)
+  const roof: Slope = { along: 'x', a: 5000, s: -0.9 };
+  const box: Box = { x: [1800, 2200], y: [0, 6000], h: [0, 6000] };
+
+  const wall = G.solid.cut(G.solid.of(box), [G.slope.under(roof)]);
+  show('the roof over x 2000', G.slope.heightAt(roof, 2000), 3200);
+  show('the wall\'s heights', G.solid.heights(wall), [0, 3380]);
+  show('its volume, m³: as the wall along y', G.solid.volume(wall) / 1e9, 7.68);
+});
+
+story('A slab and its tiles as one solid: its surface only', () => {
+  // prototype: core/surfaces.js visiblePieces (there: every prism's faces, hidden ones dropped)
+  const slab = G.solid.of({ x: [0, 6000], y: [0, 4000], h: [0, 200] });
+  const tiles = G.solid.of({ x: [0, 6000], y: [0, 4000], h: [200, 212] });
+  const floor = G.solid.union(slab, tiles);
+
+  const faces = G.solid.faces(floor);
+  const areaOf = (face: Face): number => G.region.area(G.plane.figure(G.plane.of(face), face));
+  const total = faces.reduce((sum, face) => sum + areaOf(face), 0);
+  const level = (f: Face): boolean => Math.abs(f.n[2]) > 0.5;
+  const at200 = (f: Face): boolean => f.points.every(p => Math.abs(p[2] - 200) < 1e-3);
+  const between = faces.filter(f => level(f) && at200(f));
+  show('its pieces', floor.length, 2);
+  show('its surface, m²: a box 6 × 4 × 0.212', total / 1e6, 52.24);
+  show('faces at 200, where the two meet', between.length, 0);
+});
+
 /* ================= WALKING ================= */
 
 story('Where one stands, and what is over one', () => {
+  // prototype: core/walk.js groundAt, blockedAt (sectionAt)
   const boxes: readonly Box[] = [
     { x: [0, 6000], y: [0, 4000], h: [0, 200] },           // the slab
     { x: [0, 6000], y: [0, 4000], h: [200, 212] },         // the tiles
@@ -148,7 +191,8 @@ story('Where one stands, and what is over one', () => {
 /* ================= TILES ================= */
 
 story('Tiles on a wall facing south, under the roof', () => {
-  const roof: Slope = { a: 5000, s: -0.9 };
+  // prototype: room/tiles.js roof, ab (lineUnder, under: a wall along x)
+  const roof: Slope = { along: 'y', a: 5000, s: -0.9 };
   /* the wall along x at y 2000; on it a runs along x, b up */
   const wall: Plane = { n: [0, -1, 0], d: -2000 };
   show('a point of the wall on it', G.plane.to2(wall, [500, 2000, 1200]), [500, 1200]);
@@ -161,7 +205,8 @@ story('Tiles on a wall facing south, under the roof', () => {
 });
 
 story('Tiles on a gable wall: the roof falls along it', () => {
-  const roof: Slope = { a: 5000, s: -0.9 };
+  // prototype: room/tiles.js roof, ab (a wall along y, by hand)
+  const roof: Slope = { along: 'y', a: 5000, s: -0.9 };
   /* the wall along y at x 0, facing east; on it a runs along y */
   const wall: Plane = { n: [1, 0, 0], d: 0 };
 
@@ -180,6 +225,7 @@ story('Tiles on a gable wall: the roof falls along it', () => {
 });
 
 story('A tile field less a window: still rectangles, to lay tiles on', () => {
+  // prototype: room/tiles.js face, opens (rectsMinus)
   const field: Rect = { a: [0, 3000], b: [0, 2600] };
   const window: Rect = { a: [1000, 2000], b: [900, 2100] };
 
@@ -191,6 +237,7 @@ story('A tile field less a window: still rectangles, to lay tiles on', () => {
 /* ================= WHAT IS SEEN ================= */
 
 story('Two carcass sides back to back: what is seen of the first', () => {
+  // prototype: core/surfaces.js planeBasis, to3; app/view3d.js to3, polygon (ccw, minus2)
   const first = G.solid.of({ x: [0, 18], y: [-560, 0], h: [100, 820] });
   const second = G.solid.of({ x: [18, 36], y: [-560, 0], h: [100, 500] });
   show('a board has six faces', G.solid.faces(first).length, 6);
@@ -210,6 +257,7 @@ story('Two carcass sides back to back: what is seen of the first', () => {
 /* ================= THE PLAN ================= */
 
 story('A worktop of two boards, drawn as one', () => {
+  // prototype: core/plan.js seen (outline)
   const left = G.region.of({ a: [0, 600], b: [0, 600] });
   const right = G.region.of({ a: [600, 1800], b: [0, 600] });
 
@@ -222,6 +270,7 @@ story('A worktop of two boards, drawn as one', () => {
 });
 
 story('An L-shaped room: its walls from its footprint', () => {
+  // prototype: house/assembly.js along (outlineOf)
   const footprint: readonly Rect[] = [
     { a: [0, 4000], b: [0, 3000] },
     { a: [4000, 6000], b: [0, 2000] }
@@ -230,11 +279,12 @@ story('An L-shaped room: its walls from its footprint', () => {
   const walls = G.rect.edges(footprint);
   const total = walls.reduce((s, e) => s + e.span[1] - e.span[0], 0);
   show('its walls round it, mm', total, 18_000);
-  const south = walls.find(e => e.along === 'a' && e.at === 0 && e.span[0] === 0);
-  show('the wall at y 0 looks in (+1)', south?.inward, 1);
+  const south = walls.find(e => e.line === 'a' && e.at === 0 && e.span[0] === 0);
+  show('the room lies on the + side of the wall at y 0', south?.inside, 1);
 });
 
 story('A built-in less a pipe\'s chase through it', () => {
+  // prototype: room/assembly.js local (boxesMinus)
   const builtIn: Box = { x: [0, 1000], y: [0, 400], h: [0, 900] };
   const chase: Box = { x: [400, 600], y: [-10, 410], h: [-10, 910] };
 

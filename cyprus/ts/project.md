@@ -18,8 +18,11 @@ api/core/hierarchy.ts, src/core/hierarchy.ts, test/core/hierarchy.ts); a use cas
 it (test/core/<module>.json).
 
 Rules:
-- `api/` imports only `api/`; it holds `export interface` and `export type` only. Over each
-  operation, `@usedBy`: where the prototype does it today (removed when the contracts are done).
+- `api/` imports only `api/`; it holds `export interface` and `export type` only, each with a
+  line saying what it is or does.
+- `core` knows no project: its contracts and code speak of points, boxes, regions and solids,
+  never of the house. The house is in the use cases: each story says, in a `// prototype:` line,
+  which places of the prototype it stands for (removed when the rewrite is done).
 - `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
   when the two part.
 - `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the

@@ -1,8 +1,8 @@
 // ts/src/core/geometry.ts: core/geometry, implemented. Its contract: ts/api/core/geometry.ts.
 //
-// Figures in a plane: convex polygons clipped by half-planes (the prototype's way). Solids: each
-// convex piece the points under a few planes (half-spaces); its corners and faces worked out when
-// it is made and kept beside it, unseen (a convex piece is opaque to the rest of the project).
+// Figures in a plane: convex polygons, clipped by half-planes one edge at a time.
+// Solids: each convex piece is the points under a few planes (half-spaces); its corners and faces
+// are worked out when it is made and kept beside it, unseen: a piece is opaque outside this file.
 
 import type {
   Box, Convex, Edge, Face, Frame, Geometry, HalfPlane, HalfSpace, Plane, Poly, Range, Rect,
@@ -10,40 +10,51 @@ import type {
 } from '../../api/core/geometry';
 
 const MM = 1;
-/** a point on a plane: within this of it (rounding, not the house's tolerance) */
+/** a point on a plane: within this of it (rounding error, not the tolerance MM) */
 const ON = 1e-4;
 
 /* ================= VECTORS ================= */
 
+/** a + b */
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** a − b */
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+/** a · k */
 const scale = (a: Vec3, k: number): Vec3 => [a[0] * k, a[1] * k, a[2] * k];
+/** a · b */
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** |a| */
 const length = (a: Vec3): number => Math.hypot(a[0], a[1], a[2]);
 
+/** a × b */
 function cross(a: Vec3, b: Vec3): Vec3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
+/** a / |a| */
 function unit(a: Vec3): Vec3 {
   const L = length(a);
   if (L < 1e-3) throw new Error('geometry: no direction of a vector this short');
   return scale(a, 1 / L);
 }
 
+/** nearer than MM */
 const near = (a: Vec3, b: Vec3): boolean => length(sub(a, b)) < MM;
 
 /* ================= RANGES ================= */
 
+/** a range as given, or it throws when upside down */
 function checked(r: Range, what: string): Range {
   if (!(r[0] <= r[1])) throw new Error(`geometry: ${what} [${r[0]}, ${r[1]}] upside down`);
   return r;
 }
 
+/** at least MM long */
 const wide = (r: Range): boolean => r[1] - r[0] >= MM;
 
 /* ================= PLACING ================= */
 
+/** a vector turned by quarter turns about h */
 function turned(v: Vec3, turn: Turn): Vec3 {
   const [x, y, h] = v;
   if (turn === 1) return [-y, x, h];
@@ -52,25 +63,31 @@ function turned(v: Vec3, turn: Turn): Vec3 {
   return [x, y, h];
 }
 
+/** any whole number of quarter turns, as 0 … 3 */
 function turnOf(n: number): Turn {
   const t = ((n % 4) + 4) % 4;
   return t === 1 ? 1 : t === 2 ? 2 : t === 3 ? 3 : 0;
 }
 
+/** frames.place */
 const place = (f: Frame, p: Vec3): Vec3 => add(turned(p, f.turn), f.at);
+/** frames.unplace: back by the frame's offset, turned the other way */
 const unplace = (f: Frame, p: Vec3): Vec3 => turned(sub(p, f.at), turnOf(4 - f.turn));
 
+/** frames.compose */
 function compose(parent: Frame, child: Frame): Frame {
   const at = place(parent, child.at);
   const turn = turnOf(parent.turn + child.turn);
   return { at, turn };
 }
 
+/** frames.anchorAt: the zero is the point less the anchor, turned */
 function anchorAt(point: Vec3, anchor: Vec3, turn: Turn): Frame {
   const at = sub(point, turned(anchor, turn));
   return { at, turn };
 }
 
+/** the least box round points */
 function boxAround(points: readonly Vec3[]): Box {
   const along = (k: 0 | 1 | 2): Range => {
     const values = points.map(p => p[k]);
@@ -79,16 +96,19 @@ function boxAround(points: readonly Vec3[]): Box {
   return { x: along(0), y: along(1), h: along(2) };
 }
 
+/** a box's eight corners */
 function corners(b: Box): Vec3[] {
   const out: Vec3[] = [];
   for (const x of b.x) for (const y of b.y) for (const h of b.h) out.push([x, y, h]);
   return out;
 }
 
+/** frames.box: the box round the placed corners */
 const placeBox = (f: Frame, b: Box): Box => boxAround(corners(b).map(p => place(f, p)));
 
 /* ================= POLYGONS ================= */
 
+/** a polygon's area, signed: > 0 counter-clockwise */
 const area2 = (P: readonly Vec2[]): number => {
   let twice = 0;
   P.forEach((p, i) => {
@@ -98,6 +118,7 @@ const area2 = (P: readonly Vec2[]): number => {
   return twice / 2;
 };
 
+/** a polygon's edges, each [from, to], the last back to the first */
 function edgesOf<T>(P: readonly T[]): (readonly [T, T])[] {
   const out: (readonly [T, T])[] = [];
   P.forEach((p, i) => {
@@ -155,12 +176,14 @@ function leftOf(p: Vec2, q: Vec2): HalfPlane {
 
 const outsideOf = (h: HalfPlane): HalfPlane => ({ n: [-h.n[0], -h.n[1]], c: -h.c });
 
+/** two convex polygons' common part: A clipped by each edge of B */
 function intersectPolys(A: Poly, B: Poly): Poly[] {
   let P: Vec2[] = [...A];
   for (const [p, q] of edgesOf(B)) P = clipPoly(P, leftOf(p, q));
   return solidPoly(P) ? [P] : [];
 }
 
+/** a convex polygon less another: the parts of A outside each edge of B in turn */
 function minusPoly(A: Poly, B: Poly): Poly[] {
   if (intersectPolys(A, B).length === 0) return [A];
   const pieces: Poly[] = [];
@@ -177,12 +200,14 @@ function minusPoly(A: Poly, B: Poly): Poly[] {
 
 /* ================= REGIONS ================= */
 
+/** regions.of */
 function regionOf(r: Rect): Region {
   const a = checked(r.a, 'a'), b = checked(r.b, 'b');
   if (!wide(a) || !wide(b)) return [];
   return [[[a[0], b[0]], [a[1], b[0]], [a[1], b[1]], [a[0], b[1]]]];
 }
 
+/** regions.clip: each polygon by each cut */
 function clip(R: Region, cuts: readonly HalfPlane[]): Region {
   return R.flatMap(P => {
     const piece = cuts.reduce<Vec2[]>((Q, cut) => clipPoly(Q, cut), [...P]);
@@ -190,15 +215,21 @@ function clip(R: Region, cuts: readonly HalfPlane[]): Region {
   });
 }
 
+/** regions.intersect: every pair of polygons */
 const intersectRegions = (A: Region, B: Region): Region =>
   A.flatMap(a => B.flatMap(b => intersectPolys(a, b)));
 
+/** regions.minus: every polygon of A less each of B in turn */
 const minusRegions = (A: Region, B: Region): Region =>
   B.reduce<Region>((pieces, b) => pieces.flatMap(p => minusPoly(p, b)), A);
 
+/** regions.area */
 const regionArea = (R: Region): number => R.reduce((s, P) => s + area2(P), 0);
 
-/** the parts of the segment p → q no edge running against it covers */
+/**
+ * regions.outline: every edge, less where an edge of another polygon runs back over it (two
+ * pieces side by side share it the opposite ways)
+ */
 function outline(R: Region): readonly (readonly [Vec2, Vec2])[] {
   const edges = R.flatMap(P => edgesOf(P));
   const out: (readonly [Vec2, Vec2])[] = [];
@@ -224,6 +255,7 @@ function outline(R: Region): readonly (readonly [Vec2, Vec2])[] {
 
 /* ================= RECTANGLES, BOXES ================= */
 
+/** rects.minus: each hole cuts a rectangle into up to four round it */
 function rectsMinus(rects: readonly Rect[], holes: readonly Rect[]): readonly Rect[] {
   const one = (r: Rect, c: Rect): Rect[] => {
     const a0 = Math.max(r.a[0], c.a[0]), a1 = Math.min(r.a[1], c.a[1]);
@@ -240,24 +272,26 @@ function rectsMinus(rects: readonly Rect[], holes: readonly Rect[]): readonly Re
   return holes.reduce<readonly Rect[]>((rest, c) => rest.flatMap(r => one(r, c)), rects);
 }
 
+/** rects.area */
 const rectsArea = (rects: readonly Rect[]): number =>
   rects.reduce((s, r) => s + (r.a[1] - r.a[0]) * (r.b[1] - r.b[0]), 0);
 
+/** rects.edges: each rectangle's four sides, less where another rectangle lies beyond */
 function rectsEdges(rects: readonly Rect[]): readonly Edge[] {
   const out: Edge[] = [];
   for (const q of rects) {
     const sides: Edge[] = [
-      { along: 'a', at: q.b[0], span: q.a, inward: 1 },
-      { along: 'a', at: q.b[1], span: q.a, inward: -1 },
-      { along: 'b', at: q.a[0], span: q.b, inward: 1 },
-      { along: 'b', at: q.a[1], span: q.b, inward: -1 }
+      { line: 'a', at: q.b[0], span: q.a, inside: 1 },
+      { line: 'a', at: q.b[1], span: q.a, inside: -1 },
+      { line: 'b', at: q.a[0], span: q.b, inside: 1 },
+      { line: 'b', at: q.a[1], span: q.b, inside: -1 }
     ];
     for (const side of sides) {
       let spans: Range[] = [side.span];
       for (const o of rects) {
         if (o === q) continue;
-        const across = side.along === 'a' ? o.b : o.a, span = side.along === 'a' ? o.a : o.b;
-        const beyond = side.inward > 0 ? across[1] : across[0];
+        const across = side.line === 'a' ? o.b : o.a, span = side.line === 'a' ? o.a : o.b;
+        const beyond = side.inside > 0 ? across[1] : across[0];
         if (Math.abs(beyond - side.at) > MM) continue;
         const cutOut = ([a, b]: Range): Range[] =>
           [[a, Math.min(b, span[0])], [Math.max(a, span[1]), b]];
@@ -269,6 +303,7 @@ function rectsEdges(rects: readonly Rect[]): readonly Edge[] {
   return out;
 }
 
+/** boxes.minus: each hole cuts a box into its ends along x and what is round it across */
 function boxesMinus(boxes: readonly Box[], holes: readonly Box[]): readonly Box[] {
   const one = (b: Box, c: Box): Box[] => {
     const x0 = Math.max(b.x[0], c.x[0]), x1 = Math.min(b.x[1], c.x[1]);
@@ -282,6 +317,7 @@ function boxesMinus(boxes: readonly Box[], holes: readonly Box[]): readonly Box[
   return holes.reduce<readonly Box[]>((rest, c) => rest.flatMap(b => one(b, c)), boxes);
 }
 
+/** boxes.volume */
 const boxesVolume = (boxes: readonly Box[]): number => boxes.reduce((s, b) => {
   const dx = b.x[1] - b.x[0], dy = b.y[1] - b.y[0], dh = b.h[1] - b.h[0];
   return s + dx * dy * dh;
@@ -289,9 +325,14 @@ const boxesVolume = (boxes: readonly Box[]): number => boxes.reduce((s, b) => {
 
 /* ================= SLOPES ================= */
 
-const heightAt = (l: Slope, y: number): number => l.a + l.s * y;
-/** h ≤ a + s · y, as −s · y + h ≤ a */
-const under = (l: Slope): HalfSpace => ({ n: [0, -l.s, 1], c: l.a });
+/** slopes.heightAt */
+const heightAt = (l: Slope, t: number): number => l.a + l.s * t;
+
+/** slopes.under: h ≤ a + s · t, written −s · t + h ≤ a */
+function under(l: Slope): HalfSpace {
+  const n: Vec3 = l.along === 'x' ? [-l.s, 0, 1] : [0, -l.s, 1];
+  return { n, c: l.a };
+}
 
 /* ================= CONVEX PIECES ================= */
 
@@ -301,12 +342,14 @@ interface Inside { readonly planes: readonly HalfSpace[]; readonly corners: read
 
 const INSIDE = new WeakMap<Convex, Inside>();
 
+/** what is kept of a piece; a piece made elsewhere throws */
 function insideOf(piece: Convex): Inside {
   const inside = INSIDE.get(piece);
   if (!inside) throw new Error('geometry: a convex piece the geometry did not make');
   return inside;
 }
 
+/** a half-space with n of length 1; one with no n: all of space or none */
 function normalized(s: HalfSpace): HalfSpace | 'all' | 'none' {
   const L = length(s.n);
   if (L < 1e-9) return s.c >= 0 ? 'all' : 'none';
@@ -329,8 +372,11 @@ function ordered(points: readonly Vec3[], n: Vec3): Vec3[] {
   return [...points].sort((p, q) => angle(p) - angle(q));
 }
 
-/** a piece of the points under every plane: undefined when less than MM of it is left */
-function convex(cuts: readonly HalfSpace[]): Convex | undefined {
+/**
+ * the one convex piece under every cut: its planes, corners and faces worked out and kept;
+ * undefined when nothing is left, or less than MM across
+ */
+function pieceOf(cuts: readonly HalfSpace[]): Convex | undefined {
   const planes: HalfSpace[] = [];
   for (const cut of cuts) {
     const s = normalized(cut);
@@ -363,9 +409,12 @@ function convex(cuts: readonly HalfSpace[]): Convex | undefined {
   return piece;
 }
 
+/** the planes that bound a piece */
 const planesOf = (piece: Convex): readonly HalfSpace[] => insideOf(piece).planes;
+/** the other side of a half-space */
 const outside = (s: HalfSpace): HalfSpace => ({ n: scale(s.n, -1), c: -s.c });
 
+/** a piece's volume: a cone from its centre over each face */
 function pieceVolume(piece: Convex): number {
   const { corners, faces } = insideOf(piece);
   const c = scale(corners.reduce(add, [0, 0, 0]), 1 / corners.length);
@@ -386,11 +435,12 @@ function pieceVolume(piece: Convex): number {
 const BOX_NORMALS: readonly Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1],
   [0, 0, -1]];
 
+/** solids.of: the six planes of a box */
 function solidOf(b: Box): Solid {
   const x = checked(b.x, 'x'), y = checked(b.y, 'y'), h = checked(b.h, 'h');
   const limits = [x[1], -x[0], y[1], -y[0], h[1], -h[0]];
   const cuts = BOX_NORMALS.map((n, i): HalfSpace => ({ n, c: limits[i] ?? 0 }));
-  const piece = convex(cuts);
+  const piece = pieceOf(cuts);
   return piece ? [piece] : [];
 }
 
@@ -401,6 +451,7 @@ function lift(axis: 'x' | 'y' | 'h', q: Vec2, t: number): Vec3 {
   return [q[0], q[1], t];
 }
 
+/** solids.extrude: each polygon's edges as planes along the axis, two planes at its ends */
 function extrude(section: Region, axis: 'x' | 'y' | 'h', along: Range): Solid {
   const [t0, t1] = checked(along, 'along');
   const k = axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
@@ -419,29 +470,32 @@ function extrude(section: Region, axis: 'x' | 'y' | 'h', along: Range): Solid {
       const s: HalfSpace = { n, c: dot(n, a) };
       return dot(n, middle) <= s.c ? s : outside(s);
     });
-    const piece = convex([...sides, end(1, t1), end(-1, t0)]);
+    const piece = pieceOf([...sides, end(1, t1), end(-1, t0)]);
     return piece ? [piece] : [];
   });
 }
 
+/** solids.cut: each piece under its own planes and the cuts */
 function cut(S: Solid, by: readonly HalfSpace[]): Solid {
   return S.flatMap(piece => {
-    const made = convex([...planesOf(piece), ...by]);
+    const made = pieceOf([...planesOf(piece), ...by]);
     return made ? [made] : [];
   });
 }
 
+/** solids.place: each plane turned and moved */
 function placeSolid(f: Frame, S: Solid): Solid {
   return S.flatMap(piece => {
     const planes = planesOf(piece).map((s): HalfSpace => {
       const n = turned(s.n, f.turn);
       return { n, c: s.c + dot(n, f.at) };
     });
-    const made = convex(planes);
+    const made = pieceOf(planes);
     return made ? [made] : [];
   });
 }
 
+/** solids.intersect: every pair of pieces, under both their planes */
 const intersect = (A: Solid, B: Solid): Solid =>
   A.flatMap(a => B.flatMap(b => cut([a], planesOf(b))));
 
@@ -458,22 +512,27 @@ function minusPiece(a: Convex, b: Convex): Convex[] {
   return pieces;
 }
 
+/** solids.minus: every piece of A less each piece of B in turn */
 const minus = (A: Solid, B: Solid): Solid =>
   B.reduce<Solid>((pieces, b) => pieces.flatMap(a => minusPiece(a, b)), A);
 
+/** solids.union: A, and what of B is not in A (the pieces stay disjoint) */
 const union = (A: Solid, B: Solid): Solid => [...A, ...minus(B, A)];
 
+/** solids.split: cut under and over the height */
 function split(S: Solid, h: number): { readonly below: Solid; readonly above: Solid } {
   const below = cut(S, [{ n: [0, 0, 1], c: h }]);
   const above = cut(S, [{ n: [0, 0, -1], c: -h }]);
   return { below, above };
 }
 
+/** solids.volume */
 const volume = (S: Solid): number => S.reduce((s, piece) => s + pieceVolume(piece), 0);
 
-/** a big square round the house: what a plan cut clips */
+/** a square far round anything measured in mm: what a section clips */
 const PLAN: Poly = [[-1e6, -1e6], [1e6, -1e6], [1e6, 1e6], [-1e6, 1e6]];
 
+/** solids.planAt: each piece's planes met at the height h, as lines in [x, y] */
 function planAt(S: Solid, h: number): Region {
   return S.flatMap(piece => {
     /* each plane at the height h: a line in the plan */
@@ -485,15 +544,16 @@ function planAt(S: Solid, h: number): Region {
   });
 }
 
+/** solids.columnAt: each piece's planes bound h over the point; the intervals joined */
 function columnAt(S: Solid, x: number, y: number): readonly Range[] {
   const spans: Range[] = [];
   for (const piece of S) {
     let lo = -Infinity, hi = Infinity;
     for (const s of planesOf(piece)) {
-      const room = s.c - s.n[0] * x - s.n[1] * y;
-      if (s.n[2] > 1e-9) hi = Math.min(hi, room / s.n[2]);
-      else if (s.n[2] < -1e-9) lo = Math.max(lo, room / s.n[2]);
-      else if (room < -ON) lo = Infinity;
+      const left = s.c - s.n[0] * x - s.n[1] * y;
+      if (s.n[2] > 1e-9) hi = Math.min(hi, left / s.n[2]);
+      else if (s.n[2] < -1e-9) lo = Math.max(lo, left / s.n[2]);
+      else if (left < -ON) lo = Infinity;
     }
     if (hi - lo > ON) spans.push([lo, hi]);
   }
@@ -508,13 +568,36 @@ function columnAt(S: Solid, x: number, y: number): readonly Range[] {
   return joined;
 }
 
-const faces = (S: Solid): readonly Face[] => S.flatMap(piece => insideOf(piece).faces);
+/**
+ * solids.faces: each piece's faces, less where a face of another piece lies against it (in the
+ * same plane, facing the other way); what is left of a face, in convex parts
+ */
+function faces(S: Solid): readonly Face[] {
+  const all = S.flatMap(piece => insideOf(piece).faces.map(face => ({ piece, face })));
+  return all.flatMap(({ piece, face }) => {
+    const P = planeOf(face);
+    const against = all.filter(o => o.piece !== piece && facesAgainst(P, o.face)).map(o => o.face);
+    if (against.length === 0) return [face];
+    const covered = against.flatMap(o => figure(P, o));
+    const left = minusRegions(figure(P, face), covered);
+    return left.map((poly): Face => ({ points: poly.map(q => to3(P, q)), n: face.n }));
+  });
+}
 
+/** a face lying in the plane P and facing against it */
+function facesAgainst(P: Plane, face: Face): boolean {
+  const first = face.points[0];
+  if (!first) return false;
+  return dot(face.n, P.n) < -1 + 1e-9 && Math.abs(dot(P.n, first) - P.d) < ON * 10;
+}
+
+/** solids.bounds */
 function bounds(S: Solid): Box | undefined {
   const points = S.flatMap(piece => insideOf(piece).corners);
   return points.length ? boxAround(points) : undefined;
 }
 
+/** solids.heights */
 function heights(S: Solid): Range | undefined {
   const b = bounds(S);
   return b ? b.h : undefined;
@@ -522,6 +605,7 @@ function heights(S: Solid): Range | undefined {
 
 /* ================= PLANES ================= */
 
+/** planes.of */
 function planeOf(face: Face): Plane {
   const n = unit(face.n), p = face.points[0];
   if (!p) throw new Error('geometry: a face without points');
@@ -535,22 +619,26 @@ function axesOf(P: Plane): { readonly a: Vec3; readonly b: Vec3 } {
   return { a: cross(b, P.n), b };
 }
 
+/** planes.to2 */
 function to2(P: Plane, p: Vec3): Vec2 {
   const { a, b } = axesOf(P);
   return [dot(p, a), dot(p, b)];
 }
 
+/** planes.to3 */
 function to3(P: Plane, q: Vec2): Vec3 {
   const { a, b } = axesOf(P);
   return add(add(scale(P.n, P.d), scale(a, q[0])), scale(b, q[1]));
 }
 
+/** planes.figure */
 function figure(P: Plane, face: Face): Region {
   const points = face.points.map(p => to2(P, p));
   const ccw = area2(points) < 0 ? [...points].reverse() : points;
   return solidPoly(ccw) ? [checkedPoly(ccw)] : [];
 }
 
+/** planes.cut: the half-space's n split onto the plane's axes; c less its part across */
 function planeCut(P: Plane, s: HalfSpace): HalfPlane {
   const { a, b } = axesOf(P);
   const n: Vec2 = [dot(s.n, a), dot(s.n, b)];
