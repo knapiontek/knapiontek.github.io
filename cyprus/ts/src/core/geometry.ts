@@ -5,11 +5,18 @@
 // are worked out when it is made and kept beside it, unseen: a piece is opaque outside this file.
 
 import type {
-  Box, Convex, Edge, Face, Frame, Geometry, HalfPlane, HalfSpace, Plane, Poly, Range, Rect,
-  Region, Slope, Solid, Turn, Vec2, Vec3
+  Box, Edge, Face, Frame, Geometry, HalfPlane, HalfSpace, Plane, Poly, Range, Rect, Region,
+  Slope, Solid, Turn, Vec2, Vec3
 } from '../../api/core/geometry';
 
 const MM = 1;
+/** a region's inside: disjoint convex polygons */
+type Polys = readonly Poly[];
+/** one convex piece of a solid; what is known of it is kept in INSIDE */
+interface Piece { readonly kind: 'piece' }
+/** a solid's inside: disjoint convex pieces */
+type Pieces = readonly Piece[];
+
 /** a point on a plane: within this of it (rounding error, not the tolerance MM) */
 const ON = 1e-4;
 
@@ -201,14 +208,14 @@ function minusPoly(A: Poly, B: Poly): Poly[] {
 /* ================= REGIONS ================= */
 
 /** regions.of */
-function regionOf(r: Rect): Region {
+function regionOf(r: Rect): Polys {
   const a = checked(r.a, 'a'), b = checked(r.b, 'b');
   if (!wide(a) || !wide(b)) return [];
   return [[[a[0], b[0]], [a[1], b[0]], [a[1], b[1]], [a[0], b[1]]]];
 }
 
 /** regions.clip: each polygon by each cut */
-function clip(R: Region, cuts: readonly HalfPlane[]): Region {
+function clip(R: Polys, cuts: readonly HalfPlane[]): Polys {
   return R.flatMap(P => {
     const piece = cuts.reduce<Vec2[]>((Q, cut) => clipPoly(Q, cut), [...P]);
     return solidPoly(piece) ? [piece] : [];
@@ -216,21 +223,21 @@ function clip(R: Region, cuts: readonly HalfPlane[]): Region {
 }
 
 /** regions.intersect: every pair of polygons */
-const intersectRegions = (A: Region, B: Region): Region =>
+const intersectRegions = (A: Polys, B: Polys): Polys =>
   A.flatMap(a => B.flatMap(b => intersectPolys(a, b)));
 
 /** regions.minus: every polygon of A less each of B in turn */
-const minusRegions = (A: Region, B: Region): Region =>
-  B.reduce<Region>((pieces, b) => pieces.flatMap(p => minusPoly(p, b)), A);
+const minusRegions = (A: Polys, B: Polys): Polys =>
+  B.reduce<Polys>((pieces, b) => pieces.flatMap(p => minusPoly(p, b)), A);
 
 /** regions.area */
-const regionArea = (R: Region): number => R.reduce((s, P) => s + area2(P), 0);
+const regionArea = (R: Polys): number => R.reduce((s, P) => s + area2(P), 0);
 
 /**
  * regions.outline: every edge, less where an edge of another polygon runs back over it (two
  * pieces side by side share it the opposite ways)
  */
-function outline(R: Region): readonly (readonly [Vec2, Vec2])[] {
+function outline(R: Polys): readonly (readonly [Vec2, Vec2])[] {
   const edges = R.flatMap(P => edgesOf(P));
   const out: (readonly [Vec2, Vec2])[] = [];
   for (const [p, q] of edges) {
@@ -340,10 +347,10 @@ function under(l: Slope): HalfSpace {
 interface Inside { readonly planes: readonly HalfSpace[]; readonly corners: readonly Vec3[];
   readonly faces: readonly Face[] }
 
-const INSIDE = new WeakMap<Convex, Inside>();
+const INSIDE = new WeakMap<Piece, Inside>();
 
 /** what is kept of a piece; a piece made elsewhere throws */
-function insideOf(piece: Convex): Inside {
+function insideOf(piece: Piece): Inside {
   const inside = INSIDE.get(piece);
   if (!inside) throw new Error('geometry: a convex piece the geometry did not make');
   return inside;
@@ -376,7 +383,7 @@ function ordered(points: readonly Vec3[], n: Vec3): Vec3[] {
  * the one convex piece under every cut: its planes, corners and faces worked out and kept;
  * undefined when nothing is left, or less than MM across
  */
-function pieceOf(cuts: readonly HalfSpace[]): Convex | undefined {
+function pieceOf(cuts: readonly HalfSpace[]): Piece | undefined {
   const planes: HalfSpace[] = [];
   for (const cut of cuts) {
     const s = normalized(cut);
@@ -404,18 +411,18 @@ function pieceOf(cuts: readonly HalfSpace[]): Convex | undefined {
   /* thinner than MM across any of its faces: nothing */
   const thin = kept.some(s => Math.max(...corners.map(p => s.c - dot(s.n, p))) < MM);
   if (faces.length < 4 || thin) return undefined;
-  const piece: Convex = Object.freeze({ kind: 'convex' });
+  const piece: Piece = Object.freeze({ kind: 'piece' });
   INSIDE.set(piece, { planes: kept, corners, faces });
   return piece;
 }
 
 /** the planes that bound a piece */
-const planesOf = (piece: Convex): readonly HalfSpace[] => insideOf(piece).planes;
+const planesOf = (piece: Piece): readonly HalfSpace[] => insideOf(piece).planes;
 /** the other side of a half-space */
 const outside = (s: HalfSpace): HalfSpace => ({ n: scale(s.n, -1), c: -s.c });
 
 /** a piece's volume: a cone from its centre over each face */
-function pieceVolume(piece: Convex): number {
+function pieceVolume(piece: Piece): number {
   const { corners, faces } = insideOf(piece);
   const c = scale(corners.reduce(add, [0, 0, 0]), 1 / corners.length);
   let six = 0;
@@ -436,7 +443,7 @@ const BOX_NORMALS: readonly Vec3[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 
   [0, 0, -1]];
 
 /** solids.of: the six planes of a box */
-function solidOf(b: Box): Solid {
+function solidOf(b: Box): Pieces {
   const x = checked(b.x, 'x'), y = checked(b.y, 'y'), h = checked(b.h, 'h');
   const limits = [x[1], -x[0], y[1], -y[0], h[1], -h[0]];
   const cuts = BOX_NORMALS.map((n, i): HalfSpace => ({ n, c: limits[i] ?? 0 }));
@@ -452,7 +459,7 @@ function lift(axis: 'x' | 'y' | 'h', q: Vec2, t: number): Vec3 {
 }
 
 /** solids.extrude: each polygon's edges as planes along the axis, two planes at its ends */
-function extrude(section: Region, axis: 'x' | 'y' | 'h', along: Range): Solid {
+function extrude(section: Polys, axis: 'x' | 'y' | 'h', along: Range): Pieces {
   const [t0, t1] = checked(along, 'along');
   const k = axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
   const end = (sign: 1 | -1, t: number): HalfSpace => {
@@ -476,7 +483,7 @@ function extrude(section: Region, axis: 'x' | 'y' | 'h', along: Range): Solid {
 }
 
 /** solids.cut: each piece under its own planes and the cuts */
-function cut(S: Solid, by: readonly HalfSpace[]): Solid {
+function cut(S: Pieces, by: readonly HalfSpace[]): Pieces {
   return S.flatMap(piece => {
     const made = pieceOf([...planesOf(piece), ...by]);
     return made ? [made] : [];
@@ -484,7 +491,7 @@ function cut(S: Solid, by: readonly HalfSpace[]): Solid {
 }
 
 /** solids.place: each plane turned and moved */
-function placeSolid(f: Frame, S: Solid): Solid {
+function placeSolid(f: Frame, S: Pieces): Pieces {
   return S.flatMap(piece => {
     const planes = planesOf(piece).map((s): HalfSpace => {
       const n = turned(s.n, f.turn);
@@ -496,14 +503,14 @@ function placeSolid(f: Frame, S: Solid): Solid {
 }
 
 /** solids.intersect: every pair of pieces, under both their planes */
-const intersect = (A: Solid, B: Solid): Solid =>
+const intersect = (A: Pieces, B: Pieces): Pieces =>
   A.flatMap(a => B.flatMap(b => cut([a], planesOf(b))));
 
 /** a piece less a piece: the parts outside each of its planes in turn */
-function minusPiece(a: Convex, b: Convex): Convex[] {
+function minusPiece(a: Piece, b: Piece): Piece[] {
   if (intersect([a], [b]).length === 0) return [a];
-  const pieces: Convex[] = [];
-  let rest: Solid = [a];
+  const pieces: Piece[] = [];
+  let rest: Pieces = [a];
   for (const s of planesOf(b)) {
     pieces.push(...cut(rest, [outside(s)]));
     rest = cut(rest, [s]);
@@ -513,27 +520,27 @@ function minusPiece(a: Convex, b: Convex): Convex[] {
 }
 
 /** solids.minus: every piece of A less each piece of B in turn */
-const minus = (A: Solid, B: Solid): Solid =>
-  B.reduce<Solid>((pieces, b) => pieces.flatMap(a => minusPiece(a, b)), A);
+const minus = (A: Pieces, B: Pieces): Pieces =>
+  B.reduce<Pieces>((pieces, b) => pieces.flatMap(a => minusPiece(a, b)), A);
 
 /** solids.union: A, and what of B is not in A (the pieces stay disjoint) */
-const union = (A: Solid, B: Solid): Solid => [...A, ...minus(B, A)];
+const union = (A: Pieces, B: Pieces): Pieces => [...A, ...minus(B, A)];
 
 /** solids.split: cut under and over the height */
-function split(S: Solid, h: number): { readonly below: Solid; readonly above: Solid } {
+function split(S: Pieces, h: number): { readonly below: Pieces; readonly above: Pieces } {
   const below = cut(S, [{ n: [0, 0, 1], c: h }]);
   const above = cut(S, [{ n: [0, 0, -1], c: -h }]);
   return { below, above };
 }
 
 /** solids.volume */
-const volume = (S: Solid): number => S.reduce((s, piece) => s + pieceVolume(piece), 0);
+const volume = (S: Pieces): number => S.reduce((s, piece) => s + pieceVolume(piece), 0);
 
 /** a square far round anything measured in mm: what a section clips */
 const PLAN: Poly = [[-1e6, -1e6], [1e6, -1e6], [1e6, 1e6], [-1e6, 1e6]];
 
 /** solids.planAt: each piece's planes met at the height h, as lines in [x, y] */
-function planAt(S: Solid, h: number): Region {
+function planAt(S: Pieces, h: number): Polys {
   return S.flatMap(piece => {
     /* each plane at the height h: a line in the plan */
     const cuts = planesOf(piece).map((s): HalfPlane => {
@@ -545,7 +552,7 @@ function planAt(S: Solid, h: number): Region {
 }
 
 /** solids.columnAt: each piece's planes bound h over the point; the intervals joined */
-function columnAt(S: Solid, x: number, y: number): readonly Range[] {
+function columnAt(S: Pieces, x: number, y: number): readonly Range[] {
   const spans: Range[] = [];
   for (const piece of S) {
     let lo = -Infinity, hi = Infinity;
@@ -572,7 +579,7 @@ function columnAt(S: Solid, x: number, y: number): readonly Range[] {
  * solids.faces: each piece's faces, less where a face of another piece lies against it (in the
  * same plane, facing the other way); what is left of a face, in convex parts
  */
-function faces(S: Solid): readonly Face[] {
+function faces(S: Pieces): readonly Face[] {
   const all = S.flatMap(piece => insideOf(piece).faces.map(face => ({ piece, face })));
   return all.flatMap(({ piece, face }) => {
     const P = planeOf(face);
@@ -592,13 +599,13 @@ function facesAgainst(P: Plane, face: Face): boolean {
 }
 
 /** solids.bounds */
-function bounds(S: Solid): Box | undefined {
+function bounds(S: Pieces): Box | undefined {
   const points = S.flatMap(piece => insideOf(piece).corners);
   return points.length ? boxAround(points) : undefined;
 }
 
 /** solids.heights */
-function heights(S: Solid): Range | undefined {
+function heights(S: Pieces): Range | undefined {
   const b = bounds(S);
   return b ? b.h : undefined;
 }
@@ -632,7 +639,7 @@ function to3(P: Plane, q: Vec2): Vec3 {
 }
 
 /** planes.figure */
-function figure(P: Plane, face: Face): Region {
+function figure(P: Plane, face: Face): Polys {
   const points = face.points.map(p => to2(P, p));
   const ccw = area2(points) < 0 ? [...points].reverse() : points;
   return solidPoly(ccw) ? [checkedPoly(ccw)] : [];
@@ -646,6 +653,45 @@ function planeCut(P: Plane, s: HalfSpace): HalfPlane {
   return Math.hypot(n[0], n[1]) < 1e-9 ? { n: [0, 0], c } : { n, c };
 }
 
+/* ================= OPAQUE REGIONS AND SOLIDS ================= */
+
+/** what the geometry knows of each region and solid it made: its polygons, its pieces */
+const POLYS = new WeakMap<Region, Polys>();
+const PIECES = new WeakMap<Solid, Pieces>();
+
+function region(polys: Polys): Region {
+  const R: Region = Object.freeze({ kind: 'region' });
+  POLYS.set(R, Object.freeze([...polys]));
+  return R;
+}
+
+function polysOf(R: Region): Polys {
+  const polys = POLYS.get(R);
+  if (!polys) throw new Error('geometry: a region the geometry did not make');
+  return polys;
+}
+
+function solid(pieces: Pieces): Solid {
+  const S: Solid = Object.freeze({ kind: 'solid' });
+  PIECES.set(S, Object.freeze([...pieces]));
+  return S;
+}
+
+function piecesOf(S: Solid): Pieces {
+  const pieces = PIECES.get(S);
+  if (!pieces) throw new Error('geometry: a solid the geometry did not make');
+  return pieces;
+}
+
+/** regions.polygon: one polygon, checked */
+function polygon(P: Poly): Region {
+  const poly = checkedPoly(P);
+  return region(solidPoly(poly) ? [poly] : []);
+}
+
+/** regions.union: A, and what of B is not in A (the polygons stay disjoint) */
+const unionPolys = (A: Polys, B: Polys): Polys => [...A, ...minusRegions(B, A)];
+
 /* ================= THE MODULE ================= */
 
 export const geometry: Geometry = {
@@ -654,13 +700,38 @@ export const geometry: Geometry = {
   box: { minus: boxesMinus, volume: boxesVolume },
   rect: { minus: rectsMinus, area: rectsArea, edges: rectsEdges },
   region: {
-    of: regionOf, clip, intersect: intersectRegions, minus: minusRegions, area: regionArea, outline
+    of: r => region(regionOf(r)),
+    polygon,
+    empty: R => polysOf(R).length === 0,
+    polys: R => polysOf(R),
+    clip: (R, cuts) => region(clip(polysOf(R), cuts)),
+    intersect: (A, B) => region(intersectRegions(polysOf(A), polysOf(B))),
+    minus: (A, B) => region(minusRegions(polysOf(A), polysOf(B))),
+    union: (A, B) => region(unionPolys(polysOf(A), polysOf(B))),
+    area: R => regionArea(polysOf(R)),
+    outline: R => outline(polysOf(R))
   },
   slope: { heightAt, under },
   solid: {
-    of: solidOf, extrude, cut, place: placeSolid, intersect, minus, union, split, volume, planAt,
-    columnAt, faces, bounds, heights
+    of: b => solid(solidOf(b)),
+    empty: S => piecesOf(S).length === 0,
+    extrude: (section, axis, along) => solid(extrude(polysOf(section), axis, along)),
+    cut: (S, by) => solid(cut(piecesOf(S), by)),
+    place: (f, S) => solid(placeSolid(f, piecesOf(S))),
+    intersect: (A, B) => solid(intersect(piecesOf(A), piecesOf(B))),
+    minus: (A, B) => solid(minus(piecesOf(A), piecesOf(B))),
+    union: (A, B) => solid(union(piecesOf(A), piecesOf(B))),
+    split(S, h) {
+      const { below, above } = split(piecesOf(S), h);
+      return { below: solid(below), above: solid(above) };
+    },
+    volume: S => volume(piecesOf(S)),
+    planAt: (S, h) => region(planAt(piecesOf(S), h)),
+    columnAt: (S, x, y) => columnAt(piecesOf(S), x, y),
+    faces: S => faces(piecesOf(S)),
+    bounds: S => bounds(piecesOf(S)),
+    heights: S => heights(piecesOf(S))
   },
-  plane: { of: planeOf, to2, to3, figure, cut: planeCut },
+  plane: { of: planeOf, to2, to3, figure: (P, face) => region(figure(P, face)), cut: planeCut },
   vec: { add, sub, scale, dot, cross, unit, near }
 };

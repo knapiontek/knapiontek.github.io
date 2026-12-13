@@ -45,3 +45,38 @@ export function thrown(call: () => unknown): string {
     return 'throws';
   }
 }
+
+/* ================= EVERY OPERATION TOLD ================= */
+
+const ALL = new Set<string>();
+const TOLD = new Set<string>();
+
+/** a module's operations, each call noted: what told() reports on */
+export function covered<T extends object>(module: T, path = ''): T {
+  for (const [key, value] of Object.entries(module)) {
+    const name = path ? `${path}.${key}` : key;
+    if (typeof value === 'function') ALL.add(name);
+    else if (typeof value === 'object' && value !== null) covered(value, name);
+  }
+  return new Proxy(module, {
+    get(target, key, receiver) {
+      const value: unknown = Reflect.get(target, key, receiver);
+      const name = path ? `${path}.${String(key)}` : String(key);
+      if (typeof value === 'function') {
+        return (...args: unknown[]): unknown => {
+          TOLD.add(name);
+          return Reflect.apply(value, target, args);
+        };
+      }
+      if (typeof value === 'object' && value !== null) return covered(value, name);
+      return value;
+    }
+  });
+}
+
+/** the last line of a module's stories: every operation of its contract told, or which are not */
+export function told(): void {
+  const untold = [...ALL].filter(name => !TOLD.has(name));
+  const line = '\nevery operation of the contract in a story';
+  console.log(untold.length ? `${line}  ✗ not told: ${untold.join(', ')}` : `${line}  ✓`);
+}

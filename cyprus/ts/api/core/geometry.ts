@@ -5,17 +5,19 @@
 //   - boxes and rectangles: axis-aligned, and kept so by every operation on them;
 //   - regions: figures in a plane, of convex polygons;
 //   - solids: of convex pieces with flat faces, cut by any plane, added, subtracted, measured.
+// Regions and solids are opaque: only the geometry makes them and sees inside them, so what it
+// promises of them (pieces convex, disjoint, at least MM across) nothing else can break.
 // Planes and slopes join them: a plane carries a solid's face into 2D and back; a slope is a
 // tilted plane given by its height.
 //
 // Rules:
 //   - mm everywhere; angles in degrees. MM = 1: thinner than MM is nothing; two points nearer
 //     than MM are one.
-//   - nothing is an empty collection: a shape with nothing left is [] (a solid, a region,
-//     rectangles, boxes); a measure of nothing is 0 (a volume, an area). A single thing that
-//     may not be is `| undefined`. Never null, never NaN.
+//   - nothing is an empty shape: a solid or a region with nothing in it (empty() says so), no
+//     rectangles or boxes ([]); a measure of nothing is 0 (a volume, an area). A single thing
+//     that may not be is `| undefined`. Never null, never NaN.
 //   - wrong input throws (a concave polygon, a range upside down); no common part is not
-//     wrong, it is [].
+//     wrong, it is an empty shape.
 //   - every value readonly; every operation gives a new value.
 
 /* ================= VALUES ================= */
@@ -56,8 +58,8 @@ export interface Edge {
 export interface HalfPlane { readonly n: Vec2; readonly c: number }
 /** a convex polygon: counter-clockwise, at least three points, at least MM wide */
 export type Poly = readonly Vec2[];
-/** a figure in a plane: disjoint convex polygons; [] is nothing */
-export type Region = readonly Poly[];
+/** a figure in a plane, of disjoint convex polygons. Opaque: made and read by the geometry */
+export interface Region { readonly kind: 'region' }
 
 /** the points p with n · p ≤ c */
 export interface HalfSpace { readonly n: Vec3; readonly c: number }
@@ -72,12 +74,10 @@ export interface Slope { readonly along: 'x' | 'y'; readonly a: number; readonly
 export interface Plane { readonly n: Vec3; readonly d: number }
 
 /**
- * one convex piece of a solid: bounded, at least MM thick across. Opaque: made and read by the
- * geometry only; the rest of the project passes it on
+ * a solid, of disjoint convex pieces, each bounded and at least MM across. Opaque: made and read
+ * by the geometry
  */
-export interface Convex { readonly kind: 'convex' }
-/** a solid: disjoint convex pieces; [] is nothing */
-export type Solid = readonly Convex[];
+export interface Solid { readonly kind: 'solid' }
 /** a flat convex part of a solid's surface: its corners counter-clockwise seen from outside,
  *  its outward normal */
 export interface Face { readonly points: readonly Vec3[]; readonly n: Vec3 }
@@ -118,14 +118,22 @@ export interface Rects {
 
 /** regions: figures in a plane */
 export interface Regions {
-  /** a rectangle as a region; [] when thinner than MM */
+  /** a rectangle as a region; empty when thinner than MM */
   of(r: Rect): Region;
+  /** a convex polygon as a region; a polygon not convex or clockwise throws */
+  polygon(P: Poly): Region;
+  /** whether nothing is in it */
+  empty(R: Region): boolean;
+  /** its convex polygons, to draw it */
+  polys(R: Region): readonly Poly[];
   /** what lies on the inner side of every cut */
   clip(R: Region, cuts: readonly HalfPlane[]): Region;
   /** what lies in both */
   intersect(A: Region, B: Region): Region;
   /** what lies in A and not in B */
   minus(A: Region, B: Region): Region;
+  /** what lies in either */
+  union(A: Region, B: Region): Region;
   /** mm² */
   area(R: Region): number;
   /** its outline: the segments between it and what is not it, none between its own pieces */
@@ -142,8 +150,10 @@ export interface Slopes {
 
 /** solids */
 export interface Solids {
-  /** a box as a solid; [] when thinner than MM */
+  /** a box as a solid; empty when thinner than MM */
   of(b: Box): Solid;
+  /** whether nothing is in it */
+  empty(S: Solid): boolean;
   /**
    * a region swept along an axis over a range. The region's points are the other two axes:
    * along x, [y, h]; along y, [x, h]; along h, [x, y]

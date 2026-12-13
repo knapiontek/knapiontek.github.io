@@ -23,6 +23,8 @@ Rules:
 - `core` knows no project: its contracts and code speak of points, boxes, regions and solids,
   never of the house. The house is in the use cases: each story says, in a `// prototype:` line,
   which places of the prototype it stands for (removed when the rewrite is done).
+- A contract without stories is not accepted: every operation is called in a story. The module
+  comes into its stories through covered(); their output ends with told(): ✓, or which are not.
 - `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
   when the two part.
 - `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the

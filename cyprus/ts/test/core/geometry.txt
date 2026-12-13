@@ -22,7 +22,7 @@ A wall under the roof, split between the floors
   the wall's heights: its top under the roof   [0, 3380]  ✓
   its volume, m³                               7.68  ✓
   the plan cut at 3200, m²: y 1800 … 2000      1.2  ✓
-  the plan cut at 4000: over the roof          0  ✓
+  the plan cut at 4000: over the roof          true  ✓
   below 2800, m³                               6.72  ✓
   above, m³: up to the roof                    0.96  ✓
 
@@ -32,7 +32,7 @@ A wall less its window
 
 Two things that must not overlap
   cabinet × panel: 10 × 560 × 800 mm³          4480000  ✓
-  cabinet × its neighbour: touching only       0  ✓
+  cabinet × its neighbour: touching only       true  ✓
   the two together, m³                         0.274  ✓
 
 A solid turned a quarter stays a solid
@@ -49,7 +49,6 @@ A roof falling along x: the same, the other way
   its volume, m³: as the wall along y          7.68  ✓
 
 A slab and its tiles as one solid: its surface only
-  its pieces                                   2  ✓
   its surface, m²: a box 6 × 4 × 0.212         52.24  ✓
   faces at 200, where the two meet             0  ✓
 
@@ -67,7 +66,7 @@ Tiles on a wall facing south, under the roof
 Tiles on a gable wall: the roof falls along it
   a trapezium, m²                              1.28  ✓
   a cut the wall lies inside: as it was        10000  ✓
-  a cut the wall lies outside: nothing         0  ✓
+  a cut the wall lies outside: nothing         true  ✓
 
 A tile field less a window: still rectangles, to lay tiles on
   its pieces                                   4  ✓
@@ -90,12 +89,32 @@ A built-in less a pipe's chase through it
   its boxes: each side of the chase            2  ✓
   its volume, m³                               0.288  ✓
 
-Nothing
+Where a rug and a floor heating loop overlap
+  their common part, m²: 1 × 1.5               1.5  ✓
+  the two together, m²: 3 + 8 − 1.5            9.5  ✓
+
+A region drawn: its convex polygons
+  the wall less the window: convex pieces      4  ✓
+  each a rectangle                             [4, 4, 4, 4]  ✓
+
+A face's normal from its corners
+  the normal of a wall along x, from its corners: −y [0, -1, 0]  ✓
+  square to its edges                          0  ✓
+  its middle                                   [1500, 0, 1300]  ✓
+  a point 0.4 mm off it is the same point      true  ✓
+  2 mm off it is not                           false  ✓
+
+Two things apart have nothing in common
+  nothing                                      true  ✓
   its volume                                   0  ✓
-  its plan cut                                 0  ✓
+  its plan cut: nothing                        true  ✓
   its bounds                                   undefined  ✓
+  a thing is not nothing                       false  ✓
 
 What is wrong throws
-  a concave section                            throws  ✓
+  a concave polygon                            throws  ✓
+  a clockwise polygon                          throws  ✓
   a range upside down                          throws  ✓
   the direction of no vector                   throws  ✓
+
+every operation of the contract in a story  ✓
