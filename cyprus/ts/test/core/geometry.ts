@@ -1,6 +1,7 @@
 // ts/test/core/geometry.ts: the use cases of core/geometry, as the house, the rooms and the views
 // will ask it. Each story tells what happens in the house; each line what the call gives.
 // Run: npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt
+// The house's unit: 1 = 1 mm; areas shown in m², volumes in m³.
 
 import type { Box, Face, Frame, Plane, Poly, Rect, Slope, Vec3 } from '../../api/core/geometry';
 import { geometry } from '../../src/core/geometry';

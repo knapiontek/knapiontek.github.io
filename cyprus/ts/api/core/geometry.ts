@@ -1,18 +1,18 @@
 // ts/api/core/geometry.ts: the contract of core/geometry. Types only: no code, nothing to run.
 //
-// Exact geometry in mm, of four kinds of thing:
+// Exact geometry, of four kinds of thing:
 //   - frames: a thing's own axes in its parent's, moved and turned by quarter turns;
 //   - boxes and rectangles: axis-aligned, and kept so by every operation on them;
 //   - regions: figures in a plane, of convex polygons;
 //   - solids: of convex pieces with flat faces, cut by any plane, added, subtracted, measured.
 // Regions and solids are opaque: only the geometry makes them and sees inside them, so what it
-// promises of them (pieces convex, disjoint, at least MM across) nothing else can break.
+// promises of them (pieces convex, disjoint, at least 1 across) nothing else can break.
 // Planes and slopes join them: a plane carries a solid's face into 2D and back; a slope is a
 // tilted plane given by its height.
 //
 // Rules:
-//   - mm everywhere; angles in degrees. MM = 1: thinner than MM is nothing; two points nearer
-//     than MM are one.
+//   - one unit of length, whatever the project takes it for; less than 1 is nothing: thinner
+//     than 1 is no shape, two points nearer than 1 are one point.
 //   - nothing is an empty shape: a solid or a region with nothing in it (empty() says so), no
 //     rectangles or boxes ([]); a measure of nothing is 0 (a volume, an area). A single thing
 //     that may not be is `| undefined`. Never null, never NaN.
@@ -56,14 +56,14 @@ export interface Edge {
 
 /** the points p of a plane with n · p ≤ c; n = [0, 0]: all of it (c ≥ 0) or none (c < 0) */
 export interface HalfPlane { readonly n: Vec2; readonly c: number }
-/** a convex polygon: counter-clockwise, at least three points, at least MM wide */
+/** a convex polygon: counter-clockwise, at least three points, at least 1 wide */
 export type Poly = readonly Vec2[];
 /** a figure in a plane, of disjoint convex polygons. Opaque: made and read by the geometry */
 export interface Region { readonly kind: 'region' }
 
 /** the points p with n · p ≤ c */
 export interface HalfSpace { readonly n: Vec3; readonly c: number }
-/** a tilted plane by its height: h = a + s · t, t its coordinate along x or y (s: rise a mm) */
+/** a tilted plane by its height: h = a + s · t, t its coordinate along x or y (s: rise a unit) */
 export interface Slope { readonly along: 'x' | 'y'; readonly a: number; readonly s: number }
 /**
  * a plane: the points p with n · p = d, n of length 1. Its own 2D axes are fixed by n:
@@ -74,7 +74,7 @@ export interface Slope { readonly along: 'x' | 'y'; readonly a: number; readonly
 export interface Plane { readonly n: Vec3; readonly d: number }
 
 /**
- * a solid, of disjoint convex pieces, each bounded and at least MM across. Opaque: made and read
+ * a solid, of disjoint convex pieces, each bounded and at least 1 across. Opaque: made and read
  * by the geometry
  */
 export interface Solid { readonly kind: 'solid' }
@@ -102,7 +102,7 @@ export interface Frames {
 export interface Boxes {
   /** the boxes less the holes: boxes again, disjoint */
   minus(boxes: readonly Box[], holes: readonly Box[]): readonly Box[];
-  /** their volume, mm³ (they are taken as disjoint) */
+  /** their volume (they are taken as disjoint) */
   volume(boxes: readonly Box[]): number;
 }
 
@@ -110,7 +110,7 @@ export interface Boxes {
 export interface Rects {
   /** the rectangles less the holes: rectangles again, disjoint */
   minus(rects: readonly Rect[], holes: readonly Rect[]): readonly Rect[];
-  /** their area, mm² (they are taken as disjoint) */
+  /** their area (they are taken as disjoint) */
   area(rects: readonly Rect[]): number;
   /** the sides of the figure they make: each rectangle's sides less where another touches */
   edges(rects: readonly Rect[]): readonly Edge[];
@@ -118,7 +118,7 @@ export interface Rects {
 
 /** regions: figures in a plane */
 export interface Regions {
-  /** a rectangle as a region; empty when thinner than MM */
+  /** a rectangle as a region; empty when thinner than 1 */
   of(r: Rect): Region;
   /** a convex polygon as a region; a polygon not convex or clockwise throws */
   polygon(P: Poly): Region;
@@ -134,7 +134,7 @@ export interface Regions {
   minus(A: Region, B: Region): Region;
   /** what lies in either */
   union(A: Region, B: Region): Region;
-  /** mm² */
+  /** its area */
   area(R: Region): number;
   /** its outline: the segments between it and what is not it, none between its own pieces */
   outline(R: Region): readonly (readonly [Vec2, Vec2])[];
@@ -150,7 +150,7 @@ export interface Slopes {
 
 /** solids */
 export interface Solids {
-  /** a box as a solid; empty when thinner than MM */
+  /** a box as a solid; empty when thinner than 1 */
   of(b: Box): Solid;
   /** whether nothing is in it */
   empty(S: Solid): boolean;
@@ -171,7 +171,7 @@ export interface Solids {
   union(A: Solid, B: Solid): Solid;
   /** its parts under and over the height h */
   split(S: Solid, h: number): { readonly below: Solid; readonly above: Solid };
-  /** mm³ */
+  /** its volume */
   volume(S: Solid): number;
   /** its section at the height h, as a region in [x, y] */
   planAt(S: Solid, h: number): Region;
@@ -206,16 +206,14 @@ export interface Vectors {
   scale(a: Vec3, k: number): Vec3;
   dot(a: Vec3, b: Vec3): number;
   cross(a: Vec3, b: Vec3): Vec3;
-  /** of length 1; a vector shorter than a thousandth of a mm throws */
+  /** of length 1; a vector shorter than a thousandth throws */
   unit(a: Vec3): Vec3;
-  /** nearer than MM */
+  /** nearer than 1 */
   near(a: Vec3, b: Vec3): boolean;
 }
 
 /** the module: what the implementation gives */
 export interface Geometry {
-  /** the least size: 1 mm */
-  readonly MM: 1;
   readonly frame: Frames;
   readonly box: Boxes;
   readonly rect: Rects;

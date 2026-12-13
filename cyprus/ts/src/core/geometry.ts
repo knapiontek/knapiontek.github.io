@@ -9,7 +9,8 @@ import type {
   Slope, Solid, Turn, Vec2, Vec3
 } from '../../api/core/geometry';
 
-const MM = 1;
+/** the least size: thinner than this is no shape, points nearer than it are one */
+const LEAST = 1;
 /** a region's inside: disjoint convex polygons */
 type Polys = readonly Poly[];
 /** one convex piece of a solid; what is known of it is kept in INSIDE */
@@ -17,7 +18,7 @@ interface Piece { readonly kind: 'piece' }
 /** a solid's inside: disjoint convex pieces */
 type Pieces = readonly Piece[];
 
-/** a point on a plane: within this of it (rounding error, not the tolerance MM) */
+/** a point on a plane: within this of it (rounding error, not LEAST) */
 const ON = 1e-4;
 
 /* ================= VECTORS ================= */
@@ -45,8 +46,8 @@ function unit(a: Vec3): Vec3 {
   return scale(a, 1 / L);
 }
 
-/** nearer than MM */
-const near = (a: Vec3, b: Vec3): boolean => length(sub(a, b)) < MM;
+/** nearer than LEAST */
+const near = (a: Vec3, b: Vec3): boolean => length(sub(a, b)) < LEAST;
 
 /* ================= RANGES ================= */
 
@@ -56,8 +57,8 @@ function checked(r: Range, what: string): Range {
   return r;
 }
 
-/** at least MM long */
-const wide = (r: Range): boolean => r[1] - r[0] >= MM;
+/** at least LEAST long */
+const wide = (r: Range): boolean => r[1] - r[0] >= LEAST;
 
 /* ================= PLACING ================= */
 
@@ -149,13 +150,13 @@ function checkedPoly(P: readonly Vec2[]): Poly {
   return P;
 }
 
-/** something left of a polygon: an area of MM² at least, wider than MM */
+/** something left of a polygon: an area of LEAST² at least, wider than LEAST */
 function solidPoly(P: readonly Vec2[]): boolean {
   if (P.length < 3) return false;
   const A = area2(P);
-  if (A < MM * MM) return false;
+  if (A < LEAST * LEAST) return false;
   const longest = Math.max(...edgesOf(P).map(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1])));
-  return (2 * A) / longest >= MM;
+  return (2 * A) / longest >= LEAST;
 }
 
 /** the part of P on the inner side of n · p ≤ c */
@@ -267,7 +268,7 @@ function rectsMinus(rects: readonly Rect[], holes: readonly Rect[]): readonly Re
   const one = (r: Rect, c: Rect): Rect[] => {
     const a0 = Math.max(r.a[0], c.a[0]), a1 = Math.min(r.a[1], c.a[1]);
     const b0 = Math.max(r.b[0], c.b[0]), b1 = Math.min(r.b[1], c.b[1]);
-    if (a1 - a0 < MM || b1 - b0 < MM) return [r];
+    if (a1 - a0 < LEAST || b1 - b0 < LEAST) return [r];
     const pieces: Rect[] = [
       { a: [r.a[0], a0], b: r.b },
       { a: [a1, r.a[1]], b: r.b },
@@ -299,7 +300,7 @@ function rectsEdges(rects: readonly Rect[]): readonly Edge[] {
         if (o === q) continue;
         const across = side.line === 'a' ? o.b : o.a, span = side.line === 'a' ? o.a : o.b;
         const beyond = side.inside > 0 ? across[1] : across[0];
-        if (Math.abs(beyond - side.at) > MM) continue;
+        if (Math.abs(beyond - side.at) > LEAST) continue;
         const cutOut = ([a, b]: Range): Range[] =>
           [[a, Math.min(b, span[0])], [Math.max(a, span[1]), b]];
         spans = spans.flatMap(cutOut).filter(r => wide(r));
@@ -315,7 +316,7 @@ function boxesMinus(boxes: readonly Box[], holes: readonly Box[]): readonly Box[
   const one = (b: Box, c: Box): Box[] => {
     const x0 = Math.max(b.x[0], c.x[0]), x1 = Math.min(b.x[1], c.x[1]);
     const common = rectsMinus([{ a: b.y, b: b.h }], [{ a: c.y, b: c.h }]);
-    const touched = x1 - x0 >= MM && rectsArea(common) < rectsArea([{ a: b.y, b: b.h }]);
+    const touched = x1 - x0 >= LEAST && rectsArea(common) < rectsArea([{ a: b.y, b: b.h }]);
     if (!touched) return [b];
     const ends: Box[] = [{ ...b, x: [b.x[0], x0] }, { ...b, x: [x1, b.x[1]] }];
     const across = common.map((r): Box => ({ x: [x0, x1], y: r.a, h: r.b }));
@@ -381,7 +382,7 @@ function ordered(points: readonly Vec3[], n: Vec3): Vec3[] {
 
 /**
  * the one convex piece under every cut: its planes, corners and faces worked out and kept;
- * undefined when nothing is left, or less than MM across
+ * undefined when nothing is left, or less than LEAST across
  */
 function pieceOf(cuts: readonly HalfSpace[]): Piece | undefined {
   const planes: HalfSpace[] = [];
@@ -408,8 +409,8 @@ function pieceOf(cuts: readonly HalfSpace[]): Piece | undefined {
     kept.push(s);
     faces.push({ points: ordered(on, s.n), n: s.n });
   }
-  /* thinner than MM across any of its faces: nothing */
-  const thin = kept.some(s => Math.max(...corners.map(p => s.c - dot(s.n, p))) < MM);
+  /* thinner than LEAST across any of its faces: nothing */
+  const thin = kept.some(s => Math.max(...corners.map(p => s.c - dot(s.n, p))) < LEAST);
   if (faces.length < 4 || thin) return undefined;
   const piece: Piece = Object.freeze({ kind: 'piece' });
   INSIDE.set(piece, { planes: kept, corners, faces });
@@ -536,7 +537,7 @@ function split(S: Pieces, h: number): { readonly below: Pieces; readonly above: 
 /** solids.volume */
 const volume = (S: Pieces): number => S.reduce((s, piece) => s + pieceVolume(piece), 0);
 
-/** a square far round anything measured in mm: what a section clips */
+/** a square far round anything measured: what a section clips */
 const PLAN: Poly = [[-1e6, -1e6], [1e6, -1e6], [1e6, 1e6], [-1e6, 1e6]];
 
 /** solids.planAt: each piece's planes met at the height h, as lines in [x, y] */
@@ -568,7 +569,7 @@ function columnAt(S: Pieces, x: number, y: number): readonly Range[] {
   const joined: Range[] = [];
   for (const span of spans) {
     const last = joined[joined.length - 1];
-    const meets = last !== undefined && span[0] - last[1] < MM;
+    const meets = last !== undefined && span[0] - last[1] < LEAST;
     if (last && meets) joined[joined.length - 1] = [last[0], Math.max(last[1], span[1])];
     else joined.push(span);
   }
@@ -695,7 +696,6 @@ const unionPolys = (A: Polys, B: Polys): Polys => [...A, ...minusRegions(B, A)];
 /* ================= THE MODULE ================= */
 
 export const geometry: Geometry = {
-  MM,
   frame: { place, unplace, compose, anchorAt, box: placeBox },
   box: { minus: boxesMinus, volume: boxesVolume },
   rect: { minus: rectsMinus, area: rectsArea, edges: rectsEdges },
