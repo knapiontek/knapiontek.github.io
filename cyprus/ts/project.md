@@ -10,6 +10,7 @@ ts/
   src/core/geometry.ts  the implementation: export const geometry: Geometry = { … }
   test/core/geometry.ts the use cases: stories of the house, each line a call and what it gives
   test/core/geometry.txt  their output, kept: `git diff` shows when what the code gives changes
+  test/core/geometry.audit.md  each operation and the prototype's calls it stands for
   test/show.ts          how a use case tells its story: story(), show(), thrown()
 ```
 
@@ -25,6 +26,8 @@ Rules:
   which places of the prototype it stands for (removed when the rewrite is done).
 - A contract without stories is not accepted: every operation is called in a story. The module
   comes into its stories through covered(); their output ends with told(): ✓, or which are not.
+- An operation without a caller is not accepted: test/<module>.audit.md lists, for each operation,
+  the calls of the prototype it stands for, file:line and the line as it is.
 - `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
   when the two part.
 - `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the

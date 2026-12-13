@@ -1,8 +1,14 @@
 core/geometry
 
-A cabinet group at the east wall, facing West
-  the corner in the room                       [3760, 1500, 0]  ✓
-  and back in the group                        [0, -560, 0]  ✓
+A cabinet group at the west wall, facing east
+  the corner in the room: 560 east of the wall [3760, 1500, 0]  ✓
+
+Back from the room into the group
+  the room's axes in the group's               { at: [-1500, 3200, 0], turn: 3 }  ✓
+  the corner back in the group                 [0, -560, 0]  ✓
+
+Which way a cabinet's front faces in the room
+  in the room: east, and not moved             [1, 0, 0]  ✓
 
 The same corner in the house, in one step
   the group's frame in the house               { at: [9200, 11500, 200], turn: 1 }  ✓
@@ -17,46 +23,47 @@ A sink placed by its anchor, the middle of its rim
   its anchor stands at the point               [1200, -300, 900]  ✓
   turned a quarter: still there                [1200, -300, 900]  ✓
 
+Two heights the same, or not
+  2800 and 2800.4: the same height             true  ✓
+  2800 and 2802: not                           false  ✓
+
 A wall under the roof, split between the floors
   the roof over y 2000                         3200  ✓
   the wall's heights: its top under the roof   [0, 3380]  ✓
-  its volume, m³                               7.68  ✓
   the plan cut at 3200, m²: y 1800 … 2000      1.2  ✓
   the plan cut at 4000: over the roof          true  ✓
-  below 2800, m³                               6.72  ✓
-  above, m³: up to the roof                    0.96  ✓
+  below 2800: the ground floor's               [0, 2800]  ✓
+  above: the upper floor's, to the roof        [2800, 3380]  ✓
 
 A wall less its window
-  its volume, m³: 2.496 less 0.288             2.208  ✓
   the plan cut through the window, m²          0.72  ✓
+  the plan cut under it, m²: all of the wall   0.96  ✓
+
+The window's outline in its wall, under the roof
+  its outline: a trapezium, m²                 0.816  ✓
 
 Two things that must not overlap
-  cabinet × panel: 10 × 560 × 800 mm³          4480000  ✓
+  cabinet × panel: they overlap                false  ✓
+  by 10 along x                                [590, 600]  ✓
   cabinet × its neighbour: touching only       true  ✓
-  the two together, m³                         0.274  ✓
 
-A solid turned a quarter stays a solid
-  its volume, m³                               0.06  ✓
+A gable's section swept along x, then turned a quarter
+  along x 1000                                 { x: [0, 1000], y: [0, 400], h: [0, 300] }  ✓
   turned: along y now                          { x: [-400, 0], y: [0, 1000], h: [0, 300] }  ✓
-  the same volume                              0.06  ✓
 
-An L-shaped slab in one extrusion
-  its volume, m³: 16 m² × 0.2                  3.2  ✓
+A window frame's piece in a wall facing west
+  where it lies                                { x: [-60, 0], y: [-1000, 0], h: [0, 2100] }  ✓
 
-A roof falling along x: the same, the other way
-  the roof over x 2000                         3200  ✓
-  the wall's heights                           [0, 3380]  ✓
-  its volume, m³: as the wall along y          7.68  ✓
+A roof slab 200 thick across: thicker upright
+  over y 2000: under the roof at 3200          [[2930.928, 3200]]  ✓
 
-A slab and its tiles as one solid: its surface only
-  its surface, m²: a box 6 × 4 × 0.212         52.24  ✓
-  faces at 200, where the two meet             0  ✓
+A wall with its window: what fills it over a point
+  beside the window: all of it, one piece      [[0, 2600]]  ✓
+  at the window: under it and over it          [[0, 900], [2100, 2600]]  ✓
+  outside the wall: nothing                    []  ✓
 
-Where one stands, and what is over one
-  over the tiles: slab and tiles as one        [[0, 212]]  ✓
-  over the tread                               [[0, 400]]  ✓
-  at the cabinets: the gap between them        [[0, 900], [1400, 2100]]  ✓
-  outside the house                            []  ✓
+The wall with its window drawn: its surface only
+  its surface, m²: no faces between its pieces 22.624  ✓
 
 Tiles on a wall facing south, under the roof
   a point of the wall on it                    [500, 1200]  ✓
@@ -65,37 +72,42 @@ Tiles on a wall facing south, under the roof
 
 Tiles on a gable wall: the roof falls along it
   a trapezium, m²                              1.28  ✓
-  a cut the wall lies inside: as it was        10000  ✓
-  a cut the wall lies outside: nothing         true  ✓
 
 A tile field less a window: still rectangles, to lay tiles on
-  its pieces                                   4  ✓
-  its area, m²: 7.8 less 1.2                   6.6  ✓
+  its rectangles                               4  ✓
+  their area, m²: 7.8 less 1.2                 6.6  ✓
+
+A tile lying over a face's edge: the part on the face
+  on the face, m²: 0.1 × 0.3                   0.03  ✓
+  past its edge, m²: 0.5 × 0.3                 0.15  ✓
 
 Two carcass sides back to back: what is seen of the first
   a board has six faces                        6  ✓
   the first's face: on x = 18                  { n: [1, 0, 0], d: 18 }  ✓
   seen of it, mm²: 560 × 320 over the second   179200  ✓
 
+A room of two rectangles: its area, its walls
+  its area, m²: 12 + 4                         16  ✓
+  its walls: six sides, each whole             6  ✓
+  round it, mm                                 18000  ✓
+  the south wall: one, west to east, the room on its left [[0, 0], [6000, 0]]  ✓
+
+A room's name in its largest piece
+  its pieces to draw, m²                       [12, 4]  ✓
+
 A worktop of two boards, drawn as one
-  its outline, mm: 2 × (1800 + 600)            4800  ✓
+  its outline: four sides                      4  ✓
   a line at the joint                          false  ✓
 
-An L-shaped room: its walls from its footprint
-  its walls round it, mm                       18000  ✓
-  the room lies on the + side of the wall at y 0 1  ✓
+A window's frame: its outline less what is inside it
+  inside the frame, m²: 0.88 × 1.08            0.95  ✓
+  the frame, m²                                0.25  ✓
 
-A built-in less a pipe's chase through it
-  its boxes: each side of the chase            2  ✓
-  its volume, m³                               0.288  ✓
+A strip of a wall: what lies between two lines
+  the band, m²: 4 × 0.3                        1.2  ✓
 
-Where a rug and a floor heating loop overlap
-  their common part, m²: 1 × 1.5               1.5  ✓
-  the two together, m²: 3 + 8 − 1.5            9.5  ✓
-
-A region drawn: its convex polygons
-  the wall less the window: convex pieces      4  ✓
-  each a rectangle                             [4, 4, 4, 4]  ✓
+A section from the data, either way round
+  taken, m²: 0.4 × 0.3 / 2                     0.06  ✓
 
 A face's normal from its corners
   the normal of a wall along x, from its corners: −y [0, -1, 0]  ✓
@@ -106,14 +118,12 @@ A face's normal from its corners
 
 Two things apart have nothing in common
   nothing                                      true  ✓
-  its volume                                   0  ✓
   its plan cut: nothing                        true  ✓
   its bounds                                   undefined  ✓
   a thing is not nothing                       false  ✓
 
 What is wrong throws
   a concave polygon                            throws  ✓
-  a clockwise polygon                          throws  ✓
   a range upside down                          throws  ✓
   the direction of no vector                   throws  ✓
 
