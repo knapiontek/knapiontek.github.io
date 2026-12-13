@@ -1,0 +1,51 @@
+core/hierarchy
+
+The house's tree made from its model
+  its root: the site, its path empty           [site, ]  ✓
+  the kitchen by its path                      Kitchen  ✓
+  no node there                                undefined  ✓
+
+The house's floors: its children
+  in the order of the model                    [ground, upper]  ✓
+
+Where the kitchen is in the site
+  its frame: the site, the house, the floor, its own { at: [6000, 10000, 200], turn: 0 }  ✓
+  its box in the site                          { x: [6000, 10000], y: [10000, 13000], h: [200, 2800] }  ✓
+
+The kitchen cabinets, turned, in the site
+  their frame: turned a quarter                { at: [9200, 11500, 200], turn: 1 }  ✓
+  their box: 560 along x now                   { x: [9200, 9760], y: [11500, 13300], h: [200, 1100] }  ✓
+
+A point of the cabinets in the site, and the cabinets in the room's axes
+  the corner in the site                       [9760, 11500, 200]  ✓
+  the cabinets in the room's axes: as the scene has them { at: [3200, 1500, 0], turn: 1 }  ✓
+
+Which floor the cabinets are on, and whether they are in the house
+  their chain                                  [site, house, ground, room_356, cabinets]  ✓
+  in the house                                 true  ✓
+  their floor: the floor node in it            ground  ✓
+
+Up from a door to its floor
+  the cabinets' parent: the kitchen            room_356  ✓
+  the site has none                            undefined  ✓
+
+What a node takes from those above it
+  the cabinets' layer: their own               furniture  ✓
+  their floor: the ground floor's              ground  ✓
+  their metal: the kitchen's                   brass  ✓
+  the bedroom's metal: nobody gives one        undefined  ✓
+
+Every node, each before its children: the rooms of the house
+  all of them                                  8  ✓
+  the site first                               site  ✓
+  the rooms                                    [house/ground/room_356, house/upper/bedroom_6]  ✓
+
+A node with no box of its own
+  the tiles: no box here                       undefined  ✓
+
+What is wrong throws
+  an id with a space                           throws  ✓
+  two children of one id                       throws  ✓
+  a node of another tree                       throws  ✓
+
+every operation of the contract in a story  ✓
