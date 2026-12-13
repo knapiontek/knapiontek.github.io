@@ -51,12 +51,18 @@ export function thrown(call: () => unknown): string {
 const ALL = new Set<string>();
 const TOLD = new Set<string>();
 
+/** whether a value is a group of operations (it has functions), not data to pass on */
+function operations(value: unknown): value is object {
+  if (typeof value !== 'object' || value === null) return false;
+  return Object.values(value).some(v => typeof v === 'function' || operations(v));
+}
+
 /** a module's operations, each call noted: what told() reports on */
 export function covered<T extends object>(module: T, path = ''): T {
   for (const [key, value] of Object.entries(module)) {
     const name = path ? `${path}.${key}` : key;
     if (typeof value === 'function') ALL.add(name);
-    else if (typeof value === 'object' && value !== null) covered(value, name);
+    else if (operations(value)) covered(value, name);
   }
   return new Proxy(module, {
     get(target, key, receiver) {
@@ -68,7 +74,7 @@ export function covered<T extends object>(module: T, path = ''): T {
           return Reflect.apply(value, target, args);
         };
       }
-      if (typeof value === 'object' && value !== null) return covered(value, name);
+      if (operations(value)) return covered(value, name);
       return value;
     }
   });
