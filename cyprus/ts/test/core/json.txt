@@ -1,0 +1,62 @@
+core/json
+
+The kitchen's scene, read as its room reads it
+  the metal                                    brass  ✓
+  the floor's tile                             paradyz-authority-graphite  ✓
+  laid along                                   x  ✓
+  its own size (none: the product's)           undefined  ✓
+  laid from, on surface f                      [4300, 4310]  ✓
+  its grout                                    #ffffff  ✓
+  cabinet groups                               [1, 2, 3]  ✓
+  facing                                       [N, E, S]  ✓
+  a pendant hangs to                           1750  ✓
+  a downlight has no bottom                    undefined  ✓
+  a lamp is at [x, y]                          2  ✓
+
+The kitchen's scene written back, as the repo writes it: keys in order
+  lines                                        21  ✓
+  the fields, format and version first         [format, version, cabinets, lamps, metal, tiles]  ✓
+  the lamps                                    [downlight1, downlight2, downlight3, downlight4, pendant1, pendant2]  ✓
+  the floor, one line, its keys in order         "floor": {"dir": "x", "grout": "#ffffff", "offset": {"f": [4300, 4310]}, "pattern": "grid", "product": "paradyz-authority-graphite"}  ✓
+  the file as kept now: once rewritten         false  ✓
+  built in another order: the same text        true  ✓
+  read and written again: the same text        true  ✓
+
+Ten lamps and more: their keys in natural order
+  in order                                     [d2b, d10a, downlight1, downlight2, downlight10]  ✓
+
+A finish changes the metal: the scene written with the new one
+  the metal's line                              "metal": "nickel",  ✓
+  a field not there is not written             [{,  "format": "scene",,  "version": 1,,  "metal": "nickel", }]  ✓
+
+Boards of the library: a flag, a price not known
+  the navy front is lacquered                  true  ✓
+  the grey board says nothing of it            undefined  ✓
+  its thickness                                18  ✓
+  a price null in the file: not known          undefined  ✓
+  the grey board's price                       true  ✓
+
+The shops: entries, each with its links if it has any
+  the first shop                               m-hm  ✓
+  its links                                    [services (cutting, banding), furniture boards]  ✓
+  a shop with no links                         undefined  ✓
+
+A cabinets file from the editor, in hand: checked as if read
+  its fields (the format and version are the file's) [materials]  ✓
+  a material                                   egger-u708-st9-18  ✓
+
+Wrong files: each read throws, saying where
+  a file of another version                    room: a.scene.json: scene 2, the code reads scene 1  ✓
+  of another format                            room: a.scene.json: shops 1, the code reads scene 1  ✓
+  no data at all                               room: a.scene.json: not a file of data; is a list  ✓
+  a word not of the list                       room: a.scene.json: tiles.floor.dir: one of x, y; is "z"  ✓
+  a field missing                              room: a.scene.json: tiles.floor: grout missing  ✓
+  a number as text                             room: a.scene.json: tiles.floor.joint: a number; is "2"  ✓
+  a key mistyped                               room: a.scene.json: tiles.floor: pattren: not known  ✓
+  a fault its module finds                     room: a.scene.json: tiles.floor.grout: a colour #rrggbb  ✓
+  a point of text                              room: a.scene.json: tiles.floor.offset.f[1]: a number; is "a"  ✓
+  a list for an object                         room: a.scene.json: tiles: an object; is a list  ✓
+  a file not there                             room: no_room.scene.json: 404  ✓
+  a value that is no data                      json: NaN is not data  ✓
+
+every operation of the contract in a story  ✓

@@ -36,5 +36,8 @@ Rules:
 - No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not
   be is `| undefined`. Lines of 100 characters at most; a step a named variable.
 
+Use cases run in Node (tsx). One that reads the disk names Node's types itself
+(`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.
+
 Run a module's use cases and keep their output:
 `npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt`
