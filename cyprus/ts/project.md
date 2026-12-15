@@ -33,6 +33,15 @@ Rules:
 - `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the
   contract, so a use case sees the contract only.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
+- A type has one owner, the module that says what it means; others import it from its `api/`,
+  never copy it. A type two modules need that do not stand on each other goes down to the
+  lowest module both stand on. An opaque type is made by its owner only.
+- Names by the usual conventions; the code reads plainly:
+  - a type is a noun; an operation a verb, a getter or a question (`isEmpty`);
+  - a name says what a thing is or what it does; no short words but the usual ones;
+  - one letter only where a convention gives a reason: the axes `x`, `y`, `h`, a loop's `i`,
+    `j`, `k`;
+  - one name, one idea in the whole project; a local name does not hide another.
 - No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not
   be is `| undefined`. Lines of 100 characters at most; a step a named variable.
 

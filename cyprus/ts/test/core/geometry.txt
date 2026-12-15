@@ -83,7 +83,7 @@ A tile lying over a face's edge: the part on the face
 
 Two carcass sides back to back: what is seen of the first
   a board has six faces                        6  ✓
-  the first's face: on x = 18                  { n: [1, 0, 0], d: 18 }  ✓
+  the first's face: on x = 18                  { normal: [1, 0, 0], offset: 18 }  ✓
   seen of it, mm²: 560 × 320 over the second   179200  ✓
 
 A room of two rectangles: its area, its walls

@@ -11,7 +11,7 @@
 //     not: it throws, saying which.
 //   - every operation has a caller: an operation the project does not call is not here.
 
-import type { Box, Vec2, Vec3 } from '../core/geometry';
+import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
 import type { Hole, Shape, ShapeOptions, Size } from './shapes';
 
 /* ================= A PRODUCT ================= */
@@ -23,7 +23,7 @@ export interface Link {
 }
 
 /** a board's bare edge: its core's colour and what it is */
-export interface Core {
+export interface BoardCore {
   readonly color: string;
   readonly surface: 'chipboard' | 'fibre';
 }
@@ -31,8 +31,8 @@ export interface Core {
 /** how a board or a tile looks: its decor's or its face's image (a texture's key), or its
     colour; a board's core, as its bare edge shows it */
 export type Look =
-  | { readonly finish: 'decor'; readonly texture: string; readonly core?: Core }
-  | { readonly finish: 'lacquer' | 'matt'; readonly color: string; readonly core?: Core }
+  | { readonly finish: 'decor'; readonly texture: string; readonly core?: BoardCore }
+  | { readonly finish: 'lacquer' | 'matt'; readonly color: string; readonly core?: BoardCore }
   | { readonly finish: 'tile'; readonly texture: string };
 
 /** a product as bought, with what was chosen of it */
@@ -49,14 +49,15 @@ export interface Product {
   readonly links: readonly Link[];
   /** how it looks; none: it is drawn in its materials */
   readonly look?: Look;
-  /** its shape: in the size the room builds it (over its maker's), as the room's options say */
-  shape(size?: Size, options?: ShapeOptions): Shape;
+  /** its shape: in the size the room builds it (each one given over its maker's), as the room's
+      options say */
+  shape(size?: Partial<Size>, options?: ShapeOptions): Shape;
   /** the holes it needs drilled, from its anchor */
   holes(options?: ShapeOptions): readonly Hole[];
   /** what its maker says, at a path (oven.fascia.height: 'fascia.height'); undefined: nothing */
   fact(path: string): number | string | undefined;
   /** itself as a product of its kind */
-  kind<K extends keyof Kinds>(kind: K): Kinds[K];
+  kind<Name extends keyof ProductKinds>(kind: Name): ProductKinds[Name];
 }
 
 /* ================= ITS KIND: WHAT A ROOM ASKS OF IT ================= */
@@ -71,25 +72,25 @@ export interface Board {
   readonly factoryEdges: readonly string[];
 }
 
-/** a tile as laid: its length (the longer side), its width, its joint */
-export interface Laid {
-  readonly len: number;
-  readonly wid: number;
+/** a tile's module: its length (the longer side), its width, its joint */
+export interface TileModule {
+  readonly length: number;
+  readonly width: number;
   readonly joint: number;
 }
 /** a tile: the sizes it is made in, its joint */
 export interface Tile {
   readonly formats: readonly Vec2[];
   readonly joint: number;
-  /** laid in a size it is made in (none: its own); another size throws */
-  laid(size?: Vec2): Laid;
+  /** its module in a size it is made in (none: its own); another size throws */
+  module(size?: Vec2): TileModule;
 }
 
 /** a shelf pin's hole in a carcass's side: from its front, its height, its diameter */
-export interface Pin {
-  readonly x: number;
-  readonly y: number;
-  readonly d: number;
+export interface ShelfPinHole {
+  readonly fromFront: number;
+  readonly height: number;
+  readonly diameter: number;
 }
 /** a concealed hinge */
 export interface Hinge {
@@ -97,15 +98,15 @@ export interface Hinge {
   readonly post: number;
   /** how far it opens, degrees */
   readonly travel: number;
-  /** its heights on a door from h0 to h1, clear of the shelves (their middles, t thick) and the
-      pins' holes; none: the door is over its maker's last row */
-  heights(h0: number, h1: number, shelves: readonly number[], t: number,
-    pins: readonly Pin[]): readonly number[];
+  /** its heights on a door (its bottom to its top), clear of the shelves (their middles, as
+      thick as thickness) and the pins' holes; none: the door is over its maker's last row */
+  heights(door: Range, shelves: readonly number[], thickness: number,
+    pins: readonly ShelfPinHole[]): readonly number[];
 }
 
-/** a drawer of a system: how high its bottom lies over the board under it; its boards (bottom,
-    back) in the anchor's axes */
-export interface Drawer {
+/** a drawer's box of a system: how high its bottom lies over the board under it; its boards
+    (bottom, back) in the anchor's axes */
+export interface DrawerBox {
   readonly lift: number;
   readonly boards: readonly Box[];
 }
@@ -113,11 +114,11 @@ export interface Drawer {
 export interface DrawerSystem {
   /** how far it opens, mm */
   readonly travel: number;
-  /** a drawer of it, on the carcass's bottom or over another, of an inside width, its boards
-      t thick */
-  drawer(onBottom: boolean, width: number, t: number): Drawer;
+  /** a drawer's box of it, on the carcass's bottom or over another, of an inside width, its
+      boards as thick as thickness */
+  drawerBox(onBottom: boolean, width: number, thickness: number): DrawerBox;
   /** an inner drawer of a system over a drawer of this: its bottom over this one's */
-  over(inner: DrawerSystem): number;
+  innerLift(inner: DrawerSystem): number;
 }
 
 /** runners (a drawer's box, a pull-out shelf): as long as they, their gap each side */
@@ -128,16 +129,17 @@ export interface Runners {
   readonly travel: number;
 }
 
-/** how a trap fits under a drain */
-export interface TrapFit {
+/** how a trap lies under a drain */
+export interface TrapLayout {
   readonly drop: number;
   readonly reach: number;
   readonly toWall: number;
 }
 /** a sink's trap */
 export interface Trap {
-  /** under a drain y from the wall, as short as its maker allows; none: the drain is too near */
-  fit(y: number): TrapFit | undefined;
+  /** under a drain fromWall from the wall, as short as its maker allows; none: the drain is too
+      near */
+  layout(fromWall: number): TrapLayout | undefined;
 }
 
 /** the hole a product needs in the worktop */
@@ -157,7 +159,7 @@ export interface Hob {
 
 /** a hole of a basin: what for, its diameter, along from its middle, from its back */
 export interface BasinHole {
-  readonly for: 'tap' | 'drain';
+  readonly purpose: 'tap' | 'drain';
   readonly diameter: number;
   readonly along: number;
   readonly fromBack: number;
@@ -166,28 +168,25 @@ export interface BasinHole {
 export interface Basin {
   readonly holes: readonly BasinHole[];
   /** the hole for a tap or the drain, from its anchor, on its top; none: it has none */
-  hole(of: 'tap' | 'drain'): Vec3 | undefined;
+  hole(purpose: 'tap' | 'drain'): Vec3 | undefined;
 }
 
-/** how an appliance sits, from its anchor: its body, an oven's fascia, a dishwasher's door */
-export interface Fit {
+/** an appliance's heights, from its anchor: its body, an oven's fascia, a dishwasher's door; its
+    feet (a dishwasher's, an oven's on its own) */
+export interface ApplianceHeights {
   readonly feet?: number;
-  readonly bodyH0: number;
-  readonly bodyH1: number;
-  readonly fasciaH0?: number;
-  readonly fasciaH1?: number;
-  readonly doorH0?: number;
-  readonly doorH1?: number;
+  readonly body: Range;
+  readonly fascia?: Range;
+  readonly door?: Range;
 }
 /** an appliance built in (an oven, a microwave, a dishwasher, a fridge-freezer) */
 export interface Appliance {
-  /** width, depth, height */
-  readonly body: Vec3;
-  fit(options?: ShapeOptions): Fit;
+  readonly body: Size;
+  heights(options?: ShapeOptions): ApplianceHeights;
 }
 
 /** the kinds a room asks a product as */
-export interface Kinds {
+export interface ProductKinds {
   readonly board: Board;
   readonly tile: Tile;
   readonly hinge: Hinge;
@@ -217,8 +216,9 @@ export interface Material {
   readonly emissive?: string;
   readonly glow?: number;
   readonly plan?: string | { readonly hatch: readonly [string, string] };
-  /** drawn on it: a grain, grass, slabs, boards of a decor, an image, speckles */
-  readonly texture?: { readonly strength: number; readonly grain: number; readonly tile: number };
+  /** drawn on it: a noise (its strength, its grain, mm a copy), grass, slabs, boards of a decor,
+      an image, speckles */
+  readonly noise?: { readonly strength: number; readonly grain: number; readonly tile: number };
   readonly grass?: { readonly tile: number };
   readonly slabs?: { readonly size: number; readonly joint: string };
   readonly wood?: { readonly decor: string; readonly board: number; readonly vertical: boolean };
@@ -251,9 +251,9 @@ export interface Catalog {
   /** a product, each option chosen of it (metal: 'brass') over its own */
   product(key: string, chosen?: Readonly<Record<string, string>>): Product;
   /** the keys of a group's products, in its file's order (boards, tiles) */
-  products(group: string): readonly string[];
+  productKeys(group: string): readonly string[];
   /** the materials' keys */
-  materials(): readonly string[];
+  materialKeys(): readonly string[];
   material(key: string): Material;
   /** an image, read once */
   texture(key: string): Promise<Texture>;

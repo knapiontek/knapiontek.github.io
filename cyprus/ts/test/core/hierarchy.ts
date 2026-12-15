@@ -61,14 +61,14 @@ const site: NodeIn<Thing> = {
 };
 
 /* the module and the tree, each call noted: the last line says whether every operation is told */
-const M = covered(hierarchy);
-const H = covered(M.create(site), 'tree');
+const hierarchies = covered(hierarchy);
+const tree = covered(hierarchies.create(site), 'tree');
 
 /** a node by its path, or the story stops */
 function at(path: string): Node<Thing> {
-  const n = H.find(path);
-  if (!n) throw new Error(`no node ${path}`);
-  return n;
+  const node = tree.find(path);
+  if (!node) throw new Error(`no node ${path}`);
+  return node;
 }
 
 /* ================= STORIES ================= */
@@ -76,32 +76,32 @@ function at(path: string): Node<Thing> {
 story('The house\'s tree made from its model', () => {
   // prototype: house/assembly.js:43, 61 (createHierarchy); app/app.js:141 (SITE.node);
   //   app/view2d.js:45, 47 (H.node)
-  show('its root: the site, its path empty', [H.root.id, H.root.path], ['site', '']);
+  show('its root: the site, its path empty', [tree.root.id, tree.root.path], ['site', '']);
   show('the kitchen by its path', at('house/ground/room_356').data.name, 'Kitchen');
-  show('no node there', H.find('house/attic'), undefined);
+  show('no node there', tree.find('house/attic'), undefined);
 });
 
 story('The house\'s floors: its children', () => {
   // prototype: house/assembly.js:150 (H.node('house').children); app/app.js:121; app/view2d.js:72
-  const floors = H.children(at('house')).map(n => n.id);
+  const floors = tree.children(at('house')).map(node => node.id);
   show('in the order of the model', floors, ['ground', 'upper']);
 });
 
 story('Where the kitchen is in the site', () => {
   // prototype: app/view2d.js:51 (place, turnOf); house/assembly.js:77; house/shapes.js:37, 46
   const kitchen = at('house/ground/room_356');
-  show('its frame: the site, the house, the floor, its own', H.frame(kitchen), {
+  show('its frame: the site, the house, the floor, its own', tree.frame(kitchen), {
     at: [6000, 10000, 200], turn: 0
   });
   const box: Box = { x: [6000, 10000], y: [10000, 13000], h: [200, 2800] };
-  show('its box in the site', H.box(kitchen), box);
+  show('its box in the site', tree.box(kitchen), box);
 });
 
 story('The kitchen cabinets, turned, in the site', () => {
   // prototype: app/view2d.js:48, 70, 196, 206 (H.box); app/view3d.js:89, 95
   const group = at('house/ground/room_356/cabinets');
-  show('their frame: turned a quarter', H.frame(group), { at: [9200, 11500, 200], turn: 1 });
-  show('their box: 560 along x now', H.box(group), {
+  show('their frame: turned a quarter', tree.frame(group), { at: [9200, 11500, 200], turn: 1 });
+  show('their box: 560 along x now', tree.box(group), {
     x: [9200, 9760], y: [11500, 13300], h: [200, 1100]
   });
 });
@@ -113,10 +113,10 @@ story('A point of the cabinets in the site, and the cabinets in the room\'s axes
   /* the first carcass's front-left corner, in the group's axes */
   const corner: Vec3 = [0, -560, 0];
 
-  const inSite = geometry.frame.place(H.frame(group), corner);
+  const inSite = geometry.frame.place(tree.frame(group), corner);
   show('the corner in the site', inSite, [9760, 11500, 200]);
-  const roomAxes = geometry.frame.inverse(H.frame(kitchen));
-  const inRoom: Frame = geometry.frame.compose(roomAxes, H.frame(group));
+  const roomAxes = geometry.frame.inverse(tree.frame(kitchen));
+  const inRoom: Frame = geometry.frame.compose(roomAxes, tree.frame(group));
   show('the cabinets in the room\'s axes: as the scene has them', inRoom, {
     at: [3200, 1500, 0], turn: 1
   });
@@ -125,51 +125,54 @@ story('A point of the cabinets in the site, and the cabinets in the room\'s axes
 story('Which floor the cabinets are on, and whether they are in the house', () => {
   // prototype: app/view2d.js:53, 57 (chain includes); house/shapes.js:42 (inside)
   const group = at('house/ground/room_356/cabinets');
-  const chain = H.chain(group);
-  show('their chain', chain.map(n => n.id), ['site', 'house', 'ground', 'room_356', 'cabinets']);
+  const chain = tree.chain(group);
+  const ids = chain.map(node => node.id);
+  show('their chain', ids, ['site', 'house', 'ground', 'room_356', 'cabinets']);
   show('in the house', chain.includes(at('house')), true);
-  show('their floor: the floor node in it', chain.find(n => n.data.type === 'floor')?.id, 'ground');
+  const floor = chain.find(node => node.data.type === 'floor');
+  show('their floor: the floor node in it', floor?.id, 'ground');
 });
 
 story('Up from a door to its floor', () => {
   // prototype: house/docs.js:78, 79 (parent up to the house); app/view3d.js:349, 374, 376
   const group = at('house/ground/room_356/cabinets');
-  show('the cabinets\' parent: the kitchen', H.parent(group)?.id, 'room_356');
-  show('the site has none', H.parent(H.root), undefined);
+  show('the cabinets\' parent: the kitchen', tree.parent(group)?.id, 'room_356');
+  show('the site has none', tree.parent(tree.root), undefined);
 });
 
 story('What a node takes from those above it', () => {
   // prototype: app/view3d.js:89, 93, 94, 386 (H.floor, H.layer); app/view3d.js:647 (setting metal)
   const group = at('house/ground/room_356/cabinets'), bedroomNode = at('house/upper/bedroom_6');
-  show('the cabinets\' layer: their own', H.inherit(group, d => d.layer), 'furniture');
-  show('their floor: the ground floor\'s', H.inherit(group, d => d.floor), 'ground');
-  show('their metal: the kitchen\'s', H.inherit(group, d => d.metal), 'brass');
-  show('the bedroom\'s metal: nobody gives one', H.inherit(bedroomNode, d => d.metal), undefined);
+  show('the cabinets\' layer: their own', tree.inherit(group, data => data.layer), 'furniture');
+  show('their floor: the ground floor\'s', tree.inherit(group, data => data.floor), 'ground');
+  show('their metal: the kitchen\'s', tree.inherit(group, data => data.metal), 'brass');
+  const bedroomMetal = tree.inherit(bedroomNode, data => data.metal);
+  show('the bedroom\'s metal: nobody gives one', bedroomMetal, undefined);
 });
 
 story('Every node, each before its children: the rooms of the house', () => {
   // prototype: app/view2d.js:53, 67 (H.walk); house/docs.js:76; house/assembly.js:46, 84, 135
-  const all = H.nodes();
+  const all = tree.nodes();
   show('all of them', all.length, 8);
   show('the site first', all[0]?.id, 'site');
-  const rooms = all.filter(n => n.data.type === 'room').map(n => n.path);
+  const rooms = all.filter(node => node.data.type === 'room').map(node => node.path);
   show('the rooms', rooms, ['house/ground/room_356', 'house/upper/bedroom_6']);
 });
 
 story('A node with no box of its own', () => {
   // prototype: house/assembly.js:135 (n.parts: the box from its parts, elsewhere)
-  show('the tiles: no box here', H.box(at('house/ground/room_356/tiles')), undefined);
+  show('the tiles: no box here', tree.box(at('house/ground/room_356/tiles')), undefined);
 });
 
 story('What is wrong throws', () => {
   // prototype: core/hierarchy.js:143 checks (there: listed on the Test page); app/app.js:144
   const bad: NodeIn<Thing> = { ...room, children: [{ ...tiles, id: 'wall tiles' }] };
   const twice: NodeIn<Thing> = { ...room, children: [tiles, tiles] };
-  const other = M.create(site);
+  const other = hierarchies.create(site);
   const stranger = other.find('house');
-  show('an id with a space', thrown(() => M.create(bad)), 'throws');
-  show('two children of one id', thrown(() => M.create(twice)), 'throws');
-  show('a node of another tree', thrown(() => stranger && H.frame(stranger)), 'throws');
+  show('an id with a space', thrown(() => hierarchies.create(bad)), 'throws');
+  show('two children of one id', thrown(() => hierarchies.create(twice)), 'throws');
+  show('a node of another tree', thrown(() => stranger && tree.frame(stranger)), 'throws');
 });
 
 told();

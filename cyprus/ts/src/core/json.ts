@@ -33,32 +33,32 @@ function valueAt(value: unknown, where: string, path: string): Json {
   const fields = (): Map<string, unknown> => fieldsOf(value) ?? expected('an object');
 
   const self: Json = {
-    at(key) {
+    required(key) {
       const field = fields().get(key);
       if (missing(field)) throw new Error(`${here}: ${key} missing`);
       return valueAt(field, where, child(key));
     },
-    maybe(key) {
+    optional(key) {
       const field = fields().get(key);
       return missing(field) ? undefined : valueAt(field, where, child(key));
     },
     fail(what) {
       throw new Error(`${here}: ${what}`);
     },
-    text() {
+    string() {
       return typeof value === 'string' ? value : expected('a text');
     },
     number() {
       return typeof value === 'number' && Number.isFinite(value) ? value : expected('a number');
     },
-    flag() {
+    boolean() {
       return typeof value === 'boolean' ? value : expected('a flag');
     },
     oneOf(words) {
-      const word = words.find(w => w === value);
+      const word = words.find(candidate => candidate === value);
       return word ?? expected(`one of ${words.join(', ')}`);
     },
-    list() {
+    array() {
       if (!Array.isArray(value)) return expected('a list');
       const items: readonly unknown[] = value;
       return items.map((item, i) => valueAt(item, where, `${path}[${i}]`));
@@ -77,9 +77,9 @@ function valueAt(value: unknown, where: string, path: string): Json {
 function file(value: unknown, format: string, version: number, where: string): Json {
   const fields = fieldsOf(value);
   if (fields === undefined) throw new Error(`${where}: not a file of data; is ${kind(value)}`);
-  const its = `${String(fields.get('format'))} ${String(fields.get('version'))}`;
+  const given = `${String(fields.get('format'))} ${String(fields.get('version'))}`;
   if (fields.get('format') !== format || fields.get('version') !== version) {
-    throw new Error(`${where}: ${its}, the code reads ${format} ${version}`);
+    throw new Error(`${where}: ${given}, the code reads ${format} ${version}`);
   }
   const data = [...fields].filter(([key]) => key !== 'format' && key !== 'version');
   return valueAt(Object.fromEntries(data), where, '');
@@ -92,8 +92,8 @@ async function read(url: URL, format: string, version: number, where: string): P
   let value: unknown;
   try {
     value = JSON.parse(body);
-  } catch (e) {
-    throw new Error(`${where}: ${e instanceof Error ? e.message : String(e)}`);
+  } catch (error) {
+    throw new Error(`${where}: ${error instanceof Error ? error.message : String(error)}`);
   }
   return file(value, format, version, where);
 }
@@ -103,26 +103,27 @@ async function read(url: URL, format: string, version: number, where: string): P
 const quoted = (key: string): string => JSON.stringify(key);
 
 /** keys in natural order: a run of digits by its number (2 before 10), the rest by code unit */
-function natural(a: string, b: string): number {
+function natural(first: string, second: string): number {
   const runs = (key: string): readonly string[] => key.match(/\d+|\D+/g) ?? [];
-  const ra = runs(a);
-  const rb = runs(b);
-  for (let i = 0; i < Math.min(ra.length, rb.length); i++) {
-    const x = ra[i] ?? '';
-    const y = rb[i] ?? '';
-    if (x === y) continue;
-    const digits = /^\d/.test(x) && /^\d/.test(y);
-    if (digits && Number(x) !== Number(y)) return Number(x) - Number(y);
-    if (digits) return x.length - y.length;
-    return x < y ? -1 : 1;
+  const firstRuns = runs(first);
+  const secondRuns = runs(second);
+  for (let i = 0; i < Math.min(firstRuns.length, secondRuns.length); i++) {
+    const firstRun = firstRuns[i] ?? '';
+    const secondRun = secondRuns[i] ?? '';
+    if (firstRun === secondRun) continue;
+    const digits = /^\d/.test(firstRun) && /^\d/.test(secondRun);
+    const difference = Number(firstRun) - Number(secondRun);
+    if (digits && difference !== 0) return difference;
+    if (digits) return firstRun.length - secondRun.length;
+    return firstRun < secondRun ? -1 : 1;
   }
-  return ra.length - rb.length;
+  return firstRuns.length - secondRuns.length;
 }
 
 /** an object's fields to write: those not undefined, their keys in natural order */
 function written(value: Map<string, unknown>): readonly (readonly [string, unknown])[] {
   const present = [...value].filter(([, field]) => field !== undefined);
-  return present.sort(([a], [b]) => natural(a, b));
+  return present.sort(([first], [second]) => natural(first, second));
 }
 
 /** a value on one line: ", " and ": " between; a field undefined is not written */
@@ -143,7 +144,7 @@ function line(value: unknown): string {
 }
 
 /** a field of the file: on its line, or open: an item or an entry a line */
-function field(key: string, value: unknown, open: boolean): string {
+function fieldLine(key: string, value: unknown, open: boolean): string {
   if (!open) return ` ${quoted(key)}: ${line(value)}`;
   if (Array.isArray(value)) {
     const items: readonly unknown[] = value;
@@ -155,12 +156,12 @@ function field(key: string, value: unknown, open: boolean): string {
   return ` ${quoted(key)}: {\n${entries.join(',\n')}\n }`;
 }
 
-function text(format: string, version: number, data: object,
+function fileText(format: string, version: number, data: object,
   open: (key: string, value: unknown) => boolean): string {
   const head = [` "format": ${quoted(format)}`, ` "version": ${line(version)}`];
   const fields = written(new Map(Object.entries(data)));
-  const lines = fields.map(([key, value]) => field(key, value, open(key, value)));
+  const lines = fields.map(([key, value]) => fieldLine(key, value, open(key, value)));
   return `{\n${[...head, ...lines].join(',\n')}\n}\n`;
 }
 
-export const json: Jsons = { read, file, text };
+export const json: Jsons = { read, file, fileText };

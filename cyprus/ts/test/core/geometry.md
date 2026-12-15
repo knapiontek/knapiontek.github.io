@@ -30,11 +30,11 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
 - `room/cabinets.js:497` `const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] =`
 
-## frame.box
+## frame.placeBox
 
 - `core/hierarchy.js:94` `const box = n => {`
 
-## num.near
+## number.near
 
 - `room/tiles.js:105` `const { rects, height: C, built } = room, out = /** @type {Surface[]} */ ([]), near = (/** @type {number} */ a`
 - `room/tiles.js:145` `if (q[5] < C - MM) level(q[5], 1, rectsMinus([/** @type {Rect} */ (q.slice(0, 4))], built.filter(o => o !== b `
@@ -47,23 +47,23 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `room/tiles.js:145` `if (q[5] < C - MM) level(q[5], 1, rectsMinus([/** @type {Rect} */ (q.slice(0, 4))], built.filter(o => o !== b `
 - `room/tiles.js:154` `if (floor) level(0, 1, rectsMinus([...rects, ...room.doorways], onFloor), 'f', 'Floor', 'floor');`
 
-## region.of
+## region.ofRect
 
 - `house/shapes.js:150` `const outline = alongX ? openingPrism(o).poly : rect2(o.b[0], o.b[1], o.b[4], o.b[5]);`
 - `house/shapes.js:162` `const H2 = D.handle, handle = at === undefined || !H2 ? null : rect2(at - H2.width / 2, at + H2.width / 2, h1 `
 - `room/tiles.js:50` `const rect = /** @type {Rect} */ (A === 0 ? p : [p[2], p[3], p[0], p[1]]), poly = lay.under?.length ? under(re`
 - `room/assembly.js:67` `for (const r of s.rects) { const poly = under(r, s.lines); if (poly) parts.push({ form: 'face', points: poly.m`
 
-## region.polygon
+## region.ofPolygon
 
 - `house/shapes.js:53` `section: n.poly && ccw(n.poly.map((/** @type {number[]} */ q) => [q[0] + p[1], q[1] + p[2]])) };`
 
-## region.empty
+## region.isEmpty
 
 - `app/view2d.js:158` `const sections = SOLIDS.filter(c => c.floor === F.floor && cutBy(c.S, h)).flatMap(c => {`
 - `core/walk.js:75` `for (const h of hs) { const sec = sectionAt(s.S, h); if (sec && sec[1] >= y - r && sec[0] <= y + r) return tru`
 
-## region.polys
+## region.polygons
 
 - `core/plan.js:87` `const R = S.room, q = r.rects.reduce((m, q) => (rectArea(q) > rectArea(m) ? q : m)), u = (q[0] + q[1]) / 2, v `
 - `app/view2d.js:173` `draw: () => P.floorArea(floorRects) + planStair(F, h, holes) + P.cut(sections) + P.seen(furniture, h)`
@@ -130,7 +130,7 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `house/shapes.js:256` `const S = prism([Math.min(f.x[0], f.x[1]), Math.max(f.x[0], f.x[1]), Math.min(ya, yb), Math.max(ya, yb), h - S`
 - `room/assembly.js:219` `parts: boxesMinus([local(b.box)], (b.cuts || []).map(local)).map(box => { const S = prism(box, slopes); return`
 
-## solid.empty
+## solid.isEmpty
 
 - `house/shapes.js:78` `const give = (n, c) => { if (!emptyPrism(c.S)) (OUT.get(n) || OUT.set(n, []).get(n))?.push(c); };`
 - `house/shapes.js:139` `const host = ELEMENTS.find(e => TYPES[e.kind].host && prismIntersect(elementPrism(e), openingPrism(o)));`
@@ -209,16 +209,16 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `core/surfaces.js:85` `for (const f of faces) { f.d = dot3(f.n, f.poly[0]); const k = planeKey(f.n, f.d), list = byPlane.get(k); if (`
 - `app/view3d.js:467` `const on = TILED.filter(t => dot3(t.n, f.n) > 1 - 1e-9 && Math.abs(t.pts[0][w] - d) < MM);`
 
-## plane.to2
+## plane.project
 
 - `core/surfaces.js:91` `const [u, v] = planeBasis(f.n), to2 = (/** @type {Vec3} */ q) => [dot3(q, u), dot3(q, v)];`
 - `app/view3d.js:472` `let rest = [ccw(f.poly.map(to2))];`
 
-## plane.to3
+## plane.unproject
 
 - `room/assembly.js:67` `for (const r of s.rects) { const poly = under(r, s.lines); if (poly) parts.push({ form: 'face', points: poly.m`
 
-## plane.figure
+## plane.region
 
 - `core/surfaces.js:93` `let pieces = [ccw(f.poly.map(to2))];`
 - `core/surfaces.js:96` `const O = ccw(o.poly.map(to2));`
@@ -228,36 +228,36 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 - `room/tiles.js:109` `const roof = (/** @type {0 | 1} */ axis, /** @type {number} */ at) => [{ p: 0, q: 1, c: C }, ...room.slopes.ma`
 
-## vec.add
+## vector.add
 
 - `core/surfaces.js:131` `const off = sub3([a[0] + t * d[0], a[1] + t * d[1], a[2] + t * d[2]], v);`
 
-## vec.sub
+## vector.subtract
 
 - `app/view3d.js:66` `if (dot3(cross3(sub3(b, c), sub3(d, c)), n) < 0) [b, d] = [d, b];`
 - `core/surfaces.js:126` `const d = sub3(b, a), L2 = dot3(d, d); if (L2 < MM * MM) continue;`
 - `core/surfaces.js:130` `const t = dot3(sub3(v, a), d) / L2; if (t <= 0 || t >= 1) continue;`
 
-## vec.scale
+## vector.scale
 
 - `core/surfaces.js:131` `const off = sub3([a[0] + t * d[0], a[1] + t * d[1], a[2] + t * d[2]], v);`
 
-## vec.dot
+## vector.dot
 
 - `app/view3d.js:66` `if (dot3(cross3(sub3(b, c), sub3(d, c)), n) < 0) [b, d] = [d, b];`
 - `app/view3d.js:523` `const same = (/** @type {Vec3} */ m, /** @type {Vec3} */ n) => dot3(m, n) > 1 - 1e-9;`
 - `core/surfaces.js:126` `const d = sub3(b, a), L2 = dot3(d, d); if (L2 < MM * MM) continue;`
 
-## vec.cross
+## vector.cross
 
 - `app/view3d.js:66` `if (dot3(cross3(sub3(b, c), sub3(d, c)), n) < 0) [b, d] = [d, b];`
 - `core/surfaces.js:81` `function planeBasis(n) { const u = unit3(cross3(n, Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); return [u, `
 
-## vec.unit
+## vector.unit
 
 - `core/surfaces.js:81` `function planeBasis(n) { const u = unit3(cross3(n, Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); return [u, `
 
-## vec.near
+## vector.near
 
 - `core/surfaces.js:53` `if (list) for (const p of list) if (Math.abs(p[0] - v[0]) < MM && Math.abs(p[1] - v[1]) < MM && Math.abs(p[2] `
 - `core/surfaces.js:132` `if (dot3(off, off) < MM * MM) on.push([t, v]);`

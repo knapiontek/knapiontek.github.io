@@ -11,62 +11,68 @@ import { geometry } from './geometry';
 const ID = /^[A-Za-z0-9_-]+$/;
 
 /** hierarchies.create */
-function create<D>(rootIn: NodeIn<D>): Hierarchy<D> {
-  const PARENT = new Map<Node<D>, Node<D> | undefined>();
-  const CHILDREN = new Map<Node<D>, readonly Node<D>[]>();
-  const FRAME = new Map<Node<D>, Frame>();
-  const BY_PATH = new Map<string, Node<D>>();
-  const ORDER: Node<D>[] = [];
+function create<Data>(rootIn: NodeIn<Data>): Hierarchy<Data> {
+  const PARENT = new Map<Node<Data>, Node<Data> | undefined>();
+  const CHILDREN = new Map<Node<Data>, readonly Node<Data>[]>();
+  const FRAME = new Map<Node<Data>, Frame>();
+  const BY_PATH = new Map<string, Node<Data>>();
+  const ORDER: Node<Data>[] = [];
 
   /** a node read, under its parent at its path, and all under it */
-  function read(n: NodeIn<D>, parent: Node<D> | undefined, path: string): Node<D> {
-    const extent = n.extent ? { extent: n.extent } : {};
-    const node: Node<D> = Object.freeze({ id: n.id, path, at: n.at, turn: n.turn, data: n.data,
-      ...extent });
-    const own: Frame = { at: n.at, turn: n.turn };
+  function read(given: NodeIn<Data>, parent: Node<Data> | undefined, path: string): Node<Data> {
+    const extent = given.extent ? { extent: given.extent } : {};
+    const node: Node<Data> = Object.freeze({
+      id: given.id, path, at: given.at, turn: given.turn, data: given.data, ...extent
+    });
+    const own: Frame = { at: given.at, turn: given.turn };
     const frame = parent ? geometry.frame.compose(frameOf(parent), own) : own;
     PARENT.set(node, parent);
     FRAME.set(node, frame);
     BY_PATH.set(path, node);
     ORDER.push(node);
     const ids = new Set<string>();
-    const children = (n.children ?? []).map(c => {
+    const children = (given.children ?? []).map(child => {
       const where = path || '(root)';
-      if (!ID.test(c.id)) throw new Error(`hierarchy: ${where}: an id ${JSON.stringify(c.id)}`);
-      if (ids.has(c.id)) throw new Error(`hierarchy: ${where}: two children ${c.id}`);
-      ids.add(c.id);
-      return read(c, node, path ? `${path}/${c.id}` : c.id);
+      const id = JSON.stringify(child.id);
+      if (!ID.test(child.id)) throw new Error(`hierarchy: ${where}: an id ${id}`);
+      if (ids.has(child.id)) throw new Error(`hierarchy: ${where}: two children ${child.id}`);
+      ids.add(child.id);
+      return read(child, node, path ? `${path}/${child.id}` : child.id);
     });
     CHILDREN.set(node, children);
     return node;
   }
 
   /** a node of this tree, or it throws */
-  function known(n: Node<D>): Node<D> {
-    if (!FRAME.has(n)) throw new Error(`hierarchy: ${n.path || n.id}: a node not of this tree`);
-    return n;
+  function known(node: Node<Data>): Node<Data> {
+    const named = node.path || node.id;
+    if (!FRAME.has(node)) throw new Error(`hierarchy: ${named}: a node not of this tree`);
+    return node;
   }
 
-  function frameOf(n: Node<D>): Frame {
-    const frame = FRAME.get(known(n));
-    if (!frame) throw new Error(`hierarchy: ${n.path}: no frame`);
+  function frameOf(node: Node<Data>): Frame {
+    const frame = FRAME.get(known(node));
+    if (!frame) throw new Error(`hierarchy: ${node.path}: no frame`);
     return frame;
   }
 
-  function chain(n: Node<D>): readonly Node<D>[] {
-    const out: Node<D>[] = [];
-    for (let m: Node<D> | undefined = known(n); m; m = PARENT.get(m)) out.unshift(m);
+  function chain(node: Node<Data>): readonly Node<Data>[] {
+    const out: Node<Data>[] = [];
+    for (let above: Node<Data> | undefined = known(node); above; above = PARENT.get(above)) {
+      out.unshift(above);
+    }
     return out;
   }
 
-  function box(n: Node<D>): Box | undefined {
-    const extent = known(n).extent;
-    return extent ? geometry.frame.box(frameOf(n), extent) : undefined;
+  function box(node: Node<Data>): Box | undefined {
+    const extent = known(node).extent;
+    return extent ? geometry.frame.placeBox(frameOf(node), extent) : undefined;
   }
 
-  function inherit<T>(n: Node<D>, pick: (data: D) => T | undefined): T | undefined {
-    for (let m: Node<D> | undefined = known(n); m; m = PARENT.get(m)) {
-      const value = pick(m.data);
+  function inherit<Value>(node: Node<Data>,
+    pick: (data: Data) => Value | undefined): Value | undefined {
+    for (let above: Node<Data> | undefined = known(node); above; above = PARENT.get(above)) {
+      const value = pick(above.data);
       if (value !== undefined) return value;
     }
     return undefined;
@@ -77,8 +83,8 @@ function create<D>(rootIn: NodeIn<D>): Hierarchy<D> {
   return {
     root,
     find: path => BY_PATH.get(path),
-    parent: n => PARENT.get(known(n)),
-    children: n => CHILDREN.get(known(n)) ?? [],
+    parent: node => PARENT.get(known(node)),
+    children: node => CHILDREN.get(known(node)) ?? [],
     chain,
     frame: frameOf,
     box,

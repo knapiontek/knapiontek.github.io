@@ -16,19 +16,19 @@ import type { Box, Vec2, Vec3 } from '../core/geometry';
 
 /** what every part has: its look (a material's key; 'metal': the fittings' metal, as finished),
     the moving part it moves with (a mover's id), its own layer (holes: a drill's marker) */
-interface Solid {
+interface AbstractPart {
   readonly material: string;
   readonly mover?: string;
   readonly layer?: string;
 }
 
 /** a box, as its ranges */
-export interface BoxPart extends Solid {
+export interface BoxPart extends AbstractPart {
   readonly form: 'box';
   readonly box: Box;
 }
 /** a cylinder: its middle, its axis, its length; its radius at its bottom and its top */
-export interface CylinderPart extends Solid {
+export interface CylinderPart extends AbstractPart {
   readonly form: 'cylinder';
   readonly at: Vec3;
   readonly axis: Vec3;
@@ -37,7 +37,7 @@ export interface CylinderPart extends Solid {
   readonly segments: number;
 }
 /** a flat ring: its middle, the way it faces, its radii inside and out */
-export interface RingPart extends Solid {
+export interface RingPart extends AbstractPart {
   readonly form: 'ring';
   readonly at: Vec3;
   readonly axis: Vec3;
@@ -45,14 +45,14 @@ export interface RingPart extends Solid {
   readonly segments: number;
 }
 /** a flat rectangle: its middle, the way it faces, its width and height */
-export interface PlanePart extends Solid {
-  readonly form: 'plane';
+export interface RectanglePart extends AbstractPart {
+  readonly form: 'rectangle';
   readonly at: Vec3;
   readonly axis: Vec3;
   readonly size: Vec2;
 }
 /** a section of [y, h] points pushed along the axis from at, length long; its ends' material */
-export interface ExtrudePart extends Solid {
+export interface ExtrudePart extends AbstractPart {
   readonly form: 'extrude';
   readonly outline: readonly Vec2[];
   readonly at: Vec3;
@@ -61,7 +61,7 @@ export interface ExtrudePart extends Solid {
   readonly ends: string;
 }
 /** a text on a display: its middle, the way it faces, its width and height */
-export interface TextPart extends Solid {
+export interface TextPart extends AbstractPart {
   readonly form: 'text';
   readonly text: string;
   readonly at: Vec3;
@@ -69,7 +69,7 @@ export interface TextPart extends Solid {
   readonly size: Vec2;
 }
 /** a round tube along its points */
-export interface TubePart extends Solid {
+export interface TubePart extends AbstractPart {
   readonly form: 'tube';
   readonly points: readonly Vec3[];
   readonly radius: number;
@@ -77,7 +77,7 @@ export interface TubePart extends Solid {
 }
 /** triangles: x, y, h of each point, three points each; set in the product's axes by matrix
     (rows x, y, h of [a, b, c, d]: x = a·px + b·py + c·pz + d) */
-export interface MeshPart extends Solid {
+export interface MeshPart extends AbstractPart {
   readonly form: 'mesh';
   readonly positions: readonly number[];
   readonly index: readonly number[];
@@ -86,7 +86,7 @@ export interface MeshPart extends Solid {
 
 /** one solid of a shape */
 export type Part =
-  BoxPart | CylinderPart | RingPart | PlanePart | ExtrudePart | TextPart | TubePart | MeshPart;
+  BoxPart | CylinderPart | RingPart | RectanglePart | ExtrudePart | TextPart | TubePart | MeshPart;
 
 /* ================= WHAT MOVES, LIGHTS, IS DRILLED ================= */
 
@@ -112,12 +112,12 @@ export interface Light {
 }
 
 /** what a hole is for */
-export type HoleKind = 'cup' | 'plate' | 'bumper' | 'runner' | 'shelfPin' | 'handle';
+export type HolePurpose = 'cup' | 'plate' | 'bumper' | 'runner' | 'shelfPin' | 'handle';
 
 /** a hole a fitting needs drilled: its centre on the drilled face, its axis into the part; the
     mover it moves with (a cup in a door) */
 export interface Hole {
-  readonly kind: HoleKind;
+  readonly purpose: HolePurpose;
   readonly diameter: number;
   readonly depth: number;
   readonly at: Vec3;
@@ -127,7 +127,7 @@ export interface Hole {
 
 /** a product as drawn: its outer size, its parts; the point a room places it by */
 export interface Shape {
-  readonly size: Vec3;
+  readonly size: Size;
   readonly parts: readonly Part[];
   readonly movers: readonly Mover[];
   readonly lights: readonly Light[];
@@ -137,11 +137,11 @@ export interface Shape {
 
 /* ================= WHAT THE ROOM GIVES ================= */
 
-/** a size the room builds a product in: each one given over its maker's */
+/** a product's size: along x, along y, up */
 export interface Size {
-  readonly width?: number;
-  readonly depth?: number;
-  readonly height?: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
 }
 
 /** what the room decides of how a product is drawn; each drawing reads its own */

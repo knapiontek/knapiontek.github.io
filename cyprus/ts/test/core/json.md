@@ -17,17 +17,17 @@ hand: a field taken, its type checked, its fault said.
 
 - `room/cabinets.js:310` `checkFormat(file, 'cabinets', CABINETS, 'cabinets');`
 
-## text
+## fileText
 
 - `room/cabinets.js:48` `export const cabinetsText = file => jsonText(file, (k, v) => k === 'settings' || (Array.isArray(v) && ['groups`
 - `room/assembly.js:84` `export const sceneText = scene => jsonText(scene, (k, v) => Array.isArray(v)`
 
-## json.at
+## json.required
 
 - `room/assembly.js:47` `const t = /** @type {any} */ (tiles[k]), own = /** @type {any} */ (tileOf(catalog.product(t.product), t.size))`
 - `room/assembly.js:119` `try { p = catalog.product(t.product); } catch { /* below */ }`
 
-## json.maybe
+## json.optional
 
 - `room/assembly.js:95` `for (const [id, f] of Object.entries(scene.fixtures || {})) {`
 - `room/assembly.js:121` `if (t.size !== undefined && !tileOf(p, t.size)) faults.push(`tiles.${k}: size: one of ${formatsOf(p).map(f => `
@@ -39,7 +39,7 @@ hand: a field taken, its type checked, its fault said.
 - `room/assembly.js:127` `if (!(typeof t.grout === 'string' && /^#[0-9a-f]{6}$/i.test(t.grout))) faults.push(`tiles.${k}: grout: a colou`
 - `room/assembly.js:128` `const extra = Object.keys(t).filter(a => !['product', 'size', 'dir', 'pattern', 'joint', 'offset', 'grout'].in`
 
-## json.text
+## json.string
 
 - `room/assembly.js:127` `if (!(typeof t.grout === 'string' && /^#[0-9a-f]{6}$/i.test(t.grout))) faults.push(`tiles.${k}: grout: a colou`
 
@@ -47,7 +47,7 @@ hand: a field taken, its type checked, its fault said.
 
 - `room/assembly.js:126` `if (t.joint !== undefined && !(Number.isFinite(t.joint) && t.joint > 0)) faults.push(`tiles.${k}: joint: mm > `
 
-## json.flag
+## json.boolean
 
 - `library/shapes.js:549` `return A.texture ? { finish: 'decor', texture: A.texture, ...core } : { finish: A.lacquered ? 'lacquer' : 'mat`
 - `room/cabinets.js:470` `const lacquered = use => Boolean(/** @type {any} */ (C.catalog.product(materials[use])).lacquered);`
@@ -58,7 +58,7 @@ hand: a field taken, its type checked, its fault said.
 - `room/assembly.js:122` `if (!['x', 'y'].includes(t.dir)) faults.push(`tiles.${k}: dir: x or y`);`
 - `room/assembly.js:123` `if (!PATTERNS.includes(t.pattern)) faults.push(`tiles.${k}: pattern: ${PATTERNS.join(', ')}`);`
 
-## json.list
+## json.array
 
 - `room/assembly.js:124` `const point = (/** @type {any} */ p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);`
 
@@ -83,5 +83,5 @@ hand: a field taken, its type checked, its fault said.
 - The order of a file's keys: the prototype writes them as the data has them (core/tools.js:41);
   here in natural order, the format and version first, so a change is a small diff. A file of
   the repo, the first time it is written, comes back once in that order.
-- The format and version: `text` writes them from its arguments, `file` and `read` take them off;
+- The format and version: `fileText` writes them from its arguments, `file` and `read` take them off;
   a module's types hold its data only.

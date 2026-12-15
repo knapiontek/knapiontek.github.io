@@ -3,7 +3,7 @@
 // A tree of things placed in space: each node's axes are its parent's, moved and turned by
 // quarter turns (a geometry Frame). The tree answers where a node is in the root's axes, whose it
 // is, what it takes from those above it, and which node a path names. It knows nothing of what a
-// node is: that is the project's data, D, kept and given back, never read.
+// node is: that is the project's Data, kept and given back, never read.
 //
 // Rules (and those of core/geometry):
 //   - a tree is built once, from its root down, and never changed: a branch is put together
@@ -19,7 +19,7 @@ import type { Box, Frame, Turn, Vec3 } from './geometry';
 /* ================= VALUES ================= */
 
 /** a node as given to make a tree: its id, its axes in its parent's, its box there, its data */
-export interface NodeIn<D> {
+export interface NodeIn<Data> {
   readonly id: string;
   /** its zero in its parent's axes */
   readonly at: Vec3;
@@ -27,45 +27,45 @@ export interface NodeIn<D> {
   readonly turn: Turn;
   /** its box in its own axes; none: it has none of its own (its shape gives it, elsewhere) */
   readonly extent?: Box;
-  readonly data: D;
-  readonly children?: readonly NodeIn<D>[];
+  readonly data: Data;
+  readonly children?: readonly NodeIn<Data>[];
 }
 
 /** a node of a tree: as given, with its path; its children are the tree's to give */
-export interface Node<D> {
+export interface Node<Data> {
   readonly id: string;
   readonly path: string;
   readonly at: Vec3;
   readonly turn: Turn;
   readonly extent?: Box;
-  readonly data: D;
+  readonly data: Data;
 }
 
 /* ================= OPERATIONS ================= */
 
 /** a tree of nodes */
-export interface Hierarchy<D> {
-  readonly root: Node<D>;
+export interface Hierarchy<Data> {
+  readonly root: Node<Data>;
   /** the node at a path; undefined: none there */
-  find(path: string): Node<D> | undefined;
+  find(path: string): Node<Data> | undefined;
   /** undefined for the root */
-  parent(n: Node<D>): Node<D> | undefined;
+  parent(node: Node<Data>): Node<Data> | undefined;
   /** in the order given */
-  children(n: Node<D>): readonly Node<D>[];
-  /** from the root down to n */
-  chain(n: Node<D>): readonly Node<D>[];
+  children(node: Node<Data>): readonly Node<Data>[];
+  /** from the root down to the node */
+  chain(node: Node<Data>): readonly Node<Data>[];
   /** its axes in the root's */
-  frame(n: Node<D>): Frame;
+  frame(node: Node<Data>): Frame;
   /** its extent in the root's axes; undefined: it has none */
-  box(n: Node<D>): Box | undefined;
+  box(node: Node<Data>): Box | undefined;
   /** what pick gives of its data, else of the nearest node above it that gives one */
-  inherit<T>(n: Node<D>, pick: (data: D) => T | undefined): T | undefined;
+  inherit<Value>(node: Node<Data>, pick: (data: Data) => Value | undefined): Value | undefined;
   /** every node, each before its children */
-  nodes(): readonly Node<D>[];
+  nodes(): readonly Node<Data>[];
 }
 
 /** the module: what the implementation gives */
 export interface Hierarchies {
   /** a tree of the root and all under it */
-  create<D>(root: NodeIn<D>): Hierarchy<D>;
+  create<Data>(root: NodeIn<Data>): Hierarchy<Data>;
 }

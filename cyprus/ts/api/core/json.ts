@@ -15,18 +15,18 @@
 /** a value of a file, where it stands in it */
 export interface Json {
   /** a field that must be there */
-  at(key: string): Json;
+  required(key: string): Json;
   /** a field that may be missing; undefined: missing */
-  maybe(key: string): Json | undefined;
+  optional(key: string): Json | undefined;
   /** throws, saying where: the file, this value's path, then what is wrong (a fault its module
       finds: a key not known, a colour not #rrggbb) */
   fail(what: string): never;
-  text(): string;
+  string(): string;
   number(): number;
-  flag(): boolean;
+  boolean(): boolean;
   /** a text, one of these words */
-  oneOf<const W extends string>(words: readonly W[]): W;
-  list(): readonly Json[];
+  oneOf<const Word extends string>(words: readonly Word[]): Word;
+  array(): readonly Json[];
   /** an object's fields, in the file's order */
   entries(): readonly (readonly [string, Json])[];
 }
@@ -40,6 +40,6 @@ export interface Jsons {
   /** data as a file, as the repo writes it: the format and version, then a field a line; an open
       field (open says which) an item or an entry a line. An object's keys in natural order
       (downlight2 before downlight10), a list's items as they are: a change, a small diff */
-  text(format: string, version: number, data: object,
+  fileText(format: string, version: number, data: object,
     open: (key: string, value: unknown) => boolean): string;
 }

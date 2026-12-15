@@ -1,37 +1,39 @@
 // ts/test/show.ts: how a use case tells its story. story() gives a title; show() a line: what it
-// shows, what the code gives, ✓ when it is what the house expects, else ✗ and what was expected.
+// shows, what the code gives, ✓ when it is what the house expects, else ✗ and what was
+// expected.
 // Run a file of use cases with tsx; its output is kept beside it (core/geometry.txt).
 
 const WIDTH = 46;
 
-function text(v: unknown): string {
-  if (typeof v === 'number') return String(Math.round(v * 1000) / 1000);
-  if (Array.isArray(v)) return `[${v.map(text).join(', ')}]`;
-  if (typeof v === 'object' && v !== null) {
-    const fields = Object.entries(v).map(([k, x]) => `${k}: ${text(x)}`);
+function text(value: unknown): string {
+  if (typeof value === 'number') return String(Math.round(value * 1000) / 1000);
+  if (Array.isArray(value)) return `[${value.map(text).join(', ')}]`;
+  if (typeof value === 'object' && value !== null) {
+    const fields = Object.entries(value).map(([key, field]) => `${key}: ${text(field)}`);
     return `{ ${fields.join(', ')} }`;
   }
-  return String(v);
+  return String(value);
 }
 
-function same(a: unknown, b: unknown): boolean {
-  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-3;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((x, i) => same(x, b[i]));
+function same(first: unknown, second: unknown): boolean {
+  const numbers = typeof first === 'number' && typeof second === 'number';
+  if (numbers) return Math.abs(first - second) < 1e-3;
+  if (Array.isArray(first) && Array.isArray(second)) {
+    return first.length === second.length && first.every((item, i) => same(item, second[i]));
   }
-  return text(a) === text(b);
+  return text(first) === text(second);
 }
 
 export function story(title: string, tell: () => void): void {
   console.log(`\n${title}`);
   try {
     tell();
-  } catch (e) {
-    console.log(`  ✗ it threw: ${e instanceof Error ? e.message : String(e)}`);
+  } catch (error) {
+    console.log(`  ✗ it threw: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
-export function show<T>(what: string, actual: T, expected: T): void {
+export function show<Value>(what: string, actual: Value, expected: Value): void {
   const line = `  ${what}`.padEnd(WIDTH) + ` ${text(actual)}`;
   console.log(same(actual, expected) ? `${line}  ✓` : `${line}  ✗ expected ${text(expected)}`);
 }
@@ -54,11 +56,11 @@ const TOLD = new Set<string>();
 /** whether a value is a group of operations (it has functions), not data to pass on */
 function operations(value: unknown): value is object {
   if (typeof value !== 'object' || value === null) return false;
-  return Object.values(value).some(v => typeof v === 'function' || operations(v));
+  return Object.values(value).some(field => typeof field === 'function' || operations(field));
 }
 
 /** a module's operations, each call noted: what told() reports on */
-export function covered<T extends object>(module: T, path = ''): T {
+export function covered<Module extends object>(module: Module, path = ''): Module {
   for (const [key, value] of Object.entries(module)) {
     const name = path ? `${path}.${key}` : key;
     if (typeof value === 'function') ALL.add(name);
