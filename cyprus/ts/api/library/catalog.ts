@@ -22,6 +22,19 @@ export interface Link {
   readonly url?: string;
 }
 
+/** a shop: its name, its pages */
+export interface Shop {
+  readonly name: string;
+  readonly links: readonly Link[];
+}
+
+/** a price as checked: per unit, in a shop, in a month (YYYY-MM) */
+export interface Price {
+  readonly amount: number;
+  readonly shop?: Shop;
+  readonly checked?: string;
+}
+
 /** a board's bare edge: its core's colour and what it is */
 export interface BoardCore {
   readonly color: string;
@@ -39,13 +52,12 @@ export type Look =
 export interface Product {
   readonly key: string;
   readonly name: string;
-  /** a maker's spec, a code and decor (a board's) */
-  readonly spec?: string;
+  /** a board's code and decor */
   readonly code?: string;
   readonly decor?: string;
   /** how it is sold (sheet, m², piece) and its price per unit; none: not known */
   readonly unit?: string;
-  readonly price?: number;
+  readonly price?: Price;
   readonly links: readonly Link[];
   /** how it looks; none: it is drawn in its materials */
   readonly look?: Look;
@@ -54,9 +66,6 @@ export interface Product {
   shape(size?: Partial<Size>, options?: ShapeOptions): Shape;
   /** the holes it needs drilled, from its anchor */
   holes(options?: ShapeOptions): readonly Hole[];
-  /** a number its maker gives, at a path (an oven's fascia height: 'fascia.height'); undefined:
-      none there */
-  fact(path: string): number | undefined;
   /** itself as a product of its kind */
   kind<Name extends keyof ProductKinds>(kind: Name): ProductKinds[Name];
 }

@@ -1,18 +1,18 @@
 {
  "format": "products",
- "version": 2,
+ "version": 3,
  "products": {
-  "4pro-drywall-screw-3-5x35": {"links": [{"name": "castorama.pl", "url": "https://www.castorama.pl/wkrety-na-tasmie-do-metalu-plyt-g-k-4pro-3-5-x-35-mm-1000-szt-/5904433424875_CAPL.prd"}], "name": "Drywall screws", "price": 69.98, "spec": "4PRO 3.5 × 35, for metal, 1000 pcs", "unit": "pack"},
-  "bracket-20x20x16": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/katownik-meblowy-20x20x16x1-5-10szt-74065876.html"}], "name": "Brackets 20 × 20 × 16", "price": 6, "spec": "steel 1.5 mm, pack of 10", "unit": "pack"},
-  "brass-screw-4x30": {"links": [{"name": "agas.pl", "url": "https://agas.pl/wkrety-i-gwozdzie/10724-wkrety-mosiadzowane-4x50-pz-leb-stozkowy-panelvit-100szt-8014174019531.html"}], "name": "Brass-plated screws 4 × 30", "price": 0.4, "spec": "PZ, countersunk head", "unit": "pc"},
-  "confirmat-6-4x50": {"links": [{"name": "m-hm.pl", "url": "https://m-hm.pl/pl/p/Konfirmat-M-6.4-x-50-OC.BIALY-opak1000-szt./4511"}], "name": "Confirmat screws", "price": 119.39, "spec": "6.4 × 50, white zinc, pack of 1000; confirmat drill 6.4", "unit": "pack"},
-  "connector-5-m4-nickel": {"links": [{"name": "g-s.com.pl", "url": "https://g-s.com.pl/zlacze-skrecane-meblowe-fi-5-m4-nikiel.html"}], "name": "Connecting screws", "price": 29.52, "spec": "Ø5 M4, nickel, pack of 100", "unit": "pack"},
-  "domax-bracket-40x40x17": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/katownik-meblowy-waski-40-x-40-x-17-mm-domax-42855092.html"}], "name": "Domax furniture bracket", "price": 3.79, "spec": "narrow, 40 × 40 × 17", "unit": "pc"},
-  "fischer-duopower-8x65": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/kolki-montazowe-8x65-mm-z-wkretem-duopower-20-sztuk-5-gratis-94769354.html"}], "name": "fischer DuoPower plugs", "price": 30.99, "spec": "8 × 65 with a screw, pack of 20 + 5", "unit": "pack"},
-  "standers-profile-screw-3-5x9-5": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-do-plyt-g-k-3-5-x-9-5-mm-250-szt-standers-45530233.html"}], "name": "Profile screws", "price": 22.49, "spec": "3.5 × 9.5, 250 pcs", "unit": "pack"},
-  "standers-quick-anchor-6x40": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/kolki-szybkie-montazu-6x40-mm-standers-45746715.html"}], "name": "Quick-fix anchors", "price": 14.29, "spec": "6 × 40", "unit": "pack"},
-  "standers-screw-4x16": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-4-x-16-mm-35-szt-standers-82231803.html"}], "name": "Screws 4 × 16", "price": 4.19, "spec": "Standers, countersunk head, pack of 35", "unit": "pack"},
-  "standers-screw-4x30": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-4-x-30-mm-25-szt-standers-82231806.html"}], "name": "Screws 4 × 30", "price": 3.79, "spec": "Standers, countersunk head, pack of 25", "unit": "pack"},
-  "worktop-joint-zlm-26": {"links": [{"name": "m-hm.pl", "url": "https://m-hm.pl/pl/p/ZLACZE-DO-BLATOW-ZLM-26-L-100MM/500"}], "name": "Worktop connectors", "price": 3.3, "spec": "ZŁM-26, L 100", "unit": "pc"}
+  "4pro-drywall-screw-3-5x35": {"links": [{"name": "castorama.pl", "url": "https://www.castorama.pl/wkrety-na-tasmie-do-metalu-plyt-g-k-4pro-3-5-x-35-mm-1000-szt-/5904433424875_CAPL.prd"}], "name": "Drywall screws", "price": {"amount": 69.98}, "unit": "pack"},
+  "bracket-20x20x16": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/katownik-meblowy-20x20x16x1-5-10szt-74065876.html"}], "name": "Brackets 20 × 20 × 16", "price": {"amount": 6}, "unit": "pack"},
+  "brass-screw-4x30": {"links": [{"name": "agas.pl", "url": "https://agas.pl/wkrety-i-gwozdzie/10724-wkrety-mosiadzowane-4x50-pz-leb-stozkowy-panelvit-100szt-8014174019531.html"}], "name": "Brass-plated screws 4 × 30", "price": {"amount": 0.4}, "unit": "pc"},
+  "confirmat-6-4x50": {"links": [{"name": "m-hm.pl", "url": "https://m-hm.pl/pl/p/Konfirmat-M-6.4-x-50-OC.BIALY-opak1000-szt./4511"}], "name": "Confirmat screws", "price": {"amount": 119.39}, "unit": "pack"},
+  "connector-5-m4-nickel": {"links": [{"name": "g-s.com.pl", "url": "https://g-s.com.pl/zlacze-skrecane-meblowe-fi-5-m4-nikiel.html"}], "name": "Connecting screws", "price": {"amount": 29.52}, "unit": "pack"},
+  "domax-bracket-40x40x17": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/katownik-meblowy-waski-40-x-40-x-17-mm-domax-42855092.html"}], "name": "Domax furniture bracket", "price": {"amount": 3.79}, "unit": "pc"},
+  "fischer-duopower-8x65": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/kolki-montazowe-8x65-mm-z-wkretem-duopower-20-sztuk-5-gratis-94769354.html"}], "name": "fischer DuoPower plugs", "price": {"amount": 30.99}, "unit": "pack"},
+  "standers-profile-screw-3-5x9-5": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-do-plyt-g-k-3-5-x-9-5-mm-250-szt-standers-45530233.html"}], "name": "Profile screws", "price": {"amount": 22.49}, "unit": "pack"},
+  "standers-quick-anchor-6x40": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/kolki-szybkie-montazu-6x40-mm-standers-45746715.html"}], "name": "Quick-fix anchors", "price": {"amount": 14.29}, "unit": "pack"},
+  "standers-screw-4x16": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-4-x-16-mm-35-szt-standers-82231803.html"}], "name": "Screws 4 × 16", "price": {"amount": 4.19}, "unit": "pack"},
+  "standers-screw-4x30": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/wkret-4-x-30-mm-25-szt-standers-82231806.html"}], "name": "Screws 4 × 30", "price": {"amount": 3.79}, "unit": "pack"},
+  "worktop-joint-zlm-26": {"links": [{"name": "m-hm.pl", "url": "https://m-hm.pl/pl/p/ZLACZE-DO-BLATOW-ZLM-26-L-100MM/500"}], "name": "Worktop connectors", "price": {"amount": 3.3}, "unit": "pc"}
  }
 }

@@ -1,0 +1,23 @@
+{
+ "format": "shops",
+ "version": 1,
+ "shops": {
+  "bathroom-wholesale": {"name": "a bathroom showroom / a plumbing wholesaler"},
+  "castorama-bb": {"name": "Castorama Bielsko-Biała"},
+  "domator": {"name": "Domator Przemyśl (sklep.domator.eu, shipping)"},
+  "hansgrohe-salon-bb": {"name": "a bathroom showroom in Bielsko-Biała / a Hansgrohe order"},
+  "ikea-pl": {"name": "IKEA (ikea.com/pl)"},
+  "kaufland.pl": {"name": "Kaufland.pl (marketplace, shipping)"},
+  "leroy-castorama-bb": {"name": "Leroy Merlin / Castorama Bielsko-Biała"},
+  "leroy-merlin-bb": {"name": "Leroy Merlin Bielsko-Biała"},
+  "m-hm": {"links": [{"name": "services (cutting, banding)", "url": "https://m-hm.pl/pl/i/Uslugi/16"}, {"name": "furniture boards", "url": "https://m-hm.pl/pl/c/Plyty-meblowe/266"}], "name": "M-HM Bielsko-Biała"},
+  "media-expert-bb": {"name": "Media Expert (collection in Bielsko-Biała)"},
+  "obi.pl": {"name": "OBI (obi.pl)"},
+  "porta": {"name": "esklep-porta.pl"},
+  "porta-salon-bb": {"name": "esklep-porta.pl / the showroom in Bielsko-Biała"},
+  "sfs.ch": {"name": "SFS (CH) – reference price"},
+  "skleparmatura": {"name": "skleparmatura.com"},
+  "tanielazienki": {"name": "tanielazienki.pl (shipping)"},
+  "tomdom": {"name": "tomdom.pl (shipping)"}
+ }
+}

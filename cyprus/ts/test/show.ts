@@ -66,14 +66,16 @@ export function covered<Module extends object>(module: Module, path = ''): Modul
     if (typeof value === 'function') ALL.add(name);
     else if (operations(value)) covered(value, name);
   }
-  return new Proxy(module, {
+  /* a copy as the proxy's target: a frozen module's own fields could not be given wrapped */
+  const copy = { ...module };
+  return new Proxy(copy, {
     get(target, key, receiver) {
       const value: unknown = Reflect.get(target, key, receiver);
       const name = path ? `${path}.${String(key)}` : String(key);
       if (typeof value === 'function') {
         return (...args: unknown[]): unknown => {
           TOLD.add(name);
-          return Reflect.apply(value, target, args);
+          return Reflect.apply(value, module, args);
         };
       }
       if (operations(value)) return covered(value, name);
