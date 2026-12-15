@@ -54,8 +54,9 @@ export interface Product {
   shape(size?: Partial<Size>, options?: ShapeOptions): Shape;
   /** the holes it needs drilled, from its anchor */
   holes(options?: ShapeOptions): readonly Hole[];
-  /** what its maker says, at a path (oven.fascia.height: 'fascia.height'); undefined: nothing */
-  fact(path: string): number | string | undefined;
+  /** a number its maker gives, at a path (an oven's fascia height: 'fascia.height'); undefined:
+      none there */
+  fact(path: string): number | undefined;
   /** itself as a product of its kind */
   kind<Name extends keyof ProductKinds>(kind: Name): ProductKinds[Name];
 }
@@ -66,7 +67,8 @@ export interface Product {
     front's frame (0: plain), its lacquer, the edges finished by its maker */
 export interface Board {
   readonly thickness: number;
-  readonly depth: number;
+  /** none: its maker gives neither a depth nor a sheet's width */
+  readonly depth?: number;
   readonly frameWidth: number;
   readonly lacquered: boolean;
   readonly factoryEdges: readonly string[];
@@ -215,12 +217,14 @@ export interface Material {
   readonly reflect?: number;
   readonly emissive?: string;
   readonly glow?: number;
-  readonly plan?: string | { readonly hatch: readonly [string, string] };
+  /** its colour in a plan; or hatched: its ground and its lines' colours */
+  readonly plan?: string;
+  readonly hatch?: readonly [string, string];
   /** drawn on it: a noise (its strength, its grain, mm a copy), grass, slabs, boards of a decor,
       an image, speckles */
   readonly noise?: { readonly strength: number; readonly grain: number; readonly tile: number };
   readonly grass?: { readonly tile: number };
-  readonly slabs?: { readonly size: number; readonly joint: string };
+  readonly slabs?: { readonly size: number; readonly jointColor: string };
   readonly wood?: { readonly decor: string; readonly board: number; readonly vertical: boolean };
   readonly image?: { readonly key: string; readonly turn: boolean };
   readonly speckle?: Speckle;

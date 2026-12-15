@@ -45,6 +45,10 @@ Rules:
 - No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not
   be is `| undefined`. Lines of 100 characters at most; a step a named variable.
 
+`data/`: the app's data, at the project's paths (`data/library/products/boards.json`): copied
+from the prototype and put right here, the prototype's own files untouched. A file whose shape
+changes takes the next version of its format.
+
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.
 
