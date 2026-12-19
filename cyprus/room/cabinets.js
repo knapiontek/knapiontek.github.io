@@ -54,13 +54,15 @@ const TYPES = ['space', 'plasterboard', 'plinth', 'worktop', 'endPanel', 'wallPa
 /** @type {Record<string, string[]>} a tag: the types it is for */
 const TAGS = {
   dummy: ['drawer'], hob: ['cabinet', 'drawer'], sink: ['cabinet', 'drawer'], basin: ['cabinet', 'drawer'], banded: ['worktop'], bins: ['drawer'],
-  innerDrawer: ['drawer'], island: ['worktop'], coffee: ['cabinet'], doorDrawers: ['cabinet'], fridge: ['cabinet'], freezer: ['cabinet'],
+  innerDrawer: ['drawer'], island: ['worktop'], coffee: ['cabinet'], airfryer: ['cabinet'], doorDrawers: ['cabinet'], fridge: ['cabinet'], freezer: ['cabinet'],
   dishwasher: ['cabinet'], open: ['cabinet', 'drawer']
 };
 const TAG_NAMES = Object.keys(TAGS);
 /* at most one tag of each set */
-const EXCLUSIVE_TAGS = [['fridge', 'freezer', 'dishwasher'], ['dummy', 'bins'], ['dummy', 'innerDrawer'], ['coffee', 'doorDrawers'], ['open', 'dummy'],
-  ['open', 'fridge', 'freezer', 'dishwasher', 'coffee', 'doorDrawers']];
+const EXCLUSIVE_TAGS = [['fridge', 'freezer', 'dishwasher'], ['dummy', 'bins'], ['dummy', 'innerDrawer'], ['coffee', 'airfryer', 'doorDrawers'], ['open', 'dummy'],
+  ['open', 'fridge', 'freezer', 'dishwasher', 'coffee', 'airfryer', 'doorDrawers']];
+/* a machine on a pull-out shelf behind a door: the tag, the appliance's role (settings.appliances) */
+const PULL_OUT = ['coffee', 'airfryer'];
 const FRONT_TYPES = ['cabinet', 'drawer'];                // a front: 4 gaps, a handle
 const BOX_TYPES = [...FRONT_TYPES, 'oven', 'microwave'];  // in a carcass (a name; a dishwasher none)
 const BOARD_TYPES = ['worktop', 'endPanel', 'wallPanel', 'plinth', 'frontPanel', 'strip', ...FRONT_TYPES];
@@ -69,7 +71,7 @@ const ISLAND_USE = 'islandWorktop', ISLAND_END_PANEL_USE = 'islandEndPanel';
 const DEPTH_USES = ['worktop', ISLAND_USE, 'endPanel', ISLAND_END_PANEL_USE];
 const USES = [...BOARD_TYPES, ISLAND_USE, ISLAND_END_PANEL_USE, ...PARTS];
 /** @type {Record<string, string[]>} a carcass's flag: one of its modules has one of the tags */
-const CARCASS_FLAGS = { sink: ['sink'], basin: ['basin'], hob: ['hob'], fridge: ['fridge', 'freezer'], coffee: ['coffee'], doorDrawers: ['doorDrawers'] };
+const CARCASS_FLAGS = { sink: ['sink'], basin: ['basin'], hob: ['hob'], fridge: ['fridge', 'freezer'], coffee: ['coffee'], airfryer: ['airfryer'], doorDrawers: ['doorDrawers'] };
 const GRILLE_FOR = { types: ['oven'], tags: ['fridge', 'freezer'] };   // a carcass on a plinth with these: a grille in the plinth
 const SIDES = ['top', 'bottom', 'left', 'right'];
 const HINGE_SIDES = ['left', 'right'];
@@ -98,7 +100,7 @@ const REQUIRED_SETTINGS = [
   [has => has.type.oven || has.tag.fridge || has.tag.freezer, ['shelf.ventGap']],
   [has => has.type.worktop, ['crossRails.depth', 'crossRails.hobFront', 'crossRails.hobPanelGap', 'worktop.overhang', 'worktop.endPanelOverhang']],
   [has => has.tag.sink, ['installation.sink.tapFromBack']],
-  [has => has.tag.coffee, ['pullOutShelf.lift', 'pullOutShelf.spacerAbove', 'pullOutShelf.machineHeight', 'pullOutShelf.shelvesAbove']],
+  [has => has.tag.coffee || has.tag.airfryer, ['pullOutShelf.lift', 'pullOutShelf.spacerAbove', 'pullOutShelf.machineHeight', 'pullOutShelf.shelvesAbove']],
   [has => has.tag.doorDrawers, ['doorDrawers.count', 'doorDrawers.sideHeight', 'doorDrawers.lift']],
   [has => has.drawer && !has.boardDrawers, ['drawers.frontAbove']],
   [has => has.boardDrawers, ['drawers.board.sideHeight', 'drawers.board.lift', 'drawers.board.setback', 'drawers.board.backClearance']],
@@ -117,7 +119,7 @@ const REQUIRED_PRODUCTS = [
   [has => has.drawer && !has.boardDrawers, 'hardware', 'drawerM', 'drawerSystem'],
   [has => has.drawer && !has.boardDrawers && has.tag.innerDrawer, 'hardware', 'innerDrawer', 'drawerSystem'],
   [has => has.tag.doorDrawers || has.boardDrawers, 'hardware', 'runner', 'ballRunners'],
-  [has => has.tag.coffee, 'hardware', 'pullOut', 'pullOutRunners'],
+  [has => has.tag.coffee || has.tag.airfryer, 'hardware', 'pullOut', 'pullOutRunners'],
   [has => has.tag.bins, 'hardware', 'bins', 'bins'],
   [has => has.handle, 'hardware', 'handle', 'cupHandle'],
   [has => has.tag.sink, 'appliances', 'sink', 'sink'],
@@ -835,6 +837,16 @@ function groupNode(G, C, warn) {
         const d = draft(m.type, m.type[0].toUpperCase() + m.type.slice(1), 'module', [m.x0, m.x1, ...fromWall(carcassBack, carcassFront), m.h0, m.h1], m);
         front(d, m);
         inside(c, m, d, node, boards);
+        /* a pull-out shelf (coffee, airfryer): the shelf and the machine on it slide out together, once the door is open */
+        const role = PULL_OUT.find(t => hasTag(m, t));
+        if (role && boards.pullOut) {
+          const b = boards.pullOut, at = node.bodies.findIndex(q => q.box === b), P = settings.pullOutShelf;
+          const p = draft('pullOut', 'Pull-out shelf', 'drawer', [b[0], b[1], b[2], b[3], b[4], Math.min(b[5] + P.machineHeight, m.h1)]);
+          slides(p, travelOf(C.hardware('pullOut')), 'door');
+          if (at >= 0) p.bodies.push(...node.bodies.splice(at, 1));
+          if (C.appliance(role)) p.children.push(appliance(role, [(b[0] + b[1]) / 2, b[2] + 20, b[5]], role));
+          d.children.push(p);
+        }
         /* an oven, a microwave: on the board under it (on its feet), its fascia before the carcass */
         if ((m.type === 'oven' || m.type === 'microwave') && C.appliance(m.type)) {
           const feet = settings.appliances[m.type].feet || 0, floor = /** @type {{ bottom: number, top: number }} */ (m.space).bottom;
@@ -851,8 +863,6 @@ function groupNode(G, C, warn) {
       node.children.push(appliance('fridgeFreezer', [xc, -carcassFront, c.h0 + thickness('carcass')], 'fridge', { hand }));
       for (const b of c.boxes.filter(b => hasTag(b, 'fridge', 'freezer'))) b.fit = fitAt(C.appliance('fridgeFreezer'), c.h0 + thickness('carcass'));
     }
-    /* a coffee machine on its pull-out shelf, 20 behind its front */
-    if (boards.pullOut && C.appliance('coffee')) { const b = boards.pullOut; node.children.push(appliance('coffee', [(b[0] + b[1]) / 2, b[2] + 20, b[5]], 'coffee')); }
     /* the sink and the hob in their cut-outs; the tap behind the sink, the trap under it */
     for (const cut of cutouts.filter(k => k.carcass === c)) {
       const x = (cut.x0 + cut.x1) / 2, y = (cut.y0 + cut.y1) / 2, top = /** @type {{ h1: number }} */ (worktop).h1;   // y: from the wall
@@ -1085,11 +1095,11 @@ function carcassBoards(carcass, G, C, warn, piece) {
     const below = flat.filter(([p, q]) => (p + q) / 2 <= mid).map(([, q]) => q), above = flat.filter(([p, q]) => (p + q) / 2 > mid).map(([p]) => p);
     return { lo: below.length ? Math.max(...below) : NaN, hi: above.length ? Math.min(...above) : NaN };
   };
-  /** a coffee machine: a pull-out shelf on the board under the door, a spacer on the hinge side, shelves over it @param {Item} door @param {number} lo @param {number} hi */
+  /** a coffee machine, an air fryer: a pull-out shelf on the board under the door, a spacer on the hinge side, shelves over it @param {Item} door @param {number} lo @param {number} hi */
   const pullOutShelf = (door, lo, hi) => {
     const P = settings.pullOutShelf, shelfH = lo + P.lift;
     let s0 = innerX0, s1 = innerX1;
-    if (!(door.hinge === 'left' ? door.x0 === carcass.x0 : door.x1 === carcass.x1)) warn(`${placeOf(door)}: a coffee machine: the door must reach the carcass's side on its hinges' side.`, door.index);
+    if (!(door.hinge === 'left' ? door.x0 === carcass.x0 : door.x1 === carcass.x1)) warn(`${placeOf(door)}: a pull-out shelf: the door must reach the carcass's side on its hinges' side.`, door.index);
     else {
       const spacer = door.hinge === 'right' ? [x1 - 2 * board, x1 - board] : [x0 + board, x0 + 2 * board], top = shelfH + board + P.spacerAbove;
       part('spacer', 'Spacer', 'carcass', [spacer[0], spacer[1], ...depth, lo, top], 'boards', ['front', 'top']);   // its top seen over the shelf
@@ -1103,7 +1113,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
   if (shelf.grid && !sink && !fridge) {
     const { from, pitch, fixedEvery } = shelf.grid, onGrid = (/** @type {number} */ t) => Number.isInteger((t - from) / pitch), placed = new Set();
     for (const b of carcass.boxes) {
-      if (b.type !== 'cabinet' || hasTag(b, 'doorDrawers', 'coffee')) continue;
+      if (b.type !== 'cabinet' || hasTag(b, 'doorDrawers', ...PULL_OUT)) continue;
       const { lo, hi } = spaceAround(b.h0, b.h1);
       for (let k = Math.max(1, Math.floor((lo - from) / pitch) + 1); from + k * pitch <= hi; k++) {
         const top = from + k * pitch;
@@ -1117,7 +1127,7 @@ function carcassBoards(carcass, G, C, warn, piece) {
     for (const b of carcass.boxes) {
       if (b.type !== 'cabinet' || hasTag(b, 'doorDrawers')) continue;
       const { lo, hi } = spaceAround(b.h0, b.h1);
-      if (hasTag(b, 'coffee')) { pullOutShelf(b, lo, hi); continue; }
+      if (hasTag(b, ...PULL_OUT)) { pullOutShelf(b, lo, hi); continue; }
       const gaps = b.gaps || { top: 0, bottom: 0 }, frontHeight = b.h1 - b.h0 - gaps.top - gaps.bottom;
       const row = shelf.perDoor.find((/** @type {any} */ r) => r.maxHeight === undefined || frontHeight <= r.maxHeight);
       if (!row) { warn(`${placeOf(b)}: the front's height ${frontHeight} is over the last row of settings.shelf.perDoor.`, b.index); continue; }

@@ -84,7 +84,7 @@ export default async function (check) {
   const product = (/** @type {CabinetNode | undefined} */ n) => /** @type {any} */ (n)?.product;
   {
     check('the oven and the microwave in their modules of K25', product(at(g2, 'plasterboard_1/K25/oven/oven')) === 'bosch-hba534bb3' && product(at(g2, 'plasterboard_1/K25/microwave/microwave')) === 'bosch-bfl623mb3');
-    check('the fridge-freezer in K27, the coffee machine on K21\'s pull-out shelf', product(at(g2, 'plasterboard_1/K27/fridge')) === 'bosch-kis86afe0' && product(at(g2, 'plasterboard_1/K21/coffee')) === 'delonghi-dinamica');
+    check('the fridge-freezer in K27, the coffee machine on K21\'s pull-out shelf', product(at(g2, 'plasterboard_1/K27/fridge')) === 'bosch-kis86afe0' && product(at(g2, 'plasterboard_1/K21/cabinet/pullOut/coffee')) === 'delonghi-dinamica');
     check('the dishwasher in its bay, on its feet (55)', product(at(g1, 'dishwasher/dishwasher')) === 'bosch-smv4hvx00e' && at(g1, 'dishwasher/dishwasher')?.offset[2] === 55 - 150);
     check('the sink in K12\'s cut-out, the hob in K11\'s', product(at(g1, 'worktop/K12/sink')) === 'ikea-kilsviken' && product(at(g1, 'worktop/K11/hob')) === 'electrolux-cit61443');
     const tap = /** @type {any} */ (at(g1, 'worktop/K12/sinkTap')), trap = /** @type {any} */ (at(g1, 'worktop/K12/trap'));

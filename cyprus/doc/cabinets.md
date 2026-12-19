@@ -33,7 +33,8 @@ Every component has exactly one **type**, which decides what is made. **Tags** a
 | hob | cabinet, drawer | a low front rail on edge, a back rail on edge, a partition under the hob |
 | bins | drawer | waste bins in the drawer |
 | inner drawer (`innerDrawer`) | drawer | a low drawer over the drawer, behind the same front |
-| coffee machine (`coffee`) | cabinet | a pull-out shelf at the bottom (a spacer board on the hinge side), loose shelves over it |
+| coffee machine (`coffee`) | cabinet | a pull-out shelf at the bottom (a spacer board on the hinge side), loose shelves over it; the shelf and the machine slide out together once the door is open |
+| air fryer (`airfryer`) | cabinet | as a coffee machine, with an air fryer on the shelf |
 | board drawers (`doorDrawers`) | cabinet | boxes of board on ball-bearing runners behind the door, no loose shelves; a spacer board on the hinge side, so the drawers pass the hinges and the open door |
 | fridge, freezer | cabinet | the front on the appliance's door: no hinges, no loose shelves, no back |
 | dishwasher | cabinet | the front on the appliance's door, no carcass |
@@ -42,7 +43,7 @@ Every component has exactly one **type**, which decides what is made. **Tags** a
 | basin | cabinet, drawer | a basin stands on the top over it: the top has its tap's and its waste's round holes |
 | banded | worktop | a top banded all round (a vanity's top of board in a wet room) |
 
-A component has at most one of fridge, freezer, dishwasher. These exclude each other too: dummy with bins, dummy with an inner drawer, a coffee machine with board drawers, open with dummy, open with an appliance, a coffee machine or board drawers, and in one carcass a sink with a hob.
+A component has at most one of fridge, freezer, dishwasher. These exclude each other too: dummy with bins, dummy with an inner drawer, a coffee machine, an air fryer and board drawers, open with dummy, open with an appliance, a coffee machine, an air fryer or board drawers, and in one carcass a sink with a hob.
 
 ## 3. The carcass
 

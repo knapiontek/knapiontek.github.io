@@ -227,6 +227,23 @@ function coffeeMachine(A) {
   return D.S;
 }
 
+/* ---------- an air fryer standing on a shelf: its body, its drawer (the basket) at the front, the controls on top ---------- */
+/** @param {any} A */
+function airFryer(A) {
+  const { width: w, height: bh, depth: d } = A.body, xc = w / 2, y0 = -d, y1 = 0, top = bh, drawerTop = Math.round(bh * 0.55), fd = 150;   // y0 its front, y1 its back
+  const D = describe([w, d, bh]), c = (/** @type {Box} */ b, /** @type {string} */ m) => D.box(b, m), { cylinder } = D;
+  D.S.anchor = [xc, y0, 0];   // its middle, at its front, on the shelf
+  c([0, w, y0 + fd, y1, 0, top], 'blackMetal');                                   // body
+  c([12, w - 12, y0 + 20, y0 + fd, 8, top - 40], 'blackMetal');                    // the rounded front of the body
+  c([20, w - 20, y0 + 30, y0 + 50, 12, drawerTop], 'blackMetal');                  // the drawer's front
+  c([xc - 45, xc + 45, y0, y0 + 30, drawerTop - 70, drawerTop - 40], 'steelPolished');   // its handle, within the depth
+  c([30, w - 30, y0 + 20, y0 + 100, top - 40, top], 'glassBlack');                 // the control panel, sloping to the front
+  D.text('AIRFRYER', 90, 18, [xc, y0 + 19.5, top - 20]);
+  cylinder(14, 4, 'steelPolished', [xc, y0 + 60, top], H, 20);                     // the dial
+  for (const dx of [-0.3, 0.3]) c([xc + dx * w - 40, xc + dx * w + 40, y1 - 60, y1 - 20, top, top + 2], 'steelPolished');   // air outlets
+  return D.S;
+}
+
 /* ---------- a basin standing on a top: its walls, its bottom, a shelf at the back for the tap ---------- */
 /** @param {any} A */
 function basin(A) {
@@ -900,6 +917,7 @@ function described(product, size, options = {}) {
     case 'fridgeFreezer': return fridgeFreezer(A, options);
     case 'dishwasher': return dishwasher(A);
     case 'coffeeMachine': return coffeeMachine(A);
+    case 'airFryer': return airFryer(A);
     case 'basin': return basin(A);
     case 'basinTap': return basinTap(A);
     case 'kitchenTap': return kitchenTap(A);

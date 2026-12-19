@@ -4,7 +4,7 @@
  "materials": {"carcass": "egger-u708-st9-18", "drawerBox": "egger-u708-st9-16", "hobPanel": "egger-u708-st9-16", "backPanel": "hdf-grey-3", "cabinet": "shaker-english-navy-18", "drawer": "shaker-english-navy-18", "frontPanel": "mdf-english-navy-18", "strip": "mdf-english-navy-18", "plinth": "mdf-english-navy-18", "wallPanel": "egger-h1180-st37", "worktop": "egger-worktop-h1180-st37-38x650", "islandWorktop": "egger-worktop-h1180-st37-38x920", "endPanel": "egger-end-panel-h1180-st37-38x650", "islandEndPanel": "egger-end-panel-h1180-st37-38x920"},
  "settings": {
   "hardware": {"handle": {"product": "ikea-eneryda-shell-brass"}, "leg": {"product": "hafele-axilo-h150"}, "hinge": {"product": "blum-clip-top-blumotion-110-71b3550"}, "drawer": {"product": "blum-tandembox-antaro-d-500"}, "plinthGrille": {"product": "gtv-plinth-grille-480x60"}, "bumper": {"product": "blum-servo-drive-993-0530"}, "drawerM": {"product": "blum-tandembox-antaro-m-500"}, "innerDrawer": {"product": "blum-tandembox-antaro-m-500-inner"}, "runner": {"product": "hafele-ball-runners-494-02", "chosen": {"length": "450"}}, "pullOut": {"product": "blum-movento-760h5000s"}, "shelfPin": {"product": "shelf-pins-5-zinc"}, "bins": {"product": "amix-rubio-80-3x15"}},
-  "appliances": {"oven": {"product": "bosch-hba534bb3", "feet": 0}, "microwave": {"product": "bosch-bfl623mb3", "feet": 4}, "fridgeFreezer": {"product": "bosch-kis86afe0"}, "dishwasher": {"product": "bosch-smv4hvx00e", "feet": 55}, "hob": {"product": "electrolux-cit61443"}, "sink": {"product": "ikea-kilsviken"}, "sinkTap": {"product": "deante-silia-bqs-z73m"}, "trap": {"product": "deante-space-saver-zxy-9917"}, "hood": {"product": "electrolux-lfv416k"}, "coffee": {"product": "delonghi-dinamica"}},
+  "appliances": {"oven": {"product": "bosch-hba534bb3", "feet": 0}, "microwave": {"product": "bosch-bfl623mb3", "feet": 4}, "fridgeFreezer": {"product": "bosch-kis86afe0"}, "dishwasher": {"product": "bosch-smv4hvx00e", "feet": 55}, "hob": {"product": "electrolux-cit61443"}, "sink": {"product": "ikea-kilsviken"}, "sinkTap": {"product": "deante-silia-bqs-z73m"}, "trap": {"product": "deante-space-saver-zxy-9917"}, "hood": {"product": "electrolux-lfv416k"}, "coffee": {"product": "delonghi-dinamica"}, "airfryer": {"product": "philips-hd9270-90"}},
   "carcass": {"depth": 550, "frontGap": 2, "legs": 4},
   "backPanel": {"inset": 1},
   "crossRails": {"depth": 100, "hobFront": 50, "hobPanelGap": 20},
@@ -56,7 +56,7 @@
   {"group": 2, "column": 3, "span": 1, "type": "frontPanel", "height": 720, "note": "covers the end of the panel of group 1"},
   {"group": 2, "column": 4, "span": 1, "type": "strip", "height": 2400},
   {"group": 2, "column": 5, "span": 1, "type": "cabinet", "carcass": "K23", "height": 720, "handle": "top", "hinge": "right", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
-  {"group": 2, "column": 5, "span": 1, "type": "cabinet", "carcass": "K23", "height": 1200, "handle": "right", "hinge": "left", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
+  {"group": 2, "column": 5, "span": 1, "type": "cabinet", "tags": ["airfryer"], "carcass": "K23", "height": 1200, "handle": "right", "hinge": "left", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}, "note": "Philips Airfryer XL HD9270/90"},
   {"group": 2, "column": 5, "span": 1, "type": "cabinet", "carcass": "K24", "height": 480, "handle": "bottom", "hinge": "left", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
   {"group": 2, "column": 6, "span": 1, "type": "strip", "height": 2400},
   {"group": 2, "column": 7, "span": 1, "type": "cabinet", "tags": ["doorDrawers"], "carcass": "K25", "height": 520, "handle": "top", "hinge": "left", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
@@ -109,6 +109,7 @@
   {"name": "Corner wall cabinet", "description": "Group 2, stands half on the worktop of group 1", "details": "Screwed to its neighbour"},
   {"name": "Sink cabinet", "description": "Bottom: a drawer with bins; top: a dummy front", "details": "Space-saving trap"},
   {"name": "Appliances", "description": "Oven and microwave in the tall unit, fridge freezer behind fronts, dishwasher under the worktop; hob and sink in the worktop", "details": "Sizes and fitting to the carcasses: estimate, Notes"},
-  {"name": "Coffee machine", "description": "Owned, on the pull-out shelf of the corner wall cabinet", "details": ""}
+  {"name": "Coffee machine", "description": "Owned, on the pull-out shelf of the corner wall cabinet", "details": ""},
+  {"name": "Air fryer", "description": "Philips Airfryer XL on the pull-out shelf of K23, next to the coffee machine", "details": "Slides out with the shelf once the door is open"}
  ]
 }

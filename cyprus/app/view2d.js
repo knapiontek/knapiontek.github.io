@@ -30,7 +30,7 @@ const inBox = (/** @type {Rect} */ b, /** @type {number} */ u, /** @type {number
    outlines of its details; what is built its own outlines; what is over the cut dashed. Left out: the boards, drawers,
    hardware, handles, strips, plinths, backs, legs, holes, the installations, the lights, the tiles */
 const NOT_CARCASS = ['handles', 'hardware', 'holes', 'legs'];   // past a carcass's front or under it: not its outline
-const APPLIANCES = ['hood', 'oven', 'microwave', 'coffee', 'fridge', 'dishwasher'];
+const APPLIANCES = ['hood', 'oven', 'microwave', 'coffee', 'airfryer', 'fridge', 'dishwasher'];
 const DETAILED = ['sink', 'hob', 'basin', 'bath', 'wc', 'shower', 'mirror', 'wallCabinet', 'radiator'];
 const BUILT = ['casings', 'plasterboard'];
 const TOPS = ['worktop', 'endPanels'];
