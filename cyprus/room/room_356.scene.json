@@ -6,7 +6,7 @@
   "floor": {"product": "paradyz-authority-graphite", "dir": "x", "pattern": "grid", "offset": {"f": [4300, 4310]}, "grout": "#ffffff"}
  },
  "cabinets": {
-  "1": {"front": "N", "offset": [5367, 0, 0]},
+  "1": {"front": "N", "offset": [5617, 0, 0]},
   "2": {"front": "E", "offset": [1790, 0, 0]},
   "3": {"front": "S", "offset": [3374, 2518, 0]}
  },

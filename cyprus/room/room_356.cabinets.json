@@ -32,7 +32,7 @@
   {"group": 1, "column": 2, "span": 1, "type": "endPanel", "height": 870},
   {"group": 1, "column": 3, "span": 1, "type": "strip", "height": 870},
   {"group": 1, "column": 4, "span": 11, "type": "plinth", "height": 150},
-  {"group": 1, "column": 4, "span": 1, "type": "cabinet", "carcass": "K10", "height": 720},
+  {"group": 1, "column": 4, "span": 1, "type": "cabinet", "carcass": "K10", "height": 720, "handle": "top", "hinge": "left", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
   {"group": 1, "column": 5, "span": 1, "type": "drawer", "carcass": "K11", "height": 420, "handle": "top", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}},
   {"group": 1, "column": 5, "span": 1, "type": "drawer", "tags": ["hob"], "carcass": "K11", "height": 300, "handle": "top", "gaps": {"left": 3, "right": 3, "top": 3, "bottom": 0}, "note": "Electrolux CIT61443"},
   {"group": 1, "column": 6, "span": 1, "type": "strip", "height": 720},
