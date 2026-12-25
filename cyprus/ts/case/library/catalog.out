@@ -22,13 +22,13 @@ A price as checked: in a shop, in a month
   drawer parts: no price known                 undefined  ✓
 
 Runners in the length chosen: the drawer's box as long as they
-  400 long, 13 each side, out all the way      { length: 400, gap: 13, travel: 400 }  ✓
+  400 long, 13 each side, out all the way      { length: 400, clearance: 13, extension: 400 }  ✓
   300 long                                     300  ✓
   a length not made                            throws  ✓
 
 Hinges on the kitchen's doors, clear of the shelves and the pins' holes
   the post it needs on a short door            80  ✓
-  it opens                                     110  ✓
+  it opens, degrees                            110  ✓
   a base door 720 high: two, 100 from its ends [200, 720]  ✓
   a tall door 2300 high: four                  [150, 850, 1550, 2250]  ✓
   a shelf at 210: the lower one over it (9 + 30) [249, 720]  ✓
@@ -39,7 +39,7 @@ Drawers of a system: their boxes, an inner drawer over one
   its bottom board: 75 narrower, 476 deep, 38 from the back { x: [37.5, 462.5], y: [38, 514], h: [0, 16] }  ✓
   its back board: 87 narrower, 84 high         { x: [43.5, 456.5], y: [38, 54], h: [16, 100] }  ✓
   over another drawer: lifted                  22  ✓
-  out all the way                              500  ✓
+  out all the way, mm                          500  ✓
   an inner drawer over it: 83 + 40             123  ✓
   a drawer not an inner one over it            throws  ✓
   its metal in a carcass 564 × 550 inside      { width: 564, depth: 536, height: 95 }  ✓
@@ -59,7 +59,7 @@ The bathroom's basin: where its tap stands
   the tap's, on its top, before its back       [0, -55, 140]  ✓
 
 Appliances built in: their heights where they stand
-  the oven on feet 30                          { feet: 30, body: [30, 600], fascia: [30, 625] }  ✓
+  the oven on feet 30 high                     { feetHeight: 30, body: [30, 600], fascia: [30, 625] }  ✓
   the dishwasher: its door                     [96, 815]  ✓
   the fridge-freezer: as high as               1772  ✓
   its heights: on no feet                      { body: [0, 1772] }  ✓

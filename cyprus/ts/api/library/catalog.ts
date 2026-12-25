@@ -4,7 +4,7 @@
 // chosen of it), its materials (how a surface looks), the images of its decors. A product
 // knows itself: what its maker says and, in its kind, what a room asks of it (where a hinge
 // goes on a door, how a trap fits) and its shape, drawn by library/shapes from its maker's
-// dimensions and what the room gives of where it stands (the side, the gap, the room it fits
+// dimensions and what the room gives of where it stands (the side, the door's gap, the room it fits
 // in). A room knows what a product does, never how its maker made it: the library's files and
 // their types are its own.
 //
@@ -105,14 +105,14 @@ export interface Hinge {
   /** the post it needs on a door short of the carcass's side */
   readonly post: number;
   /** how far it opens, degrees */
-  readonly travel: number;
+  readonly openingAngle: number;
   /** its heights on a door (its bottom to its top), clear of the shelves (their middles, as
       thick as thickness) and the pins' holes; none: the door is over its maker's last row */
   heights(door: Range, shelves: readonly number[], thickness: number,
     pins: readonly ShelfPinHole[]): readonly number[];
-  /** on the hand's side of the carcass, the door's back gap before its front, the door's hinged
-      edge in from the side's face */
-  shape(hand: Hand, gap: number, edge: number): Shape;
+  /** on the hand's side of the carcass, the door's back so far before its front, the door's
+      hinged edge so far in from the side's face */
+  shape(hand: Hand, doorGap: number, edgeOffset: number): Shape;
 }
 
 /** a drawer's box of a system: how high its bottom lies over the board under it; its boards
@@ -123,39 +123,39 @@ export interface DrawerBox {
 }
 /** a drawer system */
 export interface DrawerSystem {
-  /** how far it opens, mm */
-  readonly travel: number;
+  /** how far it pulls out, mm */
+  readonly extension: number;
   /** a drawer's box of it, on the carcass's bottom or over another, of an inside width, its
       boards as thick as thickness */
   drawerBox(onBottom: boolean, width: number, thickness: number): DrawerBox;
   /** an inner drawer of a system over a drawer of this: its bottom over this one's */
   innerLift(inner: DrawerSystem): number;
   /** its metal in a carcass so wide and deep inside */
-  shape(width: number, depth: number): Shape;
+  shape(insideWidth: number, insideDepth: number): Shape;
 }
 
-/** runners: as long as they, their gap each side */
+/** runners: as long as they, the clearance each takes beside what they carry */
 export interface Runners {
   readonly length: number;
-  readonly gap: number;
-  /** how far they open, mm */
-  readonly travel: number;
+  readonly clearance: number;
+  /** how far they pull out, mm */
+  readonly extension: number;
 }
 /** a drawer's box's ball runners */
 export interface BallRunners extends Runners {
   /** beside a box so wide */
-  shape(width: number): Shape;
+  shape(boxWidth: number): Shape;
 }
 /** a pull-out shelf's runners */
 export interface PullOutRunners extends Runners {
   /** beside a shelf so wide, so far from the side on each hand */
-  shape(width: number, left: number, right: number): Shape;
+  shape(shelfWidth: number, leftGap: number, rightGap: number): Shape;
 }
 
 /** a door's bumper */
 export interface Bumper {
   /** the door's back so far before the carcass's front */
-  shape(gap: number): Shape;
+  shape(doorGap: number): Shape;
 }
 /** a shelf pin */
 export interface ShelfPin {
@@ -165,7 +165,7 @@ export interface ShelfPin {
 /** waste bins in a drawer */
 export interface Bins {
   /** in a carcass so wide and deep inside */
-  shape(width: number, depth: number): Shape;
+  shape(insideWidth: number, insideDepth: number): Shape;
 }
 /** a handle on a front */
 export interface CupHandle {
@@ -180,7 +180,7 @@ export interface Leg {
 /** a grille in a plinth */
 export interface PlinthGrille {
   /** where so wide is the most */
-  shape(width: number): Shape;
+  shape(maxWidth: number): Shape;
 }
 
 /** how a trap lies under a drain */
@@ -231,9 +231,9 @@ export interface Basin {
 }
 
 /** an appliance's heights, from its anchor: its body, an oven's fascia, a dishwasher's door; its
-    feet (a dishwasher's, an oven's on its own) */
+    feet's height (a dishwasher's, an oven's on its own) */
 export interface ApplianceHeights {
-  readonly feet?: number;
+  readonly feetHeight?: number;
   readonly body: Range;
   readonly fascia?: Range;
   readonly door?: Range;
@@ -242,12 +242,12 @@ export interface ApplianceHeights {
 export interface Appliance {
   readonly body: Size;
   /** where it stands, on feet so high (none for a fridge-freezer) */
-  heights(feet: number): ApplianceHeights;
+  heights(feetHeight: number): ApplianceHeights;
 }
 /** an oven, a microwave built in */
 export interface BuiltIn {
   /** on feet so high */
-  shape(feet: number): Shape;
+  shape(feetHeight: number): Shape;
 }
 /** a fridge-freezer built in */
 export interface FridgeFreezer {
@@ -257,7 +257,7 @@ export interface FridgeFreezer {
 /** a chimney hood */
 export interface Hood {
   /** over a worktop so far under its lowest point, its chimney up to so high over its zero */
-  shape(worktop: number, height: number): Shape;
+  shape(worktopBelow: number, toCeiling: number): Shape;
 }
 /** a product that stands as its maker makes it, nothing of the room changing its shape: a
     dishwasher, a coffee machine, a tap */

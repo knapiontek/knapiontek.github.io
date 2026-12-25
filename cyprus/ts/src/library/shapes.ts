@@ -8,12 +8,11 @@
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
-  BumperDimensions, CoffeeMachineDimensions, CupHandleDimensions, DishwasherDimensions,
-  DrawerSystemDimensions, FloorTapDimensions, FridgeFreezerDimensions, GlassDoorDimensions, Hand,
-  HingeDimensions, HobDimensions, Hole, HolePurpose, HoodDimensions, KitchenTapDimensions,
-  LegDimensions, Light, MaterialDimensions, MicrowaveDimensions, Mover, OvenDimensions, Part,
-  PipeDimensions, PlinthGrilleDimensions, PullOutRunnersDimensions, RiserDimensions, Shape, Shapes,
-  ShelfPinDimensions, ShowerCornerDimensions, ShowerScreenDimensions, ShowerSetDimensions,
+  CupHandleDimensions, DishwasherDimensions, DrawerSystemDimensions, Drilling, FloorTapDimensions,
+  FridgeFreezerDimensions, GlassDoorDimensions, Hand, HingeDimensions, HobDimensions, Hole,
+  HolePurpose, HoodDimensions, KitchenTapDimensions, LegDimensions, Light, MicrowaveDimensions,
+  Mover, OvenDimensions, Part, PipeDimensions, PlinthGrilleDimensions, PullOutRunnersDimensions,
+  RiserDimensions, Shape, Shapes, ShelfPinDimensions, ShowerCornerDimensions, ShowerSetDimensions,
   SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions, WcFrameDimensions
 } from '../../api/library/shapes';
 
@@ -191,32 +190,34 @@ function settled(drawn: Drawing): Shape {
     (turning with it); their holes. Anchor: the side's face, the carcass's front, the hinge's
     height. Options: the side it is on (left: the carcass's inside toward +x), the door's back
     before the carcass's front, the door's hinged edge in from the side's face */
-function hingeShape(hinge: HingeDimensions, hand: Hand, gap: number, edge: number): Shape {
+function hingeShape(hinge: HingeDimensions, hand: Hand, doorGap: number, edgeOffset: number):
+  Shape {
   const drawn = drawing();
   const side = hand === 'right' ? -1 : 1;
   const across = (from: number, to: number): Range => side > 0 ? [from, to] : [-to, -from];
   const { cup, plate } = hinge;
   const half = plate.height / 2;
-  const cupX = side * (edge + cup.fromEdge);
+  const cupX = side * (edgeOffset + cup.fromEdge);
   box(drawn, { x: across(0, plate.thickness), y: plate.fromFront, h: [-half, half] }, 'zinc');
   box(drawn, { x: across(3, 20), y: [2, 70], h: [-9, 9] }, 'zinc');
-  cylinder(drawn, cup.diameter / 2 - 0.5, cup.inDoor, 'zinc', [cupX, -(gap + cup.inDoor / 2), 0],
+  cylinder(drawn, cup.diameter / 2 - 0.5, cup.inDoor, 'zinc',
+    [cupX, -(doorGap + cup.inDoor / 2), 0],
     FRONT, 20, 'door');
   cylinder(drawn, 24, 1.5, 'zinc', [cupX, 1, 0], FRONT, 20, 'door');
   const { holes } = plate;
   for (const offset of [-holes.spacing / 2, holes.spacing / 2]) {
     drill(drawn, 'plate', [0, holes.fromFront, offset], holes.diameter, holes.depth, [-side, 0, 0]);
   }
-  drill(drawn, 'cup', [cupX, -gap, 0], cup.diameter, cup.depth, FRONT, 'door');
+  drill(drawn, 'cup', [cupX, -doorGap, 0], cup.diameter, cup.depth, FRONT, 'door');
   return settled(drawn);
 }
 
 /** a door's bumper in the carcass's front edge, up to the door; its hole. Anchor: its axis at
     the carcass's front. Options: the door's back before the carcass's front */
-function bumperShape(bumper: BumperDimensions, gap: number): Shape {
+function bumperShape(hole: Drilling, doorGap: number): Shape {
   const drawn = drawing();
-  const { diameter, depth } = bumper.hole;
-  cylinder(drawn, diameter / 2 + 1.5, gap - 0.2, 'gasket', [0, -(gap - 0.2) / 2, 0], FRONT);
+  const { diameter, depth } = hole;
+  cylinder(drawn, diameter / 2 + 1.5, doorGap - 0.2, 'gasket', [0, -(doorGap - 0.2) / 2, 0], FRONT);
   drill(drawn, 'bumper', [0, 0, 0], diameter, depth, BACK);
   return settled(drawn);
 }
@@ -225,9 +226,11 @@ function bumperShape(bumper: BumperDimensions, gap: number): Shape {
     rails, an inner drawer's front and its cutlery insert; the runners' holes. Anchor: the
     carcass's inner left side, its back, the drawer's bottom. Options: the carcass's inside,
     side to side, back to front */
-function drawerSystemShape(system: DrawerSystemDimensions, width: number, depth: number):
-  Shape {
+function drawerSystemShape(system: DrawerSystemDimensions, insideWidth: number,
+  insideDepth: number): Shape {
   const drawn = drawing();
+  const width = insideWidth;
+  const depth = insideDepth;
   const sideIn = system.sideFromCarcass;
   const sideOut = sideIn + system.sideThickness;
   const front = system.fromFront - depth;
@@ -254,13 +257,13 @@ function drawerSystemShape(system: DrawerSystemDimensions, width: number, depth:
         [x ? 1 : -1, 0, 0]);
     }
   }
-  if (system.gallery) {
+  if (system.hasGallery) {
     const rails: readonly Range[] = [[28, 32], [width - 32, width - 28]];
     for (const rail of rails) {
       box(drawn, { x: rail, y: [24 - depth, -46], h: [top, top + 64] }, 'drawerSide');
     }
   }
-  if (system.inner) {
+  if (system.isInner) {
     box(drawn, { x: [sideOut, width - sideOut], y: [front + 2, front + 16], h: [-4, top] },
       'drawerSide');
     const left = 40;
@@ -279,11 +282,11 @@ function drawerSystemShape(system: DrawerSystemDimensions, width: number, depth:
 
 /** waste bins in a drawer, side by side, 10 apart, open at the top. Anchor: the drawer's inner
     left, the carcass's back, the drawer's bottom board's top. Options: the carcass's inside */
-function binsShape(bins: BinsDimensions, width: number, depth: number): Shape {
+function binsShape(bins: BinsDimensions, insideWidth: number, insideDepth: number): Shape {
   const drawn = drawing();
   const left = 45;
-  const right = width - 45;
-  const front = 40 - depth;
+  const right = insideWidth - 45;
+  const front = 40 - insideDepth;
   const back = -66;
   const height = bins.height;
   const binWidth = (right - left - 10 * (bins.count - 1)) / bins.count;
@@ -305,16 +308,17 @@ function binsShape(bins: BinsDimensions, width: number, depth: number): Shape {
 /** a pair of ball runners beside a drawer's box, on the row of their holes; the holes in the
     carcass's sides, from the runners' front. Anchor: the box's left, its back, its bottom.
     Options: the box's width */
-function ballRunnersShape(runners: BallRunnersDimensions, width: number): Shape {
+function ballRunnersShape(runners: BallRunnersDimensions, boxWidth: number): Shape {
   const drawn = drawing();
   const { length, clearance, holes } = runners;
   const row = holes.aboveBottom;
   const half = runners.height / 2;
-  const pair: readonly Range[] = [[-clearance, 0], [width, width + clearance]];
+  const pair: readonly Range[] = [[-clearance, 0], [boxWidth, boxWidth + clearance]];
   for (const runner of pair) {
     box(drawn, { x: runner, y: [-length, 0], h: [row - half, row + half] }, 'zinc');
   }
-  const sides: readonly (readonly [number, number])[] = [[-clearance, -1], [width + clearance, 1]];
+  const sides: readonly (readonly [number, number])[] =
+    [[-clearance, -1], [boxWidth + clearance, 1]];
   for (const [x, outward] of sides) {
     for (const fromFront of holes.fromFront.filter(each => each < length)) {
       drill(drawn, 'runner', [x, fromFront - length, row], holes.diameter, holes.depth,
@@ -327,12 +331,12 @@ function ballRunnersShape(runners: BallRunnersDimensions, width: number): Shape 
 /** a pull-out shelf's runners, between it and the sides; their holes. Anchor: the shelf's left,
     the carcass's front, the shelf's bottom. Options: the shelf's width, from it to the side on
     each hand */
-function pullOutRunnersShape(runners: PullOutRunnersDimensions, width: number, left: number,
-  right: number): Shape {
+function pullOutRunnersShape(runners: PullOutRunnersDimensions, shelfWidth: number,
+  leftGap: number, rightGap: number): Shape {
   const drawn = drawing();
   const { holes } = runners;
   const sides: readonly (readonly [number, number, number])[] =
-    [[-left, 0, -left], [width, width + right, width + right]];
+    [[-leftGap, 0, -leftGap], [shelfWidth, shelfWidth + rightGap, shelfWidth + rightGap]];
   for (const [from, to, side] of sides) {
     box(drawn, { x: [from, to], y: [0, runners.length], h: [-14, 0] }, 'zinc');
     for (const fromFront of holes.fromFront) {
@@ -403,9 +407,9 @@ function legShape(leg: LegDimensions, height: number): Shape {
 
 /** a grille in the plinth: its frame and slats, as wide as the room allows. Anchor: its middle,
     on the plinth's face, its bottom. Options: the most it may be wide */
-function plinthGrilleShape(grille: PlinthGrilleDimensions, room: number): Shape {
+function plinthGrilleShape(grille: PlinthGrilleDimensions, maxWidth: number): Shape {
   const drawn = drawing();
-  const width = Math.min(grille.width, room);
+  const width = Math.min(grille.width, maxWidth);
   const left = -width / 2;
   const right = left + width;
   const top = grille.height;
@@ -432,25 +436,25 @@ const spanned = (x: Range, y: Range, h: Range): Box => ({ x, y, h });
  * the door turning on its hinged edge. y: the body back from the carcass's front, the fascia in
  * front of it. A detail out of the fascia's face: how far out, how far back
  */
-function builtIn(appliance: OvenDimensions | MicrowaveDimensions, feet: number): Shape {
+function builtIn(appliance: OvenDimensions | MicrowaveDimensions, feetHeight: number): Shape {
   const { fascia, body } = appliance;
   const left = 0;
   const right = fascia.width;
   const middle = right / 2;
   const front = -body.depth;
   const face = front - fascia.thickness;
-  const bodyBottom = feet + Math.max(0, -(feet + fascia.bottom));
+  const bodyBottom = feetHeight + Math.max(0, -(feetHeight + fascia.bottom));
   const fasciaBottom = bodyBottom + fascia.bottom;
   const fasciaTop = fasciaBottom + fascia.height;
-  const floor = bodyBottom - feet;
+  const floor = bodyBottom - feetHeight;
   const bodyLeft = middle - body.width / 2;
   const bodyRight = middle + body.width / 2;
   const bodyTop = bodyBottom + body.height;
   const drawn = drawing();
-  if (feet > 0) {
+  if (feetHeight > 0) {
     for (const x of [bodyLeft + 30, bodyRight - 30]) {
       for (const y of [-30, front + 30]) {
-        cylinder(drawn, 10, feet, 'blackMetal', [x, y, floor + feet / 2], UP, 16);
+        cylinder(drawn, 10, feetHeight, 'blackMetal', [x, y, floor + feetHeight / 2], UP, 16);
       }
     }
   }
@@ -542,18 +546,18 @@ function builtIn(appliance: OvenDimensions | MicrowaveDimensions, feet: number):
   return drawnAs(drawn, size, [middle, front, floor]);
 }
 
-function ovenShape(oven: OvenDimensions, feet: number): Shape {
-  return builtIn(oven, feet);
+function ovenShape(oven: OvenDimensions, feetHeight: number): Shape {
+  return builtIn(oven, feetHeight);
 }
 
-function microwaveShape(microwave: MicrowaveDimensions, feet: number): Shape {
-  return builtIn(microwave, feet);
+function microwaveShape(microwave: MicrowaveDimensions, feetHeight: number): Shape {
+  return builtIn(microwave, feetHeight);
 }
 
 /** a sink in its worktop's cut-out: its rim, its bowl. h: the bowl's bottom 0, the worktop's
     top at the bowl's height and its wall, the rim on it */
 function sinkShape(sink: SinkDimensions): Shape {
-  const { rim, wall, body, bowl } = sink;
+  const { rimHeight: rim, wallThickness: wall, body, bowl } = sink;
   const top = bowl.height + wall;
   const middleX = body.width / 2;
   const middleY = -body.depth / 2;
@@ -606,12 +610,12 @@ function hobShape(hob: HobDimensions): Shape {
 
 /** a chimney hood on the wall: y 0 at the wall; h: its lowest point 2 over its zero, its
     chimney up to the size's top (the ceiling); its lights toward the worktop */
-function hoodShape(hood: HoodDimensions, worktop: number, height: number): Shape {
+function hoodShape(hood: HoodDimensions, worktopBelow: number, toCeiling: number): Shape {
   const bottom = 2;
   const { body, chimney } = hood;
   const middle = body.width / 2;
   const depth = body.depth;
-  const top = Math.max(height, bottom + body.height);
+  const top = Math.max(toCeiling, bottom + body.height);
   const drawn = drawing();
   const outline: readonly Vec2[] = [[0, bottom + body.height], [-110, bottom + body.height],
     [-depth, bottom + 40], [-depth, bottom], [0, bottom]];
@@ -632,7 +636,7 @@ function hoodShape(hood: HoodDimensions, worktop: number, height: number): Shape
       at: [x, 90 - depth, bottom - 1.5], axis: DOWN });
     drawn.lights.push({
       color: '#fff0dc', intensity: 4.5, distance: 0, angle: 1.05, penumbra: 0.8, decay: 2,
-      at: [x, 90 - depth, bottom - 5], target: [x, 170 - depth, -worktop]
+      at: [x, 90 - depth, bottom - 5], target: [x, 170 - depth, -worktopBelow]
     });
   }
   return drawnAs(drawn, { width: body.width, depth, height: top }, [middle, 0, bottom]);
@@ -714,8 +718,8 @@ function dishwasherShape(dishwasher: DishwasherDimensions): Shape {
 }
 
 /** a coffee machine standing on a shelf */
-function coffeeMachineShape(machine: CoffeeMachineDimensions): Shape {
-  const { width, height, depth } = machine.body;
+function coffeeMachineShape(body: Size): Shape {
+  const { width, height, depth } = body;
   const middle = width / 2;
   const front = -depth;
   const top = height;
@@ -752,14 +756,14 @@ function coffeeMachineShape(machine: CoffeeMachineDimensions): Shape {
     the sink, its head down to the outlet, the lever at its side; in the fittings' metal */
 function kitchenTapShape(tap: KitchenTapDimensions): Shape {
   const radius = tap.base.diameter / 2;
-  const tubeRadius = tap.tube / 2;
+  const tubeRadius = tap.tubeDiameter / 2;
   const back = tap.length - tap.spout.reach;
   const x = radius;
   const y = -back;
   const top = tap.height - tubeRadius;
   const drawn = drawing();
   cylinder(drawn, radius, tap.base.height, 'metal', [x, y, tap.base.height / 2], UP, 32);
-  const forward = tap.bend;
+  const forward = tap.bendReach;
   const rise = top - tap.base.height;
   const length = Math.hypot(forward, rise);
   cylinder(drawn, tubeRadius, length, 'metal', [x, y - forward / 2, tap.base.height + rise / 2],
@@ -781,7 +785,7 @@ function trapShape(trap: TrapDimensions, drop: number, reach: number, toWall: nu
   const { outlet } = trap;
   const drainRadius = trap.drain.diameter / 2;
   const outletRadius = outlet.diameter / 2;
-  const socketRadius = outlet.socket / 2;
+  const socketRadius = outlet.socketDiameter / 2;
   const x = drainRadius;
   const trapY = -(toWall + outlet.length);
   const drainY = trapY - reach;
@@ -807,7 +811,7 @@ function trapShape(trap: TrapDimensions, drop: number, reach: number, toWall: nu
     in its colour */
 function basinShape(basin: BasinDimensions): Shape {
   const { width, depth, height } = basin.body;
-  const { wall, shelf, material } = basin;
+  const { wallThickness: wall, shelfDepth: shelf, material } = basin;
   const drawn = drawing();
   const part = (x: Range, y: Range, h: Range): void => box(drawn, spanned(x, y, h), material);
   part([0, width], [-shelf, 0], [0, height]);
@@ -827,9 +831,10 @@ function basinTapShape(tap: BasinTapDimensions): Shape {
   const drawn = drawing();
   cylinder(drawn, 25, 6, 'metal', [x, y, 3], UP, 32);
   cylinder(drawn, 18, tap.height - 30, 'metal', [x, y, (tap.height - 30) / 2], UP, 32);
-  cylinder(drawn, 9, tap.spout, 'metal', [x, y - tap.spout / 2, tap.height - 40], FRONT, 20);
+  cylinder(drawn, 9, tap.spoutLength, 'metal', [x, y - tap.spoutLength / 2, tap.height - 40],
+    FRONT, 20);
   cylinder(drawn, 6, 70, 'metal', [x, y + 30, tap.height - 10], FRONT, 16);
-  return drawnAs(drawn, { width: 50, depth: -y + tap.spout, height: tap.height }, [x, y, 0]);
+  return drawnAs(drawn, { width: 50, depth: -y + tap.spoutLength, height: tap.height }, [x, y, 0]);
 }
 
 /** a shape drawn in the size the room gives, at its zero */
@@ -843,11 +848,11 @@ function mirrorShape(size: Size): Shape {
   return sized(drawn, size);
 }
 
-function wallCabinetShape(cabinet: MaterialDimensions, size: Size): Shape {
+function wallCabinetShape(material: string, size: Size): Shape {
   const { width, depth, height } = size;
   const drawn = drawing();
-  openFront(drawn, spanned([0, width], [18 - depth, 0], [0, height]), 16, cabinet.material);
-  box(drawn, spanned([1, width - 1], [-depth, 18 - depth], [1, height - 1]), cabinet.material);
+  openFront(drawn, spanned([0, width], [18 - depth, 0], [0, height]), 16, material);
+  box(drawn, spanned([1, width - 1], [-depth, 18 - depth], [1, height - 1]), material);
   return sized(drawn, size);
 }
 
@@ -864,13 +869,13 @@ function glassDoorShape(door: GlassDoorDimensions, hand: Hand): Shape {
 
 /** a walk-in screen across the shower: a fixed pane at the end, a door on it turning about its
     inner edge; the profiles in the fittings' metal */
-function showerScreenShape(screen: ShowerScreenDimensions, size: Size, opens: 'in' | 'out',
-  angle: number): Shape {
+function showerScreenShape(fixedWidth: number, size: Size, opens: 'in' | 'out', angle: number):
+  Shape {
   const { width, depth, height } = size;
   const pane = 8;
   const paneFront = -depth / 2 - pane / 2;
   const paneBack = -depth / 2 + pane / 2;
-  const fixedFrom = width - screen.fixed;
+  const fixedFrom = width - fixedWidth;
   const drawn = drawing();
   box(drawn, spanned([fixedFrom, width], [paneFront, paneBack], [0, height]), 'glass');
   box(drawn, spanned([width - 12, width], [-depth, 0], [0, height]), 'metal');
@@ -904,7 +909,7 @@ function towelRailShape(towelRail: TowelRailDimensions, size: Size): Shape {
   const [inletBottom, inletTop] = inlet.heights;
   for (const x of [rail.radius, width - rail.radius]) {
     tapered(drawn, [x, -depth, height / 2], UP, height, 20, 'metal', rail.radius);
-    for (const at of bracket.at) {
+    for (const at of bracket.heights) {
       tapered(drawn, [x, -depth / 2, at], FRONT, depth, 12, 'metal', bracket.radius);
     }
     tapered(drawn, [x, -depth, (inletBottom + inletTop) / 2], UP, inletTop - inletBottom, 12,
@@ -924,20 +929,21 @@ function wcFrameShape(wcFrame: WcFrameDimensions, size: Size): Shape {
   const { width, depth, height } = size;
   const { plate, frame, cistern, feet } = wcFrame;
   const middle = width / 2;
-  const profile = frame.profile;
+  const profile = frame.profileSize;
   const steel: Range = [-frame.fromWall[1], -frame.fromWall[0]];
   const drawn = drawing();
   box(drawn, spanned([middle - plate.width / 2, middle + plate.width / 2],
     [-depth - plate.thickness, -depth],
-    [plate.centre - plate.height / 2, plate.centre + plate.height / 2]), 'metal');
+    [plate.centreHeight - plate.height / 2, plate.centreHeight + plate.height / 2]), 'metal');
   const [slotWidth, slotHeight] = plate.slot;
   box(drawn, spanned([middle - slotWidth / 2, middle + slotWidth / 2],
     [-depth - plate.thickness - 1, -depth - plate.thickness],
-    [plate.centre - slotHeight / 2, plate.centre + slotHeight / 2]), 'slot');
+    [plate.centreHeight - slotHeight / 2, plate.centreHeight + slotHeight / 2]), 'slot');
   box(drawn, spanned([0, profile], steel, [0, height]), 'frameSteel');
   box(drawn, spanned([width - profile, width], steel, [0, height]), 'frameSteel');
   box(drawn, spanned([0, width], steel, [height - profile, height]), 'frameSteel');
-  box(drawn, spanned([0, width], steel, [frame.rail, frame.rail + profile]), 'frameSteel');
+  box(drawn, spanned([0, width], steel, [frame.railHeight, frame.railHeight + profile]),
+    'frameSteel');
   box(drawn, spanned([cistern.inset, width - cistern.inset],
     [-cistern.fromWall[1], -cistern.fromWall[0]], cistern.heights), 'cisternBlue');
   const feetY: Range = [-feet.fromWall[1], -feet.fromWall[0]];
@@ -950,20 +956,21 @@ function wcFrameShape(wcFrame: WcFrameDimensions, size: Size): Shape {
     corner, profiles at the walls, the bottom and the top; the door turns on its hinges at the
     fixed pane's end */
 function showerCornerShape(shower: ShowerCornerDimensions, size: Size): Shape {
-  const half = shower.glass / 2;
-  const y = -shower.front;
-  const x = shower.width;
-  const top = shower.height;
+  const half = shower.glassThickness / 2;
+  const y = -shower.frontFromWall;
+  const x = shower.frontWidth;
+  const top = shower.paneHeight;
   const profile = 12.5;
-  const back = y - shower.side;
+  const back = y - shower.sideLength;
   const drawn = drawing();
   const metal = (across: Range, along: Range, up: Range): void =>
     box(drawn, spanned(across, along, up), 'metal');
-  drawn.movers.push({ id: 'door', pivot: [shower.fixed, y, 0], axis: UP, sign: shower.door.sign,
+  drawn.movers.push({ id: 'door', pivot: [shower.fixedWidth, y, 0], axis: UP,
+    sign: shower.door.sign,
     travel: shower.door.angle });
-  box(drawn, spanned([0, shower.fixed], [y - half, y + half], [0, top]), 'glass');
+  box(drawn, spanned([0, shower.fixedWidth], [y - half, y + half], [0, top]), 'glass');
   metal([0, 12], [y - profile, y + profile], [0, top]);
-  metal([0, shower.fixed], [y - profile, y + profile], [0, 12]);
+  metal([0, shower.fixedWidth], [y - profile, y + profile], [0, 12]);
   box(drawn, spanned([x - half, x + half], [back, y], [0, top]), 'glass');
   metal([x - profile, x + profile], [back, back + 12], [0, top]);
   metal([x - profile, x + profile], [back, y], [0, 12]);
@@ -971,9 +978,11 @@ function showerCornerShape(shower: ShowerCornerDimensions, size: Size): Shape {
   metal([0, x], [y - 10, y + 10], [top - 10, top + 10]);
   metal([x - 10, x + 10], [back, y], [top - 10, top + 10]);
   for (const centre of [1750, 300]) {
-    metal([shower.fixed, shower.fixed + 40], [y - 11, y + 11], [centre - 37.5, centre + 37.5]);
+    metal([shower.fixedWidth, shower.fixedWidth + 40], [y - 11, y + 11],
+      [centre - 37.5, centre + 37.5]);
   }
-  box(drawn, spanned([shower.fixed + 5, x - 15], [y - half, y + half], [0, top]), 'glass', 'door');
+  box(drawn, spanned([shower.fixedWidth + 5, x - 15], [y - half, y + half], [0, top]), 'glass',
+    'door');
   const handle = x - 70;
   box(drawn, spanned([handle - 6, handle + 6], [y + 15, y + 45], [840, 1260]), 'metal', 'door');
   box(drawn, spanned([handle - 6, handle + 6], [y - 45, y - 15], [840, 1260]), 'metal', 'door');
@@ -1133,7 +1142,7 @@ function lofted(into: Drawing, sections: readonly LoftSection[],
     its waste on the floor */
 function bathShape(bath: BathDimensions, size: Size): Shape {
   const { width, depth, height } = size;
-  const { rim, floor } = bath;
+  const { rimWidth: rim, floorHeight: floor } = bath;
   const drawn = drawing();
   const shell: readonly (readonly [number, number, number, number])[] = [
     [0, 120, 90, 3.4], [50, 60, 45, 3.7], [200, 15, 12, 4], [height - 20, 0, 0, 4],
@@ -1154,7 +1163,7 @@ function bathShape(bath: BathDimensions, size: Size): Shape {
     bolts through it into the frame */
 function wcBowlShape(bowl: WcBowlDimensions, size: Size): Shape {
   const { width, depth } = size;
-  const top = bowl.rim;
+  const top = bowl.rimHeight;
   const matrix: readonly (readonly [number, number, number, number])[] =
     [[1, 0, 0, width / 2], [0, 0, -1, 0], [0, 1, 0, 0]];
   const drawn = drawing();
@@ -1177,10 +1186,10 @@ function wcBowlShape(bowl: WcBowlDimensions, size: Size): Shape {
   return sized(drawn, size);
 }
 
-function boxShape(product: MaterialDimensions, size: Size): Shape {
+function boxShape(material: string, size: Size): Shape {
   const { width, depth, height } = size;
   const drawn = drawing();
-  box(drawn, spanned([0, width], [-depth, 0], [0, height]), product.material);
+  box(drawn, spanned([0, width], [-depth, 0], [0, height]), material);
   return sized(drawn, size);
 }
 
@@ -1198,7 +1207,7 @@ function riserShape(riser: RiserDimensions, size: Size): Shape {
   const drawn = drawing();
   tapered(drawn, [width / 2, -depth / 2, height / 2], UP, height, riser.segments, riser.material,
     width / 2);
-  tapered(drawn, [width / 2, -depth / 2, socket.at], UP, socket.height, riser.segments,
+  tapered(drawn, [width / 2, -depth / 2, socket.centreHeight], UP, socket.height, riser.segments,
     riser.material, socket.radius);
   return sized(drawn, size);
 }

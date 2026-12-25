@@ -89,7 +89,7 @@ const FILES: Readonly<Record<string, object>> = {
     format: 'products', version: 4,
     products: {
       'basin': { name: 'Basin 60 × 40', shape: 'basin',
-        body: { width: 600, depth: 400, height: 140 }, wall: 12, shelf: 110,
+        body: { width: 600, depth: 400, height: 140 }, wallThickness: 12, shelfDepth: 110,
         holes: [{ for: 'drain', diameter: 60, along: 0, fromBack: 260 },
           { for: 'tap', diameter: 35, along: 0, fromBack: 55 }],
         options: { material: {
@@ -100,7 +100,7 @@ const FILES: Readonly<Record<string, object>> = {
         body: { width: 600, depth: 30, height: 800 } },
       'trap': { name: 'Space-saving trap', shape: 'trap', drain: { diameter: 114 },
         drop: [250, 300], reach: [210, 280],
-        outlet: { height: 118, length: 86, diameter: 40, socket: 50 } }
+        outlet: { height: 118, length: 86, diameter: 40, socketDiameter: 50 } }
     }
   },
   'products/appliances.json': {
@@ -119,7 +119,7 @@ const FILES: Readonly<Record<string, object>> = {
         fascia: { width: 594, height: 595, thickness: 19.5, bottom: 0 },
         door: { hinge: 'bottom', angle: 90 }, controlPanelHeight: 98 },
       'sink': { name: 'Sink', shape: 'sink', body: { width: 720, depth: 460 },
-        bowl: { width: 660, height: 180, depth: 400 }, rim: 8, wall: 10,
+        bowl: { width: 660, height: 180, depth: 400 }, rimHeight: 8, wallThickness: 10,
         cutout: { width: 680, depth: 420 } }
     }
   },
@@ -197,8 +197,8 @@ story('Runners in the length chosen: the drawer\'s box as long as they', () => {
   // prototype: room/cabinets.js:579, 586, 594 (runnerFit, travelOf); 1098 (pullOutFit)
   const runners = product('runners', { length: '400' }).kind('ballRunners');
   show('400 long, 13 each side, out all the way',
-    { length: runners.length, gap: runners.gap, travel: runners.travel },
-    { length: 400, gap: 13, travel: 400 });
+    { length: runners.length, clearance: runners.clearance, extension: runners.extension },
+    { length: 400, clearance: 13, extension: 400 });
   show('300 long', product('runners', { length: '300' }).kind('ballRunners').length, 300);
   show('a length not made', thrown(() => product('runners', { length: '420' })), 'throws');
 });
@@ -207,7 +207,7 @@ story('Hinges on the kitchen\'s doors, clear of the shelves and the pins\' holes
   // prototype: room/cabinets.js:525, 580 (hingePost); 531 (hingeHeights); 648 (travelOf)
   const hinge = covered(product('hinge').kind('hinge'), 'hinge');
   show('the post it needs on a short door', hinge.post, 80);
-  show('it opens', hinge.travel, 110);
+  show('it opens, degrees', hinge.openingAngle, 110);
   show('a base door 720 high: two, 100 from its ends', hinge.heights([100, 820], [], 18, []),
     [200, 720]);
   show('a tall door 2300 high: four', hinge.heights([50, 2350], [], 18, []),
@@ -229,7 +229,7 @@ story('Drawers of a system: their boxes, an inner drawer over one', () => {
   show('its back board: 87 narrower, 84 high', box.boards[1],
     { x: [43.5, 456.5], y: [38, 54], h: [16, 100] });
   show('over another drawer: lifted', deep.drawerBox(false, 500, 16).lift, 22);
-  show('out all the way', deep.travel, 500);
+  show('out all the way, mm', deep.extension, 500);
   const inner = product('drawer-m-inner').kind('drawerSystem');
   show('an inner drawer over it: 83 + 40', deep.innerLift(inner), 123);
   show('a drawer not an inner one over it', thrown(() => deep.innerLift(deep)), 'throws');
@@ -265,8 +265,8 @@ story('The bathroom\'s basin: where its tap stands', () => {
 story('Appliances built in: their heights where they stand', () => {
   // prototype: room/cabinets.js:842, 852, 896, 948 (fitOf); 1064 (the fridge's body)
   const oven = covered(product('oven').kind('appliance'), 'appliance');
-  show('the oven on feet 30', oven.heights(30),
-    { feet: 30, body: [30, 600], fascia: [30, 625] });
+  show('the oven on feet 30 high', oven.heights(30),
+    { feetHeight: 30, body: [30, 600], fascia: [30, 625] });
   show('the dishwasher: its door', product('dishwasher').kind('appliance').heights(100).door,
     [96, 815]);
   const fridge = product('fridge').kind('appliance');

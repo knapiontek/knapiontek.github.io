@@ -72,7 +72,7 @@ The oven under the worktop, and on feet
   its door turns down on its bottom edge       [[door, [0, -548, 0], [1, 0, 0], 1, 90]]  ✓
   its parts                                    26  ✓
   its forms                                    [box, cylinder, text]  ✓
-  on feet 30: so much higher                   625  ✓
+  on feet 30 high: so much higher              625  ✓
   its four feet more                           30  ✓
   its door's edge on them                      [[door, [0, -548, 30], [1, 0, 0], 1, 90]]  ✓
 

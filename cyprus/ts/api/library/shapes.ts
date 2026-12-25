@@ -152,6 +152,8 @@ export type Hand = 'left' | 'right';
 
 /* ================= THE DIMENSIONS EACH SHAPE IS DRAWN WITH ================= */
 
+/* ---------- shared by several shapes ---------- */
+
 /** a hole a fitting needs: across, how deep */
 export interface Drilling {
   readonly diameter: number;
@@ -161,51 +163,56 @@ export interface Drilling {
 export interface HoleRow extends Drilling {
   readonly fromFront: readonly number[];
 }
-
-/** a concealed hinge's cup: across, its hole's depth, its middle in from the door's edge, how
-    far it stands in the door */
-export interface HingeCup extends Drilling {
-  readonly fromEdge: number;
-  readonly inDoor: number;
+/** a width and a depth: a sink's top, a hob's glass, a hood's chimney */
+export interface Footprint {
+  readonly width: number;
+  readonly depth: number;
 }
-/** a hinge's mounting plate's holes: apart, from the carcass's front */
-export interface PlateHoles extends Drilling {
-  readonly spacing: number;
-  readonly fromFront: number;
-}
-/** a hinge's mounting plate: so high, so thick, from the carcass's front to where; its holes */
-export interface HingePlate {
+/** a built-in appliance's fascia: so wide, so high, so thick; its bottom over the body's */
+export interface Fascia {
+  readonly width: number;
   readonly height: number;
   readonly thickness: number;
-  readonly fromFront: Range;
-  readonly holes: PlateHoles;
+  readonly bottom: number;
 }
-/** a concealed hinge */
+/** a door: the edge it turns on, how far it opens (degrees) */
+export interface HingedDoor {
+  readonly hinge: 'left' | 'right' | 'bottom';
+  readonly angle: number;
+}
+/** a fridge's or a freezer's door: its bottom and top over the body's bottom */
+export interface DoorSpan {
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/* ---------- each shape's own ---------- */
+
+/** a concealed hinge: its cup (across, its hole's depth, its middle in from the door's edge, how
+    far it stands in the door); its mounting plate (so high, so thick, from the carcass's front
+    to where; its holes: apart, from the front, across, how deep) */
 export interface HingeDimensions {
-  readonly cup: HingeCup;
-  readonly plate: HingePlate;
+  readonly cup: Drilling & { readonly fromEdge: number; readonly inDoor: number };
+  readonly plate: {
+    readonly height: number;
+    readonly thickness: number;
+    readonly fromFront: Range;
+    readonly holes: Drilling & { readonly spacing: number; readonly fromFront: number };
+  };
 }
 
-/** a door's bumper: its hole */
-export interface BumperDimensions {
-  readonly hole: Drilling;
-}
-
-/** a drawer system's holes for its runners, so far under the drawer's bottom */
-export interface DrawerHoles extends HoleRow {
-  readonly belowDrawer: number;
-}
 /** a drawer system: its sides, in from the carcass's side, so thick, so high; its runners short
-    of the carcass's back and front; their holes; a D drawer's gallery; an inner drawer */
+    of the carcass's back and front; their holes, so far under the drawer's bottom; whether it
+    has a D drawer's gallery; whether it is an inner drawer */
 export interface DrawerSystemDimensions {
   readonly sideFromCarcass: number;
   readonly sideThickness: number;
   readonly sideHeight: number;
   readonly fromBack: number;
   readonly fromFront: number;
-  readonly holes: DrawerHoles;
-  readonly gallery: boolean;
-  readonly inner: boolean;
+  readonly holes: HoleRow & { readonly belowDrawer: number };
+  readonly hasGallery: boolean;
+  readonly isInner: boolean;
 }
 
 /** waste bins in a drawer: so many, so high */
@@ -214,26 +221,19 @@ export interface BinsDimensions {
   readonly height: number;
 }
 
-/** ball runners' holes, so far over the drawer box's bottom */
-export interface BallRunnerHoles extends HoleRow {
-  readonly aboveBottom: number;
-}
-/** a pair of ball runners: so long, so high, the gap each takes beside the box; their holes */
+/** a pair of ball runners: so long, so high, the clearance each takes beside the box; their
+    holes, so far over the box's bottom */
 export interface BallRunnersDimensions {
   readonly length: number;
   readonly height: number;
   readonly clearance: number;
-  readonly holes: BallRunnerHoles;
+  readonly holes: HoleRow & { readonly aboveBottom: number };
 }
 
-/** a pull-out shelf's runners' holes, so far under the shelf */
-export interface PullOutHoles extends HoleRow {
-  readonly belowShelf: number;
-}
-/** a pull-out shelf's runners: so long; their holes */
+/** a pull-out shelf's runners: so long; their holes, so far under the shelf */
 export interface PullOutRunnersDimensions {
   readonly length: number;
-  readonly holes: PullOutHoles;
+  readonly holes: HoleRow & { readonly belowShelf: number };
 }
 
 /** a shelf pin: its hole, so far under the shelf */
@@ -242,17 +242,12 @@ export interface ShelfPinDimensions {
   readonly belowShelf: number;
 }
 
-/** a cup handle's holes: apart, across */
-export interface HandleHoles {
-  readonly spacing: number;
-  readonly diameter: number;
-}
-/** a cup handle: so long, so wide, so deep; its holes */
+/** a cup handle: so long, so wide, so deep; its holes, apart, across */
 export interface CupHandleDimensions {
   readonly length: number;
   readonly width: number;
   readonly depth: number;
-  readonly holes: HandleHoles;
+  readonly holes: { readonly spacing: number; readonly diameter: number };
 }
 
 /** a carcass's leg: its column's radius, its foot's radius and height */
@@ -268,24 +263,6 @@ export interface PlinthGrilleDimensions {
   readonly height: number;
 }
 
-/** a width and a depth: a sink's top, a hob's glass, a hood's chimney */
-export interface Footprint {
-  readonly width: number;
-  readonly depth: number;
-}
-
-/** a built-in appliance's fascia: so wide, so high, so thick; its bottom over the body's */
-export interface Fascia {
-  readonly width: number;
-  readonly height: number;
-  readonly thickness: number;
-  readonly bottom: number;
-}
-/** a door: the edge it turns on, how far it opens (degrees) */
-export interface HingedDoor {
-  readonly hinge: 'left' | 'right' | 'bottom';
-  readonly angle: number;
-}
 /** an oven built in: its body, its fascia, its door; its control panel over the door, so high */
 export interface OvenDimensions {
   readonly body: Size;
@@ -302,18 +279,13 @@ export interface MicrowaveDimensions {
   readonly controlColumnWidth: number;
 }
 
-/** a sink's bowl: so wide, so deep down, so deep back to front */
-export interface Bowl {
-  readonly width: number;
-  readonly height: number;
-  readonly depth: number;
-}
-/** a sink: its top, its bowl, its rim's height, its walls' thickness */
+/** a sink: its top; its bowl (so wide, so deep down, so deep back to front); its rim's height
+    over the worktop; its walls' thickness */
 export interface SinkDimensions {
   readonly body: Footprint;
-  readonly bowl: Bowl;
-  readonly rim: number;
-  readonly wall: number;
+  readonly bowl: { readonly width: number; readonly height: number; readonly depth: number };
+  readonly rimHeight: number;
+  readonly wallThickness: number;
 }
 
 /** an induction hob: its body under the worktop, its glass on it */
@@ -328,101 +300,60 @@ export interface HoodDimensions {
   readonly chimney: Footprint;
 }
 
-/** a fridge's or a freezer's door: its bottom and top over the body's bottom */
-export interface DoorSpan {
-  readonly bottom: number;
-  readonly top: number;
-}
-/** a fridge-freezer's doors: the freezer's, the fridge's; how far they open (degrees) */
-export interface FridgeDoors {
-  readonly freezer: DoorSpan;
-  readonly fridge: DoorSpan;
-  readonly angle: number;
-}
-/** a built-in fridge-freezer: its body, its doors' depth, its doors */
+/** a built-in fridge-freezer: its body, its doors' depth; its doors (the freezer's, the
+    fridge's; how far they open, degrees) */
 export interface FridgeFreezerDimensions {
   readonly body: Size;
   readonly doorDepth: number;
-  readonly doors: FridgeDoors;
+  readonly doors: { readonly freezer: DoorSpan; readonly fridge: DoorSpan; readonly angle: number };
 }
 
-/** a dishwasher's door: so high, how far it opens (degrees) */
-export interface DishwasherDoor {
-  readonly height: number;
-  readonly angle: number;
-}
-/** a built-in dishwasher: its body, its door */
+/** a built-in dishwasher: its body; its door (so high, how far it opens, degrees) */
 export interface DishwasherDimensions {
   readonly body: Size;
-  readonly door: DishwasherDoor;
+  readonly door: { readonly height: number; readonly angle: number };
 }
 
-/** a coffee machine: its body */
-export interface CoffeeMachineDimensions {
-  readonly body: Size;
-}
-
-/** a tap's body on the worktop: across, so high */
-export interface TapBase {
-  readonly diameter: number;
-  readonly height: number;
-}
-/** a tap's spout: its outlet's height, how far it reaches from the tap's back */
-export interface Spout {
-  readonly height: number;
-  readonly reach: number;
-}
-/** a tap's lever: its top's height, so long */
-export interface Lever {
-  readonly height: number;
-  readonly length: number;
-}
-/** a kitchen tap: so high, so long back to front; its body, its tube across and how far it
-    bends forward, its spout, its lever */
+/** a kitchen tap: so high, so long back to front; its body (across, so high); its tube's
+    diameter, how far it bends forward; its spout (its outlet's height, how far it reaches from
+    the tap's back); its lever (its top's height, so long) */
 export interface KitchenTapDimensions {
   readonly height: number;
   readonly length: number;
-  readonly base: TapBase;
-  readonly tube: number;
-  readonly bend: number;
-  readonly spout: Spout;
-  readonly lever: Lever;
+  readonly base: { readonly diameter: number; readonly height: number };
+  readonly tubeDiameter: number;
+  readonly bendReach: number;
+  readonly spout: { readonly height: number; readonly reach: number };
+  readonly lever: { readonly height: number; readonly length: number };
 }
 
-/** a trap's outlet: its axis's height, so long, across, its socket across */
-export interface TrapOutlet {
-  readonly height: number;
-  readonly length: number;
-  readonly diameter: number;
-  readonly socket: number;
-}
-/** a sink's trap: its drain across; how far it drops and reaches, as its maker allows; its
-    outlet */
+/** a sink's trap: its drain's diameter; how far it drops and reaches, as its maker allows; its
+    outlet (its axis's height, so long, across, its socket's diameter) */
 export interface TrapDimensions {
   readonly drain: { readonly diameter: number };
   readonly drop: Range;
   readonly reach: Range;
-  readonly outlet: TrapOutlet;
+  readonly outlet: {
+    readonly height: number;
+    readonly length: number;
+    readonly diameter: number;
+    readonly socketDiameter: number;
+  };
 }
 
 /** a basin standing on a top: its body, its walls' thickness, its shelf at the back (the tap's),
-    its material */
+    so deep; its material */
 export interface BasinDimensions {
   readonly body: Size;
-  readonly wall: number;
-  readonly shelf: number;
+  readonly wallThickness: number;
+  readonly shelfDepth: number;
   readonly material: string;
 }
 
 /** a basin's tap: so high, its spout so long */
 export interface BasinTapDimensions {
   readonly height: number;
-  readonly spout: number;
-}
-
-/** what a product drawn to the room's size is made of: a wall cabinet's, a bath's, a box's */
-export interface MaterialDimensions {
-  readonly material: string;
+  readonly spoutLength: number;
 }
 
 /** a glass door hung in a niche: its body, its material, how far it opens (degrees) */
@@ -432,151 +363,89 @@ export interface GlassDoorDimensions {
   readonly angle: number;
 }
 
-/** a walk-in shower screen: its fixed pane's width, at its end */
-export interface ShowerScreenDimensions {
-  readonly fixed: number;
-}
-
-/** a towel rail's upright tubes: their radius */
-export interface RailTube {
-  readonly radius: number;
-}
-/** a towel rail's brackets: their radius, their heights */
-export interface RailBracket {
-  readonly radius: number;
-  readonly at: readonly number[];
-}
-/** a towel rail's inlet: its radius, from its bottom to its top */
-export interface RailInlet {
-  readonly radius: number;
-  readonly heights: Range;
-}
-/** a towel rail's bars: their radius, their length, their pitch, their groups (from, to) */
-export interface RailBars {
-  readonly radius: number;
-  readonly length: number;
-  readonly pitch: number;
-  readonly groups: readonly Range[];
-}
-/** a towel rail */
+/** a towel rail: its upright tubes' radius; its brackets (radius, heights); its inlet (radius,
+    its bottom to its top); its bars (radius, length, pitch, their groups from, to) */
 export interface TowelRailDimensions {
-  readonly rail: RailTube;
-  readonly bracket: RailBracket;
-  readonly inlet: RailInlet;
-  readonly bar: RailBars;
+  readonly rail: { readonly radius: number };
+  readonly bracket: { readonly radius: number; readonly heights: readonly number[] };
+  readonly inlet: { readonly radius: number; readonly heights: Range };
+  readonly bar: {
+    readonly radius: number;
+    readonly length: number;
+    readonly pitch: number;
+    readonly groups: readonly Range[];
+  };
 }
 
-/** a WC frame's button plate: so wide, so high, its middle's height, so thick; its slot
-    (width, height) */
-export interface ButtonPlate {
-  readonly width: number;
-  readonly height: number;
-  readonly centre: number;
-  readonly thickness: number;
-  readonly slot: Vec2;
-}
-/** a WC frame's steel: its profile, from the wall (back, front), its rail's height */
-export interface FrameSteel {
-  readonly profile: number;
-  readonly fromWall: Range;
-  readonly rail: number;
-}
-/** a WC frame's cistern: in from the frame's sides, from the wall, its bottom to its top */
-export interface Cistern {
-  readonly inset: number;
-  readonly fromWall: Range;
-  readonly heights: Range;
-}
-/** a WC frame's feet: so wide, from the wall, so high */
-export interface FrameFeet {
-  readonly width: number;
-  readonly fromWall: Range;
-  readonly height: number;
-}
-/** a WC's frame in the wall */
+/** a WC's frame in the wall: its button plate (so wide, so high, its centre's height, so thick;
+    its slot, width and height); its steel (its profile's size, from the wall back and front,
+    its rail's height); its cistern (in from the frame's sides, from the wall, its bottom to its
+    top); its feet (so wide, from the wall, so high). From the wall: positive */
 export interface WcFrameDimensions {
-  readonly plate: ButtonPlate;
-  readonly frame: FrameSteel;
-  readonly cistern: Cistern;
-  readonly feet: FrameFeet;
+  readonly plate: {
+    readonly width: number;
+    readonly height: number;
+    readonly centreHeight: number;
+    readonly thickness: number;
+    readonly slot: Vec2;
+  };
+  readonly frame: {
+    readonly profileSize: number;
+    readonly fromWall: Range;
+    readonly railHeight: number;
+  };
+  readonly cistern: {
+    readonly inset: number;
+    readonly fromWall: Range;
+    readonly heights: Range;
+  };
+  readonly feet: { readonly width: number; readonly fromWall: Range; readonly height: number };
 }
 
-/** a corner shower's door: how far it opens (degrees), which way */
-export interface CornerDoor {
-  readonly angle: number;
-  readonly sign: 1 | -1;
-}
-/** a corner shower: its glass's thickness, its front line from the wall, the front's width, the
-    side pane's length, the fixed pane's width, the panes' height, its door */
+/** a corner shower: its glass's thickness, its front line from the wall, the front's width,
+    the side pane's length, the fixed pane's width, the panes' height; its door (how far it
+    opens, degrees; which way) */
 export interface ShowerCornerDimensions {
-  readonly glass: number;
-  readonly front: number;
-  readonly width: number;
-  readonly side: number;
-  readonly fixed: number;
-  readonly height: number;
-  readonly door: CornerDoor;
+  readonly glassThickness: number;
+  readonly frontFromWall: number;
+  readonly frontWidth: number;
+  readonly sideLength: number;
+  readonly fixedWidth: number;
+  readonly paneHeight: number;
+  readonly door: { readonly angle: number; readonly sign: 1 | -1 };
 }
 
-/** a shower set's arm: along the wall, its height, how far out, how much it rises */
-export interface ShowerArm {
-  readonly x: number;
-  readonly h: number;
-  readonly reach: number;
-  readonly rise: number;
-}
-/** a shower set's thermostat: along the wall from, to; its height */
-export interface Thermostat {
-  readonly x: Range;
-  readonly h: number;
-}
-/** a shower set's hand shower: along the wall, its holder's height */
-export interface Handset {
-  readonly x: number;
-  readonly h: number;
-}
-/** a shower set: its arm, its rain head's radius, its thermostat, its hand shower */
+/** a shower set: its arm (along the wall, its height, how far out, how much it rises); its rain
+    head's radius; its thermostat (along the wall from, to; its height); its hand shower (along
+    the wall, its holder's height) */
 export interface ShowerSetDimensions {
-  readonly arm: ShowerArm;
+  readonly arm: { readonly x: number; readonly h: number; readonly reach: number;
+    readonly rise: number };
   readonly head: { readonly radius: number };
-  readonly thermostat: Thermostat;
-  readonly handset: Handset;
+  readonly thermostat: { readonly x: Range; readonly h: number };
+  readonly handset: { readonly x: number; readonly h: number };
 }
 
-/** a floor tap's column: along, its radius, so high */
-export interface TapColumn {
-  readonly x: number;
-  readonly radius: number;
-  readonly height: number;
-}
-/** a floor tap's spout: how far it reaches, its height */
-export interface FloorSpout {
-  readonly reach: number;
-  readonly h: number;
-}
-/** a bath tap standing on the floor: its column, its plate's radius, its spout */
+/** a bath tap standing on the floor: its column (along, its radius, so high); its plate's
+    radius; its spout (how far it reaches, its height) */
 export interface FloorTapDimensions {
-  readonly column: TapColumn;
+  readonly column: { readonly x: number; readonly radius: number; readonly height: number };
   readonly plate: { readonly radius: number };
-  readonly spout: FloorSpout;
+  readonly spout: { readonly reach: number; readonly h: number };
 }
 
 /** a freestanding bath: its rim's width, its floor's height inside, its material */
 export interface BathDimensions {
-  readonly rim: number;
-  readonly floor: number;
+  readonly rimWidth: number;
+  readonly floorHeight: number;
   readonly material: string;
 }
 
-/** a WC bowl's bolts: in from its sides, over its rim */
-export interface BowlBolts {
-  readonly inset: number;
-  readonly h: number;
-}
-/** a wall-hung WC bowl: its rim's top's height, its bolts, its material */
+/** a wall-hung WC bowl: its rim's top's height; its bolts (in from its sides, over its rim);
+    its material */
 export interface WcBowlDimensions {
-  readonly rim: number;
-  readonly bolts: BowlBolts;
+  readonly rimHeight: number;
+  readonly bolts: { readonly inset: number; readonly h: number };
   readonly material: string;
 }
 
@@ -586,16 +455,12 @@ export interface PipeDimensions {
   readonly material: string;
 }
 
-/** a riser's socket: its radius, so high, its middle's height */
-export interface Socket {
-  readonly radius: number;
-  readonly height: number;
-  readonly at: number;
-}
-/** a riser: its facets round, its socket, its material */
+/** a riser: its facets round; its socket (its radius, so high, its centre's height); its
+    material */
 export interface RiserDimensions {
   readonly segments: number;
-  readonly socket: Socket;
+  readonly socket: { readonly radius: number; readonly height: number;
+    readonly centreHeight: number };
   readonly material: string;
 }
 
@@ -609,24 +474,24 @@ export interface Shapes {
       the side's face, the carcass's front, the hinge's height. The room: the side it is on (left:
       the carcass's inside toward +x), the door's back before the carcass's front, the door's
       hinged edge in from the side's face */
-  hinge(hinge: HingeDimensions, hand: Hand, gap: number, edge: number): Shape;
+  hinge(hinge: HingeDimensions, hand: Hand, doorGap: number, edgeOffset: number): Shape;
   /** in the carcass's front edge, up to the door; its hole. Anchor: its axis at the carcass's
       front. The room: the door's back before the carcass's front */
-  bumper(bumper: BumperDimensions, gap: number): Shape;
+  bumper(hole: Drilling, doorGap: number): Shape;
   /** its runners, its sides, a gallery's rails, an inner drawer's front and insert; the
       runners' holes. Anchor: the carcass's inner left side, its back, the drawer's bottom. The
       room: the carcass's inside, side to side, back to front */
-  drawerSystem(system: DrawerSystemDimensions, width: number, depth: number): Shape;
+  drawerSystem(system: DrawerSystemDimensions, insideWidth: number, insideDepth: number): Shape;
   /** side by side, open at the top. Anchor: the drawer's inner left, the carcass's back, the
       drawer's bottom board's top. The room: the carcass's inside */
-  bins(bins: BinsDimensions, width: number, depth: number): Shape;
+  bins(bins: BinsDimensions, insideWidth: number, insideDepth: number): Shape;
   /** beside a drawer's box; the holes in the carcass's sides. Anchor: the box's left, its back,
       its bottom. The room: the box's width */
-  ballRunners(runners: BallRunnersDimensions, width: number): Shape;
+  ballRunners(runners: BallRunnersDimensions, boxWidth: number): Shape;
   /** between a shelf and the sides; their holes. Anchor: the shelf's left, the carcass's front,
       the shelf's bottom. The room: the shelf's width, from it to the side on each hand */
-  pullOutRunners(runners: PullOutRunnersDimensions, width: number, left: number, right: number):
-    Shape;
+  pullOutRunners(runners: PullOutRunnersDimensions, shelfWidth: number, leftGap: number,
+    rightGap: number): Shape;
   /** under a shelf, in the side; its hole. Anchor: the side's face, the pin's axis, the shelf's
       underside. The room: the side it is in */
   shelfPin(pin: ShelfPinDimensions, hand: Hand): Shape;
@@ -639,12 +504,12 @@ export interface Shapes {
   leg(leg: LegDimensions, height: number): Shape;
   /** its frame and slats, as wide as the room allows. Anchor: its middle, on the plinth's face,
       its bottom. The room: the most it may be wide */
-  plinthGrille(grille: PlinthGrilleDimensions, width: number): Shape;
+  plinthGrille(grille: PlinthGrilleDimensions, maxWidth: number): Shape;
   /** built into a carcass: its body on its feet, its fascia, its door. Anchor: the fascia's
       middle, at the carcass's front, on the board under it. The room: its feet's height */
-  oven(oven: OvenDimensions, feet: number): Shape;
+  oven(oven: OvenDimensions, feetHeight: number): Shape;
   /** built into a carcass, as an oven; its door beside its control column */
-  microwave(microwave: MicrowaveDimensions, feet: number): Shape;
+  microwave(microwave: MicrowaveDimensions, feetHeight: number): Shape;
   /** in its worktop's cut-out: its rim, its bowl. Anchor: its middle, on the worktop */
   sink(sink: SinkDimensions): Shape;
   /** its glass on the worktop, its body under it. Anchor: its middle, on the worktop */
@@ -652,7 +517,7 @@ export interface Shapes {
   /** on the wall, its chimney up to the ceiling; its lights toward the worktop. Anchor: its
       middle, at the wall, its lowest point. The room: the worktop so far under its lowest point;
       from its zero up to the ceiling (its body's at the least) */
-  hood(hood: HoodDimensions, worktop: number, height: number): Shape;
+  hood(hood: HoodDimensions, worktopBelow: number, toCeiling: number): Shape;
   /** its body, its doors turning on the hand's side. Anchor: its middle, at its front, on the
       board under it. The room: the side its doors turn on */
   fridgeFreezer(fridge: FridgeFreezerDimensions, hand: Hand): Shape;
@@ -660,7 +525,7 @@ export interface Shapes {
       on the floor */
   dishwasher(dishwasher: DishwasherDimensions): Shape;
   /** standing on a shelf. Anchor: its middle, at its front, on the shelf */
-  coffeeMachine(machine: CoffeeMachineDimensions): Shape;
+  coffeeMachine(body: Size): Shape;
   /** on the worktop, its spout over the sink. Anchor: its axis, on the worktop */
   kitchenTap(tap: KitchenTapDimensions): Shape;
   /** under a sink's drain, its outlet toward the wall. Anchor: the drain's axis, on the bowl's
@@ -676,13 +541,12 @@ export interface Shapes {
   /** the glass on a frame of light, in the size the room gives */
   mirror(size: Size): Shape;
   /** its carcass, open at the front, and its door, in the size the room gives */
-  wallCabinet(cabinet: MaterialDimensions, size: Size): Shape;
+  wallCabinet(material: string, size: Size): Shape;
   /** its pane, turning about its edge on the hand's side, out to the front */
   glassDoor(door: GlassDoorDimensions, hand: Hand): Shape;
   /** across the shower, in the size the room gives: its fixed pane at the end, its door on it.
       The room: which way the door opens, how far (degrees) */
-  showerScreen(screen: ShowerScreenDimensions, size: Size, opens: 'in' | 'out', angle: number):
-    Shape;
+  showerScreen(fixedWidth: number, size: Size, opens: 'in' | 'out', angle: number): Shape;
   /** its frame and grate, in the size the room gives */
   linearDrain(size: Size): Shape;
   /** its rails, brackets, inlets and bars, in the size the room gives */
@@ -701,7 +565,7 @@ export interface Shapes {
   /** its bowl, its rim, its seat, lofted from the wall out; its bolts into the frame */
   wcBowl(bowl: WcBowlDimensions, size: Size): Shape;
   /** a box its size (an access hatch) */
-  box(box: MaterialDimensions, size: Size): Shape;
+  box(material: string, size: Size): Shape;
   /** lying along its length, as thick as its size's depth */
   pipe(pipe: PipeDimensions, size: Size): Shape;
   /** standing its height, as thick as its size's width; its socket round it */

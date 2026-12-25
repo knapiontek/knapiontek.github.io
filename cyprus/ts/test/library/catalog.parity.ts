@@ -164,23 +164,23 @@ const APPLIANCES = ['oven', 'microwave', 'dishwasher', 'fridgeFreezer'];
     default, then a room on each hand */
 interface Place {
   readonly hand: Hand;
-  readonly gap: number;
-  readonly edge: number;
+  readonly doorGap: number;
+  readonly edgeOffset: number;
   /** a carcass's inside */
-  readonly width: number;
-  readonly depth: number;
+  readonly insideWidth: number;
+  readonly insideDepth: number;
   /** a drawer's box, a pull-out shelf: so wide; so far from the side on each hand */
   readonly boxWidth: number;
   readonly shelfWidth: number;
-  readonly left: number;
-  readonly right: number;
+  readonly leftGap: number;
+  readonly rightGap: number;
   readonly handle: Hand | 'lying';
   readonly frontThickness: number;
   readonly legHeight: number;
-  readonly grilleWidth: number;
-  readonly feet: number;
-  readonly worktop: number;
-  readonly ceiling: number;
+  readonly maxGrilleWidth: number;
+  readonly feetHeight: number;
+  readonly worktopBelow: number;
+  readonly toCeiling: number;
   readonly fridgeHand: Hand;
   readonly trap?: { readonly drop: number; readonly reach: number; readonly toWall: number };
   readonly size?: Partial<Size>;
@@ -188,18 +188,19 @@ interface Place {
   readonly angle: number;
 }
 const PLACES: readonly Place[] = [
-  { hand: 'left', gap: 2, edge: 0, width: 564, depth: 550, boxWidth: 500, shelfWidth: 500,
-    left: 5, right: 5, handle: 'lying', frontThickness: 19, legHeight: 150, grilleWidth: 5000,
-    feet: 0, worktop: 650, ceiling: 0, fridgeHand: 'right', opens: 'out', angle: 90 },
-  { hand: 'right', gap: 3, edge: 1.5, width: 400, depth: 470, boxWidth: 470, shelfWidth: 520,
-    left: 7, right: 4, handle: 'right', frontThickness: 18, legHeight: 120, grilleWidth: 400,
-    feet: 30, worktop: 600, ceiling: 1100, fridgeHand: 'left',
+  { hand: 'left', doorGap: 2, edgeOffset: 0, insideWidth: 564, insideDepth: 550, boxWidth: 500,
+    shelfWidth: 500, leftGap: 5, rightGap: 5, handle: 'lying', frontThickness: 19, legHeight: 150,
+    maxGrilleWidth: 5000, feetHeight: 0, worktopBelow: 650, toCeiling: 0, fridgeHand: 'right',
+    opens: 'out', angle: 90 },
+  { hand: 'right', doorGap: 3, edgeOffset: 1.5, insideWidth: 400, insideDepth: 470, boxWidth: 470,
+    shelfWidth: 520, leftGap: 7, rightGap: 4, handle: 'right', frontThickness: 18, legHeight: 120,
+    maxGrilleWidth: 400, feetHeight: 30, worktopBelow: 600, toCeiling: 1100, fridgeHand: 'left',
     trap: { drop: 280, reach: 250, toWall: 40 }, size: { width: 900, height: 1800 },
     opens: 'in', angle: 77 },
-  { hand: 'left', gap: 2, edge: 0, width: 464, depth: 500, boxWidth: 420, shelfWidth: 440,
-    left: 6, right: 6, handle: 'left', frontThickness: 22, legHeight: 100, grilleWidth: 300,
-    feet: 10, worktop: 700, ceiling: 900, fridgeHand: 'right', size: { depth: 300 },
-    opens: 'out', angle: 60 }
+  { hand: 'left', doorGap: 2, edgeOffset: 0, insideWidth: 464, insideDepth: 500, boxWidth: 420,
+    shelfWidth: 440, leftGap: 6, rightGap: 6, handle: 'left', frontThickness: 22, legHeight: 100,
+    maxGrilleWidth: 300, feetHeight: 10, worktopBelow: 700, toCeiling: 900, fridgeHand: 'right',
+    size: { depth: 300 }, opens: 'out', angle: 60 }
 ];
 
 /** a product's body as its file has it (the prototype's), with the place's size over it */
@@ -228,19 +229,21 @@ function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: str
     return { drop: drop ?? 0, reach: reach ?? 0, toWall: 0 };
   };
   switch (draw) {
-    case 'hinge': return { ours: ours.kind('hinge').shape(place.hand, place.gap, place.edge),
-      options: { hand: place.hand, gap: place.gap, edge: place.edge } };
-    case 'bumper': return { ours: ours.kind('bumper').shape(place.gap),
-      options: { gap: place.gap } };
-    case 'drawerSystem': return { ours: ours.kind('drawerSystem').shape(place.width, place.depth),
-      options: { width: place.width, depth: place.depth } };
-    case 'bins': return { ours: ours.kind('bins').shape(place.width, place.depth),
-      options: { width: place.width, depth: place.depth } };
+    case 'hinge': return {
+      ours: ours.kind('hinge').shape(place.hand, place.doorGap, place.edgeOffset),
+      options: { hand: place.hand, gap: place.doorGap, edge: place.edgeOffset } };
+    case 'bumper': return { ours: ours.kind('bumper').shape(place.doorGap),
+      options: { gap: place.doorGap } };
+    case 'drawerSystem': return {
+      ours: ours.kind('drawerSystem').shape(place.insideWidth, place.insideDepth),
+      options: { width: place.insideWidth, depth: place.insideDepth } };
+    case 'bins': return { ours: ours.kind('bins').shape(place.insideWidth, place.insideDepth),
+      options: { width: place.insideWidth, depth: place.insideDepth } };
     case 'ballRunners': return { ours: ours.kind('ballRunners').shape(place.boxWidth),
       options: { width: place.boxWidth } };
     case 'pullOutRunners': return {
-      ours: ours.kind('pullOutRunners').shape(place.shelfWidth, place.left, place.right),
-      options: { width: place.shelfWidth, left: place.left, right: place.right } };
+      ours: ours.kind('pullOutRunners').shape(place.shelfWidth, place.leftGap, place.rightGap),
+      options: { width: place.shelfWidth, left: place.leftGap, right: place.rightGap } };
     case 'shelfPin': return { ours: ours.kind('shelfPin').shape(place.hand),
       options: { hand: place.hand } };
     case 'cupHandle': return {
@@ -248,14 +251,14 @@ function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: str
       options: { hand: place.handle, front: place.frontThickness } };
     case 'leg': return { ours: ours.kind('leg').shape(place.legHeight),
       options: { height: place.legHeight } };
-    case 'plinthGrille': return { ours: ours.kind('plinthGrille').shape(place.grilleWidth),
-      options: { width: place.grilleWidth } };
-    case 'oven': case 'microwave': return { ours: ours.kind('builtIn').shape(place.feet),
-      options: { feet: place.feet } };
+    case 'plinthGrille': return { ours: ours.kind('plinthGrille').shape(place.maxGrilleWidth),
+      options: { width: place.maxGrilleWidth } };
+    case 'oven': case 'microwave': return { ours: ours.kind('builtIn').shape(place.feetHeight),
+      options: { feet: place.feetHeight } };
     case 'sink': return { ours: ours.kind('sink').shape(), options: {} };
     case 'hob': return { ours: ours.kind('hob').shape(), options: {} };
-    case 'hood': return { ours: ours.kind('hood').shape(place.worktop, place.ceiling),
-      options: { worktop: place.worktop }, size: [0, 0, place.ceiling] };
+    case 'hood': return { ours: ours.kind('hood').shape(place.worktopBelow, place.toCeiling),
+      options: { worktop: place.worktopBelow }, size: [0, 0, place.toCeiling] };
     case 'fridgeFreezer': return { ours: ours.kind('fridgeFreezer').shape(place.fridgeHand),
       options: { hand: place.fridgeHand } };
     case 'dishwasher': case 'coffeeMachine': case 'kitchenTap': case 'basinTap':
@@ -334,7 +337,7 @@ function compareAppliance(key: string, ours: Product, theirs: PrototypeProduct):
     : { fasciaH0: heights.fascia[0], fasciaH1: heights.fascia[1] };
   const door = heights.door === undefined ? {}
     : { doorH0: heights.door[0], doorH1: heights.door[1] };
-  const feet = heights.feet === undefined ? {} : { feet: heights.feet };
+  const feet = heights.feetHeight === undefined ? {} : { feet: heights.feetHeight };
   const ourFit = { ...feet, bodyH0, bodyH1, ...fascia, ...door };
   show(`${key} heights`, plain(ourFit), plain(shapes.fitOf(theirs, { feet: 30 })));
 }

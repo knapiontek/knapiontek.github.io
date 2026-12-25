@@ -15,21 +15,66 @@ import type {
   ShelfPinHole, Shop, Sink, Speckle, Texture, Tile, TileModule, Trap, TrapLayout
 } from '../../api/library/catalog';
 import type {
-  BallRunnerHoles, BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions,
-  BinsDimensions, Bowl, BowlBolts, BumperDimensions, ButtonPlate, Cistern, CoffeeMachineDimensions,
-  CornerDoor, CupHandleDimensions, DishwasherDimensions, DishwasherDoor, DoorSpan, DrawerHoles,
-  DrawerSystemDimensions, Drilling, Fascia, FloorSpout, FloorTapDimensions, Footprint, FrameFeet,
-  FrameSteel, FridgeDoors, FridgeFreezerDimensions, GlassDoorDimensions, Hand, HandleHoles,
-  Handset, HingeCup, HingeDimensions, HingePlate, HingedDoor, HobDimensions, HoodDimensions,
-  KitchenTapDimensions, LegDimensions, Lever, MaterialDimensions, MicrowaveDimensions,
-  OvenDimensions, PipeDimensions, PlateHoles, PlinthGrilleDimensions, PullOutHoles,
-  PullOutRunnersDimensions, RailBars, RailBracket, RailInlet, RailTube, RiserDimensions, Shape,
-  ShelfPinDimensions, ShowerArm, ShowerCornerDimensions, ShowerScreenDimensions,
-  ShowerSetDimensions, SinkDimensions, Size, Socket, Spout, TapBase, TapColumn, Thermostat,
-  TowelRailDimensions, TrapDimensions, TrapOutlet, WcBowlDimensions, WcFrameDimensions
+  BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
+  CupHandleDimensions, DishwasherDimensions, DoorSpan, DrawerSystemDimensions, Drilling, Fascia,
+  FloorTapDimensions, Footprint, FridgeFreezerDimensions, GlassDoorDimensions, Hand,
+  HingeDimensions, HingedDoor, HobDimensions, HoodDimensions, KitchenTapDimensions, LegDimensions,
+  MicrowaveDimensions, OvenDimensions, PipeDimensions, PlinthGrilleDimensions,
+  PullOutRunnersDimensions, RiserDimensions, Shape, ShelfPinDimensions, ShowerCornerDimensions,
+  ShowerSetDimensions, SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions,
+  WcFrameDimensions
 } from '../../api/library/shapes';
 import { json } from '../core/json';
 import { shapes } from './shapes';
+
+/* the parts of the shapes' dimensions, as the files give them */
+type HingeCup = HingeDimensions['cup'];
+type HingePlate = HingeDimensions['plate'];
+type PlateHoles = HingePlate['holes'];
+type DrawerHoles = DrawerSystemDimensions['holes'];
+type BallRunnerHoles = BallRunnersDimensions['holes'];
+type PullOutHoles = PullOutRunnersDimensions['holes'];
+type HandleHoles = CupHandleDimensions['holes'];
+type Bowl = SinkDimensions['bowl'];
+type FridgeDoors = FridgeFreezerDimensions['doors'];
+type DishwasherDoor = DishwasherDimensions['door'];
+type TapBase = KitchenTapDimensions['base'];
+type Spout = KitchenTapDimensions['spout'];
+type Lever = KitchenTapDimensions['lever'];
+type TrapOutlet = TrapDimensions['outlet'];
+type RailTube = TowelRailDimensions['rail'];
+type RailBracket = TowelRailDimensions['bracket'];
+type RailInlet = TowelRailDimensions['inlet'];
+type RailBars = TowelRailDimensions['bar'];
+type ButtonPlate = WcFrameDimensions['plate'];
+type FrameSteel = WcFrameDimensions['frame'];
+type Cistern = WcFrameDimensions['cistern'];
+type FrameFeet = WcFrameDimensions['feet'];
+type CornerDoor = ShowerCornerDimensions['door'];
+type ShowerArm = ShowerSetDimensions['arm'];
+type Thermostat = ShowerSetDimensions['thermostat'];
+type Handset = ShowerSetDimensions['handset'];
+type TapColumn = FloorTapDimensions['column'];
+type FloorSpout = FloorTapDimensions['spout'];
+type BowlBolts = WcBowlDimensions['bolts'];
+type Socket = RiserDimensions['socket'];
+/** a product drawn in its material: a wall cabinet, a box */
+interface MaterialEntry {
+  readonly material: string;
+}
+/** a door's bumper: its hole */
+interface BumperEntry {
+  readonly hole: Drilling;
+}
+/** a product drawn as its maker makes it, its body alone: a coffee machine */
+interface BodyEntry {
+  readonly body: Size;
+}
+/** a walk-in shower screen: its fixed pane's width */
+interface ScreenEntry {
+  readonly fixedWidth: number;
+}
+
 
 /* ================= TYPES OF ENTRIES ================= */
 
@@ -445,8 +490,8 @@ interface DrawerBoxEntry {
   readonly lift: { readonly bottom: number; readonly above: number };
 }
 /** a drawer system: its runners' length; its sides, in from the carcass's side, so thick; its
-    runners short of the carcass's back and front; its box; its holes; a gallery (a D drawer's
-    rails); an inner drawer's gap over the drawer under it */
+    runners short of the carcass's back and front; its box; its holes; whether it has a gallery
+    (a D drawer's rails); an inner drawer's gap over the drawer under it */
 interface DrawerSystemEntry {
   readonly length: number;
   readonly sideFromCarcass: number;
@@ -455,12 +500,12 @@ interface DrawerSystemEntry {
   readonly fromFront: number;
   readonly box: DrawerBoxEntry;
   readonly holes: DrawerHoles;
-  readonly gallery?: boolean;
+  readonly hasGallery?: boolean;
   readonly inner?: { readonly gap: number };
 }
 const DRAWER_SYSTEM = entryType<DrawerSystemEntry>({
   length: true, sideFromCarcass: true, sideThickness: true, fromBack: true, fromFront: true,
-  box: true, holes: true, gallery: true, inner: true
+  box: true, holes: true, hasGallery: true, inner: true
 });
 const DRAWER_HOLES = entryType<DrawerHoles>({
   diameter: true, depth: true, fromFront: true, belowDrawer: true
@@ -485,7 +530,7 @@ function readDrawerSystem(value: Json): DrawerSystemEntry {
   const lift = entryOf(box.required('lift'), DRAWER_LIFT);
   const inner = value.optional('inner');
   const holes = entryOf(value.required('holes'), DRAWER_HOLES);
-  const gallery = value.optional('gallery')?.boolean();
+  const hasGallery = value.optional('hasGallery')?.boolean();
   return {
     length: value.required('length').number(),
     sideFromCarcass: value.required('sideFromCarcass').number(),
@@ -498,7 +543,7 @@ function readDrawerSystem(value: Json): DrawerSystemEntry {
       fromFront: numbers(holes.required('fromFront')),
       belowDrawer: holes.required('belowDrawer').number()
     },
-    ...(gallery === undefined ? {} : { gallery }),
+    ...(hasGallery === undefined ? {} : { hasGallery }),
     box: {
       sideHeight: box.required('sideHeight').number(),
       backHeight: box.required('backHeight').number(),
@@ -568,7 +613,7 @@ function readDrilled(value: Json): Drilling {
   return { diameter: hole.required('diameter').number(), depth: hole.required('depth').number() };
 }
 
-const BUMPER = entryType<BumperDimensions>({ hole: true });
+const BUMPER = entryType<BumperEntry>({ hole: true });
 
 const SHELF_PIN = entryType<ShelfPinDimensions>({ hole: true, belowShelf: true });
 
@@ -619,7 +664,9 @@ const readPlinthGrille = (value: Json): PlinthGrilleDimensions => ({
 
 const TRAP = entryType<TrapDimensions>({ drain: true, drop: true, reach: true, outlet: true });
 const DRAIN = entryType<TrapDimensions['drain']>({ diameter: true });
-const OUTLET = entryType<TrapOutlet>({ height: true, length: true, diameter: true, socket: true });
+const OUTLET = entryType<TrapOutlet>({
+  height: true, length: true, diameter: true, socketDiameter: true
+});
 
 function readTrap(value: Json): TrapDimensions {
   const outlet = entryOf(value.required('outlet'), OUTLET);
@@ -631,7 +678,7 @@ function readTrap(value: Json): TrapDimensions {
       height: outlet.required('height').number(),
       length: outlet.required('length').number(),
       diameter: outlet.required('diameter').number(),
-      socket: outlet.required('socket').number()
+      socketDiameter: outlet.required('socketDiameter').number()
     }
   };
 }
@@ -657,7 +704,9 @@ function readFootprint(value: Json): Footprint {
 interface SinkEntry extends SinkDimensions {
   readonly cutout: Cutout;
 }
-const SINK = entryType<SinkEntry>({ body: true, bowl: true, rim: true, wall: true, cutout: true });
+const SINK = entryType<SinkEntry>({
+  body: true, bowl: true, rimHeight: true, wallThickness: true, cutout: true
+});
 const BOWL = entryType<Bowl>({ width: true, height: true, depth: true });
 
 function readSink(value: Json): SinkEntry {
@@ -669,8 +718,8 @@ function readSink(value: Json): SinkEntry {
       height: bowl.required('height').number(),
       depth: bowl.required('depth').number()
     },
-    rim: value.required('rim').number(),
-    wall: value.required('wall').number(),
+    rimHeight: value.required('rimHeight').number(),
+    wallThickness: value.required('wallThickness').number(),
     cutout: readCutout(value)
   };
 }
@@ -703,10 +752,11 @@ const HOOD = entryType<HoodDimensions>({ body: true, chimney: true });
 const readHood = (value: Json): HoodDimensions =>
   ({ body: readBody(value), chimney: readFootprint(value.required('chimney')) });
 
-const COFFEE_MACHINE = entryType<CoffeeMachineDimensions>({ body: true });
+const COFFEE_MACHINE = entryType<BodyEntry>({ body: true });
 
 const KITCHEN_TAP = entryType<KitchenTapDimensions>({
-  height: true, length: true, base: true, tube: true, bend: true, spout: true, lever: true
+  height: true, length: true, base: true, tubeDiameter: true, bendReach: true, spout: true,
+  lever: true
 });
 const TAP_BASE = entryType<TapBase>({ diameter: true, height: true });
 const SPOUT = entryType<Spout>({ height: true, reach: true });
@@ -723,8 +773,8 @@ function readKitchenTap(value: Json): KitchenTapDimensions {
       diameter: base.required('diameter').number(),
       height: base.required('height').number()
     },
-    tube: value.required('tube').number(),
-    bend: value.required('bend').number(),
+    tubeDiameter: value.required('tubeDiameter').number(),
+    bendReach: value.required('bendReach').number(),
     spout: { height: spout.required('height').number(), reach: spout.required('reach').number() },
     lever: { height: lever.required('height').number(), length: lever.required('length').number() }
   };
@@ -742,7 +792,7 @@ interface BasinEntry extends BasinDimensions {
   readonly holes: readonly BasinHoleEntry[];
 }
 const BASIN = entryType<BasinEntry>({
-  body: true, wall: true, shelf: true, material: true, holes: true
+  body: true, wallThickness: true, shelfDepth: true, material: true, holes: true
 });
 const BASIN_HOLE = entryType<BasinHoleEntry>({
   for: true, diameter: true, along: true, fromBack: true
@@ -760,17 +810,20 @@ function readBasin(value: Json): BasinEntry {
   });
   return {
     body: readBody(value),
-    wall: value.required('wall').number(),
-    shelf: value.required('shelf').number(),
+    wallThickness: value.required('wallThickness').number(),
+    shelfDepth: value.required('shelfDepth').number(),
     material: value.required('material').string(),
     holes
   };
 }
 
-const BASIN_TAP = entryType<BasinTapDimensions>({ height: true, spout: true });
+const BASIN_TAP = entryType<BasinTapDimensions>({ height: true, spoutLength: true });
 
 const readBasinTap = (value: Json): BasinTapDimensions =>
-  ({ height: value.required('height').number(), spout: value.required('spout').number() });
+  ({
+    height: value.required('height').number(),
+    spoutLength: value.required('spoutLength').number()
+  });
 
 /* ---------- drawn to the room's size: each its body (its maker's size) and its own ---------- */
 
@@ -782,12 +835,12 @@ interface FixtureEntry<Dimensions> {
 
 const MIRROR = entryType<{ readonly body: Size }>({ body: true });
 const LINEAR_DRAIN = entryType<{ readonly body: Size }>({ body: true });
-const WALL_CABINET = entryType<{ readonly body: Size } & MaterialDimensions>({
+const WALL_CABINET = entryType<{ readonly body: Size } & MaterialEntry>({
   body: true, material: true
 });
-const BOX = entryType<{ readonly body: Size } & MaterialDimensions>({ body: true, material: true });
+const BOX = entryType<{ readonly body: Size } & MaterialEntry>({ body: true, material: true });
 
-const readMaterialOf = (value: Json): MaterialDimensions =>
+const readMaterialOf = (value: Json): MaterialEntry =>
   ({ material: value.required('material').string() });
 
 const GLASS_DOOR = entryType<GlassDoorDimensions>({ body: true, material: true, angle: true });
@@ -798,15 +851,15 @@ const readGlassDoor = (value: Json): GlassDoorDimensions => ({
   angle: value.required('angle').number()
 });
 
-const SHOWER_SCREEN = entryType<{ readonly body: Size } & ShowerScreenDimensions>({
-  body: true, fixed: true
+const SHOWER_SCREEN = entryType<{ readonly body: Size; readonly fixedWidth: number }>({
+  body: true, fixedWidth: true
 });
 
 const TOWEL_RAIL = entryType<{ readonly body: Size } & TowelRailDimensions>({
   body: true, rail: true, bracket: true, inlet: true, bar: true
 });
 const RAIL_TUBE = entryType<RailTube>({ radius: true });
-const RAIL_BRACKET = entryType<RailBracket>({ radius: true, at: true });
+const RAIL_BRACKET = entryType<RailBracket>({ radius: true, heights: true });
 const RAIL_INLET = entryType<RailInlet>({ radius: true, heights: true });
 const RAIL_BARS = entryType<RailBars>({ radius: true, length: true, pitch: true, groups: true });
 
@@ -817,7 +870,10 @@ function readTowelRail(value: Json): TowelRailDimensions {
   const bar = entryOf(value.required('bar'), RAIL_BARS);
   return {
     rail: { radius: rail.required('radius').number() },
-    bracket: { radius: bracket.required('radius').number(), at: numbers(bracket.required('at')) },
+    bracket: {
+      radius: bracket.required('radius').number(),
+      heights: numbers(bracket.required('heights'))
+    },
     inlet: { radius: inlet.required('radius').number(), heights: range(inlet.required('heights')) },
     bar: {
       radius: bar.required('radius').number(),
@@ -832,9 +888,9 @@ const WC_FRAME = entryType<{ readonly body: Size } & WcFrameDimensions>({
   body: true, plate: true, frame: true, cistern: true, feet: true
 });
 const BUTTON_PLATE = entryType<ButtonPlate>({
-  width: true, height: true, centre: true, thickness: true, slot: true
+  width: true, height: true, centreHeight: true, thickness: true, slot: true
 });
-const FRAME_STEEL = entryType<FrameSteel>({ profile: true, fromWall: true, rail: true });
+const FRAME_STEEL = entryType<FrameSteel>({ profileSize: true, fromWall: true, railHeight: true });
 const CISTERN = entryType<Cistern>({ inset: true, fromWall: true, heights: true });
 const FRAME_FEET = entryType<FrameFeet>({ width: true, fromWall: true, height: true });
 
@@ -847,14 +903,14 @@ function readWcFrame(value: Json): WcFrameDimensions {
     plate: {
       width: plate.required('width').number(),
       height: plate.required('height').number(),
-      centre: plate.required('centre').number(),
+      centreHeight: plate.required('centreHeight').number(),
       thickness: plate.required('thickness').number(),
       slot: pair(plate.required('slot'))
     },
     frame: {
-      profile: frame.required('profile').number(),
+      profileSize: frame.required('profileSize').number(),
       fromWall: range(frame.required('fromWall')),
-      rail: frame.required('rail').number()
+      railHeight: frame.required('railHeight').number()
     },
     cistern: {
       inset: cistern.required('inset').number(),
@@ -870,7 +926,8 @@ function readWcFrame(value: Json): WcFrameDimensions {
 }
 
 const SHOWER_CORNER = entryType<{ readonly body: Size } & ShowerCornerDimensions>({
-  body: true, glass: true, front: true, width: true, side: true, fixed: true, height: true,
+  body: true, glassThickness: true, frontFromWall: true, frontWidth: true, sideLength: true,
+  fixedWidth: true, paneHeight: true,
   door: true
 });
 const CORNER_DOOR = entryType<CornerDoor>({ angle: true, sign: true });
@@ -879,12 +936,12 @@ function readShowerCorner(value: Json): ShowerCornerDimensions {
   const door = entryOf(value.required('door'), CORNER_DOOR);
   const sign = door.required('sign').number();
   return {
-    glass: value.required('glass').number(),
-    front: value.required('front').number(),
-    width: value.required('width').number(),
-    side: value.required('side').number(),
-    fixed: value.required('fixed').number(),
-    height: value.required('height').number(),
+    glassThickness: value.required('glassThickness').number(),
+    frontFromWall: value.required('frontFromWall').number(),
+    frontWidth: value.required('frontWidth').number(),
+    sideLength: value.required('sideLength').number(),
+    fixedWidth: value.required('fixedWidth').number(),
+    paneHeight: value.required('paneHeight').number(),
     door: {
       angle: door.required('angle').number(),
       sign: sign === 1 ? 1 : sign === -1 ? -1 : door.fail('sign: 1 or -1')
@@ -941,24 +998,24 @@ function readFloorTap(value: Json): FloorTapDimensions {
 }
 
 const BATH = entryType<{ readonly body: Size } & BathDimensions>({
-  body: true, rim: true, floor: true, material: true
+  body: true, rimWidth: true, floorHeight: true, material: true
 });
 
 const readBath = (value: Json): BathDimensions => ({
-  rim: value.required('rim').number(),
-  floor: value.required('floor').number(),
+  rimWidth: value.required('rimWidth').number(),
+  floorHeight: value.required('floorHeight').number(),
   material: value.required('material').string()
 });
 
 const WC_BOWL = entryType<{ readonly body: Size } & WcBowlDimensions>({
-  body: true, rim: true, bolts: true, material: true
+  body: true, rimHeight: true, bolts: true, material: true
 });
 const BOWL_BOLTS = entryType<BowlBolts>({ inset: true, h: true });
 
 function readWcBowl(value: Json): WcBowlDimensions {
   const bolts = entryOf(value.required('bolts'), BOWL_BOLTS);
   return {
-    rim: value.required('rim').number(),
+    rimHeight: value.required('rimHeight').number(),
     bolts: { inset: bolts.required('inset').number(), h: bolts.required('h').number() },
     material: value.required('material').string()
   };
@@ -976,7 +1033,7 @@ const readPipe = (value: Json): PipeDimensions => ({
 const RISER = entryType<{ readonly body: Size } & RiserDimensions>({
   body: true, segments: true, socket: true, material: true
 });
-const SOCKET = entryType<Socket>({ radius: true, height: true, at: true });
+const SOCKET = entryType<Socket>({ radius: true, height: true, centreHeight: true });
 
 function readRiser(value: Json): RiserDimensions {
   const socket = entryOf(value.required('socket'), SOCKET);
@@ -985,7 +1042,7 @@ function readRiser(value: Json): RiserDimensions {
     socket: {
       radius: socket.required('radius').number(),
       height: socket.required('height').number(),
-      at: socket.required('at').number()
+      centreHeight: socket.required('centreHeight').number()
     },
     material: value.required('material').string()
   };
@@ -1084,7 +1141,7 @@ type KindEntry =
   | { readonly kind: 'drawerSystem'; readonly entry: DrawerSystemEntry }
   | { readonly kind: 'ballRunners'; readonly entry: BallRunnersDimensions }
   | { readonly kind: 'pullOutRunners'; readonly entry: PullOutRunnersEntry }
-  | { readonly kind: 'bumper'; readonly entry: BumperDimensions }
+  | { readonly kind: 'bumper'; readonly entry: BumperEntry }
   | { readonly kind: 'shelfPin'; readonly entry: ShelfPinDimensions }
   | { readonly kind: 'bins'; readonly entry: BinsDimensions }
   | { readonly kind: 'cupHandle'; readonly entry: CupHandleDimensions }
@@ -1099,15 +1156,15 @@ type KindEntry =
   | { readonly kind: 'dishwasher'; readonly entry: DishwasherDimensions }
   | { readonly kind: 'fridgeFreezer'; readonly entry: FridgeFreezerDimensions }
   | { readonly kind: 'hood'; readonly entry: HoodDimensions }
-  | { readonly kind: 'coffeeMachine'; readonly entry: CoffeeMachineDimensions }
+  | { readonly kind: 'coffeeMachine'; readonly entry: BodyEntry }
   | { readonly kind: 'kitchenTap'; readonly entry: KitchenTapDimensions }
   | { readonly kind: 'basinTap'; readonly entry: BasinTapDimensions }
   | { readonly kind: 'mirror'; readonly entry: { readonly body: Size } }
   | { readonly kind: 'linearDrain'; readonly entry: { readonly body: Size } }
-  | { readonly kind: 'wallCabinet'; readonly entry: FixtureEntry<MaterialDimensions> }
-  | { readonly kind: 'box'; readonly entry: FixtureEntry<MaterialDimensions> }
+  | { readonly kind: 'wallCabinet'; readonly entry: FixtureEntry<MaterialEntry> }
+  | { readonly kind: 'box'; readonly entry: FixtureEntry<MaterialEntry> }
   | { readonly kind: 'glassDoor'; readonly entry: GlassDoorDimensions }
-  | { readonly kind: 'showerScreen'; readonly entry: FixtureEntry<ShowerScreenDimensions> }
+  | { readonly kind: 'showerScreen'; readonly entry: FixtureEntry<ScreenEntry> }
   | { readonly kind: 'towelRail'; readonly entry: FixtureEntry<TowelRailDimensions> }
   | { readonly kind: 'wcFrame'; readonly entry: FixtureEntry<WcFrameDimensions> }
   | { readonly kind: 'showerCorner'; readonly entry: FixtureEntry<ShowerCornerDimensions> }
@@ -1199,9 +1256,9 @@ function readKind(type: EntryType, value: Json): KindEntry {
   if (type === BOX) return { kind: 'box', entry: fixtureOf(value, readMaterialOf) };
   if (type === GLASS_DOOR) return { kind: 'glassDoor', entry: readGlassDoor(value) };
   if (type === SHOWER_SCREEN) {
-    const fixed = (screen: Json): ShowerScreenDimensions =>
-      ({ fixed: screen.required('fixed').number() });
-    return { kind: 'showerScreen', entry: fixtureOf(value, fixed) };
+    const fixedWidth = (screen: Json): ScreenEntry =>
+      ({ fixedWidth: screen.required('fixedWidth').number() });
+    return { kind: 'showerScreen', entry: fixtureOf(value, fixedWidth) };
   }
   if (type === TOWEL_RAIL) return { kind: 'towelRail', entry: fixtureOf(value, readTowelRail) };
   if (type === WC_FRAME) return { kind: 'wcFrame', entry: fixtureOf(value, readWcFrame) };
@@ -1431,9 +1488,9 @@ function hingeOf(hinge: HingeEntry): Hinge {
       return up;
     });
   };
-  const shape = (hand: Hand, gap: number, edge: number): Shape =>
-    shapes.hinge(hinge, hand, gap, edge);
-  return { post: hinge.post, travel: hinge.angle, heights, shape };
+  const shape = (hand: Hand, doorGap: number, edgeOffset: number): Shape =>
+    shapes.hinge(hinge, hand, doorGap, edgeOffset);
+  return { post: hinge.post, openingAngle: hinge.angle, heights, shape };
 }
 
 /** a drawer system's shape's dimensions, from its entry */
@@ -1444,8 +1501,8 @@ const drawerDimensions = (system: DrawerSystemEntry): DrawerSystemDimensions => 
   fromBack: system.fromBack,
   fromFront: system.fromFront,
   holes: system.holes,
-  gallery: system.gallery ?? false,
-  inner: system.inner !== undefined
+  hasGallery: system.hasGallery ?? false,
+  isInner: system.inner !== undefined
 });
 
 /** an inner drawer's gap over the drawer under it, kept for innerLift */
@@ -1471,9 +1528,9 @@ function drawerSystemOf(key: string, system: DrawerSystemEntry): DrawerSystem {
     if (gap === undefined) throw new Error(`library: ${key}: over it, a drawer not an inner one`);
     return sideHeight + gap;
   };
-  const shape = (width: number, depth: number): Shape =>
-    shapes.drawerSystem(drawerDimensions(system), width, depth);
-  const made: DrawerSystem = { travel: system.length, drawerBox, innerLift, shape };
+  const shape = (insideWidth: number, insideDepth: number): Shape =>
+    shapes.drawerSystem(drawerDimensions(system), insideWidth, insideDepth);
+  const made: DrawerSystem = { extension: system.length, drawerBox, innerLift, shape };
   if (system.inner !== undefined) INNER_GAP.set(made, system.inner.gap);
   return made;
 }
@@ -1509,15 +1566,16 @@ function applianceOf(kind: KindEntry &
   { readonly kind: 'oven' | 'microwave' | 'dishwasher' | 'fridgeFreezer' }):
   Appliance {
   const body = kind.entry.body;
-  const heights = (feet: number): ApplianceHeights => {
+  const heights = (feetHeight: number): ApplianceHeights => {
     if (kind.kind === 'fridgeFreezer') return { body: [0, body.height] };
     if (kind.kind === 'dishwasher') {
       const door = kind.entry.door.height;
-      return { feet, body: [0, body.height], door: [body.height - door, body.height] };
+      return { feetHeight, body: [0, body.height], door: [body.height - door, body.height] };
     }
-    const fasciaBottom = feet + kind.entry.fascia.bottom;
+    const fasciaBottom = feetHeight + kind.entry.fascia.bottom;
     const fasciaTop = fasciaBottom + kind.entry.fascia.height;
-    return { feet, body: [feet, feet + body.height], fascia: [fasciaBottom, fasciaTop] };
+    const bodyRange: Range = [feetHeight, feetHeight + body.height];
+    return { feetHeight, body: bodyRange, fascia: [fasciaBottom, fasciaTop] };
   };
   return { body, heights };
 }
@@ -1542,22 +1600,23 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   if (kind.kind === 'ballRunners') {
     const runners = kind.entry;
     const ballRunners: BallRunners = {
-      length: runners.length, gap: runners.clearance, travel: runners.length,
-      shape: width => shapes.ballRunners(runners, width)
+      length: runners.length, clearance: runners.clearance, extension: runners.length,
+      shape: boxWidth => shapes.ballRunners(runners, boxWidth)
     };
     return { ballRunners };
   }
   if (kind.kind === 'pullOutRunners') {
     const runners = kind.entry;
     const pullOutRunners: PullOutRunners = {
-      length: runners.length, gap: runners.clearance, travel: runners.length,
-      shape: (width, left, right) => shapes.pullOutRunners(runners, width, left, right)
+      length: runners.length, clearance: runners.clearance, extension: runners.length,
+      shape: (shelfWidth, leftGap, rightGap) =>
+        shapes.pullOutRunners(runners, shelfWidth, leftGap, rightGap)
     };
     return { pullOutRunners };
   }
   if (kind.kind === 'bumper') {
     const bumper = kind.entry;
-    return { bumper: { shape: gap => shapes.bumper(bumper, gap) } };
+    return { bumper: { shape: doorGap => shapes.bumper(bumper.hole, doorGap) } };
   }
   if (kind.kind === 'shelfPin') {
     const pin = kind.entry;
@@ -1565,7 +1624,9 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   }
   if (kind.kind === 'bins') {
     const bins = kind.entry;
-    return { bins: { shape: (width, depth) => shapes.bins(bins, width, depth) } };
+    return {
+      bins: { shape: (insideWidth, insideDepth) => shapes.bins(bins, insideWidth, insideDepth) }
+    };
   }
   if (kind.kind === 'cupHandle') {
     const handle = kind.entry;
@@ -1577,7 +1638,7 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   }
   if (kind.kind === 'plinthGrille') {
     const grille = kind.entry;
-    return { plinthGrille: { shape: width => shapes.plinthGrille(grille, width) } };
+    return { plinthGrille: { shape: maxWidth => shapes.plinthGrille(grille, maxWidth) } };
   }
   if (kind.kind === 'trap') return { trap: trapOf(kind.entry) };
   if (kind.kind === 'sink') {
@@ -1594,13 +1655,16 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   if (kind.kind === 'basin') return { basin: basinOf(kind.entry) };
   if (kind.kind === 'oven') {
     const oven = kind.entry;
-    return { appliance: applianceOf(kind), builtIn: { shape: feet => shapes.oven(oven, feet) } };
+    return {
+      appliance: applianceOf(kind),
+      builtIn: { shape: feetHeight => shapes.oven(oven, feetHeight) }
+    };
   }
   if (kind.kind === 'microwave') {
     const microwave = kind.entry;
     return {
       appliance: applianceOf(kind),
-      builtIn: { shape: feet => shapes.microwave(microwave, feet) }
+      builtIn: { shape: feetHeight => shapes.microwave(microwave, feetHeight) }
     };
   }
   if (kind.kind === 'dishwasher') {
@@ -1618,11 +1682,13 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   }
   if (kind.kind === 'hood') {
     const hood = kind.entry;
-    return { hood: { shape: (worktop, height) => shapes.hood(hood, worktop, height) } };
+    return {
+      hood: { shape: (worktopBelow, toCeiling) => shapes.hood(hood, worktopBelow, toCeiling) }
+    };
   }
   if (kind.kind === 'coffeeMachine') {
     const machine = kind.entry;
-    return { standing: { shape: () => shapes.coffeeMachine(machine) } };
+    return { standing: { shape: () => shapes.coffeeMachine(machine.body) } };
   }
   if (kind.kind === 'kitchenTap') {
     const tap = kind.entry;
@@ -1639,7 +1705,7 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   if (kind.kind === 'showerScreen') {
     const { body, dimensions } = kind.entry;
     const shape = (opens: 'in' | 'out', angle: number, size?: Partial<Size>): Shape =>
-      shapes.showerScreen(dimensions, sizeOver(body, size), opens, angle);
+      shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size), opens, angle);
     return { showerScreen: { shape } };
   }
   return { ...fixtureKind(kind) };
@@ -1654,7 +1720,7 @@ function fixtureKind(kind: KindEntry): Partial<ProductKinds> {
   if (kind.kind === 'wallCabinet' || kind.kind === 'box') {
     const { body, dimensions } = kind.entry;
     const draw = kind.kind === 'box' ? shapes.box : shapes.wallCabinet;
-    return { fixture: fixture(size => draw(dimensions, size), body) };
+    return { fixture: fixture(size => draw(dimensions.material, size), body) };
   }
   if (kind.kind === 'towelRail') {
     const { body, dimensions } = kind.entry;

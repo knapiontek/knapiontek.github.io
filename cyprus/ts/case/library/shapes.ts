@@ -72,7 +72,7 @@ story('A hinge on a door, left and right', () => {
 
 story('A bumper in the carcass\'s front edge, up to the door', () => {
   // prototype: library/shapes.js:908 (bumper); room/cabinets.js:497, 498
-  const bumper = shapes.bumper({ hole: { diameter: 5, depth: 11.5 } }, 2);
+  const bumper = shapes.bumper({ diameter: 5, depth: 11.5 }, 2);
   show('its size: the gap\'s depth', bumper.size, { width: 12, depth: 1.8, height: 12 });
   show('its looks', looks(bumper), ['gasket', 'markerHinge']);
   show('its hole, into the edge', drilled(bumper), [['bumper', [0, 0, 0], [0, 1, 0]]]);
@@ -81,7 +81,7 @@ story('A bumper in the carcass\'s front edge, up to the door', () => {
 const DRAWER: DrawerSystemDimensions = {
   sideFromCarcass: 22, sideThickness: 15.5, sideHeight: 83, fromBack: 36, fromFront: 16,
   holes: { diameter: 2.5, depth: 10, fromFront: [37, 261, 485], belowDrawer: 10 },
-  gallery: false, inner: false
+  hasGallery: false, isInner: false
 };
 
 story('Drawers of a system: an M drawer, a D drawer with its gallery, an inner drawer', () => {
@@ -95,11 +95,11 @@ story('Drawers of a system: an M drawer, a D drawer with its gallery, an inner d
     ['runner', [0, -65, -10], [-1, 0, 0]], ['runner', [564, -513, -10], [1, 0, 0]],
     ['runner', [564, -289, -10], [1, 0, 0]], ['runner', [564, -65, -10], [1, 0, 0]]
   ]);
-  const high = shapes.drawerSystem({ ...DRAWER, sideHeight: 224, gallery: true },
+  const high = shapes.drawerSystem({ ...DRAWER, sideHeight: 224, hasGallery: true },
     464, 500);
   show('D in a carcass 464 × 500: its size', high.size, { width: 464, depth: 486, height: 300 });
   show('its parts: with the gallery\'s two rails', high.parts.length, 12);
-  const inner = shapes.drawerSystem({ ...DRAWER, inner: true }, 564, 550);
+  const inner = shapes.drawerSystem({ ...DRAWER, isInner: true }, 564, 550);
   show('inner: with its front and the insert', inner.parts.length, 16);
   show('its looks', looks(inner), ['zinc', 'drawerSide', 'markerRunner', 'insertGrey']);
 });
@@ -206,7 +206,7 @@ story('The oven under the worktop, and on feet', () => {
   show('its parts', oven.parts.length, 26);
   show('its forms', forms(oven), ['box', 'cylinder', 'text']);
   const onFeet = shapes.oven(OVEN, 30);
-  show('on feet 30: so much higher', onFeet.size.height, 625);
+  show('on feet 30 high: so much higher', onFeet.size.height, 625);
   show('its four feet more', onFeet.parts.length, 30);
   show('its door\'s edge on them', turning(onFeet), [['door', [0, -548, 30], [1, 0, 0], 1, 90]]);
 });
@@ -229,7 +229,7 @@ story('The sink in the worktop, the hob beside it', () => {
   // prototype: library/shapes.js:897, 898 (sink, hob); room/assembly.js:201
   const sink = shapes.sink({
     body: { width: 720, depth: 460 }, bowl: { width: 660, height: 180, depth: 400 },
-    rim: 8, wall: 10
+    rimHeight: 8, wallThickness: 10
   });
   show('the sink: its size', sink.size, { width: 720, depth: 460, height: 198 });
   show('its anchor: its middle, on the worktop', sink.anchor, [360, -230, 190]);
@@ -288,12 +288,12 @@ story('The dishwasher, its door down on its bottom edge', () => {
 
 story('A coffee machine on the shelf; the tap by the sink', () => {
   // prototype: library/shapes.js:902, 905 (coffeeMachine, kitchenTap); room/assembly.js:201
-  const machine = shapes.coffeeMachine({ body: { width: 236, height: 348, depth: 429 } });
+  const machine = shapes.coffeeMachine({ width: 236, height: 348, depth: 429 });
   show('the machine: its size', machine.size, { width: 236, depth: 429, height: 348 });
   show('its anchor: its middle, at its front, on the shelf', machine.anchor, [118, -429, 0]);
   show('its parts', machine.parts.length, 20);
   const tap = shapes.kitchenTap({
-    height: 253, length: 272, base: { diameter: 46, height: 135 }, tube: 38, bend: 69,
+    height: 253, length: 272, base: { diameter: 46, height: 135 }, tubeDiameter: 38, bendReach: 69,
     spout: { height: 220, reach: 233 }, lever: { height: 130, length: 94 }
   });
   show('the tap: its size', tap.size, { width: 58, depth: 272, height: 253 });
@@ -303,7 +303,7 @@ story('A coffee machine on the shelf; the tap by the sink', () => {
 
 const TRAP: TrapDimensions = {
   drain: { diameter: 114 }, drop: [250, 300], reach: [210, 280],
-  outlet: { height: 118, length: 86, diameter: 40, socket: 50 }
+  outlet: { height: 118, length: 86, diameter: 40, socketDiameter: 50 }
 };
 
 story('The trap under the sink: as short as it goes; to a wall further back', () => {
@@ -320,13 +320,13 @@ story('The trap under the sink: as short as it goes; to a wall further back', ()
 
 story('The bathroom\'s basin on its top, its tap on the shelf', () => {
   // prototype: library/shapes.js:903, 904 (basin, basinTap); room/assembly.js:201
-  const basin = shapes.basin({ body: { width: 600, depth: 400, height: 140 }, wall: 12,
-    shelf: 110, material: 'ceramicWhite' });
+  const basin = shapes.basin({ body: { width: 600, depth: 400, height: 140 }, wallThickness: 12,
+    shelfDepth: 110, material: 'ceramicWhite' });
   show('the basin: its size', basin.size, { width: 600, depth: 400, height: 140 });
   show('its anchor: its middle, at its back, on the top', basin.anchor, [300, 0, 0]);
   show('its walls, its bottom, its shelf, its plug: all white', [basin.parts.length, looks(basin)],
     [6, ['ceramicWhite']]);
-  const tap = shapes.basinTap({ height: 175, spout: 115 });
+  const tap = shapes.basinTap({ height: 175, spoutLength: 115 });
   show('the tap: its size', tap.size, { width: 50, depth: 180, height: 175 });
   show('its anchor: its axis, on the basin', tap.anchor, [25, -65, 0]);
 });
@@ -337,7 +337,7 @@ story('On the walls: a mirror, a wall cabinet, a glass door in the niche', () =>
   const mirror = shapes.mirror({ width: 600, depth: 30, height: 800 });
   show('the mirror: its light, its glass', looks(mirror), ['led', 'mirror']);
   show('at its zero', mirror.anchor, [0, 0, 0]);
-  const cabinet = shapes.wallCabinet({ material: 'melamineWhite' },
+  const cabinet = shapes.wallCabinet('melamineWhite',
     { width: 400, depth: 150, height: 800 });
   show('the cabinet: its carcass, its door', cabinet.parts.length, 6);
   const door = shapes.glassDoor({ body: { width: 397, depth: 19, height: 797 },
@@ -349,12 +349,13 @@ story('On the walls: a mirror, a wall cabinet, a glass door in the niche', () =>
 story('The shower: a screen, a corner shower, its set, its drain', () => {
   // prototype: library/shapes.js:920, 921, 924, 925 (showerScreen, linearDrain, showerCorner,
   //   showerSet); room/assembly.js:201
-  const screen = shapes.showerScreen({ fixed: 400 }, { width: 1000, depth: 25, height: 2000 },
+  const screen = shapes.showerScreen(400, { width: 1000, depth: 25, height: 2000 },
     'in', 90);
   show('the screen: its fixed pane, its door', screen.parts.length, 5);
   show('its door opens in', turning(screen), [['door', [595, -12.5, 0], [0, 0, 1], 1, 90]]);
-  const corner = shapes.showerCorner({ glass: 8, front: 45, width: 1000, side: 1000, fixed: 400,
-    height: 2000, door: { angle: 77, sign: 1 } }, { width: 1013, depth: 1046, height: 2010 });
+  const corner = shapes.showerCorner({ glassThickness: 8, frontFromWall: 45, frontWidth: 1000,
+    sideLength: 1000, fixedWidth: 400, paneHeight: 2000, door: { angle: 77, sign: 1 } },
+  { width: 1013, depth: 1046, height: 2010 });
   show('the corner shower: its panes, posts, profiles', corner.parts.length, 14);
   show('its door', turning(corner), [['door', [400, -45, 0], [0, 0, 1], 1, 77]]);
   const set = shapes.showerSet({ arm: { x: 150, h: 2200, reach: 400, rise: 40 },
@@ -369,21 +370,22 @@ story('The shower: a screen, a corner shower, its set, its drain', () => {
 
 story('By the wall: a towel rail, a WC on its frame', () => {
   // prototype: library/shapes.js:922, 923, 928 (towelRail, wcFrame, wcBowl); room/assembly.js:201
-  const rail = shapes.towelRail({ rail: { radius: 12.5 }, bracket: { radius: 6, at: [120, 1080] },
+  const rail = shapes.towelRail({ rail: { radius: 12.5 },
+    bracket: { radius: 6, heights: [120, 1080] },
     inlet: { radius: 9, heights: [-55, -5] },
     bar: { radius: 9, length: 370, pitch: 50, groups: [[50, 350], [470, 720], [860, 1110]] } },
   { width: 400, depth: 55, height: 1200 });
   show('the rail: its tubes, brackets, inlets, bars', rail.parts.length, 27);
   const frame = shapes.wcFrame({
-    plate: { width: 246, height: 164, centre: 1000, thickness: 8, slot: [3, 130] },
-    frame: { profile: 40, fromWall: [80, 120], rail: 400 },
+    plate: { width: 246, height: 164, centreHeight: 1000, thickness: 8, slot: [3, 130] },
+    frame: { profileSize: 40, fromWall: [80, 120], railHeight: 400 },
     cistern: { inset: 60, fromWall: [40, 120], heights: [650, 1070] },
     feet: { width: 45, fromWall: [40, 160], height: 25 }
   }, { width: 500, depth: 150, height: 1120 });
   show('the frame: its plate, its steel, its cistern', looks(frame),
     ['metal', 'slot', 'frameSteel', 'cisternBlue']);
-  const bowl = shapes.wcBowl({ rim: 417, bolts: { inset: 60, h: 8 }, material: 'ceramicWhite' },
-    { width: 360, depth: 530, height: 350 });
+  const bowl = shapes.wcBowl({ rimHeight: 417, bolts: { inset: 60, h: 8 },
+    material: 'ceramicWhite' }, { width: 360, depth: 530, height: 350 });
   show('the bowl: three lofts and two bolts', forms(bowl), ['mesh', 'cylinder']);
   show('its lofts\' points and triangles', bowl.parts.flatMap(part => part.form === 'mesh'
     ? [[part.positions.length / 3, part.index.length / 3]] : []),
@@ -392,7 +394,7 @@ story('By the wall: a towel rail, a WC on its frame', () => {
 
 story('The bath and its tap standing on the floor', () => {
   // prototype: library/shapes.js:926, 927 (floorTap, bath); room/assembly.js:201
-  const bath = shapes.bath({ rim: 50, floor: 100, material: 'acrylicWhite' },
+  const bath = shapes.bath({ rimWidth: 50, floorHeight: 100, material: 'acrylicWhite' },
     { width: 1700, depth: 750, height: 580 });
   show('the bath: its shell, its waste', forms(bath), ['mesh', 'cylinder']);
   show('its shell\'s points and triangles', bath.parts.flatMap(part => part.form === 'mesh'
@@ -405,13 +407,13 @@ story('The bath and its tap standing on the floor', () => {
 
 story('The building: a hatch, a pipe, a riser', () => {
   // prototype: library/shapes.js:929, 930, 931 (box, pipe, riser); room/assembly.js:201
-  const hatch = shapes.box({ material: 'metal' }, { width: 200, depth: 6, height: 200 });
+  const hatch = shapes.box('metal', { width: 200, depth: 6, height: 200 });
   show('the hatch: a box its size', [hatch.parts.length, looks(hatch)], [1, ['metal']]);
   const pipe = shapes.pipe({ segments: 24, material: 'pipe' },
     { width: 500, depth: 90, height: 90 });
   show('the pipe: along its length', pipe.parts.map(part => part.form === 'cylinder'
     ? [part.axis, part.radius] : []), [[[1, 0, 0], [45, 45]]]);
-  const riser = shapes.riser({ segments: 32, socket: { radius: 95, height: 120, at: 350 },
+  const riser = shapes.riser({ segments: 32, socket: { radius: 95, height: 120, centreHeight: 350 },
     material: 'pipe' }, { width: 160, depth: 160, height: 2700 });
   show('the riser and its socket', riser.parts.map(part => part.form === 'cylinder'
     ? part.radius : []), [[80, 80], [95, 95]]);
