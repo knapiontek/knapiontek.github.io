@@ -1,0 +1,165 @@
+library/shapes
+
+A hinge on a door, left and right
+  its size                                     { width: 48, depth: 88.5, height: 48 }  ✓
+  its anchor: the side, the front, its height  [2, -75, 24]  ✓
+  its looks: the metal, the markers            [zinc, markerHinge]  ✓
+  the cup turns with the door                  [door]  ✓
+  its holes: the plate's in the side, the cup  [[plate, [0, 37, -16], [-1, 0, 0]], [plate, [0, 37, 16], [-1, 0, 0]], [cup, [22, -2, 0], [0, -1, 0]]]  ✓
+  on the right, 3 before the front: its anchor [46, -75, 24]  ✓
+  its holes, the other way                     [[plate, [0, 37, -16], [1, 0, 0]], [plate, [0, 37, 16], [1, 0, 0]], [cup, [-22, -3, 0], [0, -1, 0]]]  ✓
+
+A bumper in the carcass's front edge, up to the door
+  its size: the gap's depth                    { width: 12, depth: 1.8, height: 12 }  ✓
+  its looks                                    [gasket, markerHinge]  ✓
+  its hole, into the edge                      [[bumper, [0, 0, 0], [0, 1, 0]]]  ✓
+
+Drawers of a system: an M drawer, a D drawer with its gallery, an inner drawer
+  M: its size in a carcass 564 × 550           { width: 564, depth: 536, height: 95 }  ✓
+  its anchor: the inner left side, the back    [0, 0, 16]  ✓
+  its parts: runners, sides, markers           10  ✓
+  its runners' holes, in both sides            [[runner, [0, -513, -10], [-1, 0, 0]], [runner, [0, -289, -10], [-1, 0, 0]], [runner, [0, -65, -10], [-1, 0, 0]], [runner, [564, -513, -10], [1, 0, 0]], [runner, [564, -289, -10], [1, 0, 0]], [runner, [564, -65, -10], [1, 0, 0]]]  ✓
+  D in a carcass 464 × 500: its size           { width: 464, depth: 486, height: 300 }  ✓
+  its parts: with the gallery's two rails      12  ✓
+  inner: with its front and the insert         16  ✓
+  its looks                                    [zinc, drawerSide, markerRunner, insertGrey]  ✓
+
+Waste bins in a drawer
+  three side by side: their size               { width: 519, depth: 510, height: 235 }  ✓
+  five walls each                              15  ✓
+  nothing to drill                             []  ✓
+
+Ball runners beside a drawer's box
+  by a box 470 wide: their size                { width: 496, depth: 400, height: 45.5 }  ✓
+  their anchor: the box's left, its back       [13, 0, 0]  ✓
+  the holes the runners reach, in both sides   [[runner, [-13, -363, 23], [-1, 0, 0]], [runner, [-13, -171, 23], [-1, 0, 0]], [runner, [483, -363, 23], [1, 0, 0]], [runner, [483, -171, 23], [1, 0, 0]]]  ✓
+
+A pull-out shelf's runners
+  by a shelf 520 wide: their size              { width: 530, depth: 500, height: 16 }  ✓
+  their anchor: the shelf's left, the front    [5, -500, 16]  ✓
+  their holes, under the shelf                 [[runner, [-5, 37, -10], [-1, 0, 0]], [runner, [-5, 261, -10], [-1, 0, 0]], [runner, [-5, 485, -10], [-1, 0, 0]], [runner, [525, 37, -10], [1, 0, 0]], [runner, [525, 261, -10], [1, 0, 0]], [runner, [525, 485, -10], [1, 0, 0]]]  ✓
+
+Shelf pins under a shelf, in the left side and the right
+  its size                                     { width: 8, depth: 12, height: 12 }  ✓
+  its anchor: the side's face, under the shelf [0, -6, 9]  ✓
+  its hole, into the left side                 [[shelfPin, [0, 0, -3], [-1, 0, 0]]]  ✓
+  in the right side: its anchor                [8, -6, 9]  ✓
+  its hole, into the right side                [[shelfPin, [0, 0, -3], [1, 0, 0]]]  ✓
+
+A cup handle on a drawer's front, lying; on a door, by its left edge
+  lying: its size                              { width: 89, depth: 30, height: 22 }  ✓
+  its looks: the fittings' metal               [metal, markerHandle]  ✓
+  its holes, through the front                 [[handle, [-32, 0, 0], [0, 1, 0]], [handle, [32, 0, 0], [0, 1, 0]]]  ✓
+  by the left edge: its size                   { width: 22, depth: 30, height: 89 }  ✓
+  its holes, one over the other                [[handle, [0, 0, -32], [0, 1, 0]], [handle, [0, 0, 32], [0, 1, 0]]]  ✓
+  each as deep as the front                    [18, 18]  ✓
+
+A leg under a carcass 120 over the floor
+  its size                                     { width: 48, depth: 48, height: 120 }  ✓
+  its anchor: its axis on the floor            [24, -24, 0]  ✓
+  its column, its foot                         [cylinder, cylinder]  ✓
+
+A grille in the plinth, as wide as it may be
+  where 600 is free: its maker's size          { width: 480, depth: 3, height: 60 }  ✓
+  its frame and slats                          42  ✓
+  where 400 is the most: its size              { width: 400, depth: 3, height: 60 }  ✓
+  its anchor: its middle                       [200, 0, 0]  ✓
+  fewer slats                                  36  ✓
+
+The oven under the worktop, and on feet
+  its size: its fascia before its body         { width: 594, depth: 548, height: 595 }  ✓
+  its anchor: the fascia's middle, the carcass's front [297, -528.5, 0]  ✓
+  its door turns down on its bottom edge       [[door, [0, -548, 0], [1, 0, 0], 1, 90]]  ✓
+  its parts                                    26  ✓
+  its forms                                    [box, cylinder, text]  ✓
+  on feet 30: so much higher                   625  ✓
+  its four feet more                           30  ✓
+  its door's edge on them                      [[door, [0, -548, 30], [1, 0, 0], 1, 90]]  ✓
+
+The microwave over it: its door beside its control column
+  its size                                     { width: 595, depth: 335, height: 382 }  ✓
+  its anchor: its fascia below its body        [297.5, -315, 13]  ✓
+  its door turns on its left edge              [[door, [78.5, -335, 0], [0, 0, 1], -1, 90]]  ✓
+  its parts                                    24  ✓
+
+The sink in the worktop, the hob beside it
+  the sink: its size                           { width: 720, depth: 460, height: 198 }  ✓
+  its anchor: its middle, on the worktop       [360, -230, 190]  ✓
+  its rim, its walls, its bottom: in granite   [9, [granite]]  ✓
+  the hob: its size                            { width: 590, depth: 520, height: 49 }  ✓
+  its anchor: its middle, on the worktop       [295, -260, 44]  ✓
+  its glass, its body, four zones, the slider  [box, ring, rectangle]  ✓
+
+The hood on the wall, its chimney up to the ceiling
+  its size: up to the ceiling                  { width: 598, depth: 390, height: 1100 }  ✓
+  its anchor: its middle, at the wall, its lowest point [299, 0, 2]  ✓
+  its two spots, toward the worktop            [[[149, -300, -3], [149, -220, -650]], [[449, -300, -3], [449, -220, -650]]]  ✓
+  its parts: with its chimney                  6  ✓
+
+The fridge-freezer in its tall cabinet, its doors on either hand
+  its size                                     { width: 558, depth: 545, height: 1772 }  ✓
+  its anchor: its middle, at its front         [279, -545, 0]  ✓
+  its doors turn on the right                  [[freezer, [558, -545, 0], [0, 0, 1], 1, 90], [fridge, [558, -545, 0], [0, 0, 1], 1, 90]]  ✓
+  its parts                                    19  ✓
+  on the left                                  [[freezer, [0, -545, 0], [0, 0, 1], -1, 90], [fridge, [0, -545, 0], [0, 0, 1], -1, 90]]  ✓
+
+The dishwasher, its door down on its bottom edge
+  its size                                     { width: 598, depth: 550, height: 815 }  ✓
+  its anchor: its middle, at its front, on the floor [299, -550, 0]  ✓
+  its door                                     [[door, [0, -550, 96], [1, 0, 0], 1, 90]]  ✓
+  its tub, racks, spray arm, door              18  ✓
+
+A coffee machine on the shelf; the tap by the sink
+  the machine: its size                        { width: 236, depth: 429, height: 348 }  ✓
+  its anchor: its middle, at its front, on the shelf [118, -429, 0]  ✓
+  its parts                                    20  ✓
+  the tap: its size                            { width: 58, depth: 272, height: 253 }  ✓
+  its anchor: its axis, on the worktop         [23, -39, 0]  ✓
+  in the fittings' metal                       [metal]  ✓
+
+The trap under the sink: as short as it goes; to a wall further back
+  at its least: its size                       { width: 114, depth: 353, height: 250 }  ✓
+  its anchor: the drain's axis, on the bowl's bottom [57, -296, 250]  ✓
+  in pipe, its opening dark                    [pipe, ovenInside]  ✓
+  dropping 280, reaching 250, 40 to the wall   { width: 114, depth: 433, height: 280 }  ✓
+  with its pipe into the wall                  7  ✓
+
+The bathroom's basin on its top, its tap on the shelf
+  the basin: its size                          { width: 600, depth: 400, height: 140 }  ✓
+  its anchor: its middle, at its back, on the top [300, 0, 0]  ✓
+  its walls, its bottom, its shelf, its plug: all white [6, [ceramicWhite]]  ✓
+  the tap: its size                            { width: 50, depth: 180, height: 175 }  ✓
+  its anchor: its axis, on the basin           [25, -65, 0]  ✓
+
+On the walls: a mirror, a wall cabinet, a glass door in the niche
+  the mirror: its light, its glass             [led, mirror]  ✓
+  at its zero                                  [0, 0, 0]  ✓
+  the cabinet: its carcass, its door           6  ✓
+  the door turns on its right edge             [[door, [397, -19, 0], [0, 0, 1], 1, 110]]  ✓
+
+The shower: a screen, a corner shower, its set, its drain
+  the screen: its fixed pane, its door         5  ✓
+  its door opens in                            [[door, [595, -12.5, 0], [0, 0, 1], 1, 90]]  ✓
+  the corner shower: its panes, posts, profiles 14  ✓
+  its door                                     [[door, [400, -45, 0], [0, 0, 1], 1, 77]]  ✓
+  the set: its arm and hose as tubes           [box, tube, cylinder]  ✓
+  its parts                                    12  ✓
+  the drain                                    [{ width: 880, depth: 60, height: 4 }, [steelPolished]]  ✓
+
+By the wall: a towel rail, a WC on its frame
+  the rail: its tubes, brackets, inlets, bars  27  ✓
+  the frame: its plate, its steel, its cistern [metal, slot, frameSteel, cisternBlue]  ✓
+  the bowl: three lofts and two bolts          [mesh, cylinder]  ✓
+  its lofts' points and triangles              [[578, 864], [362, 432], [362, 432]]  ✓
+
+The bath and its tap standing on the floor
+  the bath: its shell, its waste               [mesh, cylinder]  ✓
+  its shell's points and triangles             [[866, 1440]]  ✓
+  the tap: its spout, lever, holder, plate, column, hand shower 6  ✓
+
+The building: a hatch, a pipe, a riser
+  the hatch: a box its size                    [1, [metal]]  ✓
+  the pipe: along its length                   [[[1, 0, 0], [45, 45]]]  ✓
+  the riser and its socket                     [[80, 80], [95, 95]]  ✓
+
+every operation of the contract in a story  ✓
