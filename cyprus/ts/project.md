@@ -12,11 +12,18 @@ ts/
   test/core/geometry.txt  their output, kept: `git diff` shows when what the code gives changes
   test/core/geometry.md  the audit: each operation and the prototype's calls it stands for
   test/show.ts          how a use case tells its story: story(), show(), thrown()
+  data/library/…        the app's data (see below)
+  test/data/library.ts  the check of the data the module owns; .txt its output, kept
 ```
 
 Every module the same three files, at its path in the project (core/hierarchy:
-api/core/hierarchy.ts, src/core/hierarchy.ts, test/core/hierarchy.ts); a use case's data beside
-it (test/core/<module>.json).
+api/core/hierarchy.ts, src/core/hierarchy.ts, test/core/hierarchy.ts).
+
+Two kinds of tests, apart:
+- a use case (`test/<module>.ts`): how the contract is used, on small data written in it, so
+  each number it shows comes from what is in front of the reader;
+- a data check (`test/data/<folder>.ts`): the data the module owns, whole, read into its types
+  at run time.
 
 Rules:
 - `api/` imports only `api/`; it holds `export interface` and `export type` only, each with a
@@ -48,10 +55,14 @@ Rules:
 `data/`: the app's data, at the project's paths (`data/library/products/boards.json`): copied
 from the prototype and put right here, the prototype's own files untouched. A file whose shape
 changes takes the next version of its format. A file holds only what the code reads, in a
-shape a type can take: its reader knows every key, and a key it does not know is a fault.
+shape a type can take: its reader knows every key, and a key it does not know is a fault. A
+file's types live in the implementation of the module that reads it (`src/<module>.ts`),
+never in `api/`: the module gives the others its contract, not its files. Files are written
+as `json.fileText` writes them: keys in natural order.
 
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.
 
-Run a module's use cases and keep their output:
+Run a module's use cases, a data check, and keep their output:
 `npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt`
+`npx tsx ts/test/data/library.ts > ts/test/data/library.txt`

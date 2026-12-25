@@ -1,0 +1,10 @@
+data/library
+
+The files, each into its type
+  groups of products                           8  ✓
+  products, each with each of its options      108  ✓
+  materials                                    61  ✓
+  images                                       8  ✓
+
+Every image, shown by something
+  every image, shown by a product or a material []  ✓

@@ -1,53 +1,50 @@
 library/catalog
 
 The library opened: its groups, its materials
-  boards                                       20  ✓
-  the first board, by its key                  board-16-drawer-parts  ✓
-  materials                                    61  ✓
-  the metals of the fittings                   [black, brass, nickel]  ✓
+  boards, by key                               [board-16-drawer-parts, egger-h1180-st37-38x650, egger-u708-st9-18, shaker-english-navy-18]  ✓
+  the metals of the fittings                   [black, brass]  ✓
   a group not in it                            throws  ✓
 
 The kitchen's boards: as the cabinets cut them, as the views show them
   the carcass board: 18 thick, a sheet 2070 wide { thickness: 18, depth: 2070, frameWidth: 0, lacquered: false, factoryEdges: [] }  ✓
   it looks: grey, its core chipboard           { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
   the worktop: 650 deep, its front edge finished [650, [front]]  ✓
-  the oak decor                                decor  ✓
-  the shaker fronts: a frame 50 wide, lacquered 50  ✓
-  they look lacquered                          lacquer  ✓
+  it looks: the oak decor                      decor  ✓
+  the shaker fronts: a frame 50 wide           50  ✓
+  they look lacquered, their core fibre        { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
   drawer parts: no depth given                 undefined  ✓
 
 A price as checked: in a shop, in a month
   the runners 400 long                         28.54  ✓
   where                                        M-HM Bielsko-Biała  ✓
   when                                         2026-11  ✓
-  a page about them                            true  ✓
+  the worktop: a price, no shop, no month      { amount: 1201.01 }  ✓
   drawer parts: no price known                 undefined  ✓
 
 Runners in the length chosen: the drawer's box as long as they
   400 long, 13 each side, out all the way      { length: 400, gap: 13, travel: 400 }  ✓
-  a pull-out shelf's                           5  ✓
+  300 long                                     300  ✓
   a length not made                            throws  ✓
 
 Hinges on the kitchen's doors, clear of the shelves and the pins' holes
   the post it needs on a short door            80  ✓
   it opens                                     110  ✓
-  a base door 720 high: two                    [200, 720]  ✓
+  a base door 720 high: two, 100 from its ends [200, 720]  ✓
   a tall door 2300 high: four                  [150, 850, 1550, 2250]  ✓
-  a shelf at 210: the lower one over it        [249, 720]  ✓
+  a shelf at 210: the lower one over it (9 + 30) [249, 720]  ✓
   and a pin's hole under its plate's: up past it [254, 720]  ✓
-  a door taller than its maker's last row      4  ✓
 
 Drawers of a system: their boxes, an inner drawer over one
   on the carcass's bottom: lifted              35  ✓
-  its bottom board                             { x: [37.5, 462.5], y: [38, 514], h: [0, 16] }  ✓
-  its back board                               { x: [43.5, 456.5], y: [38, 54], h: [16, 100] }  ✓
+  its bottom board: 75 narrower, 476 deep, 38 from the back { x: [37.5, 462.5], y: [38, 514], h: [0, 16] }  ✓
+  its back board: 87 narrower, 84 high         { x: [43.5, 456.5], y: [38, 54], h: [16, 100] }  ✓
   over another drawer: lifted                  22  ✓
   out all the way                              500  ✓
-  an inner drawer over it: its bottom over this one's 123  ✓
+  an inner drawer over it: 83 + 40             123  ✓
   a drawer not an inner one over it            throws  ✓
 
 Under the sink: the trap, the drain; the hob's cut-out
-  a drain 400 from the wall                    { drop: 250, reach: 280, toWall: 34 }  ✓
+  a drain 400 from the wall: its longest reach, a pipe 34 { drop: 250, reach: 280, toWall: 34 }  ✓
   a drain 340 from it                          { drop: 250, reach: 254, toWall: 0 }  ✓
   a drain too near the wall                    undefined  ✓
   the sink's cut-out                           { width: 680, depth: 420 }  ✓
@@ -55,6 +52,7 @@ Under the sink: the trap, the drain; the hob's cut-out
   the hob's cut-out                            { width: 560, depth: 490 }  ✓
 
 The bathroom's basin: where its tap stands
+  the one chosen                               Basin 60 × 40, white  ✓
   its holes                                    [drain, tap]  ✓
   the tap's, on its top, before its back       [0, -55, 140]  ✓
 
@@ -65,7 +63,7 @@ Appliances built in: their heights where they stand
   its heights                                  { body: [0, 1772] }  ✓
 
 Tiles: the sizes they are made in, as laid
-  made in                                      5  ✓
+  made in                                      3  ✓
   its own size                                 { length: 898, width: 898, joint: 2 }  ✓
   laid 598 × 1198, either way round            { length: 1198, width: 598, joint: 2 }  ✓
   a size not made                              throws  ✓
