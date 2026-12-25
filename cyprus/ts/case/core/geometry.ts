@@ -1,14 +1,14 @@
-// ts/test/core/geometry.ts: the use cases of core/geometry, as the house, the rooms and the views
+// ts/case/core/geometry.ts: the use cases of core/geometry, as the house, the rooms and the views
 // will ask it. Each story tells what happens in the house; each line what the call gives.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
-// Run: npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt
+// Run: npx tsx ts/case/core/geometry.ts > ts/case/core/geometry.out
 // The house's unit: 1 = 1 mm; areas shown in m².
 
 import type {
   Box, Frame, HalfPlane, Plane, Polygon, Rect, Slope, Vec2, Vec3
 } from '../../api/core/geometry';
 import { geometry } from '../../src/core/geometry';
-import { covered, show, story, thrown, told } from '../show';
+import { covered, show, story, thrown, told } from '../../show';
 
 /* the module, each call noted: the last line says whether every operation has a story */
 const geometryModule = covered(geometry);

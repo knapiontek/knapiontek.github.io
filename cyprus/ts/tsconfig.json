@@ -10,5 +10,5 @@
     "moduleResolution": "bundler",
     "lib": ["es2022", "dom"]
   },
-  "include": ["api/**/*.ts", "src/**/*.ts", "test/**/*.ts"]
+  "include": ["show.ts", "api/**/*.ts", "src/**/*.ts", "case/**/*.ts", "test/**/*.ts"]
 }

@@ -1,14 +1,14 @@
-// ts/test/core/hierarchy.ts: the use cases of core/hierarchy, as the house, the rooms and the
+// ts/case/core/hierarchy.ts: the use cases of core/hierarchy, as the house, the rooms and the
 // views will ask it. Each story tells what happens in the house; each line what the call gives.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
-// Run: npx tsx ts/test/core/hierarchy.ts > ts/test/core/hierarchy.txt
+// Run: npx tsx ts/case/core/hierarchy.ts > ts/case/core/hierarchy.out
 // The house's unit: 1 = 1 mm.
 
 import type { Box, Frame, Vec3 } from '../../api/core/geometry';
 import type { Node, NodeIn } from '../../api/core/hierarchy';
 import { geometry } from '../../src/core/geometry';
 import { hierarchy } from '../../src/core/hierarchy';
-import { covered, show, story, thrown, told } from '../show';
+import { covered, show, story, thrown, told } from '../../show';
 
 console.log('core/hierarchy');
 

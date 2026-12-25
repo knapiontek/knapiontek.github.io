@@ -1,7 +1,7 @@
-// ts/test/show.ts: how a use case tells its story. story() gives a title; show() a line: what it
-// shows, what the code gives, ✓ when it is what the house expects, else ✗ and what was
+// ts/show.ts: how a use case or a check tells its story. story() gives a title; show() a line:
+// what it shows, what the code gives, ✓ when it is what is expected, else ✗ and what was
 // expected.
-// Run a file of use cases with tsx; its output is kept beside it (core/geometry.txt).
+// Run a file of use cases with tsx; its output is kept beside it (case/core/geometry.out).
 
 const WIDTH = 46;
 

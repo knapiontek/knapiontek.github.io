@@ -4,26 +4,35 @@ The app in TypeScript, built contract first. Every change of the project is made
 
 ```
 ts/
-  project.md            this
-  tsconfig.json         strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
-  api/core/geometry.ts  the contract: types only, the user's; a change is seen in `git diff ts/api`
-  src/core/geometry.ts  the implementation: export const geometry: Geometry = { … }
-  test/core/geometry.ts the use cases: stories of the house, each line a call and what it gives
-  test/core/geometry.txt  their output, kept: `git diff` shows when what the code gives changes
-  test/core/geometry.md  the audit: each operation and the prototype's calls it stands for
-  test/show.ts          how a use case tells its story: story(), show(), thrown()
-  data/library/…        the app's data (see below)
-  test/data/library.ts  the check of the data the module owns; .txt its output, kept
+  project.md                     this
+  tsconfig.json                  strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
+  show.ts                        how a use case or a check tells its story: story(), show(),
+                                 thrown(), covered(), told()
+  api/<module>.ts                the contract: types only, the user's; seen in `git diff ts/api`
+  src/<module>.ts                the implementation, typed by its contract
+  case/<module>.ts               the use cases: stories on small data written in them
+  case/<module>.out              their output, kept: `git diff` shows when what the code gives
+                                 changes
+  case/<module>.md               the audit: each operation and the prototype's calls it stands for
+  test/<module>.<check>.ts       a check of a module: its data whole, its rules against the
+                                 prototype's; .out its output, kept
+  test/project.<check>.ts        a check of the whole project (none yet)
+  data/<folder>/…                the app's data (see below)
 ```
 
-Every module the same three files, at its path in the project (core/hierarchy:
-api/core/hierarchy.ts, src/core/hierarchy.ts, test/core/hierarchy.ts).
+A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the
+three are one to one; a contract of types only (library/shapes) has no `src/` and no `case/`,
+its types used by the operations of others. `test/` holds checks at the path of the module they
+check, only where there is something to check beyond the use cases. Checks need nothing of
+`src/` beyond what the project has: no helper is put in the code for a check.
 
-Two kinds of tests, apart:
-- a use case (`test/<module>.ts`): how the contract is used, on small data written in it, so
+Two kinds of stories, apart:
+- a use case (`case/<module>.ts`): how the contract is used, on small data written in it, so
   each number it shows comes from what is in front of the reader;
-- a data check (`test/data/<folder>.ts`): the data the module owns, whole, read into its types
-  at run time.
+- a check (`test/<module>.<check>.ts`): what the use cases cannot show; now:
+  - `data`: the data the module owns, whole, read into its types at run time;
+  - `parity`: the module's rules against the prototype's, on every product of its data; the
+    prototype is only read.
 
 Rules:
 - `api/` imports only `api/`; it holds `export interface` and `export type` only, each with a
@@ -33,12 +42,12 @@ Rules:
   which places of the prototype it stands for (removed when the rewrite is done).
 - A contract without stories is not accepted: every operation is called in a story. The module
   comes into its stories through covered(); their output ends with told(): ✓, or which are not.
-- An operation without a caller is not accepted: test/<module>.md lists, for each operation,
+- An operation without a caller is not accepted: case/<module>.md lists, for each operation,
   the calls of the prototype it stands for, file:line and the line as it is.
 - `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
   when the two part.
-- `test/` imports `api/` (types), `src/` and `test/show.ts`. The implementation is typed by the
-  contract, so a use case sees the contract only.
+- `case/` and `test/` import `api/` (types), `src/` and `show.ts`. The implementation is typed
+  by the contract, so a use case sees the contract only.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
 - A type has one owner, the module that says what it means; others import it from its `api/`,
   never copy it. A type two modules need that do not stand on each other goes down to the
@@ -63,6 +72,7 @@ as `json.fileText` writes them: keys in natural order.
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.
 
-Run a module's use cases, a data check, and keep their output:
-`npx tsx ts/test/core/geometry.ts > ts/test/core/geometry.txt`
-`npx tsx ts/test/data/library.ts > ts/test/data/library.txt`
+Run a module's use cases, a check, and keep their output:
+`npx tsx ts/case/core/geometry.ts > ts/case/core/geometry.out`
+`npx tsx ts/test/library/catalog.data.ts > ts/test/library/catalog.data.out`
+`npx tsx ts/test/library/catalog.parity.ts > ts/test/library/catalog.parity.out`

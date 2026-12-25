@@ -1,11 +1,11 @@
-// ts/test/library/catalog.ts: the use cases of library/catalog, as the rooms, the cabinets and the
+// ts/case/library/catalog.ts: the use cases of library/catalog, as the rooms, the cabinets and the
 // views will ask it. The library here is a small one, written below: each number a story shows
-// comes from it. The library's own files are checked whole by ts/test/data/library.ts.
+// comes from it. The library's own files are checked whole by ts/test/library/catalog.data.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
-// Run: npx tsx ts/test/library/catalog.ts > ts/test/library/catalog.txt
+// Run: npx tsx ts/case/library/catalog.ts > ts/case/library/catalog.out
 
 import { catalogs } from '../../src/library/catalog';
-import { covered, show, story, thrown, told } from '../show';
+import { covered, show, story, thrown, told } from '../../show';
 
 console.log('library/catalog');
 

@@ -1,13 +1,13 @@
-// ts/test/core/json.ts: the use cases of core/json, as the library and the rooms will read and
+// ts/case/core/json.ts: the use cases of core/json, as the library and the rooms will read and
 // write their files. The files are the project's own, read from the disk as the app reads them.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
-// Run: npx tsx ts/test/core/json.ts > ts/test/core/json.txt
+// Run: npx tsx ts/case/core/json.ts > ts/case/core/json.out
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
 import type { Json } from '../../api/core/json';
 import { json } from '../../src/core/json';
-import { covered, show, story, told } from '../show';
+import { covered, show, story, told } from '../../show';
 
 console.log('core/json');
 

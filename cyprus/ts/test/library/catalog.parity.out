@@ -1,0 +1,111 @@
+library/catalog against the prototype
+
+Every product, each rule: the catalog, then the prototype
+  bosch-hba534bb3 heights                      { feet: 30, bodyH0: 30, bodyH1: 600, fasciaH0: 30, fasciaH1: 625 }  ✓
+  bosch-bfl623mb3 heights                      { feet: 30, bodyH0: 30, bodyH1: 368, fasciaH0: 17, fasciaH1: 399 }  ✓
+  bosch-kis86afe0 heights                      { bodyH0: 0, bodyH1: 1772 }  ✓
+  bosch-smv4hvx00e heights                     { feet: 30, bodyH0: 0, bodyH1: 815, doorH0: 96, doorH1: 815 }  ✓
+  ikea-kilsviken sink                          [{ width: 680, depth: 420 }, [0, 0, -180]]  ✓
+  egger-u708-st9-18 board                      { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  egger-u708-st9-18 look                       { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-u708-st9-16 board                      { thickness: 16, depth: 2070, frameWidth: 0 }  ✓
+  egger-u708-st9-16 look                       { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
+  hdf-grey-3 board                             { thickness: 3, depth: 2070, frameWidth: 0 }  ✓
+  hdf-grey-3 look                              { finish: matt, color: #a2a4a6 }  ✓
+  shaker-english-navy-18 board                 { thickness: 18, frameWidth: 50 }  ✓
+  shaker-english-navy-18 look                  { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
+  mdf-english-navy-18 board                    { thickness: 18, frameWidth: 0 }  ✓
+  mdf-english-navy-18 look                     { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
+  egger-h1199-st12 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1199-st12 look                        { finish: decor, texture: egger-h1199, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-h1181-st37 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1181-st37 look                        { finish: decor, texture: egger-h1181, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-h1399-st10 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1399-st10 look                        { finish: decor, texture: egger-h1399, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-h1346-st32 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1346-st32 look                        { finish: decor, texture: egger-h1346, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-h1176-st37 board                       { thickness: 18.6, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1176-st37 look                        { finish: decor, texture: egger-h1176, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-h1180-st37 board                       { thickness: 18.6, depth: 2070, frameWidth: 0 }  ✓
+  egger-h1180-st37 look                        { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-worktop-h1180-st37-38x650 board        { thickness: 38, depth: 650, frameWidth: 0 }  ✓
+  egger-worktop-h1180-st37-38x650 look         { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-worktop-h1180-st37-38x920 board        { thickness: 38, depth: 920, frameWidth: 0 }  ✓
+  egger-worktop-h1180-st37-38x920 look         { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-end-panel-h1180-st37-38x650 board      { thickness: 38, depth: 650, frameWidth: 0 }  ✓
+  egger-end-panel-h1180-st37-38x650 look       { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
+  egger-end-panel-h1180-st37-38x920 board      { thickness: 38, depth: 920, frameWidth: 0 }  ✓
+  egger-end-panel-h1180-st37-38x920 look       { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
+  board-16-drawer-parts board                  { thickness: 16, frameWidth: 0 }  ✓
+  board-16-drawer-parts look                   { finish: matt, color: #efefec, core: { color: #d9cfb4, surface: chipboard } }  ✓
+  white-melamine-18 board                      { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
+  white-melamine-18 look                       { finish: matt, color: #f3f3f0, core: { color: #cdbb94, surface: chipboard } }  ✓
+  white-melamine-16 board                      { thickness: 16, depth: 2070, frameWidth: 0 }  ✓
+  white-melamine-16 look                       { finish: matt, color: #f3f3f0, core: { color: #cdbb94, surface: chipboard } }  ✓
+  hdf-white-3 board                            { thickness: 3, depth: 2070, frameWidth: 0 }  ✓
+  hdf-white-3 look                             { finish: matt, color: #efefec }  ✓
+  plinth-pvc-50-white board                    { thickness: 16, frameWidth: 0 }  ✓
+  plinth-pvc-50-white look                     { finish: matt, color: #dcdcd8 }  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [] pins 0 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [] pins 2 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [400] pins 0 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [400] pins 2 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [300 700] pins 0 [200, 739]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [300 700] pins 2 [200, 739]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [520] pins 0 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 100-820 [520] pins 2 [200, 720]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [] pins 0 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [] pins 2 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [400] pins 0 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [400] pins 2 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [300 700] pins 0 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [300 700] pins 2 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [520] pins 0 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-1500 [520] pins 2 [100, 750, 1400]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [] pins 0 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [] pins 2 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [400] pins 0 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [400] pins 2 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [300 700] pins 0 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [300 700] pins 2 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [520] pins 0 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 50-2300 [520] pins 2 [150, 833, 1517, 2200]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [] pins 0 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [] pins 2 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [400] pins 0 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [400] pins 2 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [300 700] pins 0 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [300 700] pins 2 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [520] pins 0 [100, 900, 1700, 2500]  ✓
+  blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [520] pins 2 [100, 900, 1700, 2500]  ✓
+  blum-tandembox-antaro-d-500 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
+  blum-tandembox-antaro-d-500 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
+  blum-tandembox-antaro-m-500 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-tandembox-antaro-m-500 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-tandembox-antaro-d-400 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
+  blum-tandembox-antaro-d-400 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
+  blum-tandembox-antaro-m-400 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-tandembox-antaro-m-400 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-tandembox-antaro-m-500-inner drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-tandembox-antaro-m-500-inner drawer above { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  catalano-green-lux-60x40 tap                 [0, -55, 140]  ✓
+  catalano-green-lux-60x40 drain               [0, -260, 140]  ✓
+  deante-space-saver-zxy-9917 trap 200         undefined  ✓
+  deante-space-saver-zxy-9917 trap 300         { drop: 250, reach: 214, toWall: 0 }  ✓
+  deante-space-saver-zxy-9917 trap 350         { drop: 250, reach: 264, toWall: 0 }  ✓
+  deante-space-saver-zxy-9917 trap 400         { drop: 250, reach: 280, toWall: 34 }  ✓
+  deante-space-saver-zxy-9917 trap 600         { drop: 250, reach: 280, toWall: 234 }  ✓
+  paradyz-authority-graphite look              { finish: tile, texture: paradyz-authority-graphite }  ✓
+  paradyz-authority-graphite tile 598x598      { len: 598, wid: 598, joint: 2 }  ✓
+  paradyz-authority-graphite tile 598x898      { len: 898, wid: 598, joint: 2 }  ✓
+  paradyz-authority-graphite tile 598x1198     { len: 1198, wid: 598, joint: 2 }  ✓
+  paradyz-authority-graphite tile 898x898      { len: 898, wid: 898, joint: 2 }  ✓
+  paradyz-authority-graphite tile 1198x1198    { len: 1198, wid: 1198, joint: 2 }  ✓
+  paradyz-authority-grey look                  { finish: tile, texture: paradyz-authority-grey }  ✓
+  paradyz-authority-grey tile 598x598          { len: 598, wid: 598, joint: 2 }  ✓
+  paradyz-authority-grey tile 598x898          { len: 898, wid: 598, joint: 2 }  ✓
+  paradyz-authority-grey tile 598x1198         { len: 1198, wid: 598, joint: 2 }  ✓
+  paradyz-authority-grey tile 898x898          { len: 898, wid: 898, joint: 2 }  ✓
+  paradyz-authority-grey tile 1198x1198        { len: 1198, wid: 1198, joint: 2 }  ✓
+  atlas-log-icon-oak-forest look               { finish: tile, texture: egger-h1180 }  ✓
+  atlas-log-icon-oak-forest tile 1200x300      { len: 1200, wid: 300, joint: 2 }  ✓

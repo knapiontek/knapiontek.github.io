@@ -1,15 +1,15 @@
-// ts/test/data/library.ts: the check of the library's data (ts/data/library), not a use case.
+// ts/test/library/catalog.data.ts: the check of the library's data (ts/data/library), whole.
 // The catalog opened on the files as they are: every product made with each of its options,
 // every material, every image read, each into its type, a fault said where it is; and every
 // image shown by a product or a material.
-// Run: npx tsx ts/test/data/library.ts > ts/test/data/library.txt
+// Run: npx tsx ts/test/library/catalog.data.ts > ts/test/library/catalog.data.out
 
 /// <reference types="node" />
 import { readdir, readFile } from 'node:fs/promises';
 import { catalogs } from '../../src/library/catalog';
-import { show, story } from '../show';
+import { show, story } from '../../show';
 
-console.log('data/library');
+console.log('data/library, read by library/catalog');
 
 /** the app reads its files by fetch; here they come from the disk */
 async function fromDisk(input: RequestInfo | URL): Promise<Response> {
