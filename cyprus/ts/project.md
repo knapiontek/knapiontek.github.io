@@ -21,18 +21,17 @@ ts/
 ```
 
 A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the
-three are one to one; a contract of types only (library/shapes) has no `src/` and no `case/`,
-its types used by the operations of others. `test/` holds checks at the path of the module they
-check, only where there is something to check beyond the use cases. Checks need nothing of
-`src/` beyond what the project has: no helper is put in the code for a check.
+three are one to one. `test/` holds checks at the path of the module they check, only where
+there is something to check beyond the use cases. Checks need nothing of `src/` beyond what the
+project has: no helper is put in the code for a check.
 
 Two kinds of stories, apart:
 - a use case (`case/<module>.ts`): how the contract is used, on small data written in it, so
   each number it shows comes from what is in front of the reader;
 - a check (`test/<module>.<check>.ts`): what the use cases cannot show; now:
   - `data`: the data the module owns, whole, read into its types at run time;
-  - `parity`: the module's rules against the prototype's, on every product of its data; the
-    prototype is only read.
+  - `parity`: the module's rules, shapes and holes against the prototype's, on every product
+    of its data; the prototype is only read.
 
 Rules:
 - `api/` imports only `api/`; it holds `export interface` and `export type` only, each with a
@@ -49,6 +48,8 @@ Rules:
 - `case/` and `test/` import `api/` (types), `src/` and `show.ts`. The implementation is typed
   by the contract, so a use case sees the contract only.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
+  Inside `library`: `catalog` ← `shapes`; only the catalog draws a shape, as a room asks its
+  product's kind.
 - A type has one owner, the module that says what it means; others import it from its `api/`,
   never copy it. A type two modules need that do not stand on each other goes down to the
   lowest module both stand on. An opaque type is made by its owner only.

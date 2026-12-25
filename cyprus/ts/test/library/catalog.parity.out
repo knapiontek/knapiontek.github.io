@@ -1,51 +1,123 @@
 library/catalog against the prototype
 
-Every product, each rule: the catalog, then the prototype
-  bosch-hba534bb3 heights                      { feet: 30, bodyH0: 30, bodyH1: 600, fasciaH0: 30, fasciaH1: 625 }  ✓
-  bosch-bfl623mb3 heights                      { feet: 30, bodyH0: 30, bodyH1: 368, fasciaH0: 17, fasciaH1: 399 }  ✓
+Every product, each rule, its shape: the catalog, then the prototype
+  bosch-hba534bb3 shape 0                      the same  ✓
+  bosch-hba534bb3 holes 0                      the same  ✓
+  bosch-hba534bb3 shape 1                      the same  ✓
+  bosch-hba534bb3 holes 1                      the same  ✓
+  bosch-hba534bb3 shape 2                      the same  ✓
+  bosch-hba534bb3 holes 2                      the same  ✓
+  bosch-hba534bb3 heights                      { bodyH0: 30, bodyH1: 600, fasciaH0: 30, fasciaH1: 625, feet: 30 }  ✓
+  bosch-bfl623mb3 shape 0                      the same  ✓
+  bosch-bfl623mb3 holes 0                      the same  ✓
+  bosch-bfl623mb3 shape 1                      the same  ✓
+  bosch-bfl623mb3 holes 1                      the same  ✓
+  bosch-bfl623mb3 shape 2                      the same  ✓
+  bosch-bfl623mb3 holes 2                      the same  ✓
+  bosch-bfl623mb3 heights                      { bodyH0: 30, bodyH1: 368, fasciaH0: 17, fasciaH1: 399, feet: 30 }  ✓
+  bosch-kis86afe0 shape 0                      the same  ✓
+  bosch-kis86afe0 holes 0                      the same  ✓
+  bosch-kis86afe0 shape 1                      the same  ✓
+  bosch-kis86afe0 holes 1                      the same  ✓
+  bosch-kis86afe0 shape 2                      the same  ✓
+  bosch-kis86afe0 holes 2                      the same  ✓
   bosch-kis86afe0 heights                      { bodyH0: 0, bodyH1: 1772 }  ✓
-  bosch-smv4hvx00e heights                     { feet: 30, bodyH0: 0, bodyH1: 815, doorH0: 96, doorH1: 815 }  ✓
-  ikea-kilsviken sink                          [{ width: 680, depth: 420 }, [0, 0, -180]]  ✓
-  egger-u708-st9-18 board                      { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  egger-u708-st9-18 look                       { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-u708-st9-16 board                      { thickness: 16, depth: 2070, frameWidth: 0 }  ✓
-  egger-u708-st9-16 look                       { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
-  hdf-grey-3 board                             { thickness: 3, depth: 2070, frameWidth: 0 }  ✓
-  hdf-grey-3 look                              { finish: matt, color: #a2a4a6 }  ✓
-  shaker-english-navy-18 board                 { thickness: 18, frameWidth: 50 }  ✓
-  shaker-english-navy-18 look                  { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
-  mdf-english-navy-18 board                    { thickness: 18, frameWidth: 0 }  ✓
-  mdf-english-navy-18 look                     { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
-  egger-h1199-st12 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1199-st12 look                        { finish: decor, texture: egger-h1199, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-h1181-st37 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1181-st37 look                        { finish: decor, texture: egger-h1181, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-h1399-st10 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1399-st10 look                        { finish: decor, texture: egger-h1399, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-h1346-st32 board                       { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1346-st32 look                        { finish: decor, texture: egger-h1346, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-h1176-st37 board                       { thickness: 18.6, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1176-st37 look                        { finish: decor, texture: egger-h1176, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-h1180-st37 board                       { thickness: 18.6, depth: 2070, frameWidth: 0 }  ✓
-  egger-h1180-st37 look                        { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-worktop-h1180-st37-38x650 board        { thickness: 38, depth: 650, frameWidth: 0 }  ✓
-  egger-worktop-h1180-st37-38x650 look         { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-worktop-h1180-st37-38x920 board        { thickness: 38, depth: 920, frameWidth: 0 }  ✓
-  egger-worktop-h1180-st37-38x920 look         { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-end-panel-h1180-st37-38x650 board      { thickness: 38, depth: 650, frameWidth: 0 }  ✓
-  egger-end-panel-h1180-st37-38x650 look       { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
-  egger-end-panel-h1180-st37-38x920 board      { thickness: 38, depth: 920, frameWidth: 0 }  ✓
-  egger-end-panel-h1180-st37-38x920 look       { finish: decor, texture: egger-h1180, core: { color: #cdbb94, surface: chipboard } }  ✓
-  board-16-drawer-parts board                  { thickness: 16, frameWidth: 0 }  ✓
-  board-16-drawer-parts look                   { finish: matt, color: #efefec, core: { color: #d9cfb4, surface: chipboard } }  ✓
-  white-melamine-18 board                      { thickness: 18, depth: 2070, frameWidth: 0 }  ✓
-  white-melamine-18 look                       { finish: matt, color: #f3f3f0, core: { color: #cdbb94, surface: chipboard } }  ✓
-  white-melamine-16 board                      { thickness: 16, depth: 2070, frameWidth: 0 }  ✓
-  white-melamine-16 look                       { finish: matt, color: #f3f3f0, core: { color: #cdbb94, surface: chipboard } }  ✓
-  hdf-white-3 board                            { thickness: 3, depth: 2070, frameWidth: 0 }  ✓
-  hdf-white-3 look                             { finish: matt, color: #efefec }  ✓
-  plinth-pvc-50-white board                    { thickness: 16, frameWidth: 0 }  ✓
-  plinth-pvc-50-white look                     { finish: matt, color: #dcdcd8 }  ✓
+  bosch-smv4hvx00e shape 0                     the same  ✓
+  bosch-smv4hvx00e holes 0                     the same  ✓
+  bosch-smv4hvx00e shape 1                     the same  ✓
+  bosch-smv4hvx00e holes 1                     the same  ✓
+  bosch-smv4hvx00e shape 2                     the same  ✓
+  bosch-smv4hvx00e holes 2                     the same  ✓
+  bosch-smv4hvx00e heights                     { bodyH0: 0, bodyH1: 815, doorH0: 96, doorH1: 815, feet: 30 }  ✓
+  electrolux-cit61443 shape 0                  the same  ✓
+  electrolux-cit61443 holes 0                  the same  ✓
+  electrolux-cit61443 shape 1                  the same  ✓
+  electrolux-cit61443 holes 1                  the same  ✓
+  electrolux-cit61443 shape 2                  the same  ✓
+  electrolux-cit61443 holes 2                  the same  ✓
+  ikea-kilsviken shape 0                       the same  ✓
+  ikea-kilsviken holes 0                       the same  ✓
+  ikea-kilsviken shape 1                       the same  ✓
+  ikea-kilsviken holes 1                       the same  ✓
+  ikea-kilsviken shape 2                       the same  ✓
+  ikea-kilsviken holes 2                       the same  ✓
+  ikea-kilsviken sink                          [{ depth: 420, width: 680 }, [0, 0, -180]]  ✓
+  electrolux-lfv416k shape 0                   the same  ✓
+  electrolux-lfv416k holes 0                   the same  ✓
+  electrolux-lfv416k shape 1                   the same  ✓
+  electrolux-lfv416k holes 1                   the same  ✓
+  electrolux-lfv416k shape 2                   the same  ✓
+  electrolux-lfv416k holes 2                   the same  ✓
+  delonghi-dinamica shape 0                    the same  ✓
+  delonghi-dinamica holes 0                    the same  ✓
+  delonghi-dinamica shape 1                    the same  ✓
+  delonghi-dinamica holes 1                    the same  ✓
+  delonghi-dinamica shape 2                    the same  ✓
+  delonghi-dinamica holes 2                    the same  ✓
+  egger-u708-st9-18 board                      { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  egger-u708-st9-18 look                       { color: #9a9d9c, core: { color: #cdbb94, surface: chipboard }, finish: matt }  ✓
+  egger-u708-st9-16 board                      { depth: 2070, frameWidth: 0, thickness: 16 }  ✓
+  egger-u708-st9-16 look                       { color: #9a9d9c, core: { color: #cdbb94, surface: chipboard }, finish: matt }  ✓
+  hdf-grey-3 board                             { depth: 2070, frameWidth: 0, thickness: 3 }  ✓
+  hdf-grey-3 look                              { color: #a2a4a6, finish: matt }  ✓
+  shaker-english-navy-18 board                 { frameWidth: 50, thickness: 18 }  ✓
+  shaker-english-navy-18 look                  { color: #3a4868, core: { color: #b89d76, surface: fibre }, finish: lacquer }  ✓
+  mdf-english-navy-18 board                    { frameWidth: 0, thickness: 18 }  ✓
+  mdf-english-navy-18 look                     { color: #3a4868, core: { color: #b89d76, surface: fibre }, finish: lacquer }  ✓
+  egger-h1199-st12 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  egger-h1199-st12 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1199 }  ✓
+  egger-h1181-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  egger-h1181-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1181 }  ✓
+  egger-h1399-st10 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  egger-h1399-st10 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1399 }  ✓
+  egger-h1346-st32 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  egger-h1346-st32 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1346 }  ✓
+  egger-h1176-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18.6 }  ✓
+  egger-h1176-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1176 }  ✓
+  egger-h1180-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18.6 }  ✓
+  egger-h1180-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-worktop-h1180-st37-38x650 board        { depth: 650, frameWidth: 0, thickness: 38 }  ✓
+  egger-worktop-h1180-st37-38x650 look         { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-worktop-h1180-st37-38x920 board        { depth: 920, frameWidth: 0, thickness: 38 }  ✓
+  egger-worktop-h1180-st37-38x920 look         { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-end-panel-h1180-st37-38x650 board      { depth: 650, frameWidth: 0, thickness: 38 }  ✓
+  egger-end-panel-h1180-st37-38x650 look       { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-end-panel-h1180-st37-38x920 board      { depth: 920, frameWidth: 0, thickness: 38 }  ✓
+  egger-end-panel-h1180-st37-38x920 look       { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  board-16-drawer-parts board                  { frameWidth: 0, thickness: 16 }  ✓
+  board-16-drawer-parts look                   { color: #efefec, core: { color: #d9cfb4, surface: chipboard }, finish: matt }  ✓
+  white-melamine-18 board                      { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
+  white-melamine-18 look                       { color: #f3f3f0, core: { color: #cdbb94, surface: chipboard }, finish: matt }  ✓
+  white-melamine-16 board                      { depth: 2070, frameWidth: 0, thickness: 16 }  ✓
+  white-melamine-16 look                       { color: #f3f3f0, core: { color: #cdbb94, surface: chipboard }, finish: matt }  ✓
+  hdf-white-3 board                            { depth: 2070, frameWidth: 0, thickness: 3 }  ✓
+  hdf-white-3 look                             { color: #efefec, finish: matt }  ✓
+  plinth-pvc-50-white board                    { frameWidth: 0, thickness: 16 }  ✓
+  plinth-pvc-50-white look                     { color: #dcdcd8, finish: matt }  ✓
+  inspection-hatch-200 shape 0                 the same  ✓
+  inspection-hatch-200 holes 0                 the same  ✓
+  inspection-hatch-200 shape 1                 the same  ✓
+  inspection-hatch-200 holes 1                 the same  ✓
+  inspection-hatch-200 shape 2                 the same  ✓
+  inspection-hatch-200 holes 2                 the same  ✓
+  pvc-pipe-90 shape 0                          the same  ✓
+  pvc-pipe-90 holes 0                          the same  ✓
+  pvc-pipe-90 shape 1                          the same  ✓
+  pvc-pipe-90 holes 1                          the same  ✓
+  pvc-pipe-90 shape 2                          the same  ✓
+  pvc-pipe-90 holes 2                          the same  ✓
+  riser-pvc-160 shape 0                        the same  ✓
+  riser-pvc-160 holes 0                        the same  ✓
+  riser-pvc-160 shape 1                        the same  ✓
+  riser-pvc-160 holes 1                        the same  ✓
+  riser-pvc-160 shape 2                        the same  ✓
+  riser-pvc-160 holes 2                        the same  ✓
+  blum-clip-top-blumotion-110-71b3550 shape 0  the same  ✓
+  blum-clip-top-blumotion-110-71b3550 holes 0  the same  ✓
+  blum-clip-top-blumotion-110-71b3550 shape 1  the same  ✓
+  blum-clip-top-blumotion-110-71b3550 holes 1  the same  ✓
+  blum-clip-top-blumotion-110-71b3550 shape 2  the same  ✓
+  blum-clip-top-blumotion-110-71b3550 holes 2  the same  ✓
   blum-clip-top-blumotion-110-71b3550 hinge 100-820 [] pins 0 [200, 720]  ✓
   blum-clip-top-blumotion-110-71b3550 hinge 100-820 [] pins 2 [200, 720]  ✓
   blum-clip-top-blumotion-110-71b3550 hinge 100-820 [400] pins 0 [200, 720]  ✓
@@ -78,34 +150,229 @@ Every product, each rule: the catalog, then the prototype
   blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [300 700] pins 2 [100, 900, 1700, 2500]  ✓
   blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [520] pins 0 [100, 900, 1700, 2500]  ✓
   blum-clip-top-blumotion-110-71b3550 hinge 0-2600 [520] pins 2 [100, 900, 1700, 2500]  ✓
-  blum-tandembox-antaro-d-500 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
-  blum-tandembox-antaro-d-500 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
-  blum-tandembox-antaro-m-500 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
-  blum-tandembox-antaro-m-500 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
-  blum-tandembox-antaro-d-400 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
-  blum-tandembox-antaro-d-400 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]] }  ✓
-  blum-tandembox-antaro-m-400 drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
-  blum-tandembox-antaro-m-400 drawer above     { lift: 22, boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
-  blum-tandembox-antaro-m-500-inner drawer on the bottom { lift: 35, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
-  blum-tandembox-antaro-m-500-inner drawer above { lift: 22, boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]] }  ✓
+  blum-servo-drive-993-0530 shape 0            the same  ✓
+  blum-servo-drive-993-0530 holes 0            the same  ✓
+  blum-servo-drive-993-0530 shape 1            the same  ✓
+  blum-servo-drive-993-0530 holes 1            the same  ✓
+  blum-servo-drive-993-0530 shape 2            the same  ✓
+  blum-servo-drive-993-0530 holes 2            the same  ✓
+  blum-movento-760h5000s shape 0               the same  ✓
+  blum-movento-760h5000s holes 0               the same  ✓
+  blum-movento-760h5000s shape 1               the same  ✓
+  blum-movento-760h5000s holes 1               the same  ✓
+  blum-movento-760h5000s shape 2               the same  ✓
+  blum-movento-760h5000s holes 2               the same  ✓
+  blum-tandembox-antaro-d-500 shape 0          the same  ✓
+  blum-tandembox-antaro-d-500 holes 0          the same  ✓
+  blum-tandembox-antaro-d-500 shape 1          the same  ✓
+  blum-tandembox-antaro-d-500 holes 1          the same  ✓
+  blum-tandembox-antaro-d-500 shape 2          the same  ✓
+  blum-tandembox-antaro-d-500 holes 2          the same  ✓
+  blum-tandembox-antaro-d-500 drawer on the bottom { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]], lift: 35 }  ✓
+  blum-tandembox-antaro-d-500 drawer above     { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 215]], lift: 22 }  ✓
+  blum-tandembox-antaro-m-500 shape 0          the same  ✓
+  blum-tandembox-antaro-m-500 holes 0          the same  ✓
+  blum-tandembox-antaro-m-500 shape 1          the same  ✓
+  blum-tandembox-antaro-m-500 holes 1          the same  ✓
+  blum-tandembox-antaro-m-500 shape 2          the same  ✓
+  blum-tandembox-antaro-m-500 holes 2          the same  ✓
+  blum-tandembox-antaro-m-500 drawer on the bottom { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 35 }  ✓
+  blum-tandembox-antaro-m-500 drawer above     { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 22 }  ✓
+  blum-tandembox-antaro-d-400 shape 0          the same  ✓
+  blum-tandembox-antaro-d-400 holes 0          the same  ✓
+  blum-tandembox-antaro-d-400 shape 1          the same  ✓
+  blum-tandembox-antaro-d-400 holes 1          the same  ✓
+  blum-tandembox-antaro-d-400 shape 2          the same  ✓
+  blum-tandembox-antaro-d-400 holes 2          the same  ✓
+  blum-tandembox-antaro-d-400 drawer on the bottom { boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]], lift: 35 }  ✓
+  blum-tandembox-antaro-d-400 drawer above     { boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 215]], lift: 22 }  ✓
+  blum-tandembox-antaro-m-400 shape 0          the same  ✓
+  blum-tandembox-antaro-m-400 holes 0          the same  ✓
+  blum-tandembox-antaro-m-400 shape 1          the same  ✓
+  blum-tandembox-antaro-m-400 holes 1          the same  ✓
+  blum-tandembox-antaro-m-400 shape 2          the same  ✓
+  blum-tandembox-antaro-m-400 holes 2          the same  ✓
+  blum-tandembox-antaro-m-400 drawer on the bottom { boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 35 }  ✓
+  blum-tandembox-antaro-m-400 drawer above     { boards: [[37.5, 462.5, 38, 414, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 22 }  ✓
+  blum-tandembox-antaro-m-500-inner shape 0    the same  ✓
+  blum-tandembox-antaro-m-500-inner holes 0    the same  ✓
+  blum-tandembox-antaro-m-500-inner shape 1    the same  ✓
+  blum-tandembox-antaro-m-500-inner holes 1    the same  ✓
+  blum-tandembox-antaro-m-500-inner shape 2    the same  ✓
+  blum-tandembox-antaro-m-500-inner holes 2    the same  ✓
+  blum-tandembox-antaro-m-500-inner drawer on the bottom { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 35 }  ✓
+  blum-tandembox-antaro-m-500-inner drawer above { boards: [[37.5, 462.5, 38, 514, 0, 16], [43.5, 456.5, 38, 54, 16, 100]], lift: 22 }  ✓
+  hafele-ball-runners-494-02 shape 0           the same  ✓
+  hafele-ball-runners-494-02 holes 0           the same  ✓
+  hafele-ball-runners-494-02 shape 1           the same  ✓
+  hafele-ball-runners-494-02 holes 1           the same  ✓
+  hafele-ball-runners-494-02 shape 2           the same  ✓
+  hafele-ball-runners-494-02 holes 2           the same  ✓
+  amix-rubio-80-3x15 shape 0                   the same  ✓
+  amix-rubio-80-3x15 holes 0                   the same  ✓
+  amix-rubio-80-3x15 shape 1                   the same  ✓
+  amix-rubio-80-3x15 holes 1                   the same  ✓
+  amix-rubio-80-3x15 shape 2                   the same  ✓
+  amix-rubio-80-3x15 holes 2                   the same  ✓
+  ikea-eneryda-shell-brass shape 0             the same  ✓
+  ikea-eneryda-shell-brass holes 0             the same  ✓
+  ikea-eneryda-shell-brass shape 1             the same  ✓
+  ikea-eneryda-shell-brass holes 1             the same  ✓
+  ikea-eneryda-shell-brass shape 2             the same  ✓
+  ikea-eneryda-shell-brass holes 2             the same  ✓
+  hafele-axilo-h150 shape 0                    the same  ✓
+  hafele-axilo-h150 holes 0                    the same  ✓
+  hafele-axilo-h150 shape 1                    the same  ✓
+  hafele-axilo-h150 holes 1                    the same  ✓
+  hafele-axilo-h150 shape 2                    the same  ✓
+  hafele-axilo-h150 holes 2                    the same  ✓
+  shelf-pins-5-zinc shape 0                    the same  ✓
+  shelf-pins-5-zinc holes 0                    the same  ✓
+  shelf-pins-5-zinc shape 1                    the same  ✓
+  shelf-pins-5-zinc holes 1                    the same  ✓
+  shelf-pins-5-zinc shape 2                    the same  ✓
+  shelf-pins-5-zinc holes 2                    the same  ✓
+  gtv-plinth-grille-480x60 shape 0             the same  ✓
+  gtv-plinth-grille-480x60 holes 0             the same  ✓
+  gtv-plinth-grille-480x60 shape 1             the same  ✓
+  gtv-plinth-grille-480x60 holes 1             the same  ✓
+  gtv-plinth-grille-480x60 shape 2             the same  ✓
+  gtv-plinth-grille-480x60 holes 2             the same  ✓
+  gtv-pk-pro-h45 shape 0                       the same  ✓
+  gtv-pk-pro-h45 holes 0                       the same  ✓
+  gtv-pk-pro-h45 shape 1                       the same  ✓
+  gtv-pk-pro-h45 holes 1                       the same  ✓
+  gtv-pk-pro-h45 shape 2                       the same  ✓
+  gtv-pk-pro-h45 holes 2                       the same  ✓
+  leveling-feet-50 shape 0                     the same  ✓
+  leveling-feet-50 holes 0                     the same  ✓
+  leveling-feet-50 shape 1                     the same  ✓
+  leveling-feet-50 holes 1                     the same  ✓
+  leveling-feet-50 shape 2                     the same  ✓
+  leveling-feet-50 holes 2                     the same  ✓
+  catalano-green-lux-60x40 shape 0             the same  ✓
+  catalano-green-lux-60x40 holes 0             the same  ✓
+  catalano-green-lux-60x40 shape 1             the same  ✓
+  catalano-green-lux-60x40 holes 1             the same  ✓
+  catalano-green-lux-60x40 shape 2             the same  ✓
+  catalano-green-lux-60x40 holes 2             the same  ✓
   catalano-green-lux-60x40 tap                 [0, -55, 140]  ✓
   catalano-green-lux-60x40 drain               [0, -260, 140]  ✓
+  hansgrohe-tecturis-e-110 shape 0             the same  ✓
+  hansgrohe-tecturis-e-110 holes 0             the same  ✓
+  hansgrohe-tecturis-e-110 shape 1             the same  ✓
+  hansgrohe-tecturis-e-110 holes 1             the same  ✓
+  hansgrohe-tecturis-e-110 shape 2             the same  ✓
+  hansgrohe-tecturis-e-110 holes 2             the same  ✓
+  castorama-bath-freestanding-170x75 shape 0   the same  ✓
+  castorama-bath-freestanding-170x75 holes 0   the same  ✓
+  castorama-bath-freestanding-170x75 shape 1   the same  ✓
+  castorama-bath-freestanding-170x75 holes 1   the same  ✓
+  castorama-bath-freestanding-170x75 shape 2   the same  ✓
+  castorama-bath-freestanding-170x75 holes 2   the same  ✓
+  hansgrohe-tecturis-e-73445 shape 0           the same  ✓
+  hansgrohe-tecturis-e-73445 holes 0           the same  ✓
+  hansgrohe-tecturis-e-73445 shape 1           the same  ✓
+  hansgrohe-tecturis-e-73445 holes 1           the same  ✓
+  hansgrohe-tecturis-e-73445 shape 2           the same  ✓
+  hansgrohe-tecturis-e-73445 holes 2           the same  ✓
+  mexen-hades-1200x400 shape 0                 the same  ✓
+  mexen-hades-1200x400 holes 0                 the same  ✓
+  mexen-hades-1200x400 shape 1                 the same  ✓
+  mexen-hades-1200x400 holes 1                 the same  ✓
+  mexen-hades-1200x400 shape 2                 the same  ✓
+  mexen-hades-1200x400 holes 2                 the same  ✓
+  deante-space-saver-zxy-9917 shape 0          the same  ✓
+  deante-space-saver-zxy-9917 holes 0          the same  ✓
+  deante-space-saver-zxy-9917 shape 1          the same  ✓
+  deante-space-saver-zxy-9917 holes 1          the same  ✓
+  deante-space-saver-zxy-9917 shape 2          the same  ✓
+  deante-space-saver-zxy-9917 holes 2          the same  ✓
   deante-space-saver-zxy-9917 trap 200         undefined  ✓
   deante-space-saver-zxy-9917 trap 300         { drop: 250, reach: 214, toWall: 0 }  ✓
   deante-space-saver-zxy-9917 trap 350         { drop: 250, reach: 264, toWall: 0 }  ✓
   deante-space-saver-zxy-9917 trap 400         { drop: 250, reach: 280, toWall: 34 }  ✓
   deante-space-saver-zxy-9917 trap 600         { drop: 250, reach: 280, toWall: 234 }  ✓
+  deante-silia-bqs-z73m shape 0                the same  ✓
+  deante-silia-bqs-z73m holes 0                the same  ✓
+  deante-silia-bqs-z73m shape 1                the same  ✓
+  deante-silia-bqs-z73m holes 1                the same  ✓
+  deante-silia-bqs-z73m shape 2                the same  ✓
+  deante-silia-bqs-z73m holes 2                the same  ✓
+  wc-frame-geberit-duofix shape 0              the same  ✓
+  wc-frame-geberit-duofix holes 0              the same  ✓
+  wc-frame-geberit-duofix shape 1              the same  ✓
+  wc-frame-geberit-duofix holes 1              the same  ✓
+  wc-frame-geberit-duofix shape 2              the same  ✓
+  wc-frame-geberit-duofix holes 2              the same  ✓
+  wc-bowl-wall-hung-360x530 shape 0            the same  ✓
+  wc-bowl-wall-hung-360x530 holes 0            the same  ✓
+  wc-bowl-wall-hung-360x530 shape 1            the same  ✓
+  wc-bowl-wall-hung-360x530 holes 1            the same  ✓
+  wc-bowl-wall-hung-360x530 shape 2            the same  ✓
+  wc-bowl-wall-hung-360x530 holes 2            the same  ✓
+  mirror-led-600x800 shape 0                   the same  ✓
+  mirror-led-600x800 holes 0                   the same  ✓
+  mirror-led-600x800 shape 1                   the same  ✓
+  mirror-led-600x800 holes 1                   the same  ✓
+  mirror-led-600x800 shape 2                   the same  ✓
+  mirror-led-600x800 holes 2                   the same  ✓
+  wall-cabinet-400x800x150 shape 0             the same  ✓
+  wall-cabinet-400x800x150 holes 0             the same  ✓
+  wall-cabinet-400x800x150 shape 1             the same  ✓
+  wall-cabinet-400x800x150 holes 1             the same  ✓
+  wall-cabinet-400x800x150 shape 2             the same  ✓
+  wall-cabinet-400x800x150 holes 2             the same  ✓
+  ikea-hejsta-40x80-anthracite shape 0         the same  ✓
+  ikea-hejsta-40x80-anthracite holes 0         the same  ✓
+  ikea-hejsta-40x80-anthracite shape 1         the same  ✓
+  ikea-hejsta-40x80-anthracite holes 1         the same  ✓
+  ikea-hejsta-40x80-anthracite shape 2         the same  ✓
+  ikea-hejsta-40x80-anthracite holes 2         the same  ✓
+  shower-screen-made-to-measure shape 0        the same  ✓
+  shower-screen-made-to-measure holes 0        the same  ✓
+  shower-screen-made-to-measure shape 1        the same  ✓
+  shower-screen-made-to-measure holes 1        the same  ✓
+  shower-screen-made-to-measure shape 2        the same  ✓
+  shower-screen-made-to-measure holes 2        the same  ✓
+  linear-drain-vogi-duo-880 shape 0            the same  ✓
+  linear-drain-vogi-duo-880 holes 0            the same  ✓
+  linear-drain-vogi-duo-880 shape 1            the same  ✓
+  linear-drain-vogi-duo-880 holes 1            the same  ✓
+  linear-drain-vogi-duo-880 shape 2            the same  ✓
+  linear-drain-vogi-duo-880 holes 2            the same  ✓
+  shower-corner-1000x1000 shape 0              the same  ✓
+  shower-corner-1000x1000 holes 0              the same  ✓
+  shower-corner-1000x1000 shape 1              the same  ✓
+  shower-corner-1000x1000 holes 1              the same  ✓
+  shower-corner-1000x1000 shape 2              the same  ✓
+  shower-corner-1000x1000 holes 2              the same  ✓
+  shower-corner-made-to-measure shape 0        the same  ✓
+  shower-corner-made-to-measure holes 0        the same  ✓
+  shower-corner-made-to-measure shape 1        the same  ✓
+  shower-corner-made-to-measure holes 1        the same  ✓
+  shower-corner-made-to-measure shape 2        the same  ✓
+  shower-corner-made-to-measure holes 2        the same  ✓
+  shower-set-rain-thermostat shape 0           the same  ✓
+  shower-set-rain-thermostat holes 0           the same  ✓
+  shower-set-rain-thermostat shape 1           the same  ✓
+  shower-set-rain-thermostat holes 1           the same  ✓
+  shower-set-rain-thermostat shape 2           the same  ✓
+  shower-set-rain-thermostat holes 2           the same  ✓
   paradyz-authority-graphite look              { finish: tile, texture: paradyz-authority-graphite }  ✓
-  paradyz-authority-graphite tile 598x598      { len: 598, wid: 598, joint: 2 }  ✓
-  paradyz-authority-graphite tile 598x898      { len: 898, wid: 598, joint: 2 }  ✓
-  paradyz-authority-graphite tile 598x1198     { len: 1198, wid: 598, joint: 2 }  ✓
-  paradyz-authority-graphite tile 898x898      { len: 898, wid: 898, joint: 2 }  ✓
-  paradyz-authority-graphite tile 1198x1198    { len: 1198, wid: 1198, joint: 2 }  ✓
+  paradyz-authority-graphite tile 598x598      { joint: 2, len: 598, wid: 598 }  ✓
+  paradyz-authority-graphite tile 598x898      { joint: 2, len: 898, wid: 598 }  ✓
+  paradyz-authority-graphite tile 598x1198     { joint: 2, len: 1198, wid: 598 }  ✓
+  paradyz-authority-graphite tile 898x898      { joint: 2, len: 898, wid: 898 }  ✓
+  paradyz-authority-graphite tile 1198x1198    { joint: 2, len: 1198, wid: 1198 }  ✓
   paradyz-authority-grey look                  { finish: tile, texture: paradyz-authority-grey }  ✓
-  paradyz-authority-grey tile 598x598          { len: 598, wid: 598, joint: 2 }  ✓
-  paradyz-authority-grey tile 598x898          { len: 898, wid: 598, joint: 2 }  ✓
-  paradyz-authority-grey tile 598x1198         { len: 1198, wid: 598, joint: 2 }  ✓
-  paradyz-authority-grey tile 898x898          { len: 898, wid: 898, joint: 2 }  ✓
-  paradyz-authority-grey tile 1198x1198        { len: 1198, wid: 1198, joint: 2 }  ✓
+  paradyz-authority-grey tile 598x598          { joint: 2, len: 598, wid: 598 }  ✓
+  paradyz-authority-grey tile 598x898          { joint: 2, len: 898, wid: 598 }  ✓
+  paradyz-authority-grey tile 598x1198         { joint: 2, len: 1198, wid: 598 }  ✓
+  paradyz-authority-grey tile 898x898          { joint: 2, len: 898, wid: 898 }  ✓
+  paradyz-authority-grey tile 1198x1198        { joint: 2, len: 1198, wid: 1198 }  ✓
   atlas-log-icon-oak-forest look               { finish: tile, texture: egger-h1180 }  ✓
-  atlas-log-icon-oak-forest tile 1200x300      { len: 1200, wid: 300, joint: 2 }  ✓
+  atlas-log-icon-oak-forest tile 1200x300      { joint: 2, len: 1200, wid: 300 }  ✓
+
+Every product with a shape, drawn
+  products whose shape is not drawn here       []  ✓

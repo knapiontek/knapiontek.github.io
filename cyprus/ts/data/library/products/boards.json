@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 3,
+ "version": 4,
  "products": {
   "board-16-drawer-parts": {"color": "#efefec", "core": "#d9cfb4", "coreSurface": "chipboard", "links": [{"name": "m-hm.pl", "url": "https://m-hm.pl/pl/c/Plyty-meblowe/266"}], "name": "16 mm board for drawer bottoms and backs (cut parts)", "thickness": 16},
   "egger-end-panel-h1180-st37-38x650": {"code": "H1180 ST37", "color": "#b69671", "core": "#cdbb94", "coreSurface": "chipboard", "decor": "Natural Halifax Oak", "depth": 650, "links": [{"name": "Egger: decor H1180 ST37", "url": "https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=CA"}], "name": "Egger H1180 ST37 Natural Halifax Oak end panel, two-sided", "price": {"amount": 451}, "texture": "egger-h1180", "thickness": 38, "unit": "m²"},

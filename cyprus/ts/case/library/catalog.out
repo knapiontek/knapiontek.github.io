@@ -42,11 +42,13 @@ Drawers of a system: their boxes, an inner drawer over one
   out all the way                              500  ✓
   an inner drawer over it: 83 + 40             123  ✓
   a drawer not an inner one over it            throws  ✓
+  its metal in a carcass 564 × 550 inside      { width: 564, depth: 536, height: 95 }  ✓
 
 Under the sink: the trap, the drain; the hob's cut-out
   a drain 400 from the wall: its longest reach, a pipe 34 { drop: 250, reach: 280, toWall: 34 }  ✓
   a drain 340 from it                          { drop: 250, reach: 254, toWall: 0 }  ✓
   a drain too near the wall                    undefined  ✓
+  drawn as laid out: from its drain to the wall { width: 114, depth: 457, height: 250 }  ✓
   the sink's cut-out                           { width: 680, depth: 420 }  ✓
   its drain, under its middle                  [0, 0, -180]  ✓
   the hob's cut-out                            { width: 560, depth: 490 }  ✓
@@ -60,7 +62,7 @@ Appliances built in: their heights where they stand
   the oven on feet 30                          { feet: 30, body: [30, 600], fascia: [30, 625] }  ✓
   the dishwasher: its door                     [96, 815]  ✓
   the fridge-freezer: as high as               1772  ✓
-  its heights                                  { body: [0, 1772] }  ✓
+  its heights: on no feet                      { body: [0, 1772] }  ✓
 
 Tiles: the sizes they are made in, as laid
   made in                                      3  ✓
@@ -78,11 +80,15 @@ Materials and images, as the views draw them
   the oak decor's image: mm it covers          [1250, 897]  ✓
   a material not in it                         throws  ✓
 
-A product with nothing to draw; a drawing not here yet
-  its shape: no parts                          []  ✓
-  in the size given                            { width: 50, depth: 0, height: 0 }  ✓
-  no holes to drill                            []  ✓
-  the oven's: with the drawings, later         throws  ✓
+Products drawn as the room places them: its kind, the shape its file names
+  a hinge on the left: its size                { width: 48, depth: 88.5, height: 48 }  ✓
+  on the right, 3 before the front             [46, -75, 24]  ✓
+  its holes, as drilled                        [plate, plate, cup]  ✓
+  the basin, white: its anchor                 [300, 0, 0]  ✓
+  in its colour                                ceramicWhite  ✓
+  a mirror in its maker's size                 { width: 600, depth: 30, height: 800 }  ✓
+  built 1000 high                              { width: 600, depth: 30, height: 1000 }  ✓
+  screws: nothing to draw                      throws  ✓
 
 Asked wrong: it says which
   a product not in it                          throws  ✓

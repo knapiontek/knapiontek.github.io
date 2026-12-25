@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 3,
+ "version": 4,
  "products": {
   "edge-banding-22-pur": {"name": "Edge banding 2 × 22 in a decor, PUR", "options": {"code": {"H1176 ST37": {"name": "Edge banding in the decor H1176 ST37"}, "H1180 ST37": {"name": "Edge banding in the decor H1180 ST37"}, "H1181 ST37": {"name": "Edge banding in the decor H1181 ST37"}, "H1199 ST12": {"name": "Edge banding in the decor H1199 ST12"}, "H1346 ST32": {"name": "Edge banding in the decor H1346 ST32"}, "H1399 ST10": {"name": "Edge banding in the decor H1399 ST10"}, "U708 ST9": {"name": "Edge banding in the decor U708 ST9"}}}, "price": {"amount": 7, "checked": "2026-11", "shop": "m-hm"}, "unit": "m"},
   "edge-banding-h1180-pur": {"links": [{"name": "m-hm.pl: edging (approximate price)", "url": "https://m-hm.pl/pl/p/OBRZEZE-ABS-H1180-ST37-431.5MM-Dab-Halifax-naturalny/1401"}], "name": "Worktop edging", "price": {"amount": 10.1}, "unit": "m"},

@@ -1,13 +1,15 @@
-// ts/test/library/catalog.parity.ts: the rules of library/catalog against the prototype's, on
-// every product of the library: what the catalog gives, what the prototype's library/shapes.js
-// gives for the same product, each pair in a line. The prototype is only read: its products
-// (cyprus/library/products) and its rules (cyprus/library/shapes.js).
-// A product with options is made with the first value of each, in both.
+// ts/test/library/catalog.parity.ts: library/catalog against the prototype, on every product of
+// the library: its rules, its shape and its holes as the catalog gives them, then as the
+// prototype's library/shapes.js gives them for the same product, each pair in a line. The
+// prototype is only read: its products (cyprus/library/products) and its library/shapes.js.
+// A product with options is made with the first value of each, in both. Each shape is drawn in
+// three places: what the prototype gives by default, then a room on each hand.
 // Run: npx tsx ts/test/library/catalog.parity.ts > ts/test/library/catalog.parity.out
 
 /// <reference types="node" />
 import { readdir, readFile } from 'node:fs/promises';
 import type { Product } from '../../api/library/catalog';
+import type { Hand, Part, Shape, Size } from '../../api/library/shapes';
 import { catalogs } from '../../src/library/catalog';
 import { show, story } from '../../show';
 
@@ -29,7 +31,12 @@ interface PrototypeShapes {
   holeOf(product: PrototypeProduct, purpose: string): unknown;
   cutoutOf(product: PrototypeProduct): unknown;
   drainOf(product: PrototypeProduct): unknown;
+  shapeOf(product: PrototypeProduct, size: readonly number[] | undefined,
+    options: PrototypeOptions): unknown;
+  holesOf(product: PrototypeProduct, options: PrototypeOptions): unknown;
 }
+/** what the prototype's room gives a shape */
+type PrototypeOptions = Readonly<Record<string, string | number>>;
 /** a shelf pin's hole as the prototype gives it to hingeHeights */
 interface PrototypePin {
   readonly x: number;
@@ -60,12 +67,47 @@ function recordOf(value: unknown, where: string): Readonly<Record<string, unknow
   return value;
 }
 
-/** a value as plain data: what is not given is left out; the prototype's null is not given */
+/** an object's fields in the order of their keys */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!isRecord(value)) return value;
+  const keys = Object.keys(value).sort();
+  return Object.fromEntries(keys.map(key => [key, sorted(value[key])]));
+}
+
+/** a value as plain data: what is not given is left out; the prototype's null is not given; an
+    object's fields in the order of their keys */
 function plain(value: unknown): unknown {
   const text = JSON.stringify(value);
   if (text === undefined) return undefined;
   const parsed: unknown = JSON.parse(text, (_key, field: unknown) => field ?? undefined);
-  return parsed;
+  return sorted(parsed);
+}
+
+/** a part as the prototype writes it: a box as six numbers, a rectangle a plane */
+function prototypePart(part: Part): unknown {
+  if (part.form === 'box') {
+    const { x, y, h } = part.box;
+    return { ...part, box: [...x, ...y, ...h] };
+  }
+  if (part.form === 'rectangle') return { ...part, form: 'plane' };
+  if (part.form === 'tube') return { ...part, radius: [part.radius] };
+  return part;
+}
+
+/** a shape as the prototype writes it: its size as three numbers, a hole's purpose its kind, a
+    light a spot casting no shadow (the prototype's shape with no anchor: its zero; with no
+    holes: none) */
+function prototypeShape(shape: Shape): unknown {
+  const { width, depth, height } = shape.size;
+  return {
+    size: [width, depth, height],
+    parts: shape.parts.map(prototypePart),
+    movers: shape.movers,
+    lights: shape.lights.map(light => ({ kind: 'spot', ...light, shadow: false })),
+    holes: shape.holes.map(({ purpose, ...hole }) => ({ kind: purpose, ...hole })),
+    anchor: shape.anchor
+  };
 }
 
 /** a product of the prototype with the first value of each of its options over it */
@@ -118,6 +160,146 @@ const PINS: readonly (readonly PrototypePin[])[] = [
   [], [{ x: 37, y: 350, d: 5 }, { x: 37, y: 382, d: 5 }]
 ];
 const APPLIANCES = ['oven', 'microwave', 'dishwasher', 'fridgeFreezer'];
+/** where the room places a product, as the shapes are compared: what the prototype gives by
+    default, then a room on each hand */
+interface Place {
+  readonly hand: Hand;
+  readonly gap: number;
+  readonly edge: number;
+  /** a carcass's inside */
+  readonly width: number;
+  readonly depth: number;
+  /** a drawer's box, a pull-out shelf: so wide; so far from the side on each hand */
+  readonly boxWidth: number;
+  readonly shelfWidth: number;
+  readonly left: number;
+  readonly right: number;
+  readonly handle: Hand | 'lying';
+  readonly frontThickness: number;
+  readonly legHeight: number;
+  readonly grilleWidth: number;
+  readonly feet: number;
+  readonly worktop: number;
+  readonly ceiling: number;
+  readonly fridgeHand: Hand;
+  readonly trap?: { readonly drop: number; readonly reach: number; readonly toWall: number };
+  readonly size?: Partial<Size>;
+  readonly opens: 'in' | 'out';
+  readonly angle: number;
+}
+const PLACES: readonly Place[] = [
+  { hand: 'left', gap: 2, edge: 0, width: 564, depth: 550, boxWidth: 500, shelfWidth: 500,
+    left: 5, right: 5, handle: 'lying', frontThickness: 19, legHeight: 150, grilleWidth: 5000,
+    feet: 0, worktop: 650, ceiling: 0, fridgeHand: 'right', opens: 'out', angle: 90 },
+  { hand: 'right', gap: 3, edge: 1.5, width: 400, depth: 470, boxWidth: 470, shelfWidth: 520,
+    left: 7, right: 4, handle: 'right', frontThickness: 18, legHeight: 120, grilleWidth: 400,
+    feet: 30, worktop: 600, ceiling: 1100, fridgeHand: 'left',
+    trap: { drop: 280, reach: 250, toWall: 40 }, size: { width: 900, height: 1800 },
+    opens: 'in', angle: 77 },
+  { hand: 'left', gap: 2, edge: 0, width: 464, depth: 500, boxWidth: 420, shelfWidth: 440,
+    left: 6, right: 6, handle: 'left', frontThickness: 22, legHeight: 100, grilleWidth: 300,
+    feet: 10, worktop: 700, ceiling: 900, fridgeHand: 'right', size: { depth: 300 },
+    opens: 'out', angle: 60 }
+];
+
+/** a product's body as its file has it (the prototype's), with the place's size over it */
+function sizeIn(theirs: PrototypeProduct, place: Place, key: string): readonly number[] {
+  const body = recordOf(theirs.body, `${key}.body`);
+  const own = (field: keyof Size): number => {
+    const given = place.size?.[field];
+    const maker = body[field];
+    if (given !== undefined) return given;
+    if (typeof maker !== 'number') throw new Error(`${key}: no body ${field}`);
+    return maker;
+  };
+  return [own('width'), own('depth'), own('height')];
+}
+
+/** a shape drawn as the catalog draws it and as the prototype does, in a place: the room's
+    call of the product's kind, the prototype's options and size; undefined: not drawn here */
+function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: string):
+  { readonly ours: Shape; readonly options: PrototypeOptions;
+    readonly size?: readonly number[] } | undefined {
+  const draw = theirs.draw;
+  const trapAt = (trap: PrototypeProduct): { drop: number; reach: number; toWall: number } => {
+    if (place.trap !== undefined) return place.trap;
+    const [drop] = numbersOf(trap.drop);
+    const [reach] = numbersOf(trap.reach);
+    return { drop: drop ?? 0, reach: reach ?? 0, toWall: 0 };
+  };
+  switch (draw) {
+    case 'hinge': return { ours: ours.kind('hinge').shape(place.hand, place.gap, place.edge),
+      options: { hand: place.hand, gap: place.gap, edge: place.edge } };
+    case 'bumper': return { ours: ours.kind('bumper').shape(place.gap),
+      options: { gap: place.gap } };
+    case 'drawerSystem': return { ours: ours.kind('drawerSystem').shape(place.width, place.depth),
+      options: { width: place.width, depth: place.depth } };
+    case 'bins': return { ours: ours.kind('bins').shape(place.width, place.depth),
+      options: { width: place.width, depth: place.depth } };
+    case 'ballRunners': return { ours: ours.kind('ballRunners').shape(place.boxWidth),
+      options: { width: place.boxWidth } };
+    case 'pullOutRunners': return {
+      ours: ours.kind('pullOutRunners').shape(place.shelfWidth, place.left, place.right),
+      options: { width: place.shelfWidth, left: place.left, right: place.right } };
+    case 'shelfPin': return { ours: ours.kind('shelfPin').shape(place.hand),
+      options: { hand: place.hand } };
+    case 'cupHandle': return {
+      ours: ours.kind('cupHandle').shape(place.handle, place.frontThickness),
+      options: { hand: place.handle, front: place.frontThickness } };
+    case 'leg': return { ours: ours.kind('leg').shape(place.legHeight),
+      options: { height: place.legHeight } };
+    case 'plinthGrille': return { ours: ours.kind('plinthGrille').shape(place.grilleWidth),
+      options: { width: place.grilleWidth } };
+    case 'oven': case 'microwave': return { ours: ours.kind('builtIn').shape(place.feet),
+      options: { feet: place.feet } };
+    case 'sink': return { ours: ours.kind('sink').shape(), options: {} };
+    case 'hob': return { ours: ours.kind('hob').shape(), options: {} };
+    case 'hood': return { ours: ours.kind('hood').shape(place.worktop, place.ceiling),
+      options: { worktop: place.worktop }, size: [0, 0, place.ceiling] };
+    case 'fridgeFreezer': return { ours: ours.kind('fridgeFreezer').shape(place.fridgeHand),
+      options: { hand: place.fridgeHand } };
+    case 'dishwasher': case 'coffeeMachine': case 'kitchenTap': case 'basinTap':
+      return { ours: ours.kind('standing').shape(), options: {} };
+    case 'trap': {
+      const layout = trapAt(theirs);
+      return { ours: ours.kind('trap').shape(layout), options: layout };
+    }
+    case 'basin': return { ours: ours.kind('basin').shape(), options: {} };
+    case 'glassDoor': return { ours: ours.kind('glassDoor').shape(place.hand),
+      options: { hand: place.hand } };
+    case 'showerScreen': return {
+      ours: ours.kind('showerScreen').shape(place.opens, place.angle, place.size),
+      options: { opens: place.opens, angle: place.angle }, size: sizeIn(theirs, place, key) };
+    case 'mirror': case 'wallCabinet': case 'linearDrain': case 'towelRail': case 'wcFrame':
+    case 'showerCorner': case 'showerSet': case 'floorTap': case 'bath': case 'wcBowl':
+    case 'box': case 'pipe': case 'riser':
+      return { ours: ours.kind('fixture').shape(place.size), options: {},
+        size: sizeIn(theirs, place, key) };
+    default: return undefined;
+  }
+}
+
+/** a list of numbers of the prototype's */
+function numbersOf(value: unknown): readonly number[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is number => typeof item === 'number');
+}
+
+/** the prototype's shape as plain data, its anchor its zero and its holes none where it gives
+    neither */
+function prototypeDrawn(value: unknown): unknown {
+  const drawn = plain(value);
+  if (!isRecord(drawn)) return drawn;
+  return sorted({ anchor: [0, 0, 0], holes: [], ...drawn });
+}
+
+/** a shape's holes from its anchor, as the room drills them */
+const fromAnchor = (shape: Shape): unknown => shape.holes.map(({ purpose, ...hole }) => {
+  const [x, y, h] = hole.at;
+  const [anchorX, anchorY, anchorH] = shape.anchor;
+  return { kind: purpose, ...hole, at: [x - anchorX, y - anchorY, h - anchorH] };
+});
+const notYet: string[] = [];
 const PURPOSES: readonly ('tap' | 'drain')[] = ['tap', 'drain'];
 
 function compareHinge(key: string, ours: Product, theirs: PrototypeProduct): void {
@@ -146,7 +328,7 @@ function compareDrawers(key: string, ours: Product, theirs: PrototypeProduct): v
 }
 
 function compareAppliance(key: string, ours: Product, theirs: PrototypeProduct): void {
-  const heights = ours.kind('appliance').heights({ feet: 30 });
+  const heights = ours.kind('appliance').heights(30);
   const [bodyH0, bodyH1] = heights.body;
   const fascia = heights.fascia === undefined ? {}
     : { fasciaH0: heights.fascia[0], fasciaH1: heights.fascia[1] };
@@ -157,10 +339,33 @@ function compareAppliance(key: string, ours: Product, theirs: PrototypeProduct):
   show(`${key} heights`, plain(ourFit), plain(shapes.fitOf(theirs, { feet: 30 })));
 }
 
+/** a long value: 'the same' when it is, else both in full */
+function showSame(what: string, ours: unknown, theirs: unknown): void {
+  const same = JSON.stringify(ours) === JSON.stringify(theirs);
+  show(what, same ? 'the same' : ours, same ? 'the same' : theirs);
+}
+
+/** a product's shape and holes, in each of the places */
+function compareShape(key: string, ours: Product, theirs: PrototypeProduct): void {
+  PLACES.forEach((place, i) => {
+    const drawn = drawnIn(ours, theirs, place, key);
+    if (drawn === undefined) {
+      if (i === 0) notYet.push(key);
+      return;
+    }
+    const { options, size } = drawn;
+    showSame(`${key} shape ${i}`, plain(prototypeShape(drawn.ours)),
+      prototypeDrawn(shapes.shapeOf(theirs, size, options)));
+    showSame(`${key} holes ${i}`, plain(fromAnchor(drawn.ours)),
+      plain(shapes.holesOf(theirs, options)));
+  });
+}
+
 function compare(key: string, product: PrototypeProduct): void {
   const theirs = firstOptionOver(product, key);
   const ours = catalog.product(key, firstChosen(product, key));
   const { group, draw } = theirs;
+  if (typeof draw === 'string') compareShape(key, ours, theirs);
   if (group === 'boards') {
     const board = ours.kind('board');
     const { thickness, depth, frameWidth } = board;
@@ -203,6 +408,10 @@ function compare(key: string, product: PrototypeProduct): void {
 }
 
 console.log('library/catalog against the prototype');
-story('Every product, each rule: the catalog, then the prototype', () => {
+story('Every product, each rule, its shape: the catalog, then the prototype', () => {
   for (const [key, product] of products) compare(key, product);
+});
+
+story('Every product with a shape, drawn', () => {
+  show('products whose shape is not drawn here', notYet, []);
 });

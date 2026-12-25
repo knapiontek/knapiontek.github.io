@@ -2,6 +2,8 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
+A kind's shape stands for the room's call of the prototype's shapeOf, through its product()
+(room/cabinets.js:497) or its fixtures (room/assembly.js:201), with what the room gives.
 
 ## open
 
@@ -33,15 +35,6 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 - `app/view3d.js:191` `catalog.texture(d.decor).then(T => loadImage(T.faces[0], im => {`
 - `app/view3d.js:209` `catalog.texture(d.key).then(T => loadImage(T.faces[0], im => {`
-
-## product.shape
-
-- `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
-- `room/cabinets.js:497` `const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] =`
-
-## product.holes
-
-- `room/cabinets.js:498` `const holes = holesOf(A, options).map(o => ({ ...o, at: o.at.map((v, k) => v + point[k]) }));`
 
 ## product.kind
 
@@ -79,3 +72,93 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 - `room/cabinets.js:842` `else { d.children.push(appliance(m.type, [(m.x0 + m.x1) / 2, -carcassFront, floor], m.type, { feet })); m.fit `
 - `room/cabinets.js:948` `const f = fitOf(A, options);`
+
+## hinge.shape
+
+- `room/cabinets.js:537` `fit(d, 'hinge', [side, -carcassFront, h], 'hardware', { hand: right ? 'right' : 'left', gap, edge });`
+
+## drawerSystem.shape
+
+- `room/cabinets.js:556` `fit(to, kind, [innerX0, -carcassBack, h], 'drawers', { width, depth });`
+
+## ballRunners.shape
+
+- `room/cabinets.js:599` `b.children.push(product('runner', ref.product, [x0, -y0, h], 'hardware', { width: x1 - x0 }, ref.chosen));`
+- `room/cabinets.js:622` `d.children.push(product('runner', ref.product, [x0, -y0, h], 'hardware', { width: x1 - x0 }, ref.chosen));`
+
+## pullOutRunners.shape
+
+- `room/cabinets.js:831` `fit(node, 'pullOut', [x0, -carcassFront, h0], 'hardware', { width: x1 - x0, left: x0 - left, right: right - x1`
+
+## bumper.shape
+
+- `room/cabinets.js:538` `if (bumpers) { fit(k, 'bumper', [other, -carcassFront, h], 'hardware', { gap }); F.bumpers++; }`
+
+## shelfPin.shape
+
+- `room/cabinets.js:825` `for (const y of [carcassBack + at.fromBack, carcassFront - at.fromFront]) fit(node, 'shelfPin', [/** @type {nu`
+
+## bins.shape
+
+- `room/cabinets.js:563` `if (hasTag(m, 'bins') && settings.hardware.bins) fit(d, 'bins', [innerX0, -carcassBack, bottomH + tb], 'drawer`
+
+## cupHandle.shape
+
+- `room/cabinets.js:671` `fit(d, 'handle', [x, -frontFace, h], 'handles', { hand: lying ? 'lying' : at, front: C.frontThickness });`
+
+## leg.shape
+
+- `room/cabinets.js:884` `if (c.floor && c.legs && settings.hardware.leg && L) for (const x of [c.x0 + L.fromSide, c.x1 - L.fromSide]) f`
+
+## plinthGrille.shape
+
+- `room/cabinets.js:886` `if (c.grille && settings.hardware.plinthGrille && gl) fit(node, 'plinthGrille', [xc, -plinthFace, gl.bottom], `
+
+## trap.shape
+
+- `room/cabinets.js:866` `else node.children.push(appliance('trap', [x + drain[0], -y + drain[1], top + drain[2]], 'trap', fits));`
+
+## sink.shape
+
+- `room/cabinets.js:859` `node.children.push(appliance(cut.kind, [x, -y, top], cut.kind));`
+
+## hob.shape
+
+- `room/cabinets.js:859` `node.children.push(appliance(cut.kind, [x, -y, top], cut.kind));`
+
+## basin.shape
+
+- `room/cabinets.js:872` `node.children.push(appliance('basin', at, 'basin'));`
+
+## builtIn.shape
+
+- `room/cabinets.js:842` `else { d.children.push(appliance(m.type, [(m.x0 + m.x1) / 2, -carcassFront, floor], m.type, { feet })); m.fit `
+
+## fridgeFreezer.shape
+
+- `room/cabinets.js:851` `node.children.push(appliance('fridgeFreezer', [xc, -carcassFront, c.h0 + thickness('carcass')], 'fridge', { ha`
+
+## hood.shape
+
+- `room/cabinets.js:905` `const d = appliance('hood', [(hob.x0 + hob.x1) / 2, 0, hoodAt.bottom], 'hood', { worktop: hoodAt.bottom - work`
+
+## standing.shape
+
+- `room/cabinets.js:855` `if (boards.pullOut && C.appliance('coffee')) { const b = boards.pullOut; node.children.push(appliance('coffee'`
+- `room/cabinets.js:862` `node.children.push(appliance('sinkTap', [x, -(/** @type {{ y0: number }} */ (worktop).y0 + settings.installati`
+- `room/cabinets.js:880` `if (C.appliance('basinTap') && tap) node.children.push(appliance('basinTap', at.map((v, k) => v + tap[k]), 'ba`
+- `room/cabinets.js:895` `const feet = settings.appliances.dishwasher.feet || 0, D = appliance('dishwasher', [(i.x0 + i.x1) / 2, -carcas`
+
+## fixture.shape
+
+- `room/assembly.js:200` `const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.`
+- `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
+
+## glassDoor.shape
+
+- `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
+
+## showerScreen.shape
+
+- `room/assembly.js:200` `const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.`
+- `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `

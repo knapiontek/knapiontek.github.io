@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 3,
+ "version": 4,
  "products": {
   "4pro-drywall-screw-3-5x35": {"links": [{"name": "castorama.pl", "url": "https://www.castorama.pl/wkrety-na-tasmie-do-metalu-plyt-g-k-4pro-3-5-x-35-mm-1000-szt-/5904433424875_CAPL.prd"}], "name": "Drywall screws", "price": {"amount": 69.98}, "unit": "pack"},
   "bracket-20x20x16": {"links": [{"name": "leroymerlin.pl", "url": "https://www.leroymerlin.pl/produkty/katownik-meblowy-20x20x16x1-5-10szt-74065876.html"}], "name": "Brackets 20 × 20 × 16", "price": {"amount": 6}, "unit": "pack"},

@@ -32,7 +32,7 @@ const FILES: Readonly<Record<string, object>> = {
     }
   },
   'products/boards.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: {
       'board-16-drawer-parts': { name: '16 mm board, drawer parts', color: '#efefec',
         core: '#d9cfb4', coreSurface: 'chipboard', thickness: 16 },
@@ -49,7 +49,7 @@ const FILES: Readonly<Record<string, object>> = {
     }
   },
   'products/tiles.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: {
       'graphite': { name: 'Graphite', length: 898, width: 898, joint: 2,
         formats: [[598, 598], [598, 1198], [898, 898]], texture: 'graphite', unit: 'm²' },
@@ -58,19 +58,27 @@ const FILES: Readonly<Record<string, object>> = {
     }
   },
   'products/hardware.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: {
-      'drawer-m': { name: 'Drawer M', draw: 'drawerSystem', length: 500,
+      'drawer-m': { name: 'Drawer M', shape: 'drawerSystem', length: 500,
+        sideFromCarcass: 22, sideThickness: 15.5, fromBack: 36, fromFront: 16,
+        holes: { diameter: 2.5, depth: 10, fromFront: [37, 261, 485], belowDrawer: 10 },
         box: { sideHeight: 83, backHeight: 84, bottom: { inset: 75, depth: 476, fromBack: 38 },
           back: { inset: 87 }, lift: { bottom: 35, above: 22 } } },
-      'drawer-m-inner': { name: 'Drawer M, inner', draw: 'drawerSystem', length: 500,
+      'drawer-m-inner': { name: 'Drawer M, inner', shape: 'drawerSystem', length: 500,
+        sideFromCarcass: 22, sideThickness: 15.5, fromBack: 36, fromFront: 16,
+        holes: { diameter: 2.5, depth: 10, fromFront: [37, 261, 485], belowDrawer: 10 },
         box: { sideHeight: 83, backHeight: 84, bottom: { inset: 75, depth: 476, fromBack: 38 },
           back: { inset: 87 }, lift: { bottom: 35, above: 22 } }, inner: { gap: 40 } },
-      'hinge': { name: 'Hinge with its plate', draw: 'hinge', post: 80, angle: 110,
+      'hinge': { name: 'Hinge with its plate', shape: 'hinge', post: 80, angle: 110,
         perDoor: [{ maxHeight: 900, count: 2 }, { maxHeight: 1600, count: 3 }, { count: 4 }],
         fromEnd: 100, aboveShelf: 30,
-        plate: { holes: { spacing: 32, fromFront: 37, diameter: 2.5 } } },
-      'runners': { name: 'Ball runners', draw: 'ballRunners', clearance: 13, unit: 'set',
+        cup: { diameter: 35, depth: 13, fromEdge: 22, inDoor: 11.5 },
+        plate: { height: 44, thickness: 8.5, fromFront: [30, 75],
+          holes: { spacing: 32, fromFront: 37, diameter: 2.5, depth: 10 } } },
+      'runners': { name: 'Ball runners', shape: 'ballRunners', clearance: 13, height: 45,
+        holes: { diameter: 2.5, depth: 10, fromFront: [37, 229, 421], aboveBottom: 23 },
+        unit: 'set',
         options: { length: {
           '300': { price: { amount: 26.57, shop: 'm-hm', checked: '2026-11' } },
           '400': { price: { amount: 28.54, shop: 'm-hm', checked: '2026-11' } }
@@ -78,36 +86,45 @@ const FILES: Readonly<Record<string, object>> = {
     }
   },
   'products/sanitary.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: {
-      'basin': { name: 'Basin 60 × 40', draw: 'basin',
-        body: { width: 600, depth: 400, height: 140 },
+      'basin': { name: 'Basin 60 × 40', shape: 'basin',
+        body: { width: 600, depth: 400, height: 140 }, wall: 12, shelf: 110,
         holes: [{ for: 'drain', diameter: 60, along: 0, fromBack: 260 },
           { for: 'tap', diameter: 35, along: 0, fromBack: 55 }],
         options: { material: {
           ceramicWhite: { name: 'Basin 60 × 40, white' },
           ceramicBlack: { name: 'Basin 60 × 40, black' }
         } } },
-      'trap': { name: 'Space-saving trap', draw: 'trap', drop: [250, 300], reach: [210, 280],
-        outlet: { length: 86 } }
+      'mirror': { name: 'Mirror 60 × 80', shape: 'mirror',
+        body: { width: 600, depth: 30, height: 800 } },
+      'trap': { name: 'Space-saving trap', shape: 'trap', drain: { diameter: 114 },
+        drop: [250, 300], reach: [210, 280],
+        outlet: { height: 118, length: 86, diameter: 40, socket: 50 } }
     }
   },
   'products/appliances.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: {
-      'dishwasher': { name: 'Dishwasher', draw: 'dishwasher',
-        body: { width: 598, depth: 550, height: 815 }, door: { height: 719 } },
-      'fridge': { name: 'Fridge-freezer', draw: 'fridgeFreezer',
-        body: { width: 558, depth: 545, height: 1772 } },
-      'hob': { name: 'Induction hob', draw: 'hob', cutout: { width: 560, depth: 490 } },
-      'oven': { name: 'Oven', draw: 'oven', body: { width: 558, depth: 528.5, height: 570 },
-        fascia: { bottom: 0, height: 595 } },
-      'sink': { name: 'Sink', draw: 'sink', cutout: { width: 680, depth: 420 },
-        bowl: { height: 180 } }
+      'dishwasher': { name: 'Dishwasher', shape: 'dishwasher',
+        body: { width: 598, depth: 550, height: 815 }, door: { height: 719, angle: 90 } },
+      'fridge': { name: 'Fridge-freezer', shape: 'fridgeFreezer',
+        body: { width: 558, depth: 545, height: 1772 }, doorDepth: 64,
+        doors: {
+          angle: 90, freezer: { bottom: 8, top: 702 }, fridge: { bottom: 733, top: 1745 }
+        } },
+      'hob': { name: 'Induction hob', shape: 'hob', body: { width: 560, depth: 490, height: 44 },
+        glass: { width: 590, depth: 520 }, cutout: { width: 560, depth: 490 } },
+      'oven': { name: 'Oven', shape: 'oven', body: { width: 558, depth: 528.5, height: 570 },
+        fascia: { width: 594, height: 595, thickness: 19.5, bottom: 0 },
+        door: { hinge: 'bottom', angle: 90 }, controlPanelHeight: 98 },
+      'sink': { name: 'Sink', shape: 'sink', body: { width: 720, depth: 460 },
+        bowl: { width: 660, height: 180, depth: 400 }, rim: 8, wall: 10,
+        cutout: { width: 680, depth: 420 } }
     }
   },
   'products/fasteners.json': {
-    format: 'products', version: 3,
+    format: 'products', version: 4,
     products: { 'screws': { name: 'Drywall screws 3.5 × 35', unit: 'box' } }
   },
   'textures/egger-h1180.json': {
@@ -178,9 +195,11 @@ story('A price as checked: in a shop, in a month', () => {
 
 story('Runners in the length chosen: the drawer\'s box as long as they', () => {
   // prototype: room/cabinets.js:579, 586, 594 (runnerFit, travelOf); 1098 (pullOutFit)
-  show('400 long, 13 each side, out all the way', product('runners', { length: '400' })
-    .kind('runners'), { length: 400, gap: 13, travel: 400 });
-  show('300 long', product('runners', { length: '300' }).kind('runners').length, 300);
+  const runners = product('runners', { length: '400' }).kind('ballRunners');
+  show('400 long, 13 each side, out all the way',
+    { length: runners.length, gap: runners.gap, travel: runners.travel },
+    { length: 400, gap: 13, travel: 400 });
+  show('300 long', product('runners', { length: '300' }).kind('ballRunners').length, 300);
   show('a length not made', thrown(() => product('runners', { length: '420' })), 'throws');
 });
 
@@ -214,6 +233,8 @@ story('Drawers of a system: their boxes, an inner drawer over one', () => {
   const inner = product('drawer-m-inner').kind('drawerSystem');
   show('an inner drawer over it: 83 + 40', deep.innerLift(inner), 123);
   show('a drawer not an inner one over it', thrown(() => deep.innerLift(deep)), 'throws');
+  show('its metal in a carcass 564 × 550 inside', deep.shape(564, 550).size,
+    { width: 564, depth: 536, height: 95 });
 });
 
 story('Under the sink: the trap, the drain; the hob\'s cut-out', () => {
@@ -223,6 +244,9 @@ story('Under the sink: the trap, the drain; the hob\'s cut-out', () => {
     { drop: 250, reach: 280, toWall: 34 });
   show('a drain 340 from it', trap.layout(340), { drop: 250, reach: 254, toWall: 0 });
   show('a drain too near the wall', trap.layout(250), undefined);
+  const laid = trap.layout(400);
+  show('drawn as laid out: from its drain to the wall', laid === undefined ? undefined
+    : trap.shape(laid).size, { width: 114, depth: 457, height: 250 });
   const sink = product('sink').kind('sink');
   show('the sink\'s cut-out', sink.cutout, { width: 680, depth: 420 });
   show('its drain, under its middle', sink.drain, [0, 0, -180]);
@@ -241,13 +265,13 @@ story('The bathroom\'s basin: where its tap stands', () => {
 story('Appliances built in: their heights where they stand', () => {
   // prototype: room/cabinets.js:842, 852, 896, 948 (fitOf); 1064 (the fridge's body)
   const oven = covered(product('oven').kind('appliance'), 'appliance');
-  show('the oven on feet 30', oven.heights({ feet: 30 }),
+  show('the oven on feet 30', oven.heights(30),
     { feet: 30, body: [30, 600], fascia: [30, 625] });
-  show('the dishwasher: its door', product('dishwasher').kind('appliance').heights({ feet: 100 })
-    .door, [96, 815]);
+  show('the dishwasher: its door', product('dishwasher').kind('appliance').heights(100).door,
+    [96, 815]);
   const fridge = product('fridge').kind('appliance');
   show('the fridge-freezer: as high as', fridge.body.height, 1772);
-  show('its heights', fridge.heights(), { body: [0, 1772] });
+  show('its heights: on no feet', fridge.heights(0), { body: [0, 1772] });
 });
 
 story('Tiles: the sizes they are made in, as laid', () => {
@@ -275,14 +299,23 @@ story('Materials and images, as the views draw them', () => {
   show('a material not in it', thrown(() => catalog.material('marble')), 'throws');
 });
 
-story('A product with nothing to draw; a drawing not here yet', () => {
-  // prototype: room/assembly.js:201 (shapeOf); room/cabinets.js:497, 498 (shapeOf, holesOf);
-  //   app/view3d.js:342 (shapeOfNode)
-  const screws = product('screws');
-  show('its shape: no parts', screws.shape().parts, []);
-  show('in the size given', screws.shape({ width: 50 }).size, { width: 50, depth: 0, height: 0 });
-  show('no holes to drill', screws.holes(), []);
-  show('the oven\'s: with the drawings, later', thrown(() => product('oven').shape()), 'throws');
+story('Products drawn as the room places them: its kind, the shape its file names', () => {
+  // prototype: room/cabinets.js:497, 498 (shapeOf, holesOf), 537 (a hinge); room/assembly.js:200,
+  //   201 (a fixture in its size over its maker's); library/shapes.js:907, 903, 917
+  const hinge = covered(product('hinge').kind('hinge'), 'hinge');
+  const left = hinge.shape('left', 2, 0);
+  show('a hinge on the left: its size', left.size, { width: 48, depth: 88.5, height: 48 });
+  show('on the right, 3 before the front', hinge.shape('right', 3, 0).anchor, [46, -75, 24]);
+  show('its holes, as drilled', left.holes.map(hole => hole.purpose), ['plate', 'plate', 'cup']);
+  const basin = covered(product('basin', { material: 'ceramicWhite' }).kind('basin'), 'basin');
+  show('the basin, white: its anchor', basin.shape().anchor, [300, 0, 0]);
+  show('in its colour', basin.shape().parts.map(part => part.material)[0], 'ceramicWhite');
+  const mirror = covered(product('mirror').kind('fixture'), 'fixture');
+  show('a mirror in its maker\'s size', mirror.shape().size,
+    { width: 600, depth: 30, height: 800 });
+  show('built 1000 high', mirror.shape({ height: 1000 }).size,
+    { width: 600, depth: 30, height: 1000 });
+  show('screws: nothing to draw', thrown(() => product('screws').kind('fixture')), 'throws');
 });
 
 story('Asked wrong: it says which', () => {

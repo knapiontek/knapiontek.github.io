@@ -2,9 +2,11 @@
 //
 // The catalog: what the house is built of, as bought. Its products (each with what may be
 // chosen of it), its materials (how a surface looks), the images of its decors. A product
-// knows itself: its shape, the holes it needs drilled, what its maker says, and, in its kind,
-// what a room asks of it (where a hinge goes on a door, how a trap fits). A room knows what a
-// product does, never how its maker made it: the library's files and their types are its own.
+// knows itself: what its maker says and, in its kind, what a room asks of it (where a hinge
+// goes on a door, how a trap fits) and its shape, drawn by library/shapes from its maker's
+// dimensions and what the room gives of where it stands (the side, the gap, the room it fits
+// in). A room knows what a product does, never how its maker made it: the library's files and
+// their types are its own.
 //
 // Rules:
 //   - a key not in the catalog, an option not of its product, a product asked as a kind it is
@@ -12,7 +14,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
-import type { Hole, Shape, ShapeOptions, Size } from './shapes';
+import type { Hand, Shape, Size } from './shapes';
 
 /* ================= A PRODUCT ================= */
 
@@ -61,11 +63,6 @@ export interface Product {
   readonly links: readonly Link[];
   /** how it looks; none: it is drawn in its materials */
   readonly look?: Look;
-  /** its shape: in the size the room builds it (each one given over its maker's), as the room's
-      options say */
-  shape(size?: Partial<Size>, options?: ShapeOptions): Shape;
-  /** the holes it needs drilled, from its anchor */
-  holes(options?: ShapeOptions): readonly Hole[];
   /** itself as a product of its kind */
   kind<Name extends keyof ProductKinds>(kind: Name): ProductKinds[Name];
 }
@@ -113,6 +110,9 @@ export interface Hinge {
       thick as thickness) and the pins' holes; none: the door is over its maker's last row */
   heights(door: Range, shelves: readonly number[], thickness: number,
     pins: readonly ShelfPinHole[]): readonly number[];
+  /** on the hand's side of the carcass, the door's back gap before its front, the door's hinged
+      edge in from the side's face */
+  shape(hand: Hand, gap: number, edge: number): Shape;
 }
 
 /** a drawer's box of a system: how high its bottom lies over the board under it; its boards
@@ -130,14 +130,57 @@ export interface DrawerSystem {
   drawerBox(onBottom: boolean, width: number, thickness: number): DrawerBox;
   /** an inner drawer of a system over a drawer of this: its bottom over this one's */
   innerLift(inner: DrawerSystem): number;
+  /** its metal in a carcass so wide and deep inside */
+  shape(width: number, depth: number): Shape;
 }
 
-/** runners (a drawer's box, a pull-out shelf): as long as they, their gap each side */
+/** runners: as long as they, their gap each side */
 export interface Runners {
   readonly length: number;
   readonly gap: number;
   /** how far they open, mm */
   readonly travel: number;
+}
+/** a drawer's box's ball runners */
+export interface BallRunners extends Runners {
+  /** beside a box so wide */
+  shape(width: number): Shape;
+}
+/** a pull-out shelf's runners */
+export interface PullOutRunners extends Runners {
+  /** beside a shelf so wide, so far from the side on each hand */
+  shape(width: number, left: number, right: number): Shape;
+}
+
+/** a door's bumper */
+export interface Bumper {
+  /** the door's back so far before the carcass's front */
+  shape(gap: number): Shape;
+}
+/** a shelf pin */
+export interface ShelfPin {
+  /** in the side on the hand given */
+  shape(hand: Hand): Shape;
+}
+/** waste bins in a drawer */
+export interface Bins {
+  /** in a carcass so wide and deep inside */
+  shape(width: number, depth: number): Shape;
+}
+/** a handle on a front */
+export interface CupHandle {
+  /** lying, or by the edge on the hand given; on a front so thick */
+  shape(hand: Hand | 'lying', frontThickness: number): Shape;
+}
+/** a carcass's leg */
+export interface Leg {
+  /** under a carcass so high over the floor */
+  shape(height: number): Shape;
+}
+/** a grille in a plinth */
+export interface PlinthGrille {
+  /** where so wide is the most */
+  shape(width: number): Shape;
 }
 
 /** how a trap lies under a drain */
@@ -151,6 +194,8 @@ export interface Trap {
   /** under a drain fromWall from the wall, as short as its maker allows; none: the drain is too
       near */
   layout(fromWall: number): TrapLayout | undefined;
+  /** as laid out */
+  shape(layout: TrapLayout): Shape;
 }
 
 /** the hole a product needs in the worktop */
@@ -162,10 +207,12 @@ export interface Cutout {
 export interface Sink {
   readonly cutout: Cutout;
   readonly drain: Vec3;
+  shape(): Shape;
 }
 /** a hob: its cut-out */
 export interface Hob {
   readonly cutout: Cutout;
+  shape(): Shape;
 }
 
 /** a hole of a basin: what for, its diameter, along from its middle, from its back */
@@ -180,6 +227,7 @@ export interface Basin {
   readonly holes: readonly BasinHole[];
   /** the hole for a tap or the drain, from its anchor, on its top; none: it has none */
   hole(purpose: 'tap' | 'drain'): Vec3 | undefined;
+  shape(): Shape;
 }
 
 /** an appliance's heights, from its anchor: its body, an oven's fascia, a dishwasher's door; its
@@ -193,7 +241,44 @@ export interface ApplianceHeights {
 /** an appliance built in (an oven, a microwave, a dishwasher, a fridge-freezer) */
 export interface Appliance {
   readonly body: Size;
-  heights(options?: ShapeOptions): ApplianceHeights;
+  /** where it stands, on feet so high (none for a fridge-freezer) */
+  heights(feet: number): ApplianceHeights;
+}
+/** an oven, a microwave built in */
+export interface BuiltIn {
+  /** on feet so high */
+  shape(feet: number): Shape;
+}
+/** a fridge-freezer built in */
+export interface FridgeFreezer {
+  /** its doors turning on the hand's side */
+  shape(hand: Hand): Shape;
+}
+/** a chimney hood */
+export interface Hood {
+  /** over a worktop so far under its lowest point, its chimney up to so high over its zero */
+  shape(worktop: number, height: number): Shape;
+}
+/** a product that stands as its maker makes it, nothing of the room changing its shape: a
+    dishwasher, a coffee machine, a tap */
+export interface Standing {
+  shape(): Shape;
+}
+/** a product drawn to the size the room builds it: a mirror, a bath, a pipe */
+export interface Fixture {
+  /** in the size given, each one over its maker's; a size neither gives throws */
+  shape(size?: Partial<Size>): Shape;
+}
+/** a glass door in a niche */
+export interface GlassDoor {
+  /** turning on the hand's side */
+  shape(hand: Hand): Shape;
+}
+/** a walk-in shower screen */
+export interface ShowerScreen {
+  /** its door opening in or out, so far (degrees); in the size given, each one over its
+      maker's */
+  shape(opens: 'in' | 'out', angle: number, size?: Partial<Size>): Shape;
 }
 
 /** the kinds a room asks a product as */
@@ -202,12 +287,26 @@ export interface ProductKinds {
   readonly tile: Tile;
   readonly hinge: Hinge;
   readonly drawerSystem: DrawerSystem;
-  readonly runners: Runners;
+  readonly ballRunners: BallRunners;
+  readonly pullOutRunners: PullOutRunners;
+  readonly bumper: Bumper;
+  readonly shelfPin: ShelfPin;
+  readonly bins: Bins;
+  readonly cupHandle: CupHandle;
+  readonly leg: Leg;
+  readonly plinthGrille: PlinthGrille;
   readonly trap: Trap;
   readonly sink: Sink;
   readonly hob: Hob;
   readonly basin: Basin;
   readonly appliance: Appliance;
+  readonly builtIn: BuiltIn;
+  readonly fridgeFreezer: FridgeFreezer;
+  readonly hood: Hood;
+  readonly standing: Standing;
+  readonly fixture: Fixture;
+  readonly glassDoor: GlassDoor;
+  readonly showerScreen: ShowerScreen;
 }
 
 /* ================= MATERIALS, IMAGES ================= */
