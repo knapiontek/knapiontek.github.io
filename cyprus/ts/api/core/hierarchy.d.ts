@@ -21,8 +21,8 @@ import type { Box, Frame, Turn, Vec3 } from './geometry';
 /** a node as given to make a tree: its id, its axes in its parent's, its box there, its data */
 export interface NodeIn<Data> {
   readonly id: string;
-  /** its zero in its parent's axes */
-  readonly at: Vec3;
+  /** its zero's offset from its parent's, in its parent's axes */
+  readonly offset: Vec3;
   /** its axes: its parent's turned */
   readonly turn: Turn;
   /** its box in its own axes; none: it has none of its own (its shape gives it, elsewhere) */
@@ -35,7 +35,7 @@ export interface NodeIn<Data> {
 export interface Node<Data> {
   readonly id: string;
   readonly path: string;
-  readonly at: Vec3;
+  readonly offset: Vec3;
   readonly turn: Turn;
   readonly extent?: Box;
   readonly data: Data;

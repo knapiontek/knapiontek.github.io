@@ -9,16 +9,16 @@ The house's floors: its children
   in the order of the model                    [ground, upper]  ✓
 
 Where the kitchen is in the site
-  its frame: the site, the house, the floor, its own { at: [6000, 10000, 200], turn: 0 }  ✓
+  its frame: the site, the house, the floor, its own { offset: [6000, 10000, 200], turn: 0 }  ✓
   its box in the site                          { x: [6000, 10000], y: [10000, 13000], h: [200, 2800] }  ✓
 
 The kitchen cabinets, turned, in the site
-  their frame: turned a quarter                { at: [9200, 11500, 200], turn: 1 }  ✓
+  their frame: turned a quarter                { offset: [9200, 11500, 200], turn: 1 }  ✓
   their box: 560 along x now                   { x: [9200, 9760], y: [11500, 13300], h: [200, 1100] }  ✓
 
 A point of the cabinets in the site, and the cabinets in the room's axes
   the corner in the site                       [9760, 11500, 200]  ✓
-  the cabinets in the room's axes: as the scene has them { at: [3200, 1500, 0], turn: 1 }  ✓
+  the cabinets in the room's axes: as the scene has them { offset: [3200, 1500, 0], turn: 1 }  ✓
 
 Which floor the cabinets are on, and whether they are in the house
   their chain                                  [site, house, ground, room_356, cabinets]  ✓

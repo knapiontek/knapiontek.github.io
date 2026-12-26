@@ -107,9 +107,10 @@ export interface Hinge {
   /** how far it opens, degrees */
   readonly openingAngle: number;
   /** its heights on a door (its bottom to its top), clear of the shelves (their middles, as
-      thick as thickness) and the pins' holes; none: the door is over its maker's last row */
+      thick as thickness) and the pins' holes; none (undefined): the door is over its maker's
+      last row, a fault of the design */
   heights(door: Range, shelves: readonly number[], thickness: number,
-    pins: readonly ShelfPinHole[]): readonly number[];
+    pins: readonly ShelfPinHole[]): readonly number[] | undefined;
   /** on the hand's side of the carcass, the door's back so far before its front, the door's
       hinged edge so far in from the side's face */
   shape(hand: Hand, doorGap: number, edgeOffset: number): Shape;
@@ -361,9 +362,18 @@ export interface Texture {
 
 /* ================= THE CATALOG ================= */
 
+/** the options chosen of a product: each option's value (metal: 'brass', length: '400') */
+export type Chosen = { readonly [option: string]: string };
+
+/** a product of the library as a file names it: its key, the options chosen of it */
+export interface ChosenProduct {
+  readonly product: string;
+  readonly chosen?: Chosen;
+}
+
 export interface Catalog {
-  /** a product, each option chosen of it (metal: 'brass') over its own */
-  product(key: string, chosen?: Readonly<Record<string, string>>): Product;
+  /** a product, each option chosen of it over its own */
+  product(key: string, chosen?: Chosen): Product;
   /** the keys of a group's products, in its file's order (boards, tiles) */
   productKeys(group: string): readonly string[];
   /** the materials' keys */

@@ -1,11 +1,11 @@
 // ts/src/room/cabinets.ts: room/cabinets, implemented. Its contract: api/room/cabinets.d.ts.
 //
-// One build, in sections, each given only what it needs: the design read and written; what
-// stops the build; the layout (the components stacked in their columns, the carcasses); a
-// group built (its pieces to cut, its products placed, then what runs along it, its carcasses'
+// One assembly, in sections, each given only what it needs: the design read and written; what
+// stops the assembly; the layout (the components stacked in their columns, the carcasses); a
+// group assembled (its pieces to cut, its products placed, then what runs along it, its carcasses'
 // boards, its fronts and what opens behind them, its appliances); the model (a group's drafts as
-// nodes); the counts. Inside a group's build the working records (drafts, pieces, fronts) are
-// its own and change as it goes; what leaves the build is made once, at its end.
+// nodes); the counts. Inside a group's assembly the working records (drafts, pieces, fronts) are
+// its own and change as it goes; what leaves the assembly is made once, at its end.
 //
 // A group's axes: zero at the wall, its left end, the floor; a depth from the wall d is at
 // y = −d (fromWall). A draft's box is in the group's axes; a node's zero is its box's left, back,
@@ -15,15 +15,15 @@ import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type { NodeIn } from '../../api/core/hierarchy.js';
 import type { Json } from '../../api/core/json.js';
 import type {
-  ApplianceHeights, Catalog, Product, ProductKinds, ShelfPinHole
+  ApplianceHeights, Catalog, ChosenProduct, Product, ProductKinds, ShelfPinHole
 } from '../../api/library/catalog.js';
 import type { Hand, Hole, Mover, Part, Shape } from '../../api/library/shapes.js';
 import type {
   ApplianceRole, BoardPart, Cabinets, CabinetsModule, Carcass, CarcassFlag, CabinetNode,
-  ChosenAppliance, ChosenProduct, ComponentDesign, ComponentType, Counts, Cutout, Design,
-  DoorDrawers, Edge, Front, FrontDrawer, Gaps, GroupDepths, GroupDesign, GroupLayout,
+  ChosenAppliance, ClearHeight, ComponentDesign, ComponentType, Counts, Cutout,
+  Design, DoorDrawers, Edge, Front, FrontDrawer, Gaps, GroupDepths, GroupDesign, GroupLayout,
   HardwareRole, NodeKind, Note, Opening, Piece, PieceHole, PieceKind, Placed, Problem, Settings,
-  Side, Slide, Tag, Use, Vocabulary, WorktopRun
+  Side, Slide, Tag, TagTypes, Use, Vocabulary, WorktopRun
 } from '../../api/room/cabinets.js';
 import { json } from '../core/json.js';
 
@@ -37,7 +37,7 @@ const TYPES: readonly ComponentType[] = [
   'cabinet', 'drawer', 'oven', 'microwave'
 ];
 /** a tag: the types it is for */
-const TAGS: Readonly<Record<Tag, readonly ComponentType[]>> = {
+const TAGS: TagTypes = {
   dummy: ['drawer'], hob: ['cabinet', 'drawer'], sink: ['cabinet', 'drawer'],
   basin: ['cabinet', 'drawer'], banded: ['worktop'], bins: ['drawer'], innerDrawer: ['drawer'],
   island: ['worktop'], coffee: ['cabinet'], airfryer: ['cabinet'], doorDrawers: ['cabinet'],
@@ -89,7 +89,7 @@ const AXES: readonly (0 | 1 | 2)[] = [0, 1, 2];
 const HANDS: readonly Hand[] = ['left', 'right'];
 const HINGED: readonly Opening[] = ['door', 'fridge'];
 /** what a node is: its layer */
-const LAYER: Readonly<Partial<Record<NodeKind | Use, string>>> = {
+const LAYER: { readonly [kind in NodeKind | Use]?: string } = {
   worktop: 'worktop', endPanel: 'endPanels', wallPanel: 'wallPanel', strip: 'strips',
   frontPanel: 'frontPanels', islandBackPanel: 'frontPanels', plinth: 'plinth',
   plasterboard: 'plasterboard', carcass: 'boards'
@@ -106,13 +106,20 @@ const SLIDING: readonly PieceKind[] = [
   'drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'doorDrawerFront', 'doorDrawerBottom',
   'doorDrawerSide', 'doorDrawerBack', 'pullOutShelf'
 ];
+/** the cabinets' own rules of measure, mm: a shaker front framed when its panel inside the
+    frame is wider and higher than this, else one board; a machine on a pull-out shelf this far
+    behind the shelf's front; a plinth's grille at most so wide that it keeps this far from
+    each of its carcass's sides */
+const FRAMED_PANEL_LEAST = 20;
+const MACHINE_SETBACK = 20;
+const GRILLE_FROM_SIDE = 40;
 /** a finished side of a piece */
 type FinishedSide = Side | 'front' | 'back';
 /** the axis a side of a box faces along */
-const FACES: Readonly<Record<FinishedSide, 0 | 1 | 2>> =
+const FACES: { readonly [side in FinishedSide]: 0 | 1 | 2 } =
   { left: 0, right: 0, back: 1, front: 1, bottom: 2, top: 2 };
 /** the way a side of a board faces (its front: −y) */
-const FACING: Readonly<Record<FinishedSide, Vec3>> = {
+const FACING: { readonly [side in FinishedSide]: Vec3 } = {
   left: [-1, 0, 0], right: [1, 0, 0], back: [0, 1, 0], front: [0, -1, 0], bottom: [0, 0, -1],
   top: [0, 0, 1]
 };
@@ -222,8 +229,8 @@ function readAppliance(value: Json): ChosenAppliance {
 
 /** an object keyed by these words; a key not of them throws */
 function keyedBy<Key extends string, Value>(value: Json, words: readonly Key[],
-  read: (entry: Json) => Value): Partial<Record<Key, Value>> {
-  const out: Partial<Record<Key, Value>> = {};
+  read: (entry: Json) => Value): { [key in Key]?: Value } {
+  const out: { [key in Key]?: Value } = {};
   for (const [key, entry] of value.entries()) {
     const word = wordOf(words, key);
     if (word === undefined) value.fail(`${key}: not known`);
@@ -428,16 +435,13 @@ function readComponent(value: Json): ComponentDesign {
     'group', 'column', 'span', 'height', 'type', 'tags', 'carcass', 'handle', 'hinge', 'gaps',
     'note'
   ]);
-  const text = (key: string): Partial<Record<'value', string>> => {
-    const entry = value.optional(key);
-    return entry ? { value: entry.string() } : {};
-  };
+  const text = (key: string): string | undefined => value.optional(key)?.string();
   const tags = value.optional('tags');
   const gaps = value.optional('gaps');
-  const carcass = text('carcass').value;
-  const handle = text('handle').value;
-  const hinge = text('hinge').value;
-  const note = text('note').value;
+  const carcass = text('carcass');
+  const handle = text('handle');
+  const hinge = text('hinge');
+  const note = text('note');
   return {
     group: numberAt(value, 'group'), column: numberAt(value, 'column'),
     span: numberAt(value, 'span'), height: numberAt(value, 'height'),
@@ -619,7 +623,7 @@ function boardOrNone(catalog: Catalog, key: string): ProductKinds['board'] | und
   }
 }
 
-/** what stops the build: the materials, the settings, the products, the groups */
+/** what stops the assembly: the materials, the settings, the products, the groups */
 function stops(design: Design, catalog: Catalog): readonly string[] {
   const problems: string[] = [];
   const { materials, settings } = design;
@@ -710,8 +714,8 @@ function chosenAppliance(settings: Settings, role: HardwareRole | ApplianceRole)
 
 /* ================= THE LAYOUT: COMPONENTS IN THEIR COLUMNS ================= */
 
-/** a component read, then placed; what its carcass's build learns of it (its clear height, its
-    appliance) set as it is built */
+/** a component read, then placed; what its carcass's assembly learns of it (its clear height, its
+    appliance) set as it is assembled */
 interface Item {
   readonly index: number;
   readonly group: number;
@@ -727,8 +731,16 @@ interface Item {
   readonly note?: string;
   x: Range;
   h: Range;
-  clear?: { readonly bottom?: number; readonly top?: number };
+  clear?: ClearHeight;
   appliance?: ApplianceHeights;
+}
+
+
+
+/** a carcass's member's clear height, found as its carcass is assembled */
+function clearOf(item: Item): ClearHeight {
+  if (item.clear === undefined) throw new Error(`cabinets: ${placeOf(item)}: in no carcass`);
+  return item.clear;
 }
 
 const hasTag = (item: { readonly tags: readonly Tag[] }, ...tags: readonly Tag[]): boolean =>
@@ -745,7 +757,10 @@ function openingOf(item: Item): Opening {
   return 'door';
 }
 
-/** what is wrong is told: a component's row (none: the design's), skipped: not built */
+/** how many of each key, as they are counted */
+type Tally<Key extends string> = { [key in Key]?: number };
+
+/** what is wrong is told: a component's row (none: the design's), skipped: not assembled */
 type Warn = (text: string, index?: number, skipped?: boolean) => void;
 
 /** the components read: what cannot be placed skipped, what is wrong told */
@@ -878,7 +893,7 @@ function stack(widths: readonly number[], items: readonly Item[]):
   return { placed, skipped, columnX };
 }
 
-/** a carcass as it is built */
+/** a carcass as it is assembled */
 interface CarcassWork {
   readonly name: string;
   readonly group: number;
@@ -897,7 +912,7 @@ interface CarcassWork {
   readonly grille: boolean;
 }
 
-/** a group laid out, as it is built */
+/** a group laid out, as it is assembled */
 interface GroupWork {
   readonly group: number;
   readonly name: string;
@@ -1032,7 +1047,7 @@ function layoutOf(design: Design, items: readonly Item[], boards: Boards, warn: 
 
 /* ================= PIECES TO CUT ================= */
 
-/** a piece as it is built: its holes, its cut-outs, its finish found as its group is built */
+/** a piece as it is cut: its holes, its cut-outs, its finish found as its group is assembled */
 interface PieceWork {
   readonly kind: PieceKind;
   readonly name: string;
@@ -1158,7 +1173,7 @@ type Body =
     grain?: 'x' | 'h'; piece?: PieceWork }
   | { readonly form: 'box'; readonly box: Box; readonly material: string; readonly layer: string };
 
-/** a node as it is built: its box in the group's axes */
+/** a node as it is assembled: its box in the group's axes */
 interface Draft {
   id: string;
   readonly name: string;
@@ -1175,7 +1190,7 @@ interface Draft {
   readonly holes: Hole[];
 }
 
-/** a front as it is built */
+/** a front as it is assembled */
 interface FrontWork {
   readonly component: Item;
   readonly group: number;
@@ -1191,7 +1206,7 @@ interface FrontWork {
   doorDrawers?: DoorDrawers;
 }
 
-/** what a group's build counts as it goes */
+/** what a group's assembly counts as it goes */
 interface GroupCounts {
   wallBrackets: number;
   screwed: number;
@@ -1199,10 +1214,10 @@ interface GroupCounts {
   udProfileLength: number;
   cdProfileLength: number;
   plasterEdgeLength: number;
-  readonly placed: Partial<Record<HardwareRole | ApplianceRole, number>>;
+  readonly placed: Tally<HardwareRole | ApplianceRole>;
 }
 
-/** what a group is built of: the design, its boards, the catalog, the ceiling */
+/** what a group is assembled of: the design, its boards, the catalog, the ceiling */
 interface Context {
   readonly design: Design;
   readonly settings: Settings;
@@ -1227,8 +1242,8 @@ interface Cut {
   readonly inner?: boolean;
 }
 
-/** a group built: its tree, its pieces, its fronts, what it counted */
-interface GroupBuilt {
+/** a group assembled: its tree, its pieces, its fronts, what it counted */
+interface GroupAssembled {
   readonly node: NodeIn<CabinetNode>;
   readonly pieces: readonly PieceWork[];
   readonly fronts: readonly FrontWork[];
@@ -1255,7 +1270,7 @@ function runnerOf(context: Context, group: number): ChosenProduct {
   return chosen;
 }
 
-function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
+function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembled {
   const { settings, boards, frontThickness } = context;
   const { carcassBack, carcassFront, frontFace, plinthFace, panelFace } = G.depths;
   const pieces: PieceWork[] = [];
@@ -1360,7 +1375,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     shapeOf: (of: Product) => Shape): Draft => {
     const chosen = settings.appliances[role];
     if (chosen === undefined) throw new Error(`cabinets: settings.appliances.${role}: none`);
-    return product(role === 'fridgeFreezer' ? 'fridge' : role, role, chosen, point, layer, shapeOf);
+    return product(role, role, chosen, point, layer, shapeOf);
   };
 
   /** all of it slides out toward the front so far; after: what opens first */
@@ -1374,7 +1389,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
   /** a carcass's boards: its sides and bottom; its rails or top; its backs; its shelves; its
       inset panels; a machine's pull-out shelf and spacer */
   const carcassBoards = (carcass: CarcassWork): {
-    bodies: Body[]; clearAround: (low: number, high: number) => { bottom?: number; top?: number };
+    bodies: Body[]; clearAround: (low: number, high: number) => ClearHeight;
     pullOut?: Box; shelves: Box[]; adjustable: Box[];
   } => {
     const out: { kind: PieceKind; body: Body }[] = [];
@@ -1496,16 +1511,17 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
       'carcass', boxOf([innerX0 + shelf.clearance, innerX1 - shelf.clearance],
         fromWall(carcassBack, carcassFront - shelf.setback), [centre - half, centre + half]),
       'shelves', FRONT);
-    /** the clear space round a module: the nearest boards lying flat under and over its middle */
-    const clearAround = (low: number, high: number): { bottom?: number; top?: number } => {
+    /** the clear space round a module: the nearest boards lying flat under and over its middle
+        (a carcass has its bottom board under all, its top or its rails over all) */
+    const clearAround = (low: number, high: number): ClearHeight => {
       const middle = (low + high) / 2;
       const flat = out.filter(each => HORIZONTAL.includes(each.kind)).map(each => each.body.box.h);
       const below = flat.filter(([p, q]) => (p + q) / 2 <= middle).map(([, q]) => q);
       const above = flat.filter(([p, q]) => (p + q) / 2 > middle).map(([p]) => p);
-      return {
-        ...(below.length ? { bottom: Math.max(...below) } : {}),
-        ...(above.length ? { top: Math.min(...above) } : {})
-      };
+      if (!below.length || !above.length) {
+        throw new Error(`cabinets: ${carcass.name}: no board under or over ${low}-${high}`);
+      }
+      return { bottom: Math.max(...below), top: Math.min(...above) };
     };
     /** a machine's pull-out shelf on the board under the door, a spacer on the hinge side,
         shelves over it */
@@ -1541,7 +1557,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
       const placed = new Set<number>();
       for (const item of carcass.boxes) {
         if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers', ...PULL_OUT)) continue;
-        const { bottom: low = NaN, top: high = NaN } = clearAround(item.h[0], item.h[1]);
+        const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
         for (let k = Math.max(1, Math.floor((low - grid.from) / grid.pitch) + 1);
           grid.from + k * grid.pitch <= high; k++) {
           const top = grid.from + k * grid.pitch;
@@ -1557,7 +1573,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     } else if (!sink && !fridge) {
       for (const item of carcass.boxes) {
         if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers')) continue;
-        const { bottom: low = NaN, top: high = NaN } = clearAround(item.h[0], item.h[1]);
+        const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
         if (hasTag(item, ...PULL_OUT)) { pullOutShelf(item, low, high); continue; }
         const gaps = item.gaps ?? { top: 0, bottom: 0 };
         const frontHeight = item.h[1] - item.h[0] - gaps.top - gaps.bottom;
@@ -1641,7 +1657,9 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     to.children.push(node);
     const frame = boards.frameWidth(use);
     const panel = (part: Box): void => { board(node, use, part, 'doorsAndDrawers'); };
-    if (!frame || x[1] - x[0] <= 2 * frame + 20 || h[1] - h[0] <= 2 * frame + 20) panel(box);
+    const framed = frame > 0 && x[1] - x[0] > 2 * frame + FRAMED_PANEL_LEAST
+      && h[1] - h[0] > 2 * frame + FRAMED_PANEL_LEAST;
+    if (!framed) panel(box);
     else {
       panel(boxOf(x, y, [h[1] - frame, h[1]]));
       panel(boxOf(x, y, [h[0], h[0] + frame]));
@@ -1676,12 +1694,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
         item.index);
       return;
     }
-    const low = item.clear?.bottom;
-    const high = item.clear?.top;
-    if (low === undefined || high === undefined) {
-      warn(`${placeOf(item)}: drawers behind the door: no board over or under it.`, item.index);
-      return;
-    }
+    const { bottom: low, top: high } = clearOf(item);
     const spacer: Range = right ? [carcass.x[1] - 2 * t, carcass.x[1] - t]
       : [carcass.x[0] + t, carcass.x[0] + 2 * t];
     board(node, 'carcass', boxOf(spacer, fromWall(carcassBack, y1), [low, high]), 'boards',
@@ -1748,7 +1761,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     const y0 = y1 - runners.length;
     const h = item.h[0] + (item.h[0] === carcass.h[0] ? t : 0) + B.lift;
     const top = h + tb + B.sideHeight;
-    if (top > (item.clear?.top ?? NaN)) {
+    if (item.clear && top > item.clear.top) {
       warn(`${placeOf(item)}: the drawer's box reaches ${top}, over the board above it.`,
         item.index);
     }
@@ -1776,7 +1789,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
   /** what a front has inside its carcass: a door its hinges and the bumpers opposite them,
       drawers behind it; a drawer its box (of a system, or of board), bins, an inner drawer */
   const inside = (carcass: CarcassWork, item: Item, to: Draft, node: Draft,
-    built: ReturnType<typeof carcassBoards>): void => {
+    carcassMade: ReturnType<typeof carcassBoards>): void => {
     const made = frontOf.get(item);
     if (!made) return;
     const opening = openingOf(item);
@@ -1793,12 +1806,12 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
       }
       const pin = requiredProduct(context, 'shelfPin').kind('shelfPin');
       const depth = carcassFront - carcassBack;
-      const pins: ShelfPinHole[] = built.adjustable.flatMap(shelf =>
+      const pins: ShelfPinHole[] = carcassMade.adjustable.flatMap(shelf =>
         [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBack]
           .map(fromFront => pin.hole(fromFront, shelf.h[0])));
       const hinges = hinge.heights(made.h,
-        built.shelves.map(shelf => (shelf.h[0] + shelf.h[1]) / 2), t, pins);
-      if (!hinges.length) {
+        carcassMade.shelves.map(shelf => (shelf.h[0] + shelf.h[1]) / 2), t, pins);
+      if (hinges === undefined) {
         warn(`${placeOf(item)}: the front's height ${made.h[1] - made.h[0]} is over the last row `
           + `of the hinge's perDoor (${settings.hardware.hinge?.product}).`,
           item.index);
@@ -1914,7 +1927,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
   /** a front panel's edges the room sees: where a front beside it opens */
   const seenSides = (item: Item): Side[] => {
     const over = (a: Range, b: Range): boolean => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0;
-    const by: Readonly<Record<Side, (other: Item) => boolean>> = {
+    const by: { readonly [side in Side]: (other: Item) => boolean } = {
       top: other => other.h[0] === item.h[1] && over(other.x, item.x),
       bottom: other => other.h[1] === item.h[0] && over(other.x, item.x),
       left: other => other.x[1] === item.x[0] && over(other.h, item.h),
@@ -2001,7 +2014,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     || item.x[1] <= a || item.x[0] >= b || (worktop !== undefined && topItem !== undefined
       && item.h[0] >= topItem.h[0]));
   const endPanels = G.items.filter(item => item.type === 'endPanel');
-  const endPanelAt: Readonly<Record<'left' | 'right', (item: Item) => boolean>> = {
+  const endPanelAt: { readonly [end in 'left' | 'right']: (item: Item) => boolean } = {
     left: item => endPanels.some(panel => panel.x[0] >= item.x[0]
       && onlySpaces(item.x[0], panel.x[0])),
     right: item => endPanels.some(panel => panel.x[1] <= item.x[1]
@@ -2116,16 +2129,17 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
       alongs.push(node);
     }
   }
-  /* an island's back panel: between its end panels, from the floor to the carcasses' tops */
+  /* an island's back panel: between its end panels (none at an end: its end column is the
+     panel's), from the floor to the carcasses' tops */
   if (G.island && G.carcasses.length) {
     const tops = Math.max(...G.carcasses.map(c => c.h[1]));
     const first = Math.min(...G.carcasses.map(c => c.x[0]));
     const last = Math.max(...G.carcasses.map(c => c.x[1]));
     const left = endPanels.filter(panel => panel.x[1] <= first);
     const right = endPanels.filter(panel => panel.x[0] >= last);
-    const x0 = left.length ? Math.max(...left.map(panel => panel.x[1])) : G.widths[0] ?? 0;
+    const x0 = left.length ? Math.max(...left.map(panel => panel.x[1])) : itemAt(G.columnX, 1);
     const x1 = right.length ? Math.min(...right.map(panel => panel.x[0]))
-      : G.length - (G.widths[G.widths.length - 1] ?? 0);
+      : itemAt(G.columnX, G.columnX.length - 2);
     const thickness = boards.thickness('frontPanel');
     const node = draft('islandBackPanel', 'Island back panel', 'islandBackPanel',
       boxOf([x0, x1], fromWall(carcassBack - thickness, carcassBack), [0, tops]));
@@ -2149,15 +2163,15 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
   for (const carcass of G.carcasses) {
     const node = draft(carcass.name, `Carcass ${carcass.name}`, 'carcass',
       boxOf(carcass.x, fromWall(carcassBack, carcassFront), carcass.h));
-    const built = carcassBoards(carcass);
+    const carcassMade = carcassBoards(carcass);
     const middle = (carcass.x[0] + carcass.x[1]) / 2;
-    node.bodies.push(...built.bodies);
+    node.bodies.push(...carcassMade.bodies);
     for (const member of carcass.members) {
-      member.clear = built.clearAround(member.h[0], member.h[1]);
+      member.clear = carcassMade.clearAround(member.h[0], member.h[1]);
     }
     /* shelf pins under the adjustable shelves, at the front and the back of both sides */
     const pins = settings.shelf.pins;
-    for (const shelf of built.adjustable) {
+    for (const shelf of carcassMade.adjustable) {
       const sides: readonly (readonly [Hand, number])[] =
         [['left', carcass.x[0] + t], ['right', carcass.x[1] - t]];
       for (const [hand, side] of sides) {
@@ -2168,11 +2182,11 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
       }
     }
     /* the pull-out shelf's runners, between it and the side or the spacer */
-    const pullOut = built.pullOut;
+    const pullOut = carcassMade.pullOut;
     if (pullOut) {
       const [x0, x1] = pullOut.x;
       const h0 = pullOut.h[0];
-      const spacer = built.bodies.find(body => body.layer === 'boards' && body.box.h[0] < h0
+      const spacer = carcassMade.bodies.find(body => body.layer === 'boards' && body.box.h[0] < h0
         && body.box.h[1] > h0 && body.box.x[1] - body.box.x[0] === t
         && body.box.x[0] > carcass.x[0] + t / 2 && body.box.x[1] < carcass.x[1] - t / 2);
       const left = spacer && spacer.box.x[1] <= x0 ? spacer.box.x[1] : carcass.x[0] + t;
@@ -2186,7 +2200,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
         const module = draft(member.type, name, 'module',
           boxOf(member.x, fromWall(carcassBack, carcassFront), member.h), member);
         front(module, member);
-        inside(carcass, member, module, node, built);
+        inside(carcass, member, module, node, carcassMade);
         /* a pull-out shelf: the shelf and the machine on it slide out together, after the door */
         const role = PULL_OUT.find(tag => hasTag(member, tag));
         if (role && pullOut) {
@@ -2199,7 +2213,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
           if (at >= 0) shelf.bodies.push(...node.bodies.splice(at, 1));
           if (settings.appliances[role]) {
             shelf.children.push(appliance(role,
-              [(pullOut.x[0] + pullOut.x[1]) / 2, pullOut.y[0] + 20,
+              [(pullOut.x[0] + pullOut.x[1]) / 2, pullOut.y[0] + MACHINE_SETBACK,
               pullOut.h[1]], role, of => of.kind('standing').shape()));
           }
           module.children.push(shelf);
@@ -2209,16 +2223,12 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
           && settings.appliances[member.type]) {
           const role = member.type;
           const feet = feetOf(role);
-          const floor = member.clear?.bottom;
-          if (floor === undefined) warn(`${placeOf(member)}: the ${role} has no board under it.`,
-            member.index);
-          else {
-            module.children.push(appliance(role,
-              [(member.x[0] + member.x[1]) / 2, -carcassFront, floor],
-              role, of => of.kind('builtIn').shape(feet)));
-            const heights = requiredProduct(context, role).kind('appliance').heights(feet);
-            member.appliance = heightsAt(heights, floor);
-          }
+          const floor = clearOf(member).bottom;
+          module.children.push(appliance(role,
+            [(member.x[0] + member.x[1]) / 2, -carcassFront, floor],
+            role, of => of.kind('builtIn').shape(feet)));
+          const heights = requiredProduct(context, role).kind('appliance').heights(feet);
+          member.appliance = heightsAt(heights, floor);
         }
         node.children.push(module);
       } else if (member.type === 'frontPanel') {
@@ -2303,7 +2313,7 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
     const grilleAt = settings.hardwareLayout?.plinthGrille;
     if (carcass.grille && settings.hardware.plinthGrille && grilleAt) {
       fit(node, 'plinthGrille', [middle, -plinthFace, grilleAt.fromFloor], 'plinth',
-        of => of.kind('plinthGrille').shape(carcass.x[1] - carcass.x[0] - 80));
+        of => of.kind('plinthGrille').shape(carcass.x[1] - carcass.x[0] - 2 * GRILLE_FROM_SIDE));
     }
     /* measured from what lies on the zero over its columns: the worktop, else the plasterboard */
     const parent = alongs.find(each => each.kind === 'worktop' && each.item
@@ -2337,14 +2347,9 @@ function buildGroup(G: GroupWork, context: Context, warn: Warn): GroupBuilt {
   const hoodAt = settings.installation?.hood;
   if (hob && settings.appliances.hood && hoodAt && worktop) {
     const below = hoodAt.bottomHeight - worktop.h[1];
-    /* its chimney from its zero up: its zero under its anchor, the anchor at its bottom */
-    const toCeiling = (hood: ProductKinds['hood']): number =>
-      context.ceilingHeight - hoodAt.bottomHeight + hood.shape(below, 0).anchor[2];
+    const toCeiling = context.ceilingHeight - hoodAt.bottomHeight;
     units.push(appliance('hood', [(hob.x[0] + hob.x[1]) / 2, 0, hoodAt.bottomHeight], 'hood',
-      of => {
-      const hood = of.kind('hood');
-      return hood.shape(below, toCeiling(hood));
-    }));
+      of => of.kind('hood').shape(below, toCeiling)));
   }
 
   /* ---- the group's tree ---- */
@@ -2418,7 +2423,7 @@ function nodeOf(each: Draft, parent: Vec3): NodeIn<CabinetNode> {
     movers: each.movers, ...(each.moves ? { moves: each.moves } : {})
   };
   return {
-    id: each.id, at: [zero[0] - parent[0], zero[1] - parent[1], zero[2] - parent[2]], turn: 0,
+    id: each.id, offset: [zero[0] - parent[0], zero[1] - parent[1], zero[2] - parent[2]], turn: 0,
     extent: own(each.box), data, children: each.children.map(child => nodeOf(child, zero))
   };
 }
@@ -2448,15 +2453,15 @@ function countsOf(groups: readonly GroupWork[], pieces: readonly PieceWork[],
     sum(each => (each.drawer?.system === role ? 1 : 0));
   const total = (of: (each: GroupCounts) => number): number =>
     partial.reduce((all, each) => all + of(each), 0);
-  const placed: Partial<Record<HardwareRole | ApplianceRole, number>> = {};
+  const placed: Tally<HardwareRole | ApplianceRole> = {};
   for (const each of partial) {
     for (const role of [...HARDWARE_ROLES, ...APPLIANCE_ROLES]) {
       const count = each.placed[role];
       if (count) placed[role] = (placed[role] ?? 0) + count;
     }
   }
-  const types: Partial<Record<ComponentType, number>> = {};
-  const tags: Partial<Record<Tag, number>> = {};
+  const types: Tally<ComponentType> = {};
+  const tags: Tally<Tag> = {};
   for (const item of items) {
     types[item.type] = (types[item.type] ?? 0) + 1;
     for (const tag of item.tags) tags[tag] = (tags[tag] ?? 0) + 1;
@@ -2476,7 +2481,7 @@ function countsOf(groups: readonly GroupWork[], pieces: readonly PieceWork[],
   };
 }
 
-function build(design: Design, catalog: Catalog, ceilingHeight: number): Cabinets {
+function assemble(design: Design, catalog: Catalog, ceilingHeight: number): Cabinets {
   const stop = stops(design, catalog);
   if (stop.length) throw new Error(`cabinets: ${stop.join(' ')}`);
   const problems: Problem[] = [];
@@ -2491,9 +2496,9 @@ function build(design: Design, catalog: Catalog, ceilingHeight: number): Cabinet
   const context: Context = {
     design, settings: design.settings, boards, catalog, frontThickness, ceilingHeight
   };
-  const built = groups.map(group => buildGroup(group, context, warn));
-  const pieceWorks = built.flatMap(each => each.pieces);
-  const frontWorks = built.flatMap(each => each.fronts);
+  const assembled = groups.map(group => assembleGroup(group, context, warn));
+  const pieceWorks = assembled.flatMap(each => each.pieces);
+  const frontWorks = assembled.flatMap(each => each.fronts);
   /* each item as it leaves: one Placed, the same wherever it is named */
   const placedBy = new Map<Item, Placed>();
   const placed = (item: Item): Placed => {
@@ -2535,11 +2540,11 @@ function build(design: Design, catalog: Catalog, ceilingHeight: number): Cabinet
   }));
   return {
     layout: { groups: layoutGroups },
-    model: built.map(each => each.node),
+    model: assembled.map(each => each.node),
     making: { pieces, fronts,
-      counts: countsOf(groups, pieceWorks, frontWorks, built.map(each => each.counts)) },
+      counts: countsOf(groups, pieceWorks, frontWorks, assembled.map(each => each.counts)) },
     problems
   };
 }
 
-export const cabinets: CabinetsModule = { vocabulary, read, fileText, build, placeLabel };
+export const cabinets: CabinetsModule = { vocabulary, read, fileText, assemble, placeLabel };

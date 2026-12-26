@@ -22,9 +22,9 @@ function create<Data>(rootIn: NodeIn<Data>): Hierarchy<Data> {
   function read(given: NodeIn<Data>, parent: Node<Data> | undefined, path: string): Node<Data> {
     const extent = given.extent ? { extent: given.extent } : {};
     const node: Node<Data> = Object.freeze({
-      id: given.id, path, at: given.at, turn: given.turn, data: given.data, ...extent
+      id: given.id, path, offset: given.offset, turn: given.turn, data: given.data, ...extent
     });
-    const own: Frame = { at: given.at, turn: given.turn };
+    const own: Frame = { offset: given.offset, turn: given.turn };
     const frame = parent ? geometry.frame.compose(frameOf(parent), own) : own;
     PARENT.set(node, parent);
     FRAME.set(node, frame);

@@ -1,8 +1,9 @@
-// ts/api/room/cabinets.d.ts: the contract of room/cabinets: a room's cabinets, built from their
-// design.
+// ts/api/room/cabinets.d.ts: the contract of room/cabinets: a room's cabinets, assembled from
+// their design.
 //
 // A design is the designer's file, for the maker: groups (runs) of columns, components stacked
-// in them from the floor, carcasses by name, the materials and settings of them all. Built once,
+// in them from the floor, carcasses by name, the materials and settings of them all. Assembled
+// once,
 // it gives its views: the layout (2D: the components in their columns, the carcasses), the model
 // (3D: a tree for each group: what runs along it, the carcasses, their modules and fronts, every
 // product placed and drawn by its kind), the making (what to cut, how each front opens, what is
@@ -16,13 +17,15 @@
 // Rules:
 //   - mm, whole: a design's sizes are whole mm.
 //   - a fault in the design's materials, settings or products, or a group without its columns:
-//     build throws, saying each. A fault in a component is a problem: the component is skipped,
-//     or built and the fault said.
+//     assemble throws, saying each. A fault in a component is a problem: the component is
+//     skipped, or assembled and the fault said.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
 import type { NodeIn } from '../core/hierarchy';
-import type { ApplianceHeights, Catalog, Product } from '../library/catalog';
+import type {
+  ApplianceHeights, Catalog, ChosenProduct, Product
+} from '../library/catalog';
 import type { Hand, HolePurpose, Mover, Part, Shape } from '../library/shapes';
 
 /* ================= THE VOCABULARY ================= */
@@ -43,7 +46,7 @@ export type CutoutPurpose = 'sink' | 'hob' | 'basin';
 /** a side of a front: where its handle is */
 export type Side = 'top' | 'bottom' | 'left' | 'right';
 
-/** what a board is used for: a component's type with a board, a part the build adds in a
+/** what a board is used for: a component's type with a board, a part the assembly adds in a
     carcass, an island's own */
 export type Use =
   | 'worktop' | 'endPanel' | 'wallPanel' | 'plinth' | 'frontPanel' | 'strip' | 'cabinet' | 'drawer'
@@ -59,23 +62,20 @@ export type ApplianceRole =
   | 'sink' | 'sinkTap' | 'trap' | 'hob' | 'basin' | 'basinTap' | 'oven' | 'microwave'
   | 'fridgeFreezer' | 'dishwasher' | 'hood' | 'coffee' | 'airfryer';
 
+/** each tag: the types it is for */
+export type TagTypes = { readonly [tag in Tag]: readonly ComponentType[] };
+
 /** what a component may be, for a page that edits a design: its types, the types each tag is
     for, the types with a front, a handle's sides, a door's hinges' sides */
 export interface Vocabulary {
   readonly types: readonly ComponentType[];
-  readonly tags: Readonly<Record<Tag, readonly ComponentType[]>>;
+  readonly tags: TagTypes;
   readonly fronts: readonly ComponentType[];
   readonly handleSides: readonly Side[];
   readonly hingeSides: readonly Hand[];
 }
 
 /* ================= THE DESIGN ================= */
-
-/** a product of the library as the design names it: its key, the options chosen of it */
-export interface ChosenProduct {
-  readonly product: string;
-  readonly chosen?: Readonly<Record<string, string>>;
-}
 
 /** an appliance chosen; the height of the feet it stands on (an oven's, a dishwasher's) */
 export interface ChosenAppliance extends ChosenProduct {
@@ -90,11 +90,18 @@ export interface Gaps {
   readonly bottom: number;
 }
 
+/** each piece of hardware's product, by its role */
+export type Hardware = { readonly [role in HardwareRole]?: ChosenProduct };
+/** each appliance's product, by its role */
+export type Appliances = { readonly [role in ApplianceRole]?: ChosenAppliance };
+/** each cut-out's back from the worktop's back, by what it is for */
+export type Cutouts = { readonly [purpose in CutoutPurpose]?: { readonly fromBack: number } };
+
 /** the design's settings, by section. A section the design's components need must be there
-    (build throws); the others may be */
+    (assemble throws); the others may be */
 export interface Settings {
-  readonly hardware: Readonly<Partial<Record<HardwareRole, ChosenProduct>>>;
-  readonly appliances: Readonly<Partial<Record<ApplianceRole, ChosenAppliance>>>;
+  readonly hardware: Hardware;
+  readonly appliances: Appliances;
   /** a carcass's depth, the gap before its front, its legs' height; its back from the wall (a
       group may give its own) */
   readonly carcass: {
@@ -139,7 +146,7 @@ export interface Settings {
   /** how far a worktop reaches before the fronts; an end panel back from the worktop's edge */
   readonly worktop?: { readonly overhang: number; readonly endPanelOverhang: number };
   /** a cut-out's back from the worktop's back */
-  readonly cutouts?: Readonly<Partial<Record<CutoutPurpose, { readonly fromBack: number }>>>;
+  readonly cutouts?: Cutouts;
   /** where a handle goes (its axis from the front's edge; on a side, from the front's bottom),
       a leg (from the carcass's side, back, front), a plinth's grille (its bottom from the floor) */
   readonly hardwareLayout?: {
@@ -219,10 +226,13 @@ export interface Note {
   readonly details: string;
 }
 
+/** each use's board, a product of the library */
+export type Materials = { readonly [use in Use]?: string };
+
 /** the designer's cabinets of a room, as its file holds them */
 export interface Design {
   /** a use: its board, a product of the library */
-  readonly materials: Readonly<Partial<Record<Use, string>>>;
+  readonly materials: Materials;
   readonly settings: Settings;
   readonly groups: readonly GroupDesign[];
   readonly components: readonly ComponentDesign[];
@@ -230,6 +240,12 @@ export interface Design {
 }
 
 /* ================= THE LAYOUT (2D) ================= */
+
+/** the clear height in a carcass: the tops of the board under, the underside of the one over */
+export interface ClearHeight {
+  readonly bottom: number;
+  readonly top: number;
+}
 
 /** a component placed in its columns */
 export interface Placed {
@@ -247,9 +263,8 @@ export interface Placed {
   readonly hinge?: Hand;
   readonly gaps?: Gaps;
   readonly note?: string;
-  /** in a carcass: the clear height between the boards lying flat under and over its middle;
-      none: no board there */
-  readonly clear?: { readonly bottom?: number; readonly top?: number };
+  /** in a carcass: the clear height between the boards lying flat under and over its middle */
+  readonly clear?: ClearHeight;
   /** its appliance in it: its heights from the floor */
   readonly appliance?: ApplianceHeights;
 }
@@ -471,6 +486,16 @@ export interface Front {
   readonly doorDrawers?: DoorDrawers;
 }
 
+/** how many of each key */
+export type CountsBy<Key extends string> = { readonly [key in Key]?: number };
+
+/** the drawers by their system: of each system's role, of board */
+export interface DrawersCounted {
+  readonly drawer: number;
+  readonly drawerM: number;
+  readonly board: number;
+}
+
 /** what the cabinets hold, counted: carcasses, those hung; drawers by system, inner, behind
     doors; shelves; the strips' wall brackets and joints (screwed, from inside); a plasterboard's
     profiles (UD, CD) and its edges, mm; each product placed, by its role; each component's type
@@ -478,7 +503,7 @@ export interface Front {
 export interface Counts {
   readonly carcasses: number;
   readonly hungCarcasses: number;
-  readonly drawers: Readonly<Record<'drawer' | 'drawerM' | 'board', number>>;
+  readonly drawers: DrawersCounted;
   readonly innerDrawers: number;
   readonly doorDrawers: number;
   readonly adjustableShelves: number;
@@ -489,9 +514,9 @@ export interface Counts {
   readonly udProfileLength: number;
   readonly cdProfileLength: number;
   readonly plasterEdgeLength: number;
-  readonly placed: Readonly<Partial<Record<HardwareRole | ApplianceRole, number>>>;
-  readonly types: Readonly<Partial<Record<ComponentType, number>>>;
-  readonly tags: Readonly<Partial<Record<Tag, number>>>;
+  readonly placed: CountsBy<HardwareRole | ApplianceRole>;
+  readonly types: CountsBy<ComponentType>;
+  readonly tags: CountsBy<Tag>;
 }
 
 /** what to cut, how each front opens, what is counted */
@@ -504,14 +529,14 @@ export interface Making {
 /* ================= THE BUILD ================= */
 
 /** a fault in a component: its row in the design's components (none: the design's own), what
-    is wrong; skipped: not built */
+    is wrong; skipped: not assembled */
 export interface Problem {
   readonly index?: number;
   readonly text: string;
   readonly skipped: boolean;
 }
 
-/** a design built: its views */
+/** a design assembled: its views */
 export interface Cabinets {
   readonly layout: Layout;
   /** a tree for each group, its zero the group's */
@@ -528,8 +553,9 @@ export interface CabinetsModule {
   /** a design as its file is written: a field a line; settings, groups, components and notes an
       entry a line */
   fileText(design: Design): string;
-  /** the design built: its products from the catalog, a hood's chimney up to the ceiling */
-  build(design: Design, catalog: Catalog, ceilingHeight: number): Cabinets;
+  /** the design assembled: its boards cut, its products from the catalog placed, a hood's
+      chimney up to the ceiling */
+  assemble(design: Design, catalog: Catalog, ceilingHeight: number): Cabinets;
   /** a place as written: G1[4] group 1, column 4; G1[1-3] over columns 1 to 3 */
   placeLabel(group: number, column: number, span: number): string;
 }

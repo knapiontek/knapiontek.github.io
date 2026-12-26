@@ -32,8 +32,8 @@ export type Range = readonly [low: number, high: number];
 
 /** quarter turns about h, counter-clockwise seen from above: 0, 90°, 180°, 270° */
 export type Turn = 0 | 1 | 2 | 3;
-/** a thing's axes in its parent's: where its zero stands, how far it is turned */
-export interface Frame { readonly at: Vec3; readonly turn: Turn }
+/** a thing's axes in its parent's: its zero's offset from its parent's, how far it is turned */
+export interface Frame { readonly offset: Vec3; readonly turn: Turn }
 
 /** an axis-aligned box: an interval on each axis */
 export interface Box { readonly x: Range; readonly y: Range; readonly h: Range }

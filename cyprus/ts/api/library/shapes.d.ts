@@ -515,8 +515,8 @@ export interface Shapes {
   /** its glass on the worktop, its body under it. Anchor: its middle, on the worktop */
   hob(hob: HobDimensions): Shape;
   /** on the wall, its chimney up to the ceiling; its lights toward the worktop. Anchor: its
-      middle, at the wall, its lowest point. The room: the worktop so far under its lowest point;
-      from its zero up to the ceiling (its body's at the least) */
+      middle, at the wall, its bottom. The room: the worktop so far under its bottom; from its
+      bottom up to the ceiling (its body's height at the least) */
   hood(hood: HoodDimensions, worktopBelow: number, toCeiling: number): Shape;
   /** its body, its doors turning on the hand's side. Anchor: its middle, at its front, on the
       board under it. The room: the side its doors turn on */

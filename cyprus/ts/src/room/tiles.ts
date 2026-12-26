@@ -18,7 +18,7 @@ import { geometry } from '../core/geometry.js';
 const LEAST = 1;
 
 /** a row's shift along the length, as a part of a tile */
-const SHIFT: Readonly<Record<Pattern, number>> =
+const SHIFT: { readonly [pattern in Pattern]: number } =
   { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4 };
 
 /* ================= A SURFACE IN THE ROOM ================= */

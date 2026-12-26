@@ -1,8 +1,8 @@
 // ts/case/room/cabinets.ts: the use cases of room/cabinets, as a room, the documents and the
 // editor ask it: a design read and written; a small kitchen run (a door, a drawer, a worktop, a
-// plinth on legs) built and seen in each view; what is wrong in a design, told or thrown. The
+// plinth on legs) assembled and seen in each view; what is wrong in a design, told or thrown. The
 // design is written below; its products are the library's own (data/library). The rooms' own
-// designs are built whole against the prototype by ts/test/room/cabinets.parity.ts.
+// designs are assembled whole against the prototype by ts/test/room/cabinets.parity.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/cabinets.ts > ts/case/room/cabinets.out
 
@@ -81,14 +81,14 @@ const KITCHEN: Design = {
   notes: []
 };
 
-const built = cabinets.build(KITCHEN, catalog, 2600);
+const kitchen = cabinets.assemble(KITCHEN, catalog, 2600);
 
 /** the nodes under a node, each with its path */
 function nodes(node: NodeIn<CabinetNode>, path = ''): (readonly [string, NodeIn<CabinetNode>])[] {
   const here = path ? `${path}/${node.id}` : node.id;
   return [[here, node], ...(node.children ?? []).flatMap(child => nodes(child, here))];
 }
-const tree = built.model.flatMap(group => nodes(group));
+const tree = kitchen.model.flatMap(group => nodes(group));
 const nodeAt = (path: string): NodeIn<CabinetNode> | undefined =>
   tree.find(([at]) => at === path)?.[1];
 
@@ -117,7 +117,7 @@ story('A room\'s design read, and written again as it was', () => {
 
 story('The run laid out: the components in their columns, the carcasses', () => {
   // prototype: room/cabinets.js:311 (cabinetsOf); app/cabinet.js:190 (built.layout)
-  const group = built.layout.groups[0];
+  const group = kitchen.layout.groups[0];
   show('its columns', group?.columns, [[0, 600], [600, 1200]]);
   show('the door: over the plinth', group?.components[1]?.h, [100, 820]);
   show('the carcasses: on the plinth, under the worktop',
@@ -134,7 +134,7 @@ story('The run laid out: the components in their columns, the carcasses', () => 
 
 story('The door: its hinges clear of its shelf, the bumpers opposite them', () => {
   // prototype: room/cabinets.js:533 (hingeHeights), 539 (hinge), 540 (bumper)
-  const door = built.making.fronts[0];
+  const door = kitchen.making.fronts[0];
   show('how it opens, its hinges\' side', [door?.opening, door?.hand], ['door', 'left']);
   show('its front, less its gaps', [door?.x, door?.h], [[2, 598], [102, 818]]);
   show('its hinges\' heights', door?.hinges, [202, 718]);
@@ -146,20 +146,20 @@ story('The door: its hinges clear of its shelf, the bumpers opposite them', () =
 
 story('The drawer: of the system, its box\'s boards, out by its runners', () => {
   // prototype: room/cabinets.js:549 (systemFor), 556 (systemDrawer), 563 (travelOf)
-  const drawer = built.making.fronts[1];
+  const drawer = kitchen.making.fronts[1];
   show('a front over 350: the system D', drawer?.drawer,
     { system: 'drawer', bins: false, inner: false });
   const module = nodeAt('g1/worktop/K2/drawer');
   show('all of it slides out toward the front', module?.data.movers,
     [{ id: 'drawer', direction: [0, -1, 0], distance: 500 }]);
   show('its boards: a bottom and a back',
-    built.making.pieces.filter(piece => piece.carcass === 'K2' && piece.kind.startsWith('drawer'))
+    kitchen.making.pieces.filter(piece => piece.carcass === 'K2' && piece.kind.startsWith('drawer'))
       .map(piece => piece.name), ['Drawer bottom', 'Drawer back D']);
 });
 
 story('The pieces to cut: each with its edges, its holes', () => {
   // prototype: room/cabinets.js:478 (piece), 967 (holeIn); room/docs.js:119 (pieces)
-  const { pieces } = built.making;
+  const { pieces } = kitchen.making;
   show('how many', pieces.length, 18);
   const side = pieces.find(piece =>
     piece.carcass === 'K1' && piece.kind === 'side' && piece.hand === 'left');
@@ -180,7 +180,7 @@ story('The model: a tree for the group, its products placed by their kinds', () 
   show('the group, what runs along it, the carcasses under the worktop',
     tree.slice(0, 4).map(([path]) => path), ['g1', 'g1/plinth', 'g1/worktop', 'g1/worktop/K1']);
   const carcass = nodeAt('g1/worktop/K1');
-  show('a carcass: its zero at its left, its back, its bottom, from the worktop\'s', carcass?.at,
+  show('a carcass: its zero at its left, its back, its bottom, from the worktop\'s', carcass?.offset,
     [0, -10, -720]);
   show('its boards', carcass?.data.parts.length, 7);
   const leg = nodeAt('g1/worktop/K1/leg_1');
@@ -190,7 +190,7 @@ story('The model: a tree for the group, its products placed by their kinds', () 
 
 story('What the cabinets hold, counted', () => {
   // prototype: room/cabinets.js:419 (countsOf); room/docs.js:132 (counts)
-  const { counts } = built.making;
+  const { counts } = kitchen.making;
   show('carcasses, those hung', [counts.carcasses, counts.hungCarcasses], [2, 0]);
   show('drawers by system', counts.drawers, { drawer: 1, drawerM: 0, board: 0 });
   show('the products placed', counts.placed,
@@ -198,7 +198,7 @@ story('What the cabinets hold, counted', () => {
   show('the components by type', counts.types, { plinth: 1, cabinet: 1, drawer: 1, worktop: 1 });
 });
 
-story('What is wrong in a component: told; it is skipped, or built and told', () => {
+story('What is wrong in a component: told; it is skipped, or assembled and told', () => {
   // prototype: room/cabinets.js:331-351 (warn); app/cabinet.js:133 (problems)
   const wrong: readonly ComponentDesign[] = [
     ...KITCHEN.components,
@@ -207,7 +207,7 @@ story('What is wrong in a component: told; it is skipped, or built and told', ()
     { group: 1, column: 2, span: 1, height: 300, type: 'cabinet', tags: ['glass'], carcass: 'K3',
       hinge: 'left', gaps: FRONT_GAPS }
   ];
-  const problems = cabinets.build({ ...KITCHEN, components: wrong }, catalog, 2600).problems;
+  const problems = cabinets.assemble({ ...KITCHEN, components: wrong }, catalog, 2600).problems;
   show('each, by its row', problems.map(problem => [problem.index, problem.skipped]),
     [[4, true], [5, true], [6, false]]);
   show('what is said', problems.map(problem => problem.text), [
@@ -222,8 +222,8 @@ story('What is wrong in the design: it throws', () => {
   // prototype: room/cabinets.js:215 (stops), 314
   const { carcass: _carcass, ...materials } = KITCHEN.materials;
   show('no board for the carcasses', thrown(() =>
-    cabinets.build({ ...KITCHEN, materials }, catalog, 2600)), 'throws');
-  show('a hinge that is no hinge', thrown(() => cabinets.build({
+    cabinets.assemble({ ...KITCHEN, materials }, catalog, 2600)), 'throws');
+  show('a hinge that is no hinge', thrown(() => cabinets.assemble({
     ...KITCHEN,
     settings: {
       ...KITCHEN.settings,

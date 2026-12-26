@@ -1,16 +1,15 @@
 // ts/src/library/shapes.ts: library/shapes, implemented. Its contract: api/library/shapes.d.ts.
 //
-// Each shape drawn from its dimensions as the prototype's library/shapes.js draws it. A fitting
-// is drawn round its anchor, then settled: moved to its zero, its size its parts' box, its
-// anchor where the drawing's zero is now. A hole a fitting needs drilled is a marker on the
-// layer of holes.
+// Each shape drawn from its dimensions. A fitting is drawn round its anchor, then settled:
+// moved to its zero, its size its parts' box, its anchor where the drawing's zero is now. An
+// appliance is drawn from its zero, its anchor given. A hole a fitting needs drilled is a marker
+// on the layer of holes.
 /* ================= DRAWING ================= */
 /** the ways a drawing points: along x; out of a face toward the front, into it; up, down */
 const ACROSS = [1, 0, 0];
 const FRONT = [0, -1, 0];
 const BACK = [0, 1, 0];
 const UP = [0, 0, 1];
-const DOWN = [0, 0, -1];
 const drawing = () => ({ parts: [], holes: [], movers: [], lights: [] });
 /** a drawing done: its size, the point it is placed by */
 const drawnAs = (drawn, size, anchor) => ({
@@ -532,38 +531,33 @@ function hobShape(hob) {
     const size = { width: glass.width, depth: glass.depth, height: top + 5 };
     return drawnAs(drawn, size, [middle, -glass.depth / 2, top]);
 }
-/** a chimney hood on the wall: y 0 at the wall; h: its lowest point 2 over its zero, its
-    chimney up to the size's top (the ceiling); its lights toward the worktop */
+/** a hood on the wall, its zero at its bottom: its body (its front sloping back), its chimney up
+    to the ceiling, its strip light on the slope; two spots under it, toward the worktop */
 function hoodShape(hood, worktopBelow, toCeiling) {
-    const bottom = 2;
     const { body, chimney } = hood;
     const middle = body.width / 2;
     const depth = body.depth;
-    const top = Math.max(toCeiling, bottom + body.height);
+    const top = Math.max(toCeiling, body.height);
     const drawn = drawing();
-    const outline = [[0, bottom + body.height], [-110, bottom + body.height],
-        [-depth, bottom + 40], [-depth, bottom], [0, bottom]];
+    const outline = [[0, body.height], [-110, body.height], [-depth, 40], [-depth, 0], [0, 0]];
     add(drawn, { form: 'extrude', outline, at: [0, 0, 0], axis: ACROSS, length: body.width,
         material: 'glassBlack', ends: 'blackMetal' });
-    box(drawn, spanned([20, body.width - 20], [20 - depth, -20], [bottom - 1, bottom]), 'ovenInside');
-    if (top > bottom + body.height) {
+    if (top > body.height) {
         const across = [middle - chimney.width / 2, middle + chimney.width / 2];
-        box(drawn, spanned(across, [-chimney.depth, 0], [bottom + body.height, top]), 'blackMetal');
+        box(drawn, spanned(across, [-chimney.depth, 0], [body.height, top]), 'blackMetal');
     }
     const slope = Math.atan2(body.height - 40, depth - 110);
     add(drawn, { form: 'rectangle', size: [200, 12], material: 'led',
         at: [middle, -(depth - (depth - 110) * 0.18 + Math.sin(slope) * 1.2),
-            bottom + 40 + (body.height - 40) * 0.18 + Math.cos(slope) * 1.2],
+            40 + (body.height - 40) * 0.18 + Math.cos(slope) * 1.2],
         axis: [0, -Math.sin(slope), Math.cos(slope)] });
     for (const x of [middle - 150, middle + 150]) {
-        add(drawn, { form: 'rectangle', size: [160, 12], material: 'led',
-            at: [x, 90 - depth, bottom - 1.5], axis: DOWN });
         drawn.lights.push({
             color: '#fff0dc', intensity: 4.5, distance: 0, angle: 1.05, penumbra: 0.8, decay: 2,
-            at: [x, 90 - depth, bottom - 5], target: [x, 170 - depth, -worktopBelow]
+            at: [x, 90 - depth, -5], target: [x, 170 - depth, -worktopBelow]
         });
     }
-    return drawnAs(drawn, { width: body.width, depth, height: top }, [middle, 0, bottom]);
+    return drawnAs(drawn, { width: body.width, depth, height: top }, [middle, 0, 0]);
 }
 /** a built-in fridge-freezer: its body open at its doors' plane, its doors before it, turning
     on the hand's side and carrying the cabinet's fronts */

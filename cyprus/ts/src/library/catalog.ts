@@ -10,9 +10,9 @@
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type { Json } from '../../api/core/json.js';
 import type {
-  Appliance, ApplianceHeights, BallRunners, Basin, Board, Catalog, Catalogs, Cutout, DrawerBox,
-  DrawerSystem, Fixture, Hinge, Look, Material, Price, Product, ProductKinds, PullOutRunners,
-  ShelfPinHole, Shop, Sink, Speckle, Texture, Tile, TileModule, Trap, TrapLayout
+  Appliance, ApplianceHeights, BallRunners, Basin, Board, Catalog, Catalogs, Chosen, Cutout,
+  DrawerBox, DrawerSystem, Fixture, Hinge, Look, Material, Price, Product, ProductKinds,
+  PullOutRunners, ShelfPinHole, Shop, Sink, Speckle, Texture, Tile, TileModule, Trap, TrapLayout
 } from '../../api/library/catalog.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
@@ -84,7 +84,7 @@ interface EntryType {
 }
 
 /** a type of an entry, its keys every key of Entry (the compiler sees to it) */
-function entryType<Entry>(keys: Record<keyof Entry, true>): EntryType {
+function entryType<Entry>(keys: { readonly [key in keyof Entry]: true }): EntryType {
   return { keys: Object.keys(keys) };
 }
 
@@ -348,7 +348,7 @@ interface CommonEntry {
 /** what a product offers to choose, by field, by value: the fields each choice changes; each
     read when chosen */
 interface Offering {
-  readonly options?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly options?: { readonly [option: string]: { readonly [value: string]: unknown } };
 }
 /** what every product has, its kind's fields apart */
 const PRODUCT = entryType<CommonEntry & Offering>({
@@ -1283,14 +1283,14 @@ function readKind(type: EntryType, value: Json): KindEntry {
 /* ================= PRODUCTS: AS CHOSEN ================= */
 
 /** an option chosen: its field, its value (the option's key), its own fields */
-interface Chosen {
+interface ChosenOption {
   readonly field: string;
   readonly value: string;
   readonly data: Json;
 }
 
 /** an option's value, as its key gives it: a text, or a number where a number is read */
-function valueOf(chosen: Chosen): Json {
+function valueOf(chosen: ChosenOption): Json {
   const wrong = (what: string): never => chosen.data.fail(`${chosen.value}: ${what}`);
   return {
     required: () => wrong('an object'),
@@ -1314,7 +1314,7 @@ function valueOf(chosen: Chosen): Json {
  * level deep; its value as its field where the product's type has that field (a runners' length,
  * a service's code), else only a choice among the options (a tap's metal)
  */
-function chosenOver(base: Json, options: readonly Chosen[], type: EntryType): Json {
+function chosenOver(base: Json, options: readonly ChosenOption[], type: EntryType): Json {
   const valued = options.filter(chosen =>
     type.keys.includes(chosen.field) || PRODUCT.keys.includes(chosen.field));
   const own = (key: string): Json | undefined => {
@@ -1365,7 +1365,7 @@ function optionsOf(data: Json): ReadonlyMap<string, readonly string[]> {
 function readProduct(group: string, base: Json,
   chosen: readonly (readonly [string, string])[]): ProductEntry {
   const type = productType(group, base.optional('shape')?.string());
-  const options = chosen.map(([field, value]): Chosen => {
+  const options = chosen.map(([field, value]): ChosenOption => {
     const data = base.optional('options')?.optional(field)?.optional(value);
     if (data === undefined) return base.fail(`no option ${field} ${value}`);
     if (data.optional(field) !== undefined) data.fail(`${field}: given by its key, once`);
@@ -1468,12 +1468,12 @@ function hingeOf(hinge: HingeEntry): Hinge {
    * its plate's holes miss the pins' holes (1 between their edges) and it is clear of every shelf
    */
   const heights = (door: Range, shelves: readonly number[], thickness: number,
-    pins: readonly ShelfPinHole[]): readonly number[] => {
+    pins: readonly ShelfPinHole[]): readonly number[] | undefined => {
     const [bottom, top] = door;
     const height = top - bottom;
     const row = hinge.perDoor.find(each => each.maxHeight === undefined
       || height <= each.maxHeight);
-    if (row === undefined) return [];
+    if (row === undefined) return undefined;
     const reach = thickness / 2 + hinge.aboveShelf;
     const near = shelves.filter(shelf => shelf > bottom && shelf < top);
     const missesPins = (at: number): boolean =>
@@ -1839,7 +1839,7 @@ async function open(folder: URL): Promise<Catalog> {
   });
 
   const made = new Map<string, Product>();
-  const product = (key: string, chosen?: Readonly<Record<string, string>>): Product => {
+  const product = (key: string, chosen?: Chosen): Product => {
     const entry = found(entries.get(key), `product ${key}`);
     const pairs = Object.entries(chosen ?? {}).sort(([first], [second]) =>
       first < second ? -1 : first > second ? 1 : 0);

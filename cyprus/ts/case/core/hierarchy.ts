@@ -25,38 +25,38 @@ interface Thing {
 }
 
 const cabinets: NodeIn<Thing> = {
-  id: 'cabinets', at: [3200, 1500, 0], turn: 1, extent: { x: [0, 1800], y: [-560, 0], h: [0, 900] },
+  id: 'cabinets', offset: [3200, 1500, 0], turn: 1, extent: { x: [0, 1800], y: [-560, 0], h: [0, 900] },
   data: { name: 'Kitchen cabinets', type: 'cabinetGroup', layer: 'furniture' }
 };
 /* the tiles' node: its faces give its shape, it has no box of its own */
 const tiles: NodeIn<Thing> = {
-  id: 'tiles', at: [0, 0, 0], turn: 0,
+  id: 'tiles', offset: [0, 0, 0], turn: 0,
   data: { name: 'Wall tiles', type: 'tiles', layer: 'tiles' }
 };
 const room: NodeIn<Thing> = {
-  id: 'room_356', at: [1000, 2000, 0], turn: 0,
+  id: 'room_356', offset: [1000, 2000, 0], turn: 0,
   extent: { x: [0, 4000], y: [0, 3000], h: [0, 2600] },
   data: { name: 'Kitchen', type: 'room', metal: 'brass' }, children: [cabinets, tiles]
 };
 const bedroom: NodeIn<Thing> = {
-  id: 'bedroom_6', at: [1000, 2000, 0], turn: 0,
+  id: 'bedroom_6', offset: [1000, 2000, 0], turn: 0,
   extent: { x: [0, 4000], y: [0, 3500], h: [0, 2400] },
   data: { name: 'Bedroom', type: 'room' }
 };
 const ground: NodeIn<Thing> = {
-  id: 'ground', at: [0, 0, 200], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2800] },
+  id: 'ground', offset: [0, 0, 200], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2800] },
   data: { name: 'Ground floor', type: 'floor', floor: 'ground', layer: 'walls' }, children: [room]
 };
 const upper: NodeIn<Thing> = {
-  id: 'upper', at: [0, 0, 3000], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2400] },
+  id: 'upper', offset: [0, 0, 3000], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2400] },
   data: { name: 'Upper floor', type: 'floor', floor: 'upper', layer: 'walls' }, children: [bedroom]
 };
 const house: NodeIn<Thing> = {
-  id: 'house', at: [5000, 8000, 0], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 9000] },
+  id: 'house', offset: [5000, 8000, 0], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 9000] },
   data: { name: 'House', type: 'house' }, children: [ground, upper]
 };
 const site: NodeIn<Thing> = {
-  id: 'site', at: [0, 0, 0], turn: 0, extent: { x: [0, 30000], y: [0, 40000], h: [0, 1] },
+  id: 'site', offset: [0, 0, 0], turn: 0, extent: { x: [0, 30000], y: [0, 40000], h: [0, 1] },
   data: { name: 'Site', type: 'site' }, children: [house]
 };
 
@@ -91,7 +91,7 @@ story('Where the kitchen is in the site', () => {
   // prototype: app/view2d.js:51 (place, turnOf); house/assembly.js:77; house/shapes.js:37, 46
   const kitchen = at('house/ground/room_356');
   show('its frame: the site, the house, the floor, its own', tree.frame(kitchen), {
-    at: [6000, 10000, 200], turn: 0
+    offset: [6000, 10000, 200], turn: 0
   });
   const box: Box = { x: [6000, 10000], y: [10000, 13000], h: [200, 2800] };
   show('its box in the site', tree.box(kitchen), box);
@@ -100,7 +100,7 @@ story('Where the kitchen is in the site', () => {
 story('The kitchen cabinets, turned, in the site', () => {
   // prototype: app/view2d.js:48, 70, 196, 206 (H.box); app/view3d.js:89, 95
   const group = at('house/ground/room_356/cabinets');
-  show('their frame: turned a quarter', tree.frame(group), { at: [9200, 11500, 200], turn: 1 });
+  show('their frame: turned a quarter', tree.frame(group), { offset: [9200, 11500, 200], turn: 1 });
   show('their box: 560 along x now', tree.box(group), {
     x: [9200, 9760], y: [11500, 13300], h: [200, 1100]
   });
@@ -118,7 +118,7 @@ story('A point of the cabinets in the site, and the cabinets in the room\'s axes
   const roomAxes = geometry.frame.inverse(tree.frame(kitchen));
   const inRoom: Frame = geometry.frame.compose(roomAxes, tree.frame(group));
   show('the cabinets in the room\'s axes: as the scene has them', inRoom, {
-    at: [3200, 1500, 0], turn: 1
+    offset: [3200, 1500, 0], turn: 1
   });
 });
 

@@ -54,7 +54,7 @@ interface Tiling {
   readonly dir: 'x' | 'y';
   readonly pattern: Pattern;
   readonly joint?: number | undefined;
-  readonly offset: Readonly<Record<string, readonly number[]>>;
+  readonly offset: { readonly [surface: string]: readonly number[] };
   readonly grout: string;
 }
 interface Placed {
@@ -69,14 +69,15 @@ interface Lamp {
 interface Scene {
   readonly metal?: string | undefined;
   readonly tiles?: { readonly floor?: Tiling | undefined } | undefined;
-  readonly cabinets?: Readonly<Record<string, Placed>> | undefined;
-  readonly lamps?: Readonly<Record<string, Lamp>> | undefined;
+  readonly cabinets?: { readonly [group: string]: Placed } | undefined;
+  readonly lamps?: { readonly [id: string]: Lamp } | undefined;
 }
 
 const numbers = (value: Json): readonly number[] => value.array().map(item => item.number());
 
 /** an object's entries, each read by read: a record */
-function record<Item>(object: Json, read: (value: Json) => Item): Readonly<Record<string, Item>> {
+function record<Item>(object: Json, read: (value: Json) => Item):
+  { readonly [id: string]: Item } {
   const pair = ([key, value]: readonly [string, Json]): readonly [string, Item] =>
     [key, read(value)];
   return Object.fromEntries(object.entries().map(pair));

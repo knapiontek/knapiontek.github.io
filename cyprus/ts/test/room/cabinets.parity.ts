@@ -5,7 +5,7 @@
 // to cut, the fronts, the counts, the problems, and the tree (each node: where it is, its size,
 // its boards, its product, how it moves). A hood's chimney: the prototype's reaches the ceiling
 // only once its room places it, so its height is left out, and the height of a group with a
-// hood in it. The prototype is only read.
+// hood in it; it stands 2 mm over its zero, ours on it. The prototype is only read.
 // Run: npx tsx ts/test/room/cabinets.parity.ts > ts/test/room/cabinets.parity.out
 
 /// <reference types="node" />
@@ -17,6 +17,9 @@ import type {
   CabinetNode, Cabinets, CabinetsModule, Counts, Front, Piece, Placed
 } from '../../api/room/cabinets';
 import { show, story } from '../../show';
+
+/** a value of the prototype's: its fields, as it gives them */
+type PrototypeRecord = { readonly [field: string]: unknown };
 
 /** the modules as the browser runs them: js/, compiled from src/; JavaScript has no types, so
  *  they are seen through their contracts */
@@ -33,18 +36,18 @@ interface PrototypeCabinets {
 }
 interface PrototypeBuilt {
   readonly groups: readonly PrototypeNode[];
-  readonly layout: readonly Readonly<Record<string, unknown>>[];
+  readonly layout: readonly PrototypeRecord[];
   readonly problems: readonly { readonly text: string }[];
-  readonly pieces: readonly Readonly<Record<string, unknown>>[];
-  readonly fronts: readonly Readonly<Record<string, unknown>>[];
-  readonly counts: Readonly<Record<string, unknown>>;
+  readonly pieces: readonly PrototypeRecord[];
+  readonly fronts: readonly PrototypeRecord[];
+  readonly counts: PrototypeRecord;
 }
 interface PrototypeNode {
   readonly id: string;
   readonly ceiling?: boolean;
   readonly size?: readonly number[];
   readonly children?: readonly PrototypeNode[];
-  readonly [key: string]: unknown;
+  readonly [field: string]: unknown;
 }
 interface PrototypeCatalog {
   openCatalog(): Promise<unknown>;
@@ -70,7 +73,7 @@ const CEILING = 2600;
 
 /* ================= THE PROTOTYPE'S VALUES, AS PLAIN DATA ================= */
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+function isRecord(value: unknown): value is PrototypeRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -170,7 +173,7 @@ const countsOf = (counts: Counts): unknown => ({
     .map(([role, count]) => [role === 'fridgeFreezer' ? 'fridge' : role, count])),
   type: counts.types, tag: counts.tags
 });
-const theirCounts = (counts: Readonly<Record<string, unknown>>): unknown => {
+const theirCounts = (counts: PrototypeRecord): unknown => {
   const keep = ['carcasses', 'hangers', 'drawersD', 'drawersM', 'boardDrawers', 'innerDrawers',
     'doorDrawers', 'shelvesAdjustable', 'pullOutShelves', 'shelfPins', 'wallBrackets',
     'jointLength', 'plasterUD', 'plasterCD', 'plasterEdge', 'fittings', 'type', 'tag'];
@@ -198,7 +201,7 @@ const layoutOf = (built: Cabinets): unknown[] => built.layout.groups.map(group =
     flags: carcass.flags, grille: carcass.grille
   }))
 }));
-const theirLayout = (group: Readonly<Record<string, unknown>>): unknown => {
+const theirLayout = (group: PrototypeRecord): unknown => {
   const indices = (list: unknown): unknown =>
     (Array.isArray(list) ? list.map(item => (isRecord(item) ? item.index : item)) : list);
   const { items, carcasses, ...rest } = group;
@@ -217,7 +220,9 @@ const theirLayout = (group: Readonly<Record<string, unknown>>): unknown => {
 function nodesOf(node: NodeIn<CabinetNode>, path: string): unknown[] {
   const extent = node.extent;
   const data = node.data;
-  const here = path ? `${path}/${node.id}` : node.id;
+  /* the fridge-freezer: its role's name here, 'fridge' there */
+  const id = node.id === 'fridgeFreezer' ? 'fridge' : node.id;
+  const here = path ? `${path}/${id}` : id;
   const kind = data.kind === 'group' ? 'cabinetGroup' : data.kind;
   const hood = data.product !== undefined && data.shape !== undefined && kind === 'product'
     && node.id === 'hood';
@@ -242,7 +247,7 @@ function nodesOf(node: NodeIn<CabinetNode>, path: string): unknown[] {
     slide: true, behind: mover.after
   } : mover));
   const own = {
-    path: here, name: data.name, type: kind, offset: node.at,
+    path: here, name: data.name, type: kind, offset: node.offset,
     size: kind === 'cabinetGroup' && hasHood(node) && size ? [size[0], size[1], undefined] : size,
     layer: data.layer,
     product: data.product?.key, movers, mover: data.moves, parts
@@ -265,8 +270,12 @@ function theirNodes(node: PrototypeNode, path: string): unknown[] {
     const { banded, ...other } = part;
     return { ...other, banded: Array.isArray(banded) ? banded : undefined };
   }) : undefined;
+  /* the prototype's hood stands 2 mm over its zero; ours on it */
+  const offset = ceiling && Array.isArray(rest.offset)
+    ? rest.offset.map((value, k) => (k === 2 && typeof value === 'number' ? value + 2 : value))
+    : rest.offset;
   const own = {
-    ...rest, path: here, parts,
+    ...rest, offset, path: here, parts,
     size: (ceiling || (rest.type === 'cabinetGroup' && theirHood(node))) && size
       ? [size[0], size[1], undefined] : size
   };
@@ -293,7 +302,7 @@ function compare(what: string, ours: readonly unknown[], theirs: readonly unknow
 
 for (const room of ROOMS) {
   const design = await cabinets.read(new URL(`data/room/${room}.cabinets.json`, ROOT));
-  const ours = cabinets.build(design, catalog, CEILING);
+  const ours = cabinets.assemble(design, catalog, CEILING);
   const theirs = prototype.cabinetsOf(await prototype.readCabinets(room), prototypeCatalog);
   story(`${room}`, () => {
     compare('groups laid out', layoutOf(ours), theirs.layout.map(theirLayout));

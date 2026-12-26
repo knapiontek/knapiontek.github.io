@@ -249,11 +249,11 @@ story('The hood on the wall, its chimney up to the ceiling', () => {
   };
   const drawn = shapes.hood(hood, 650, 1100);
   show('its size: up to the ceiling', drawn.size, { width: 598, depth: 390, height: 1100 });
-  show('its anchor: its middle, at the wall, its lowest point', drawn.anchor, [299, 0, 2]);
+  show('its anchor: its middle, at the wall, its bottom: its zero', drawn.anchor, [299, 0, 0]);
   show('its two spots, toward the worktop', drawn.lights.map(light => [light.at, light.target]), [
-    [[149, -300, -3], [149, -220, -650]], [[449, -300, -3], [449, -220, -650]]
+    [[149, -300, -5], [149, -220, -650]], [[449, -300, -5], [449, -220, -650]]
   ]);
-  show('its parts: with its chimney', drawn.parts.length, 6);
+  show('its parts: its body, its chimney, its strip light', drawn.parts.length, 3);
 });
 
 const FRIDGE: FridgeFreezerDimensions = {

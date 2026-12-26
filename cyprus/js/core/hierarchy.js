@@ -16,9 +16,9 @@ function create(rootIn) {
     function read(given, parent, path) {
         const extent = given.extent ? { extent: given.extent } : {};
         const node = Object.freeze({
-            id: given.id, path, at: given.at, turn: given.turn, data: given.data, ...extent
+            id: given.id, path, offset: given.offset, turn: given.turn, data: given.data, ...extent
         });
-        const own = { at: given.at, turn: given.turn };
+        const own = { offset: given.offset, turn: given.turn };
         const frame = parent ? geometry.frame.compose(frameOf(parent), own) : own;
         PARENT.set(node, parent);
         FRAME.set(node, frame);

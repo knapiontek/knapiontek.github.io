@@ -92,9 +92,9 @@ The sink in the worktop, the hob beside it
 
 The hood on the wall, its chimney up to the ceiling
   its size: up to the ceiling                  { width: 598, depth: 390, height: 1100 }  ✓
-  its anchor: its middle, at the wall, its lowest point [299, 0, 2]  ✓
-  its two spots, toward the worktop            [[[149, -300, -3], [149, -220, -650]], [[449, -300, -3], [449, -220, -650]]]  ✓
-  its parts: with its chimney                  6  ✓
+  its anchor: its middle, at the wall, its bottom: its zero [299, 0, 0]  ✓
+  its two spots, toward the worktop            [[[149, -300, -5], [149, -220, -650]], [[449, -300, -5], [449, -220, -650]]]  ✓
+  its parts: its body, its chimney, its strip light 3  ✓
 
 The fridge-freezer in its tall cabinet, its doors on either hand
   its size                                     { width: 558, depth: 545, height: 1772 }  ✓

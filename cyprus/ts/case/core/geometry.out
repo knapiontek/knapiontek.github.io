@@ -4,14 +4,14 @@ A cabinet group at the west wall, facing east
   the corner in the room: 560 east of the wall [3760, 1500, 0]  ✓
 
 Back from the room into the group
-  the room's axes in the group's               { at: [-1500, 3200, 0], turn: 3 }  ✓
+  the room's axes in the group's               { offset: [-1500, 3200, 0], turn: 3 }  ✓
   the corner back in the group                 [0, -560, 0]  ✓
 
 Which way a cabinet's front faces in the room
   in the room: east, and not moved             [1, 0, 0]  ✓
 
 The same corner in the house, in one step
-  the group's frame in the house               { at: [9200, 11500, 200], turn: 1 }  ✓
+  the group's frame in the house               { offset: [9200, 11500, 200], turn: 1 }  ✓
   the corner in the house                      [9760, 11500, 200]  ✓
 
 The group's box (1800 along the wall, 560 deep) in the room

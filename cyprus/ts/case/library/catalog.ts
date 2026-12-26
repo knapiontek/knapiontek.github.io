@@ -4,6 +4,7 @@
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/library/catalog.ts > ts/case/library/catalog.out
 
+import type { Chosen } from '../../api/library/catalog';
 import { catalogs } from '../../src/library/catalog';
 import { covered, show, story, thrown, told } from '../../show';
 
@@ -11,7 +12,7 @@ console.log('library/catalog');
 
 /* ================= A SMALL LIBRARY ================= */
 
-const FILES: Readonly<Record<string, object>> = {
+const FILES: { readonly [path: string]: object } = {
   'catalog.json': {
     format: 'catalog', version: 1,
     groups: ['appliances', 'boards', 'fasteners', 'hardware', 'sanitary', 'tiles']
@@ -148,7 +149,7 @@ globalThis.fetch = fromFiles;
 const library = covered(catalogs);
 const catalog = covered(await library.open(LIBRARY), 'catalog');
 /** a product, its operations noted for told() */
-const product = (key: string, chosen?: Readonly<Record<string, string>>) =>
+const product = (key: string, chosen?: Chosen) =>
   covered(catalog.product(key, chosen), 'product');
 const oak = await catalog.texture('egger-h1180');
 

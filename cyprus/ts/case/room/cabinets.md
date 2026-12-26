@@ -2,7 +2,7 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
-build stands for cabinetsOf; its views for what the callers read of its result: the layout
+assemble stands for cabinetsOf; its views for what the callers read of its result: the layout
 (app/cabinet.js:190), the tree (room/assembly.js:230), the pieces, fronts and counts
 (room/docs.js:119), the problems (room/assembly.js:229, app/cabinet.js:133).
 
@@ -20,7 +20,7 @@ build stands for cabinetsOf; its views for what the callers read of its result: 
 - `room/finish.js:118` `if (files.cabinets && finished.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) o`
 - `app/cabinet.js:405` `download(cabinetsText(this.design.file), 'application/json', name);`
 
-## cabinets.build
+## cabinets.assemble
 
 - `room/assembly.js:227` `const built = cabinetsOf(files.cabinets, catalog);`
 - `app/cabinet.js:132` `const built = cabinetsOf(t.file, catalog);`

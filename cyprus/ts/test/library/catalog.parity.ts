@@ -3,7 +3,8 @@
 // prototype's library/shapes.js gives them for the same product, each pair in a line. The
 // prototype is only read: its products (cyprus/library/products) and its library/shapes.js.
 // A product with options is made with the first value of each, in both. Each shape is drawn in
-// three places: what the prototype gives by default, then a room on each hand.
+// three places: what the prototype gives by default, then a room on each hand. Apart by design:
+// a hood stands on its zero (the prototype's 2 mm over it): its size and lights compared.
 // Run: npx tsx ts/test/library/catalog.parity.ts > ts/test/library/catalog.parity.out
 
 /// <reference types="node" />
@@ -12,13 +13,16 @@ import type { Catalogs, Product } from '../../api/library/catalog';
 import type { Hand, Part, Shape, Size } from '../../api/library/shapes';
 import { show, story } from '../../show';
 
+/** a value of the prototype's: its fields, as it gives them */
+type PrototypeRecord = { readonly [field: string]: unknown };
+
 /** the module as the browser runs it: js/, compiled from src/; JavaScript has no types, so it
  *  is seen through its contract */
 const COMPILED = new URL('../../../js/library/catalog.js', import.meta.url).href;
 const { catalogs }: { readonly catalogs: Catalogs } = await import(COMPILED);
 
 /** a product as the prototype has it: its file's entry, its group added */
-type PrototypeProduct = Readonly<Record<string, unknown>>;
+type PrototypeProduct = PrototypeRecord;
 
 /** the rules of the prototype compared here; what they give, as they give it */
 interface PrototypeShapes {
@@ -40,7 +44,7 @@ interface PrototypeShapes {
   holesOf(product: PrototypeProduct, options: PrototypeOptions): unknown;
 }
 /** what the prototype's room gives a shape */
-type PrototypeOptions = Readonly<Record<string, string | number>>;
+type PrototypeOptions = { readonly [option: string]: string | number };
 /** a shelf pin's hole as the prototype gives it to hingeHeights */
 interface PrototypePin {
   readonly x: number;
@@ -62,11 +66,11 @@ const shapes: PrototypeShapes = await import(SHAPES_URL);
 
 /* ================= THE PROTOTYPE'S VALUES, AS PLAIN DATA ================= */
 
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+function isRecord(value: unknown): value is PrototypeRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function recordOf(value: unknown, where: string): Readonly<Record<string, unknown>> {
+function recordOf(value: unknown, where: string): PrototypeRecord {
   if (!isRecord(value)) throw new Error(`${where}: not an object`);
   return value;
 }
@@ -126,7 +130,7 @@ function firstOptionOver(product: PrototypeProduct, key: string): PrototypeProdu
 }
 
 /** the first value of each option, as the catalog is asked for it */
-function firstChosen(product: PrototypeProduct, key: string): Record<string, string> {
+function firstChosen(product: PrototypeProduct, key: string): { [key: string]: string } {
   if (product.options === undefined) return {};
   const options = recordOf(product.options, `${key}.options`);
   const chosen = Object.entries(options).map(([field, values]) => {
@@ -315,7 +319,7 @@ function compareHinge(key: string, ours: Product, theirs: PrototypeProduct): voi
     for (const shelves of SHELVES) {
       for (const pins of PINS) {
         const holes = pins.map(pin => ({ fromFront: pin.x, height: pin.y, diameter: pin.d }));
-        const given = plain(shapes.hingeHeights(theirs, low, high, shelves, 18, pins)) ?? [];
+        const given = plain(shapes.hingeHeights(theirs, low, high, shelves, 18, pins));
         const label = `${key} hinge ${low}-${high} [${shelves.join(' ')}] pins ${pins.length}`;
         show(label, plain(hinge.heights([low, high], shelves, 18, holes)), given);
       }
@@ -361,6 +365,20 @@ function compareShape(key: string, ours: Product, theirs: PrototypeProduct): voi
       return;
     }
     const { options, size } = drawn;
+    if (theirs.draw === 'hood') {
+      /* the prototype's hood stands 2 mm over its zero, a filter and two strips under its body;
+         ours stands on its zero: their sizes, their lights' aim the same */
+      const their = plain(shapes.shapeOf(theirs, size, options));
+      const lights = isRecord(their) && Array.isArray(their.lights) ? their.lights : [];
+      const [width, depth, height] = isRecord(their) ? numbersOf(their.size) : [];
+      const { size: ourSize } = drawn.ours;
+      show(`${key} size ${i}: theirs less its 2 mm, or to the ceiling`,
+        [ourSize.width, ourSize.depth, ourSize.height],
+        [width, depth, place.toCeiling || (height ?? 0) - 2]);
+      show(`${key} lights ${i}`, plain(drawn.ours.lights.map(light => light.target)),
+        lights.map(light => (isRecord(light) ? light.target : undefined)));
+      return;
+    }
     showSame(`${key} shape ${i}`, plain(prototypeShape(drawn.ours)),
       prototypeDrawn(shapes.shapeOf(theirs, size, options)));
     showSame(`${key} holes ${i}`, plain(fromAnchor(drawn.ours)),

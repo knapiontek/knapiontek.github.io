@@ -58,25 +58,25 @@ function turnOf(quarters) {
     return turns === 1 ? 1 : turns === 2 ? 2 : turns === 3 ? 3 : 0;
 }
 /** frame.place */
-const place = (frame, point) => add(turned(point, frame.turn), frame.at);
+const place = (frame, point) => add(turned(point, frame.turn), frame.offset);
 /** frame.rotate */
 const rotate = (frame, direction) => turned(direction, frame.turn);
 /** frame.inverse: turned back, and its zero where the parent's zero lies in its axes */
 function inverse(frame) {
     const turn = turnOf(4 - frame.turn);
-    const at = scale(turned(frame.at, turn), -1);
-    return { at, turn };
+    const offset = scale(turned(frame.offset, turn), -1);
+    return { offset, turn };
 }
 /** frame.compose */
 function compose(parent, child) {
-    const at = place(parent, child.at);
+    const offset = place(parent, child.offset);
     const turn = turnOf(parent.turn + child.turn);
-    return { at, turn };
+    return { offset, turn };
 }
 /** frame.anchorAt: the zero is the point less the anchor, turned */
 function anchorAt(point, anchor, turn) {
-    const at = subtract(point, turned(anchor, turn));
-    return { at, turn };
+    const offset = subtract(point, turned(anchor, turn));
+    return { offset, turn };
 }
 /** the least box round points */
 function boxAround(points) {
@@ -439,7 +439,7 @@ function placePieces(frame, pieces) {
     return pieces.flatMap(piece => {
         const planes = planesOf(piece).map((plane) => {
             const normal = turned(plane.normal, frame.turn);
-            return { normal, offset: plane.offset + dot(normal, frame.at) };
+            return { normal, offset: plane.offset + dot(normal, frame.offset) };
         });
         const made = pieceOf(planes);
         return made ? [made] : [];

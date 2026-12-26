@@ -52,7 +52,7 @@ What the cabinets hold, counted
   the products placed                          { shelfPin: 4, hinge: 2, bumper: 2, drawer: 1, handle: 2, leg: 8 }  ✓
   the components by type                       { plinth: 1, cabinet: 1, drawer: 1, worktop: 1 }  ✓
 
-What is wrong in a component: told; it is skipped, or built and told
+What is wrong in a component: told; it is skipped, or assembled and told
   each, by its row                             [[4, true], [5, true], [6, false]]  ✓
   what is said                                 [G2[1]: no group 2 - skipped., G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped., G1[2]: unknown tag glass.]  ✓
 

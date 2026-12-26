@@ -42,12 +42,12 @@ Every product, each rule, its shape: the catalog, then the prototype
   ikea-kilsviken shape 2                       the same  ✓
   ikea-kilsviken holes 2                       the same  ✓
   ikea-kilsviken sink                          [{ depth: 420, width: 680 }, [0, 0, -180]]  ✓
-  electrolux-lfv416k shape 0                   the same  ✓
-  electrolux-lfv416k holes 0                   the same  ✓
-  electrolux-lfv416k shape 1                   the same  ✓
-  electrolux-lfv416k holes 1                   the same  ✓
-  electrolux-lfv416k shape 2                   the same  ✓
-  electrolux-lfv416k holes 2                   the same  ✓
+  electrolux-lfv416k size 0: theirs less its 2 mm, or to the ceiling [598, 390, 380]  ✓
+  electrolux-lfv416k lights 0                  [[149, -220, -650], [449, -220, -650]]  ✓
+  electrolux-lfv416k size 1: theirs less its 2 mm, or to the ceiling [598, 390, 1100]  ✓
+  electrolux-lfv416k lights 1                  [[149, -220, -600], [449, -220, -600]]  ✓
+  electrolux-lfv416k size 2: theirs less its 2 mm, or to the ceiling [598, 390, 900]  ✓
+  electrolux-lfv416k lights 2                  [[149, -220, -700], [449, -220, -700]]  ✓
   philips-hd9270-90 shape 0                    the same  ✓
   philips-hd9270-90 holes 0                    the same  ✓
   philips-hd9270-90 shape 1                    the same  ✓

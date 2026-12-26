@@ -1,11 +1,11 @@
 // ts/src/room/cabinets.ts: room/cabinets, implemented. Its contract: api/room/cabinets.d.ts.
 //
-// One build, in sections, each given only what it needs: the design read and written; what
-// stops the build; the layout (the components stacked in their columns, the carcasses); a
-// group built (its pieces to cut, its products placed, then what runs along it, its carcasses'
+// One assembly, in sections, each given only what it needs: the design read and written; what
+// stops the assembly; the layout (the components stacked in their columns, the carcasses); a
+// group assembled (its pieces to cut, its products placed, then what runs along it, its carcasses'
 // boards, its fronts and what opens behind them, its appliances); the model (a group's drafts as
-// nodes); the counts. Inside a group's build the working records (drafts, pieces, fronts) are
-// its own and change as it goes; what leaves the build is made once, at its end.
+// nodes); the counts. Inside a group's assembly the working records (drafts, pieces, fronts) are
+// its own and change as it goes; what leaves the assembly is made once, at its end.
 //
 // A group's axes: zero at the wall, its left end, the floor; a depth from the wall d is at
 // y = −d (fromWall). A draft's box is in the group's axes; a node's zero is its box's left, back,
@@ -86,6 +86,13 @@ const SLIDING = [
     'drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'doorDrawerFront', 'doorDrawerBottom',
     'doorDrawerSide', 'doorDrawerBack', 'pullOutShelf'
 ];
+/** the cabinets' own rules of measure, mm: a shaker front framed when its panel inside the
+    frame is wider and higher than this, else one board; a machine on a pull-out shelf this far
+    behind the shelf's front; a plinth's grille at most so wide that it keeps this far from
+    each of its carcass's sides */
+const FRAMED_PANEL_LEAST = 20;
+const MACHINE_SETBACK = 20;
+const GRILLE_FROM_SIDE = 40;
 /** the axis a side of a box faces along */
 const FACES = { left: 0, right: 0, back: 1, front: 1, bottom: 2, top: 2 };
 /** the way a side of a board faces (its front: −y) */
@@ -369,16 +376,13 @@ function readComponent(value) {
         'group', 'column', 'span', 'height', 'type', 'tags', 'carcass', 'handle', 'hinge', 'gaps',
         'note'
     ]);
-    const text = (key) => {
-        const entry = value.optional(key);
-        return entry ? { value: entry.string() } : {};
-    };
+    const text = (key) => value.optional(key)?.string();
     const tags = value.optional('tags');
     const gaps = value.optional('gaps');
-    const carcass = text('carcass').value;
-    const handle = text('handle').value;
-    const hinge = text('hinge').value;
-    const note = text('note').value;
+    const carcass = text('carcass');
+    const handle = text('handle');
+    const hinge = text('hinge');
+    const note = text('note');
     return {
         group: numberAt(value, 'group'), column: numberAt(value, 'column'),
         span: numberAt(value, 'span'), height: numberAt(value, 'height'),
@@ -535,7 +539,7 @@ function boardOrNone(catalog, key) {
         return undefined;
     }
 }
-/** what stops the build: the materials, the settings, the products, the groups */
+/** what stops the assembly: the materials, the settings, the products, the groups */
 function stops(design, catalog) {
     const problems = [];
     const { materials, settings } = design;
@@ -625,6 +629,12 @@ function chosenHardware(settings, role) {
 function chosenAppliance(settings, role) {
     const appliance = wordOf(APPLIANCE_ROLES, role);
     return appliance === undefined ? undefined : settings.appliances[appliance];
+}
+/** a carcass's member's clear height, found as its carcass is assembled */
+function clearOf(item) {
+    if (item.clear === undefined)
+        throw new Error(`cabinets: ${placeOf(item)}: in no carcass`);
+    return item.clear;
 }
 const hasTag = (item, ...tags) => tags.some(tag => item.tags.includes(tag));
 const placeOf = (item) => placeLabel(item.group, item.column, item.span);
@@ -1002,7 +1012,7 @@ function runnerOf(context, group) {
         throw new Error('cabinets: settings.hardware.runner: none');
     return chosen;
 }
-function buildGroup(G, context, warn) {
+function assembleGroup(G, context, warn) {
     const { settings, boards, frontThickness } = context;
     const { carcassBack, carcassFront, frontFace, plinthFace, panelFace } = G.depths;
     const pieces = [];
@@ -1094,7 +1104,7 @@ function buildGroup(G, context, warn) {
         const chosen = settings.appliances[role];
         if (chosen === undefined)
             throw new Error(`cabinets: settings.appliances.${role}: none`);
-        return product(role === 'fridgeFreezer' ? 'fridge' : role, role, chosen, point, layer, shapeOf);
+        return product(role, role, chosen, point, layer, shapeOf);
     };
     /** all of it slides out toward the front so far; after: what opens first */
     const slides = (to, distance, after, id = 'drawer') => {
@@ -1203,16 +1213,17 @@ function buildGroup(G, context, warn) {
             part('insetPanel', 'Inset panel', 'carcass', boxOf([s0, s1], fromWall(carcassFront - t, carcassFront), [h0 + t, h1 - topThickness]));
         }
         const adjustableShelf = (centre) => part('adjustableShelf', 'Adjustable shelf', 'carcass', boxOf([innerX0 + shelf.clearance, innerX1 - shelf.clearance], fromWall(carcassBack, carcassFront - shelf.setback), [centre - half, centre + half]), 'shelves', FRONT);
-        /** the clear space round a module: the nearest boards lying flat under and over its middle */
+        /** the clear space round a module: the nearest boards lying flat under and over its middle
+            (a carcass has its bottom board under all, its top or its rails over all) */
         const clearAround = (low, high) => {
             const middle = (low + high) / 2;
             const flat = out.filter(each => HORIZONTAL.includes(each.kind)).map(each => each.body.box.h);
             const below = flat.filter(([p, q]) => (p + q) / 2 <= middle).map(([, q]) => q);
             const above = flat.filter(([p, q]) => (p + q) / 2 > middle).map(([p]) => p);
-            return {
-                ...(below.length ? { bottom: Math.max(...below) } : {}),
-                ...(above.length ? { top: Math.min(...above) } : {})
-            };
+            if (!below.length || !above.length) {
+                throw new Error(`cabinets: ${carcass.name}: no board under or over ${low}-${high}`);
+            }
+            return { bottom: Math.max(...below), top: Math.min(...above) };
         };
         /** a machine's pull-out shelf on the board under the door, a spacer on the hinge side,
             shelves over it */
@@ -1249,7 +1260,7 @@ function buildGroup(G, context, warn) {
             for (const item of carcass.boxes) {
                 if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers', ...PULL_OUT))
                     continue;
-                const { bottom: low = NaN, top: high = NaN } = clearAround(item.h[0], item.h[1]);
+                const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
                 for (let k = Math.max(1, Math.floor((low - grid.from) / grid.pitch) + 1); grid.from + k * grid.pitch <= high; k++) {
                     const top = grid.from + k * grid.pitch;
                     if (top - t <= low || placed.has(top))
@@ -1270,7 +1281,7 @@ function buildGroup(G, context, warn) {
             for (const item of carcass.boxes) {
                 if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers'))
                     continue;
-                const { bottom: low = NaN, top: high = NaN } = clearAround(item.h[0], item.h[1]);
+                const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
                 if (hasTag(item, ...PULL_OUT)) {
                     pullOutShelf(item, low, high);
                     continue;
@@ -1358,7 +1369,9 @@ function buildGroup(G, context, warn) {
         to.children.push(node);
         const frame = boards.frameWidth(use);
         const panel = (part) => { board(node, use, part, 'doorsAndDrawers'); };
-        if (!frame || x[1] - x[0] <= 2 * frame + 20 || h[1] - h[0] <= 2 * frame + 20)
+        const framed = frame > 0 && x[1] - x[0] > 2 * frame + FRAMED_PANEL_LEAST
+            && h[1] - h[0] > 2 * frame + FRAMED_PANEL_LEAST;
+        if (!framed)
             panel(box);
         else {
             panel(boxOf(x, y, [h[1] - frame, h[1]]));
@@ -1393,12 +1406,7 @@ function buildGroup(G, context, warn) {
                 + `${y1 - carcassBack}.`, item.index);
             return;
         }
-        const low = item.clear?.bottom;
-        const high = item.clear?.top;
-        if (low === undefined || high === undefined) {
-            warn(`${placeOf(item)}: drawers behind the door: no board over or under it.`, item.index);
-            return;
-        }
+        const { bottom: low, top: high } = clearOf(item);
         const spacer = right ? [carcass.x[1] - 2 * t, carcass.x[1] - t]
             : [carcass.x[0] + t, carcass.x[0] + 2 * t];
         board(node, 'carcass', boxOf(spacer, fromWall(carcassBack, y1), [low, high]), 'boards', { kind: 'spacer', name: 'Spacer', carcass, edges: ['front'] });
@@ -1453,7 +1461,7 @@ function buildGroup(G, context, warn) {
         const y0 = y1 - runners.length;
         const h = item.h[0] + (item.h[0] === carcass.h[0] ? t : 0) + B.lift;
         const top = h + tb + B.sideHeight;
-        if (top > (item.clear?.top ?? NaN)) {
+        if (item.clear && top > item.clear.top) {
             warn(`${placeOf(item)}: the drawer's box reaches ${top}, over the board above it.`, item.index);
         }
         slides(to, runners.extension);
@@ -1474,7 +1482,7 @@ function buildGroup(G, context, warn) {
     };
     /** what a front has inside its carcass: a door its hinges and the bumpers opposite them,
         drawers behind it; a drawer its box (of a system, or of board), bins, an inner drawer */
-    const inside = (carcass, item, to, node, built) => {
+    const inside = (carcass, item, to, node, carcassMade) => {
         const made = frontOf.get(item);
         if (!made)
             return;
@@ -1489,10 +1497,10 @@ function buildGroup(G, context, warn) {
             }
             const pin = requiredProduct(context, 'shelfPin').kind('shelfPin');
             const depth = carcassFront - carcassBack;
-            const pins = built.adjustable.flatMap(shelf => [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBack]
+            const pins = carcassMade.adjustable.flatMap(shelf => [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBack]
                 .map(fromFront => pin.hole(fromFront, shelf.h[0])));
-            const hinges = hinge.heights(made.h, built.shelves.map(shelf => (shelf.h[0] + shelf.h[1]) / 2), t, pins);
-            if (!hinges.length) {
+            const hinges = hinge.heights(made.h, carcassMade.shelves.map(shelf => (shelf.h[0] + shelf.h[1]) / 2), t, pins);
+            if (hinges === undefined) {
                 warn(`${placeOf(item)}: the front's height ${made.h[1] - made.h[0]} is over the last row `
                     + `of the hinge's perDoor (${settings.hardware.hinge?.product}).`, item.index);
                 return;
@@ -1806,16 +1814,17 @@ function buildGroup(G, context, warn) {
             alongs.push(node);
         }
     }
-    /* an island's back panel: between its end panels, from the floor to the carcasses' tops */
+    /* an island's back panel: between its end panels (none at an end: its end column is the
+       panel's), from the floor to the carcasses' tops */
     if (G.island && G.carcasses.length) {
         const tops = Math.max(...G.carcasses.map(c => c.h[1]));
         const first = Math.min(...G.carcasses.map(c => c.x[0]));
         const last = Math.max(...G.carcasses.map(c => c.x[1]));
         const left = endPanels.filter(panel => panel.x[1] <= first);
         const right = endPanels.filter(panel => panel.x[0] >= last);
-        const x0 = left.length ? Math.max(...left.map(panel => panel.x[1])) : G.widths[0] ?? 0;
+        const x0 = left.length ? Math.max(...left.map(panel => panel.x[1])) : itemAt(G.columnX, 1);
         const x1 = right.length ? Math.min(...right.map(panel => panel.x[0]))
-            : G.length - (G.widths[G.widths.length - 1] ?? 0);
+            : itemAt(G.columnX, G.columnX.length - 2);
         const thickness = boards.thickness('frontPanel');
         const node = draft('islandBackPanel', 'Island back panel', 'islandBackPanel', boxOf([x0, x1], fromWall(carcassBack - thickness, carcassBack), [0, tops]));
         whole(node, 'frontPanel', { kind: 'islandBackPanel', name: `Island back panel ${thickness}` });
@@ -1834,15 +1843,15 @@ function buildGroup(G, context, warn) {
     });
     for (const carcass of G.carcasses) {
         const node = draft(carcass.name, `Carcass ${carcass.name}`, 'carcass', boxOf(carcass.x, fromWall(carcassBack, carcassFront), carcass.h));
-        const built = carcassBoards(carcass);
+        const carcassMade = carcassBoards(carcass);
         const middle = (carcass.x[0] + carcass.x[1]) / 2;
-        node.bodies.push(...built.bodies);
+        node.bodies.push(...carcassMade.bodies);
         for (const member of carcass.members) {
-            member.clear = built.clearAround(member.h[0], member.h[1]);
+            member.clear = carcassMade.clearAround(member.h[0], member.h[1]);
         }
         /* shelf pins under the adjustable shelves, at the front and the back of both sides */
         const pins = settings.shelf.pins;
-        for (const shelf of built.adjustable) {
+        for (const shelf of carcassMade.adjustable) {
             const sides = [['left', carcass.x[0] + t], ['right', carcass.x[1] - t]];
             for (const [hand, side] of sides) {
                 for (const y of [carcassBack + pins.fromBack, carcassFront - pins.fromFront]) {
@@ -1851,11 +1860,11 @@ function buildGroup(G, context, warn) {
             }
         }
         /* the pull-out shelf's runners, between it and the side or the spacer */
-        const pullOut = built.pullOut;
+        const pullOut = carcassMade.pullOut;
         if (pullOut) {
             const [x0, x1] = pullOut.x;
             const h0 = pullOut.h[0];
-            const spacer = built.bodies.find(body => body.layer === 'boards' && body.box.h[0] < h0
+            const spacer = carcassMade.bodies.find(body => body.layer === 'boards' && body.box.h[0] < h0
                 && body.box.h[1] > h0 && body.box.x[1] - body.box.x[0] === t
                 && body.box.x[0] > carcass.x[0] + t / 2 && body.box.x[1] < carcass.x[1] - t / 2);
             const left = spacer && spacer.box.x[1] <= x0 ? spacer.box.x[1] : carcass.x[0] + t;
@@ -1867,7 +1876,7 @@ function buildGroup(G, context, warn) {
                 const name = member.type.charAt(0).toUpperCase() + member.type.slice(1);
                 const module = draft(member.type, name, 'module', boxOf(member.x, fromWall(carcassBack, carcassFront), member.h), member);
                 front(module, member);
-                inside(carcass, member, module, node, built);
+                inside(carcass, member, module, node, carcassMade);
                 /* a pull-out shelf: the shelf and the machine on it slide out together, after the door */
                 const role = PULL_OUT.find(tag => hasTag(member, tag));
                 if (role && pullOut) {
@@ -1878,7 +1887,7 @@ function buildGroup(G, context, warn) {
                     if (at >= 0)
                         shelf.bodies.push(...node.bodies.splice(at, 1));
                     if (settings.appliances[role]) {
-                        shelf.children.push(appliance(role, [(pullOut.x[0] + pullOut.x[1]) / 2, pullOut.y[0] + 20,
+                        shelf.children.push(appliance(role, [(pullOut.x[0] + pullOut.x[1]) / 2, pullOut.y[0] + MACHINE_SETBACK,
                             pullOut.h[1]], role, of => of.kind('standing').shape()));
                     }
                     module.children.push(shelf);
@@ -1888,14 +1897,10 @@ function buildGroup(G, context, warn) {
                     && settings.appliances[member.type]) {
                     const role = member.type;
                     const feet = feetOf(role);
-                    const floor = member.clear?.bottom;
-                    if (floor === undefined)
-                        warn(`${placeOf(member)}: the ${role} has no board under it.`, member.index);
-                    else {
-                        module.children.push(appliance(role, [(member.x[0] + member.x[1]) / 2, -carcassFront, floor], role, of => of.kind('builtIn').shape(feet)));
-                        const heights = requiredProduct(context, role).kind('appliance').heights(feet);
-                        member.appliance = heightsAt(heights, floor);
-                    }
+                    const floor = clearOf(member).bottom;
+                    module.children.push(appliance(role, [(member.x[0] + member.x[1]) / 2, -carcassFront, floor], role, of => of.kind('builtIn').shape(feet)));
+                    const heights = requiredProduct(context, role).kind('appliance').heights(feet);
+                    member.appliance = heightsAt(heights, floor);
                 }
                 node.children.push(module);
             }
@@ -1976,7 +1981,7 @@ function buildGroup(G, context, warn) {
         }
         const grilleAt = settings.hardwareLayout?.plinthGrille;
         if (carcass.grille && settings.hardware.plinthGrille && grilleAt) {
-            fit(node, 'plinthGrille', [middle, -plinthFace, grilleAt.fromFloor], 'plinth', of => of.kind('plinthGrille').shape(carcass.x[1] - carcass.x[0] - 80));
+            fit(node, 'plinthGrille', [middle, -plinthFace, grilleAt.fromFloor], 'plinth', of => of.kind('plinthGrille').shape(carcass.x[1] - carcass.x[0] - 2 * GRILLE_FROM_SIDE));
         }
         /* measured from what lies on the zero over its columns: the worktop, else the plasterboard */
         const parent = alongs.find(each => each.kind === 'worktop' && each.item
@@ -2006,12 +2011,8 @@ function buildGroup(G, context, warn) {
     const hoodAt = settings.installation?.hood;
     if (hob && settings.appliances.hood && hoodAt && worktop) {
         const below = hoodAt.bottomHeight - worktop.h[1];
-        /* its chimney from its zero up: its zero under its anchor, the anchor at its bottom */
-        const toCeiling = (hood) => context.ceilingHeight - hoodAt.bottomHeight + hood.shape(below, 0).anchor[2];
-        units.push(appliance('hood', [(hob.x[0] + hob.x[1]) / 2, 0, hoodAt.bottomHeight], 'hood', of => {
-            const hood = of.kind('hood');
-            return hood.shape(below, toCeiling(hood));
-        }));
+        const toCeiling = context.ceilingHeight - hoodAt.bottomHeight;
+        units.push(appliance('hood', [(hob.x[0] + hob.x[1]) / 2, 0, hoodAt.bottomHeight], 'hood', of => of.kind('hood').shape(below, toCeiling)));
     }
     /* ---- the group's tree ---- */
     const children = [...alongs, ...units.sort((a, b) => a.box.x[0] - b.box.x[0])];
@@ -2081,7 +2082,7 @@ function nodeOf(each, parent) {
         movers: each.movers, ...(each.moves ? { moves: each.moves } : {})
     };
     return {
-        id: each.id, at: [zero[0] - parent[0], zero[1] - parent[1], zero[2] - parent[2]], turn: 0,
+        id: each.id, offset: [zero[0] - parent[0], zero[1] - parent[1], zero[2] - parent[2]], turn: 0,
         extent: own(each.box), data, children: each.children.map(child => nodeOf(child, zero))
     };
 }
@@ -2133,7 +2134,7 @@ function countsOf(groups, pieces, fronts, partial) {
         plasterEdgeLength: total(each => each.plasterEdgeLength), placed, types, tags
     };
 }
-function build(design, catalog, ceilingHeight) {
+function assemble(design, catalog, ceilingHeight) {
     const stop = stops(design, catalog);
     if (stop.length)
         throw new Error(`cabinets: ${stop.join(' ')}`);
@@ -2149,9 +2150,9 @@ function build(design, catalog, ceilingHeight) {
     const context = {
         design, settings: design.settings, boards, catalog, frontThickness, ceilingHeight
     };
-    const built = groups.map(group => buildGroup(group, context, warn));
-    const pieceWorks = built.flatMap(each => each.pieces);
-    const frontWorks = built.flatMap(each => each.fronts);
+    const assembled = groups.map(group => assembleGroup(group, context, warn));
+    const pieceWorks = assembled.flatMap(each => each.pieces);
+    const frontWorks = assembled.flatMap(each => each.fronts);
     /* each item as it leaves: one Placed, the same wherever it is named */
     const placedBy = new Map();
     const placed = (item) => {
@@ -2194,10 +2195,10 @@ function build(design, catalog, ceilingHeight) {
     }));
     return {
         layout: { groups: layoutGroups },
-        model: built.map(each => each.node),
+        model: assembled.map(each => each.node),
         making: { pieces, fronts,
-            counts: countsOf(groups, pieceWorks, frontWorks, built.map(each => each.counts)) },
+            counts: countsOf(groups, pieceWorks, frontWorks, assembled.map(each => each.counts)) },
         problems
     };
 }
-export const cabinets = { vocabulary, read, fileText, build, placeLabel };
+export const cabinets = { vocabulary, read, fileText, assemble, placeLabel };
