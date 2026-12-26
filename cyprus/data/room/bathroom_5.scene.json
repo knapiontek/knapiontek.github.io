@@ -1,0 +1,35 @@
+{
+ "format": "scene",
+ "version": 2,
+ "cabinets": [
+  {"front": "W", "group": 1, "offset": [2730, 2810]}
+ ],
+ "casings": [
+  {"box": {"h": [0, 2850], "x": [0, 250], "y": [0, 2014]}, "id": "casing1", "material": "plasterWhite", "name": "WC casing over the frame and the riser", "niches": []}
+ ],
+ "fixtures": [
+  {"front": "W", "id": "mirror1", "layer": "mirror", "offset": [2730, 2710, 1220], "product": "mirror-led-600x800"},
+  {"front": "W", "id": "mirror2", "layer": "mirror", "offset": [2730, 1910, 1220], "product": "mirror-led-600x800"},
+  {"chosen": {"metal": "nickel"}, "front": "S", "id": "radiator", "layer": "radiator", "offset": [2320, 3010, 820], "product": "mexen-hades-1200x400"},
+  {"front": "W", "id": "corner", "layer": "shower", "offset": [1046, 3010, 0], "product": "shower-corner-made-to-measure"},
+  {"front": "E", "id": "drain", "inFloor": true, "layer": "shower", "offset": [0, 2070, 0], "product": "linear-drain-vogi-duo-880"},
+  {"front": "S", "id": "shower", "layer": "shower", "offset": [350, 3010, 0], "product": "shower-set-rain-thermostat"},
+  {"front": "N", "id": "bath", "layer": "bath", "offset": [2340, 230, 0], "product": "castorama-bath-freestanding-170x75"},
+  {"chosen": {"metal": "nickel"}, "front": "N", "id": "bathTap", "layer": "bath", "offset": [2480, 330, 0], "product": "hansgrohe-tecturis-e-73445"},
+  {"front": "E", "id": "riser", "layer": "riser", "offset": [30, 30, 0], "product": "riser-pvc-160", "size": {"height": 1170}},
+  {"front": "E", "id": "outlet", "layer": "riser", "offset": [105, 110, 185], "product": "pvc-pipe-90", "size": {"width": 1350}},
+  {"front": "E", "id": "hatch", "layer": "casings", "offset": [250, 100, 250], "product": "inspection-hatch-200"},
+  {"front": "E", "id": "wcFrame", "layer": "wcFrame", "offset": [50, 1210, 0], "product": "wc-frame-geberit-duofix", "size": {"depth": 200}},
+  {"front": "E", "id": "wc", "layer": "wc", "offset": [260, 1280, 0], "product": "wc-bowl-wall-hung-360x530"}
+ ],
+ "lamps": [
+  {"id": "downlight1", "offset": [2280, 2410], "product": "downlight-gu10-70"},
+  {"id": "downlight2", "offset": [1365, 2083], "product": "downlight-gu10-70"},
+  {"id": "downlight3", "offset": [500, 2510], "product": "downlight-gu10-70"}
+ ],
+ "metal": "nickel",
+ "tiles": {
+  "floor": {"grout": "#000000", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-grey", "starts": [{"from": [0, 0], "surface": "f"}]},
+  "walls": {"grout": "#000000", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-grey", "size": [1198, 598], "starts": [{"from": [250, 1200], "surface": "w1"}, {"from": [0, 2850], "surface": "w2"}, {"from": [2014, 2850], "surface": "w3"}, {"from": [0, 2850], "surface": "w4"}, {"from": [0, 2850], "surface": "b1s1"}, {"from": [0, 2850], "surface": "b1s3"}]}
+ }
+}

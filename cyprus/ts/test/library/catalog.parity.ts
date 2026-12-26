@@ -275,7 +275,7 @@ function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: str
     case 'glassDoor': return { ours: ours.kind('glassDoor').shape(place.hand),
       options: { hand: place.hand } };
     case 'showerScreen': return {
-      ours: ours.kind('showerScreen').shape(place.size),
+      ours: ours.kind('fixture').shape(place.size),
       options: { opens: 'out', angle: 90 }, size: sizeIn(theirs, place, key) };
     case 'mirror': case 'wallCabinet': case 'linearDrain': case 'towelRail': case 'wcFrame':
     case 'showerCorner': case 'showerSet': case 'floorTap': case 'bath': case 'wcBowl':

@@ -12,11 +12,15 @@
 // A room's axes: right-handed, h up, zero at its floor's corner as the house gives it. A thing's
 // offset: from the room's zero; its turn: quarter turns by the way it faces (Facing).
 //
+// A fixture is asked of its product by what the scene gives it: a hand, as a glass door; else
+// as a fixture, in its size. A lamp: a shade's height, as a pendant; else as a downlight.
+//
 // Rules:
 //   - mm. A scene's sizes as written.
-//   - a fault in the scene (a product not in the library, a surface tiled that the room has not,
-//     a group placed that the design has not) throws, saying each. A fault in the cabinets'
-//     components is a problem (room/cabinets).
+//   - a fault in the scene (a product not in the library or not of its kind, a surface tiled
+//     that the room has not or one not given its point, a group placed that the design has not)
+//     throws, saying where. A fault in the cabinets' components is a problem (room/cabinets).
+//     A group of the design the scene does not place is not drawn.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Vec2, Vec3 } from '../core/geometry';
@@ -41,17 +45,17 @@ export interface RoomShell extends Omit<TiledRoom, 'casings' | 'setInFloor'> {
 export type Facing = 'S' | 'E' | 'N' | 'W';
 
 /** a group of the room's cabinets placed: its number in the design; its zero (at the wall, its
-    left end, the floor) offset from the room's, the way its fronts face */
+    left end, on the floor) offset from the room's on the plan, the way its fronts face */
 export interface GroupPlacement {
   readonly group: number;
-  readonly offset: Vec3;
+  readonly offset: Vec2;
   readonly front: Facing;
 }
 
 /** a product standing in the room: its id in the room, its product; its anchor's offset from
     the room's zero, the way it faces, its layer; its size over its maker's (a casing's frame as
     deep as built, a pipe as long as laid); set into the floor (the floor's tiles end round it);
-    a glass door's hand; a shower screen's door opening into the shower or out of it */
+    a glass door's hand (none: not a glass door) */
 export interface SceneFixture extends ChosenProduct {
   readonly id: string;
   readonly offset: Vec3;
@@ -60,11 +64,10 @@ export interface SceneFixture extends ChosenProduct {
   readonly size?: Partial<Size>;
   readonly inFloor?: boolean;
   readonly hand?: Hand;
-  readonly opens?: 'in' | 'out';
 }
 
 /** a lamp: its id in the room, its product; its place on the plan (under the ceiling, or
-    hanging), a pendant's shade's height from the floor */
+    hanging), a pendant's shade's height from the floor (none: a downlight) */
 export interface SceneLamp extends ChosenProduct {
   readonly id: string;
   readonly offset: Vec2;
@@ -100,21 +103,28 @@ export interface Tiling extends ChosenProduct {
   readonly grout: string;
 }
 
-/** a room's scene: its metal (a material of the library: its fittings' and taps'), its tiles,
-    its cabinets' groups placed, its fixtures, its casings, its lamps */
-export interface Scene {
+/** a room's tiles: the floor's, the walls' (none: not tiled) */
+export interface SceneTiles {
+  readonly floor?: Tiling;
+  readonly walls?: Tiling;
+}
+
+/** a room's scene file (data/room/<room>.scene.json): its metal (a material of the library: its
+    fittings' and taps'), its tiles, its cabinets' groups placed, its fixtures, its casings, its
+    lamps (none: none of them) */
+export interface SceneFile {
   readonly metal?: string;
-  readonly tiles: { readonly floor?: Tiling; readonly walls?: Tiling };
-  readonly cabinets: readonly GroupPlacement[];
-  readonly fixtures: readonly SceneFixture[];
-  readonly casings: readonly SceneCasing[];
-  readonly lamps: readonly SceneLamp[];
+  readonly tiles?: SceneTiles;
+  readonly cabinets?: readonly GroupPlacement[];
+  readonly fixtures?: readonly SceneFixture[];
+  readonly casings?: readonly SceneCasing[];
+  readonly lamps?: readonly SceneLamp[];
 }
 
 /* ================= A ROOM ASSEMBLED ================= */
 
 /** a product placed in the room (a fixture, a lamp): what it is, its name, its layer, how it is
-    drawn (from its kind) */
+    drawn (from its kind; a lamp's lights in it) */
 export interface FixtureNode {
   readonly kind: 'fixture';
   readonly name: string;
@@ -181,8 +191,7 @@ export interface LaidTiles {
 }
 
 /** a room assembled: its nodes (under its own node, in its axes), its metal, its cabinets
-    (assembled once), its tiles laid, the problems found (its cabinets' components', a group of
-    the design not placed) */
+    (assembled once), its tiles laid, the problems found (its cabinets' components') */
 export interface Room {
   readonly nodes: readonly NodeIn<RoomNode>[];
   readonly metal?: string;
@@ -194,12 +203,13 @@ export interface Room {
 /* ================= THE MODULE ================= */
 
 export interface Rooms {
-  /** a scene's file read and checked (its format, its version, every key known, each id once) */
-  readScene(file: URL): Promise<Scene>;
-  /** a scene as its file is written: a field a line; each placement, fixture, casing, lamp and
+  /** a scene file read and checked (its format, its version, every key known, each id once) */
+  read(url: URL): Promise<SceneFile>;
+  /** a scene file as its text: a field a line; each placement, fixture, casing, lamp and
       tiling an entry a line */
-  sceneText(scene: Scene): string;
+  stringify(scene: SceneFile): string;
   /** a room assembled: in its shell, as its scene places them, its cabinets of the design (none:
       the scene places none), the products of the catalog */
-  assemble(shell: RoomShell, scene: Scene, design: CabinetsFile | undefined, catalog: Catalog): Room;
+  assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | undefined,
+    catalog: Catalog): Room;
 }

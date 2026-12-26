@@ -277,7 +277,8 @@ export interface Hood {
 export interface Standing {
   shape(): Shape;
 }
-/** a product drawn to the size the room builds it: a mirror, a bath, a pipe */
+/** a product drawn to the size the room builds it: a mirror, a bath, a pipe, a shower screen
+    (its door opening out) */
 export interface Fixture {
   /** in the size given, each one over its maker's; a size neither gives throws */
   shape(size?: Partial<Size>): Shape;
@@ -286,11 +287,6 @@ export interface Fixture {
 export interface GlassDoor {
   /** turning on the hand's side */
   shape(hand: Hand): Shape;
-}
-/** a walk-in shower screen */
-export interface ShowerScreen {
-  /** in the size given, each one over its maker's; its door opening out */
-  shape(size?: Partial<Size>): Shape;
 }
 
 /** the kinds a room asks a product as */
@@ -320,7 +316,6 @@ export interface ProductKinds {
   readonly standing: Standing;
   readonly fixture: Fixture;
   readonly glassDoor: GlassDoor;
-  readonly showerScreen: ShowerScreen;
 }
 
 /* ================= MATERIALS, IMAGES ================= */

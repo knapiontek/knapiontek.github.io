@@ -1,0 +1,35 @@
+{
+ "format": "scene",
+ "version": 2,
+ "cabinets": [
+  {"front": "W", "group": 1, "offset": [2510, 2190]}
+ ],
+ "casings": [
+  {"box": {"h": [0, 2720], "x": [2230, 2510], "y": [0, 850]}, "id": "casing1", "material": "plasterWhite", "name": "WC casing over the frame and the riser", "niches": [{"h": [1200, 2000], "x": [2230, 2380], "y": [385, 785]}]}
+ ],
+ "fixtures": [
+  {"front": "W", "id": "riser", "layer": "riser", "offset": [2480, 190, 0], "product": "riser-pvc-160"},
+  {"front": "W", "id": "hatch", "layer": "casings", "offset": [2230, 270, 250], "product": "inspection-hatch-200"},
+  {"front": "W", "id": "wcFrame", "layer": "wcFrame", "offset": [2430, 835, 0], "product": "wc-frame-geberit-duofix", "size": {"depth": 200}},
+  {"front": "W", "id": "outlet", "layer": "riser", "offset": [2375, 585, 185], "product": "pvc-pipe-90", "size": {"width": 475}},
+  {"front": "W", "id": "wc", "layer": "wc", "offset": [2230, 765, 0], "product": "wc-bowl-wall-hung-360x530"},
+  {"front": "W", "hand": "right", "id": "cabinet", "layer": "wallCabinet", "offset": [2249, 783.5, 1201.5], "product": "ikea-hejsta-40x80-anthracite"},
+  {"front": "W", "id": "mirror", "layer": "mirror", "offset": [2510, 1590, 1220], "product": "mirror-led-600x800"},
+  {"chosen": {"metal": "brass"}, "front": "S", "id": "radiator", "layer": "radiator", "offset": [2100, 2390, 820], "product": "mexen-hades-1200x400"},
+  {"front": "W", "id": "screen", "layer": "shower", "offset": [800, 1000, 0], "product": "shower-screen-made-to-measure"},
+  {"front": "E", "id": "drain", "inFloor": true, "layer": "shower", "offset": [0, 60, 0], "product": "linear-drain-vogi-duo-880"},
+  {"front": "S", "id": "shower", "layer": "shower", "offset": [300, 1000, 0], "product": "shower-set-rain-thermostat"}
+ ],
+ "lamps": [
+  {"id": "downlight1", "offset": [1350, 1890], "product": "downlight-gu10-70"},
+  {"id": "downlight2", "offset": [1450, 1040], "product": "downlight-gu10-70"},
+  {"id": "downlight3", "offset": [2110, 1340], "product": "downlight-gu10-70"},
+  {"id": "downlight4", "offset": [1750, 400], "product": "downlight-gu10-70"},
+  {"id": "downlight5", "offset": [450, 250], "product": "downlight-gu10-70"}
+ ],
+ "metal": "brass",
+ "tiles": {
+  "floor": {"grout": "#000000", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-grey", "starts": [{"from": [0, 0], "surface": "f"}]},
+  "walls": {"grout": "#ffffff", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-graphite", "size": [1198, 598], "starts": [{"from": [840, 2720], "surface": "w1"}, {"from": [2510, 2720], "surface": "w2"}, {"from": [1000, 2720], "surface": "w3"}, {"from": [850, 2720], "surface": "w4"}, {"from": [0, 2720], "surface": "w5"}, {"from": [0, 2720], "surface": "w6"}, {"from": [0, 2720], "surface": "w7"}, {"from": [2510, 2720], "surface": "b1s1"}, {"from": [0, 2720], "surface": "b1s2"}, {"from": [2380, 2000], "surface": "b1c1s0"}, {"from": [2380, 2000], "surface": "b1c1s1"}, {"from": [385, 2000], "surface": "b1c1s3"}, {"from": [2380, 385], "surface": "b1c1f"}, {"from": [2380, 385], "surface": "b1c1t"}]}
+ }
+}

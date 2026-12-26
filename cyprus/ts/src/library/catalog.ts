@@ -872,9 +872,7 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   }
   if (kind.kind === 'showerScreen') {
     const { body, dimensions } = kind.entry;
-    const shape = (size?: Partial<Size>): Shape =>
-      shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size));
-    return { showerScreen: { shape } };
+    return { fixture: fixture(size => shapes.showerScreen(dimensions.fixedWidth, size), body) };
   }
   return { ...fixtureKind(kind) };
 }

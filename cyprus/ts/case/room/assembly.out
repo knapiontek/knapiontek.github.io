@@ -1,0 +1,50 @@
+room/assembly
+
+A scene file read (data/room/room_356), written, read back the same
+  its groups placed                            [1, 2, 3]  ✓
+  its lamps: two pendants, four downlights     [1750, 1750, down, down, down, down]  ✓
+  its text: a placement a line                 3  ✓
+  its text read back, written again: the same  true  ✓
+  its text: the repo's file as it is           true  ✓
+
+The room's nodes: the fixtures, the tiles, the casings, the lamps, the groups
+  in that order                                [mirror, door, drain, floorTiles, casing1, downlight1, pendant1, g1]  ✓
+  its metal                                    nickel  ✓
+  its cabinets assembled once                  1  ✓
+  no problems                                  []  ✓
+
+A fixture placed by its anchor, turned the way it faces
+  the mirror, facing west: a quarter turn back 3  ✓
+  its zero: the scene's point (its anchor its zero) [3000, 1200, 1300]  ✓
+  its box: its maker's size, before the wall   { x: [0, 600], y: [-30, 0], h: [0, 800] }  ✓
+  a hand given: a glass door                   1  ✓
+  a fixture in the size the room builds it: 800 long [0, 800]  ✓
+
+What is set into the floor: the floor's tiles end round it
+  the floor tiled: m²                          5.43  ✓
+  its one surface, from its point              [[f, [0, 0]]]  ✓
+  its faces: level, facing up                  [0,0,1]  ✓
+
+A casing: its box less its niche, cut under the slope
+  its zero: its box's low corner               [0, 0, 0]  ✓
+  in pieces: before the niche, under it, over it, behind it 4  ✓
+  the piece at the front: under the slope, then the ceiling [0,0, 0,2000, 1000,0, 1000,2600, 600,2600]  ✓
+
+The lamps: a downlight in the ceiling, a pendant over the table
+  a downlight: on its layer                    downlights  ✓
+  its light under the ceiling, at its place    1  ✓
+  a shade's height given: a pendant            pendants  ✓
+
+The cabinets' group placed: at the wall, turned the way its fronts face
+  at its place on the floor, facing west       [[3000, 1500, 0], 3]  ✓
+  a group the scene does not place: not drawn  false  ✓
+  its cabinets assembled all the same          1  ✓
+
+Wrong scenes: each fault throws, saying where
+  a product not in the library                 room: attic_1.scene.json: fixtures.mirror: library: no product mirror-x  ✓
+  a hand on a product not a glass door         room: attic_1.scene.json: fixtures.mirror: library: mirror-led-600x800: not a glassDoor  ✓
+  a surface given no point, one the room has not room: attic_1.scene.json: tiles.floor: f: no point; w9: no such surface  ✓
+  a group the design has not                   room: attic_1.scene.json: cabinets: group 2: the design has none  ✓
+  groups placed, no design                     room: attic_1.scene.json: cabinets: no design  ✓
+
+every operation of the contract in a story  ✓

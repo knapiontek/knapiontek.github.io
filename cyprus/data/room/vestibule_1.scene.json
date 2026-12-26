@@ -1,0 +1,7 @@
+{
+ "format": "scene",
+ "version": 2,
+ "tiles": {
+  "floor": {"grout": "#ffffff", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-graphite", "starts": [{"from": [7150, 1800], "surface": "f"}]}
+ }
+}

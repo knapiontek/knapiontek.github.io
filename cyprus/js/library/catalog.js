@@ -591,8 +591,7 @@ function kindsOf(key, kind) {
     }
     if (kind.kind === 'showerScreen') {
         const { body, dimensions } = kind.entry;
-        const shape = (size) => shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size));
-        return { showerScreen: { shape } };
+        return { fixture: fixture(size => shapes.showerScreen(dimensions.fixedWidth, size), body) };
     }
     return { ...fixtureKind(kind) };
 }
