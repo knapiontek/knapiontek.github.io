@@ -286,12 +286,17 @@ story('The dishwasher, its door down on its bottom edge', () => {
   show('its tub, racks, spray arm, door', dishwasher.parts.length, 18);
 });
 
-story('A coffee machine on the shelf; the tap by the sink', () => {
-  // prototype: library/shapes.js:902, 905 (coffeeMachine, kitchenTap); room/assembly.js:201
+story('A coffee machine, an air fryer on the shelf; the tap by the sink', () => {
+  // prototype: library/shapes.js:919, 920, 923 (coffeeMachine, airFryer, kitchenTap);
+  // room/assembly.js:201
   const machine = shapes.coffeeMachine({ width: 236, height: 348, depth: 429 });
   show('the machine: its size', machine.size, { width: 236, depth: 429, height: 348 });
   show('its anchor: its middle, at its front, on the shelf', machine.anchor, [118, -429, 0]);
   show('its parts', machine.parts.length, 20);
+  const fryer = shapes.airFryer({ width: 315, height: 307, depth: 403 });
+  show('an air fryer: its size', fryer.size, { width: 315, depth: 403, height: 307 });
+  show('its anchor: its middle, at its front, on the shelf', fryer.anchor, [157.5, -403, 0]);
+  show('its parts', fryer.parts.length, 9);
   const tap = shapes.kitchenTap({
     height: 253, length: 272, base: { diameter: 46, height: 135 }, tubeDiameter: 38, bendReach: 69,
     spout: { height: 220, reach: 233 }, lever: { height: 130, length: 94 }

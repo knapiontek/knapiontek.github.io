@@ -265,7 +265,7 @@ function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: str
       options: { worktop: place.worktopBelow }, size: [0, 0, place.toCeiling] };
     case 'fridgeFreezer': return { ours: ours.kind('fridgeFreezer').shape(place.fridgeHand),
       options: { hand: place.fridgeHand } };
-    case 'dishwasher': case 'coffeeMachine': case 'kitchenTap': case 'basinTap':
+    case 'dishwasher': case 'coffeeMachine': case 'airFryer': case 'kitchenTap': case 'basinTap':
       return { ours: ours.kind('standing').shape(), options: {} };
     case 'trap': {
       const layout = trapAt(theirs);

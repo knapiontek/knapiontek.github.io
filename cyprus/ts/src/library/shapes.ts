@@ -752,6 +752,33 @@ function coffeeMachineShape(body: Size): Shape {
   return drawnAs(drawn, { width, depth, height }, [middle, front, 0]);
 }
 
+/** an air fryer standing on a shelf: its body, its drawer (the basket) at the front, the controls
+    on top */
+function airFryerShape(body: Size): Shape {
+  const { width, height, depth } = body;
+  const middle = width / 2;
+  const front = -depth;
+  const top = height;
+  const drawerTop = Math.round(height * 0.55);
+  const drawerDepth = 150;
+  const drawn = drawing();
+  const part = (x: Range, y: Range, h: Range, material: string): void =>
+    box(drawn, spanned(x, y, h), material);
+  part([0, width], [front + drawerDepth, 0], [0, top], 'blackMetal');
+  part([12, width - 12], [front + 20, front + drawerDepth], [8, top - 40], 'blackMetal');
+  part([20, width - 20], [front + 30, front + 50], [12, drawerTop], 'blackMetal');
+  part([middle - 45, middle + 45], [front, front + 30], [drawerTop - 70, drawerTop - 40],
+    'steelPolished');
+  part([30, width - 30], [front + 20, front + 100], [top - 40, top], 'glassBlack');
+  text(drawn, 'AIRFRYER', 90, 18, [middle, front + 19.5, top - 20]);
+  cylinder(drawn, 14, 4, 'steelPolished', [middle, front + 60, top], UP, 20);
+  for (const offset of [-0.3, 0.3]) {
+    const x = middle + offset * width;
+    part([x - 40, x + 40], [-60, -20], [top, top + 2], 'steelPolished');
+  }
+  return drawnAs(drawn, { width, depth, height }, [middle, front, 0]);
+}
+
 /** a kitchen tap on the worktop: its body, the tube leaning forward to its bend, the spout over
     the sink, its head down to the outlet, the lever at its side; in the fittings' metal */
 function kitchenTapShape(tap: KitchenTapDimensions): Shape {
@@ -1231,6 +1258,7 @@ export const shapes: Shapes = {
   fridgeFreezer: fridgeFreezerShape,
   dishwasher: dishwasherShape,
   coffeeMachine: coffeeMachineShape,
+  airFryer: airFryerShape,
   kitchenTap: kitchenTapShape,
   trap: trapShape,
   basin: basinShape,

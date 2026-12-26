@@ -526,6 +526,9 @@ export interface Shapes {
   dishwasher(dishwasher: DishwasherDimensions): Shape;
   /** standing on a shelf. Anchor: its middle, at its front, on the shelf */
   coffeeMachine(body: Size): Shape;
+  /** standing on a shelf, its drawer at the front. Anchor: its middle, at its front, on the
+      shelf */
+  airFryer(body: Size): Shape;
   /** on the worktop, its spout over the sink. Anchor: its axis, on the worktop */
   kitchenTap(tap: KitchenTapDimensions): Shape;
   /** under a sink's drain, its outlet toward the wall. Anchor: the drain's axis, on the bowl's

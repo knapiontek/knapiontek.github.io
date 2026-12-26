@@ -48,6 +48,12 @@ Every product, each rule, its shape: the catalog, then the prototype
   electrolux-lfv416k holes 1                   the same  ✓
   electrolux-lfv416k shape 2                   the same  ✓
   electrolux-lfv416k holes 2                   the same  ✓
+  philips-hd9270-90 shape 0                    the same  ✓
+  philips-hd9270-90 holes 0                    the same  ✓
+  philips-hd9270-90 shape 1                    the same  ✓
+  philips-hd9270-90 holes 1                    the same  ✓
+  philips-hd9270-90 shape 2                    the same  ✓
+  philips-hd9270-90 holes 2                    the same  ✓
   delonghi-dinamica shape 0                    the same  ✓
   delonghi-dinamica holes 0                    the same  ✓
   delonghi-dinamica shape 1                    the same  ✓

@@ -753,6 +753,7 @@ const readHood = (value: Json): HoodDimensions =>
   ({ body: readBody(value), chimney: readFootprint(value.required('chimney')) });
 
 const COFFEE_MACHINE = entryType<BodyEntry>({ body: true });
+const AIR_FRYER = entryType<BodyEntry>({ body: true });
 
 const KITCHEN_TAP = entryType<KitchenTapDimensions>({
   height: true, length: true, base: true, tubeDiameter: true, bendReach: true, spout: true,
@@ -1157,6 +1158,7 @@ type KindEntry =
   | { readonly kind: 'fridgeFreezer'; readonly entry: FridgeFreezerDimensions }
   | { readonly kind: 'hood'; readonly entry: HoodDimensions }
   | { readonly kind: 'coffeeMachine'; readonly entry: BodyEntry }
+  | { readonly kind: 'airFryer'; readonly entry: BodyEntry }
   | { readonly kind: 'kitchenTap'; readonly entry: KitchenTapDimensions }
   | { readonly kind: 'basinTap'; readonly entry: BasinTapDimensions }
   | { readonly kind: 'mirror'; readonly entry: { readonly body: Size } }
@@ -1198,6 +1200,7 @@ function productType(group: string, shape: string | undefined): EntryType {
   if (shape === 'microwave') return MICROWAVE;
   if (shape === 'hood') return HOOD;
   if (shape === 'coffeeMachine') return COFFEE_MACHINE;
+  if (shape === 'airFryer') return AIR_FRYER;
   if (shape === 'kitchenTap') return KITCHEN_TAP;
   if (shape === 'basinTap') return BASIN_TAP;
   if (shape === 'mirror') return MIRROR;
@@ -1246,6 +1249,7 @@ function readKind(type: EntryType, value: Json): KindEntry {
   if (type === MICROWAVE) return { kind: 'microwave', entry: readMicrowave(value) };
   if (type === HOOD) return { kind: 'hood', entry: readHood(value) };
   if (type === COFFEE_MACHINE) return { kind: 'coffeeMachine', entry: { body: readBody(value) } };
+  if (type === AIR_FRYER) return { kind: 'airFryer', entry: { body: readBody(value) } };
   if (type === KITCHEN_TAP) return { kind: 'kitchenTap', entry: readKitchenTap(value) };
   if (type === BASIN_TAP) return { kind: 'basinTap', entry: readBasinTap(value) };
   if (type === MIRROR) return { kind: 'mirror', entry: { body: readBody(value) } };
@@ -1689,6 +1693,10 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   if (kind.kind === 'coffeeMachine') {
     const machine = kind.entry;
     return { standing: { shape: () => shapes.coffeeMachine(machine.body) } };
+  }
+  if (kind.kind === 'airFryer') {
+    const fryer = kind.entry;
+    return { standing: { shape: () => shapes.airFryer(fryer.body) } };
   }
   if (kind.kind === 'kitchenTap') {
     const tap = kind.entry;

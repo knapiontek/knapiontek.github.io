@@ -496,6 +496,7 @@ const readHob = (value) => ({
 const HOOD = entryType({ body: true, chimney: true });
 const readHood = (value) => ({ body: readBody(value), chimney: readFootprint(value.required('chimney')) });
 const COFFEE_MACHINE = entryType({ body: true });
+const AIR_FRYER = entryType({ body: true });
 const KITCHEN_TAP = entryType({
     height: true, length: true, base: true, tubeDiameter: true, bendReach: true, spout: true,
     lever: true
@@ -850,6 +851,8 @@ function productType(group, shape) {
         return HOOD;
     if (shape === 'coffeeMachine')
         return COFFEE_MACHINE;
+    if (shape === 'airFryer')
+        return AIR_FRYER;
     if (shape === 'kitchenTap')
         return KITCHEN_TAP;
     if (shape === 'basinTap')
@@ -935,6 +938,8 @@ function readKind(type, value) {
         return { kind: 'hood', entry: readHood(value) };
     if (type === COFFEE_MACHINE)
         return { kind: 'coffeeMachine', entry: { body: readBody(value) } };
+    if (type === AIR_FRYER)
+        return { kind: 'airFryer', entry: { body: readBody(value) } };
     if (type === KITCHEN_TAP)
         return { kind: 'kitchenTap', entry: readKitchenTap(value) };
     if (type === BASIN_TAP)
@@ -1361,6 +1366,10 @@ function kindsOf(key, kind) {
     if (kind.kind === 'coffeeMachine') {
         const machine = kind.entry;
         return { standing: { shape: () => shapes.coffeeMachine(machine.body) } };
+    }
+    if (kind.kind === 'airFryer') {
+        const fryer = kind.entry;
+        return { standing: { shape: () => shapes.airFryer(fryer.body) } };
     }
     if (kind.kind === 'kitchenTap') {
         const tap = kind.entry;

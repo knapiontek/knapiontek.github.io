@@ -109,10 +109,13 @@ The dishwasher, its door down on its bottom edge
   its door                                     [[door, [0, -550, 96], [1, 0, 0], 1, 90]]  ✓
   its tub, racks, spray arm, door              18  ✓
 
-A coffee machine on the shelf; the tap by the sink
+A coffee machine, an air fryer on the shelf; the tap by the sink
   the machine: its size                        { width: 236, depth: 429, height: 348 }  ✓
   its anchor: its middle, at its front, on the shelf [118, -429, 0]  ✓
   its parts                                    20  ✓
+  an air fryer: its size                       { width: 315, depth: 403, height: 307 }  ✓
+  its anchor: its middle, at its front, on the shelf [157.5, -403, 0]  ✓
+  its parts                                    9  ✓
   the tap: its size                            { width: 58, depth: 272, height: 253 }  ✓
   its anchor: its axis, on the worktop         [23, -39, 0]  ✓
   in the fittings' metal                       [metal]  ✓
