@@ -1,4 +1,4 @@
-// ts/src/core/geometry.ts: core/geometry, implemented. Its contract: ts/api/core/geometry.ts.
+// ts/src/core/geometry.ts: core/geometry, implemented. Its contract: api/core/geometry.d.ts.
 //
 // Figures in a plane: convex polygons, clipped by half-planes one edge at a time.
 // Solids: each convex piece is the points under a few planes (half-spaces); its corners and faces
@@ -7,7 +7,7 @@
 import type {
   Box, Face, Frame, Geometry, HalfPlane, HalfSpace, Plane, Polygon, Range, Rect, Region,
   Slope, Solid, Turn, Vec2, Vec3
-} from '../../api/core/geometry';
+} from '../../api/core/geometry.js';
 
 /** the least size: thinner than this is no shape, points nearer than it are one */
 const LEAST = 1;

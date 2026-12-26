@@ -9,9 +9,13 @@
 /// <reference types="node" />
 import type { Box, Rect, Vec2 } from '../../api/core/geometry';
 import type { TileModule } from '../../api/library/catalog';
-import type { Pattern, Surface, TiledRoom } from '../../api/room/tiles';
-import { tiles } from '../../src/room/tiles';
+import type { Pattern, Surface, TiledRoom, Tiles } from '../../api/room/tiles';
 import { show, story } from '../../show';
+
+/** the module as the browser runs it: js/, compiled from src/; JavaScript has no types, so it
+ *  is seen through its contract */
+const COMPILED = new URL('../../../js/room/tiles.js', import.meta.url).href;
+const { tiles }: { readonly tiles: Tiles } = await import(COMPILED);
 
 /** the prototype's rectangle [u0, u1, v0, v1], box [x0, x1, y0, y1, h0, h1], point [u, v] */
 type PrototypeRect = readonly [number, number, number, number];

@@ -1,4 +1,4 @@
-// ts/api/library/catalog.ts: the contract of library/catalog. Types only: no code, nothing to run.
+// ts/api/library/catalog.d.ts: the contract of library/catalog. Types only: nothing to run.
 //
 // The catalog: what the house is built of, as bought. Its products (each with what may be
 // chosen of it), its materials (how a surface looks), the images of its decors. A product

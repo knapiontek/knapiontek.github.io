@@ -1,4 +1,4 @@
-// ts/src/room/tiles.ts: room/tiles, implemented. Its contract: ts/api/room/tiles.ts.
+// ts/src/room/tiles.ts: room/tiles, implemented. Its contract: api/room/tiles.d.ts.
 //
 // A surface lies in two of the room's axes; its own x, y are those two, the one across it left
 // out: a wall along x in the room's x, h; a wall along y in its y, h; a level one in its x, y.
@@ -7,12 +7,12 @@
 
 import type {
   Box, HalfPlane, HalfSpace, Polygon, Range, Rect, Vec2, Vec3
-} from '../../api/core/geometry';
-import type { TileModule } from '../../api/library/catalog';
+} from '../../api/core/geometry.js';
+import type { TileModule } from '../../api/library/catalog.js';
 import type {
   Casing, EdgeCuts, Laying, Pattern, RoomWall, Surface, TileCount, TiledRoom, TilePiece, Tiles
-} from '../../api/room/tiles';
-import { geometry } from '../core/geometry';
+} from '../../api/room/tiles.js';
+import { geometry } from '../core/geometry.js';
 
 /** the least there is, mm: a thinner piece is none */
 const LEAST = 1;

@@ -1,4 +1,4 @@
-// ts/api/room/tiles.ts: the contract of room/tiles: a room's surfaces to tile and the tiles laid
+// ts/api/room/tiles.d.ts: the contract of room/tiles: a room's surfaces to tile and the tiles laid
 // on them, counted.
 //
 // A surface is flat: its tiles are laid in its own x, y, the room's axes with the one across it

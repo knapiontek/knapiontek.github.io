@@ -6,9 +6,10 @@ The app in TypeScript, built contract first. Every change of the project is made
 ts/
   project.md                     this
   tsconfig.json                  strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes
+  build.json                     src/ compiled to ../js/: `npx tsc -p ts/build.json`
   show.ts                        how a use case or a check tells its story: story(), show(),
                                  thrown(), covered(), told()
-  api/<module>.ts                the contract: types only, the user's; seen in `git diff ts/api`
+  api/<module>.d.ts              the contract: types only, the user's; seen in `git diff ts/api`
   src/<module>.ts                the implementation, typed by its contract
   case/<module>.ts               the use cases: stories on small data written in them
   case/<module>.out              their output, kept: `git diff` shows when what the code gives
@@ -24,7 +25,8 @@ Beside `ts/`, in the project's root:
 ```
 data/<folder>/…                  the app's data, by its owner's folder: library, room, house
                                  (see below)
-js/                              the app in JavaScript, compiled from ts/src (to come)
+js/                              the app in JavaScript: ts/src compiled, the same paths
+                                 (js/core/geometry.js); never edited, compiled again
 ```
 
 A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the
@@ -50,10 +52,12 @@ Rules:
   comes into its stories through covered(); their output ends with told(): ✓, or which are not.
 - An operation without a caller is not accepted: case/<module>.md lists, for each operation,
   the calls of the prototype it stands for, file:line and the line as it is.
-- `src/` imports `api/` (types) and `src/`. An implementation is typed by its contract, so tsc fails
-  when the two part.
+- `src/` imports `api/` (types) and `src/`, each path ending `.js` as the browser loads it
+  (`'../core/json.js'`). An implementation is typed by its contract, so tsc fails when the two
+  part. A contract is a `.d.ts`: tsc compiles none of it, so `js/` holds `src/` only.
 - `case/` and `test/` import `api/` (types), `src/` and `show.ts`. The implementation is typed
-  by the contract, so a use case sees the contract only.
+  by the contract, so a use case sees the contract only. A `parity` check imports `js/` instead:
+  what the browser runs is what is held against the prototype, seen through the contract.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
   Inside `library`: `catalog` ← `shapes`; only the catalog draws a shape, as a room asks its
   product's kind.

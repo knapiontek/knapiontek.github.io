@@ -8,10 +8,14 @@
 
 /// <reference types="node" />
 import { readdir, readFile } from 'node:fs/promises';
-import type { Product } from '../../api/library/catalog';
+import type { Catalogs, Product } from '../../api/library/catalog';
 import type { Hand, Part, Shape, Size } from '../../api/library/shapes';
-import { catalogs } from '../../src/library/catalog';
 import { show, story } from '../../show';
+
+/** the module as the browser runs it: js/, compiled from src/; JavaScript has no types, so it
+ *  is seen through its contract */
+const COMPILED = new URL('../../../js/library/catalog.js', import.meta.url).href;
+const { catalogs }: { readonly catalogs: Catalogs } = await import(COMPILED);
 
 /** a product as the prototype has it: its file's entry, its group added */
 type PrototypeProduct = Readonly<Record<string, unknown>>;

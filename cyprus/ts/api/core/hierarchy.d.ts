@@ -1,4 +1,4 @@
-// ts/api/core/hierarchy.ts: the contract of core/hierarchy. Types only: no code, nothing to run.
+// ts/api/core/hierarchy.d.ts: the contract of core/hierarchy. Types only: no code, nothing to run.
 //
 // A tree of things placed in space: each node's axes are its parent's, moved and turned by
 // quarter turns (a geometry Frame). The tree answers where a node is in the root's axes, whose it

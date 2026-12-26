@@ -1,4 +1,4 @@
-// ts/api/core/geometry.ts: the contract of core/geometry. Types only: no code, nothing to run.
+// ts/api/core/geometry.d.ts: the contract of core/geometry. Types only: no code, nothing to run.
 //
 // Exact geometry, of three kinds of thing:
 //   - frames: a thing's own axes in its parent's, moved and turned by quarter turns;

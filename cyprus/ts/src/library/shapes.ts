@@ -1,11 +1,11 @@
-// ts/src/library/shapes.ts: library/shapes, implemented. Its contract: ts/api/library/shapes.ts.
+// ts/src/library/shapes.ts: library/shapes, implemented. Its contract: api/library/shapes.d.ts.
 //
 // Each shape drawn from its dimensions as the prototype's library/shapes.js draws it. A fitting
 // is drawn round its anchor, then settled: moved to its zero, its size its parts' box, its
 // anchor where the drawing's zero is now. A hole a fitting needs drilled is a marker on the
 // layer of holes.
 
-import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry';
+import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
   CupHandleDimensions, DishwasherDimensions, DrawerSystemDimensions, Drilling, FloorTapDimensions,
@@ -14,7 +14,7 @@ import type {
   Mover, OvenDimensions, Part, PipeDimensions, PlinthGrilleDimensions, PullOutRunnersDimensions,
   RiserDimensions, Shape, Shapes, ShelfPinDimensions, ShowerCornerDimensions, ShowerSetDimensions,
   SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions, WcFrameDimensions
-} from '../../api/library/shapes';
+} from '../../api/library/shapes.js';
 
 /* ================= DRAWING ================= */
 

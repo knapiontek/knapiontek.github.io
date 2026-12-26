@@ -1,4 +1,4 @@
-// ts/api/core/json.ts: the contract of core/json. Types only: no code, nothing to run.
+// ts/api/core/json.d.ts: the contract of core/json. Types only: no code, nothing to run.
 //
 // A file of data: JSON of a format and its version, {"format": …, "version": …, the data}. Its
 // data read as it is checked, and data written as such a file. The module that owns a file reads

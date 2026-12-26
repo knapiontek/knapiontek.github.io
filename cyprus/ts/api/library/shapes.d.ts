@@ -1,4 +1,4 @@
-// ts/api/library/shapes.ts: the contract of library/shapes: the shapes of the products.
+// ts/api/library/shapes.d.ts: the contract of library/shapes: the shapes of the products.
 //
 // A product as parts to draw, in its own axes (right-handed: zero at its back, its left end as
 // one sees its front, its bottom; x from the left, y toward its back, so its front is at

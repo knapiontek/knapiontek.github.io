@@ -1,4 +1,4 @@
-// ts/src/library/catalog.ts: library/catalog, implemented. Its contract: ts/api/library/catalog.ts.
+// ts/src/library/catalog.ts: library/catalog, implemented. Its contract: api/library/catalog.d.ts.
 //
 // The library's files, read when the catalog opens: the groups, the shops, the materials, the
 // products. Their types are the library's own, kept here, never in api/. Each type of an entry
@@ -7,13 +7,13 @@
 // entry when asked, with what was chosen of it; every product with each of its options is made
 // once when the catalog opens, so a fault in the data shows then, where it is.
 
-import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry';
-import type { Json } from '../../api/core/json';
+import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
+import type { Json } from '../../api/core/json.js';
 import type {
   Appliance, ApplianceHeights, BallRunners, Basin, Board, Catalog, Catalogs, Cutout, DrawerBox,
   DrawerSystem, Fixture, Hinge, Look, Material, Price, Product, ProductKinds, PullOutRunners,
   ShelfPinHole, Shop, Sink, Speckle, Texture, Tile, TileModule, Trap, TrapLayout
-} from '../../api/library/catalog';
+} from '../../api/library/catalog.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
   CupHandleDimensions, DishwasherDimensions, DoorSpan, DrawerSystemDimensions, Drilling, Fascia,
@@ -23,9 +23,9 @@ import type {
   PullOutRunnersDimensions, RiserDimensions, Shape, ShelfPinDimensions, ShowerCornerDimensions,
   ShowerSetDimensions, SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions,
   WcFrameDimensions
-} from '../../api/library/shapes';
-import { json } from '../core/json';
-import { shapes } from './shapes';
+} from '../../api/library/shapes.js';
+import { json } from '../core/json.js';
+import { shapes } from './shapes.js';
 
 /* the parts of the shapes' dimensions, as the files give them */
 type HingeCup = HingeDimensions['cup'];

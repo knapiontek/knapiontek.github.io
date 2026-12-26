@@ -1,11 +1,11 @@
-// ts/src/core/hierarchy.ts: core/hierarchy, implemented. Its contract: ts/api/core/hierarchy.ts.
+// ts/src/core/hierarchy.ts: core/hierarchy, implemented. Its contract: api/core/hierarchy.d.ts.
 //
 // The tree is read once into nodes, each with its parent, children and frame in the root's axes
 // kept beside it; every question after is a lookup.
 
-import type { Box, Frame } from '../../api/core/geometry';
-import type { Hierarchies, Hierarchy, Node, NodeIn } from '../../api/core/hierarchy';
-import { geometry } from './geometry';
+import type { Box, Frame } from '../../api/core/geometry.js';
+import type { Hierarchies, Hierarchy, Node, NodeIn } from '../../api/core/hierarchy.js';
+import { geometry } from './geometry.js';
 
 /** letters, digits, - and _ */
 const ID = /^[A-Za-z0-9_-]+$/;

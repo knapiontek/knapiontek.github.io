@@ -1,6 +1,6 @@
-// ts/src/core/json.ts: the implementation of api/core/json.ts.
+// ts/src/core/json.ts: the implementation of api/core/json.d.ts.
 
-import type { Json, Jsons } from '../../api/core/json';
+import type { Json, Jsons } from '../../api/core/json.js';
 
 /* ================= READ ================= */
 
