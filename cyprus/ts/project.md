@@ -2,6 +2,10 @@
 
 The app in TypeScript, built contract first. Every change of the project is made here.
 
+The prototype, in JavaScript, is in `../proto/` (its own page, its tests at `/proto/test/`),
+only read: the parity tests hold the modules against it, the audits cite its lines (file:line
+from `proto/`). Until the engine here takes over, `../index.html` sends the page to it.
+
 ```
 ts/
   project.md                     this

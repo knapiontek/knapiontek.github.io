@@ -61,8 +61,9 @@ async function fromDisk(input: RequestInfo | URL): Promise<Response> {
 globalThis.fetch = fromDisk;
 
 const ROOT = new URL('../../../', import.meta.url);
-const prototype: PrototypeCabinets = await import(new URL('room/cabinets.js', ROOT).href);
-const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', ROOT).href);
+const PROTO = new URL('proto/', ROOT);
+const prototype: PrototypeCabinets = await import(new URL('room/cabinets.js', PROTO).href);
+const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
 const prototypeCatalog = await prototypeLibrary.openCatalog();
 const catalog = await catalogs.open(new URL('data/library/', ROOT));
 

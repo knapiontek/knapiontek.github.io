@@ -141,14 +141,14 @@ const BOARD: Schema<Board> = jsons.object({
 
 /* ================= STORIES ================= */
 
-const SCENE_FILE = new URL('room/room_356.scene.json', PROJECT);
+const SCENE_FILE = new URL('proto/room/room_356.scene.json', PROJECT);
 const kitchen = await jsons.read(SCENE_FILE, 'scene', 1, 'room: room_356.scene.json', SCENE);
 const KITCHEN_TEXT = await readFile(SCENE_FILE, 'utf8');
 const shops = await jsons.read(new URL('data/library/shops.json', PROJECT), 'shops', 1,
   'library: shops.json', SHOPS);
 let absent = 'nothing';
 try {
-  const noRoom = new URL('room/no_room.scene.json', PROJECT);
+  const noRoom = new URL('proto/room/no_room.scene.json', PROJECT);
   await jsons.read(noRoom, 'scene', 1, 'room: no_room.scene.json', SCENE);
 } catch (error) {
   absent = error instanceof Error ? error.message : String(error);

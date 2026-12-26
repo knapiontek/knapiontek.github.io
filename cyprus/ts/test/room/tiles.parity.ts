@@ -50,7 +50,7 @@ interface PrototypeGeometry {
   under(rect: PrototypeRect, lines: readonly unknown[]): readonly (readonly number[])[] | null;
 }
 
-const PROTOTYPE = new URL('../../../', import.meta.url);
+const PROTOTYPE = new URL('../../../proto/', import.meta.url);
 const prototype: PrototypeTiles = await import(new URL('room/tiles.js', PROTOTYPE).href);
 const prototypeGeometry: PrototypeGeometry =
   await import(new URL('core/geometry.js', PROTOTYPE).href);

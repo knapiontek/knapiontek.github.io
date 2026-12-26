@@ -59,7 +59,7 @@ async function fromDisk(input: RequestInfo | URL): Promise<Response> {
 }
 globalThis.fetch = fromDisk;
 
-const PROTOTYPE = new URL('../../../library/', import.meta.url);
+const PROTOTYPE = new URL('../../../proto/library/', import.meta.url);
 const LIBRARY = new URL('../../../data/library/', import.meta.url);
 const SHAPES_URL = new URL('shapes.js', PROTOTYPE).href;
 const shapes: PrototypeShapes = await import(SHAPES_URL);
