@@ -191,7 +191,7 @@ export interface Settings {
 
 /** a group (a run) as designed: its number, its name, its columns' widths from the left; its
     carcasses' back from the wall, their depth, their drawers' runner (none: the settings') */
-export interface GroupDesign {
+export interface GroupEntry {
   readonly group: number;
   readonly name: string;
   readonly columns: readonly number[];
@@ -205,13 +205,13 @@ export interface GroupDesign {
 /** a component as designed: in which group and columns, its height, what it is; its carcass's
     name, its handle's side, its hinges' side, its front's gaps, the designer's note. Its tags
     and type as written: one not known is a problem */
-export interface ComponentDesign {
+export interface ComponentEntry {
   readonly group: number;
   readonly column: number;
   readonly span: number;
   readonly height: number;
   readonly type: string;
-  readonly tags: readonly string[];
+  readonly tags?: readonly string[];
   readonly carcass?: string;
   readonly handle?: string;
   readonly hinge?: string;
@@ -229,14 +229,14 @@ export interface Note {
 /** each use's board, a product of the library */
 export type Materials = { readonly [use in Use]?: string };
 
-/** the designer's cabinets of a room, as its file holds them */
-export interface Design {
+/** a room's cabinets as the designer gives them: its file */
+export interface CabinetsFile {
   /** a use: its board, a product of the library */
   readonly materials: Materials;
   readonly settings: Settings;
-  readonly groups: readonly GroupDesign[];
-  readonly components: readonly ComponentDesign[];
-  readonly notes: readonly Note[];
+  readonly groups: readonly GroupEntry[];
+  readonly components: readonly ComponentEntry[];
+  readonly notes?: readonly Note[];
 }
 
 /* ================= THE LAYOUT (2D) ================= */
@@ -548,14 +548,15 @@ export interface Cabinets {
 /** the module: what the implementation gives */
 export interface CabinetsModule {
   readonly vocabulary: Vocabulary;
-  /** a design's file read and checked (its format, its version, every key known) */
-  read(file: URL): Promise<Design>;
-  /** a design as its file is written: a field a line; settings, groups, components and notes an
+  /** a cabinets file read and checked (its format, its version, every field of its kind, no
+      other) */
+  read(url: URL): Promise<CabinetsFile>;
+  /** a cabinets file as its text: a field a line; settings, groups, components and notes an
       entry a line */
-  fileText(design: Design): string;
-  /** the design assembled: its boards cut, its products from the catalog placed, a hood's
-      chimney up to the ceiling */
-  assemble(design: Design, catalog: Catalog, ceilingHeight: number): Cabinets;
+  stringify(file: CabinetsFile): string;
+  /** the cabinets of a file assembled: their boards cut, their products from the catalog
+      placed, a hood's chimney up to the ceiling */
+  assemble(file: CabinetsFile, catalog: Catalog, ceilingHeight: number): Cabinets;
   /** a place as written: G1[4] group 1, column 4; G1[1-3] over columns 1 to 3 */
   placeLabel(group: number, column: number, span: number): string;
 }

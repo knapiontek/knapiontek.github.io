@@ -9,7 +9,7 @@
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
 import type { NodeIn } from '../../api/core/hierarchy';
-import type { CabinetNode, ComponentDesign, Design } from '../../api/room/cabinets';
+import type { CabinetNode, ComponentEntry, CabinetsFile } from '../../api/room/cabinets';
 import { catalogs } from '../../src/library/catalog';
 import { cabinets as implemented } from '../../src/room/cabinets';
 import { covered, show, story, thrown, told } from '../../show';
@@ -33,7 +33,7 @@ const FRONT_GAPS = { left: 2, right: 2, top: 2, bottom: 2 };
 
 /** a run of two columns of 600 on a plinth of 100: a door (its hinges on the left, its handle on
     the right), a drawer, a worktop over both */
-const KITCHEN: Design = {
+const KITCHEN: CabinetsFile = {
   materials: {
     carcass: 'egger-u708-st9-18', backPanel: 'hdf-grey-3', drawerBox: 'egger-u708-st9-16',
     cabinet: 'shaker-english-navy-18', drawer: 'shaker-english-navy-18',
@@ -112,7 +112,7 @@ story('A room\'s design read, and written again as it was', () => {
   // prototype: room/assembly.js:169 (readCabinets); room/finish.js:118 (cabinetsText)
   show('its groups, its components', [bathroom.groups.length, bathroom.components.length], [1, 4]);
   show('the carcasses\' back from the wall', bathroom.groups[0]?.carcass?.backFromWall, 0);
-  show('written: its file, to the letter', cabinets.fileText(bathroom) === bathroomText, true);
+  show('written: its file, to the letter', cabinets.stringify(bathroom) === bathroomText, true);
 });
 
 story('The run laid out: the components in their columns, the carcasses', () => {
@@ -180,8 +180,8 @@ story('The model: a tree for the group, its products placed by their kinds', () 
   show('the group, what runs along it, the carcasses under the worktop',
     tree.slice(0, 4).map(([path]) => path), ['g1', 'g1/plinth', 'g1/worktop', 'g1/worktop/K1']);
   const carcass = nodeAt('g1/worktop/K1');
-  show('a carcass: its zero at its left, its back, its bottom, from the worktop\'s', carcass?.offset,
-    [0, -10, -720]);
+  show('a carcass: its zero at its left, its back, its bottom, from the worktop\'s',
+    carcass?.offset, [0, -10, -720]);
   show('its boards', carcass?.data.parts.length, 7);
   const leg = nodeAt('g1/worktop/K1/leg_1');
   show('a leg: a product, drawn as tall as the plinth', [leg?.data.product?.key, leg?.extent?.h],
@@ -200,7 +200,7 @@ story('What the cabinets hold, counted', () => {
 
 story('What is wrong in a component: told; it is skipped, or assembled and told', () => {
   // prototype: room/cabinets.js:331-351 (warn); app/cabinet.js:133 (problems)
-  const wrong: readonly ComponentDesign[] = [
+  const wrong: readonly ComponentEntry[] = [
     ...KITCHEN.components,
     { group: 2, column: 1, span: 1, height: 300, type: 'space', tags: [] },
     { group: 1, column: 1, span: 1, height: 100, type: 'shelf', tags: [] },

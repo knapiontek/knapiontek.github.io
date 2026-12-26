@@ -79,7 +79,7 @@ changes takes the next version of its format. A file holds only what the code re
 shape a type can take: its reader knows every key, and a key it does not know is a fault. A
 file's types live in the implementation of the module that reads it (`src/<module>.ts`),
 never in `api/`: the module gives the others its contract, not its files. Files are written
-as `json.fileText` writes them: keys in natural order.
+as `json.stringify` writes them: keys in natural order.
 
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.

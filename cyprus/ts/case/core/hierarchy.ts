@@ -25,7 +25,8 @@ interface Thing {
 }
 
 const cabinets: NodeIn<Thing> = {
-  id: 'cabinets', offset: [3200, 1500, 0], turn: 1, extent: { x: [0, 1800], y: [-560, 0], h: [0, 900] },
+  id: 'cabinets', offset: [3200, 1500, 0], turn: 1,
+  extent: { x: [0, 1800], y: [-560, 0], h: [0, 900] },
   data: { name: 'Kitchen cabinets', type: 'cabinetGroup', layer: 'furniture' }
 };
 /* the tiles' node: its faces give its shape, it has no box of its own */
@@ -44,15 +45,18 @@ const bedroom: NodeIn<Thing> = {
   data: { name: 'Bedroom', type: 'room' }
 };
 const ground: NodeIn<Thing> = {
-  id: 'ground', offset: [0, 0, 200], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2800] },
+  id: 'ground', offset: [0, 0, 200], turn: 0,
+  extent: { x: [0, 12000], y: [0, 10000], h: [0, 2800] },
   data: { name: 'Ground floor', type: 'floor', floor: 'ground', layer: 'walls' }, children: [room]
 };
 const upper: NodeIn<Thing> = {
-  id: 'upper', offset: [0, 0, 3000], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 2400] },
+  id: 'upper', offset: [0, 0, 3000], turn: 0,
+  extent: { x: [0, 12000], y: [0, 10000], h: [0, 2400] },
   data: { name: 'Upper floor', type: 'floor', floor: 'upper', layer: 'walls' }, children: [bedroom]
 };
 const house: NodeIn<Thing> = {
-  id: 'house', offset: [5000, 8000, 0], turn: 0, extent: { x: [0, 12000], y: [0, 10000], h: [0, 9000] },
+  id: 'house', offset: [5000, 8000, 0], turn: 0,
+  extent: { x: [0, 12000], y: [0, 10000], h: [0, 9000] },
   data: { name: 'House', type: 'house' }, children: [ground, upper]
 };
 const site: NodeIn<Thing> = {

@@ -23,7 +23,7 @@ import type { Box, Vec2, Vec3 } from '../core/geometry';
 import type { NodeIn } from '../core/hierarchy';
 import type { Catalog, ChosenProduct, Product } from '../library/catalog';
 import type { Hand, Part, Shape, Size } from '../library/shapes';
-import type { CabinetNode, Cabinets, Design, Problem } from './cabinets';
+import type { CabinetNode, Cabinets, CabinetsFile, Problem } from './cabinets';
 import type { EdgeCuts, Pattern, TileCount, TiledRoom } from './tiles';
 
 /* ================= WHAT THE HOUSE TELLS A ROOM ================= */
@@ -201,5 +201,5 @@ export interface Rooms {
   sceneText(scene: Scene): string;
   /** a room assembled: in its shell, as its scene places them, its cabinets of the design (none:
       the scene places none), the products of the catalog */
-  assemble(shell: RoomShell, scene: Scene, design: Design | undefined, catalog: Catalog): Room;
+  assemble(shell: RoomShell, scene: Scene, design: CabinetsFile | undefined, catalog: Catalog): Room;
 }

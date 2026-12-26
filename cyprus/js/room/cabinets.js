@@ -150,290 +150,82 @@ function tagsOf(words) {
 }
 /** the integers' check: a whole number */
 const isWhole = (value) => Number.isInteger(value);
-/* ================= THE DESIGN: READ, WRITTEN ================= */
-/** a value whose keys are all of these; another throws, saying where */
-function knownKeys(value, keys) {
-    const others = value.entries().map(([key]) => key).filter(key => !keys.includes(key));
-    if (others.length)
-        value.fail(`${others.join(', ')}: not known`);
-    return value;
+/* ================= THE FILE: ITS SCHEMA, READ, AS TEXT ================= */
+const CHOSEN = json.object({ product: json.text, chosen: json.optional(json.mapOf(json.text)) });
+const CHOSEN_APPLIANCE = json.object({
+    product: json.text, chosen: json.optional(json.mapOf(json.text)),
+    feetHeight: json.optional(json.number)
+});
+const { number, optional } = json;
+const SETTINGS = json.object({
+    hardware: json.keyed(HARDWARE_ROLES, CHOSEN),
+    appliances: json.keyed(APPLIANCE_ROLES, CHOSEN_APPLIANCE),
+    carcass: json.object({
+        depth: number, frontGap: number, legHeight: number, backFromWall: optional(number)
+    }),
+    backPanel: json.object({ inset: number }),
+    shelf: json.object({
+        setback: number, clearance: number,
+        pins: json.object({ fromFront: number, fromBack: number }),
+        perDoor: optional(json.list(json.object({ frontUpTo: optional(number), count: number }))),
+        grid: optional(json.object({ from: number, pitch: number, fixedEvery: number })),
+        ventGap: optional(number)
+    }),
+    crossRails: optional(json.object({ depth: number, hobFront: number, hobPanelGap: number })),
+    drawers: optional(json.object({
+        drawerMUpTo: optional(number),
+        board: optional(json.object({
+            sideHeight: number, lift: number, setback: number, backClearance: number
+        }))
+    })),
+    worktop: optional(json.object({ overhang: number, endPanelOverhang: number })),
+    cutouts: optional(json.keyed(CUTOUT_PURPOSES, json.object({ fromBack: number }))),
+    hardwareLayout: optional(json.object({
+        handle: optional(json.object({ fromEdge: number, fromBottom: number })),
+        leg: optional(json.object({ fromSide: number, fromBack: number, fromFront: number })),
+        plinthGrille: optional(json.object({ fromFloor: number }))
+    })),
+    plinth: optional(json.object({ setback: number })),
+    pullOutShelf: optional(json.object({
+        lift: number, spacerAbove: number, machineHeight: number, shelvesAbove: number
+    })),
+    doorDrawers: optional(json.object({ count: number, sideHeight: number, lift: number })),
+    strip: optional(json.object({ depth: number })),
+    plasterboard: optional(json.object({ depth: number, studSpacing: number, layers: number })),
+    installation: optional(json.object({
+        sink: optional(json.object({ tapFromBack: number })),
+        hood: optional(json.object({ bottomHeight: number }))
+    }))
+});
+const GROUP = json.object({
+    group: number, name: json.text, columns: json.list(number),
+    carcass: optional(json.object({
+        backFromWall: optional(number), depth: optional(number), runner: optional(CHOSEN)
+    }))
+});
+const COMPONENT = json.object({
+    group: number, column: number, span: number, height: number, type: json.text,
+    tags: optional(json.list(json.text)), carcass: optional(json.text),
+    handle: optional(json.text), hinge: optional(json.text),
+    gaps: optional(json.object({
+        left: optional(number), right: optional(number), top: optional(number),
+        bottom: optional(number)
+    })),
+    note: optional(json.text)
+});
+const CABINETS_FILE = json.object({
+    materials: json.keyed(USES, json.text), settings: SETTINGS, groups: json.list(GROUP),
+    components: json.list(COMPONENT),
+    notes: optional(json.list(json.object({
+        name: json.text, description: json.text, details: json.text
+    })))
+});
+async function read(url) {
+    const name = url.pathname.split('/').pop() ?? '';
+    return json.read(url, FORMAT, VERSION, `room: ${name}`, CABINETS_FILE);
 }
-const numberAt = (value, key) => value.required(key).number();
-/** a section of the settings: its keys known */
-const sectionOf = (value, key, keys) => knownKeys(value.required(key), keys);
-function readChosen(value) {
-    knownKeys(value, ['product', 'chosen']);
-    const chosen = value.optional('chosen');
-    return {
-        product: value.required('product').string(),
-        ...(chosen ? {
-            chosen: Object.fromEntries(chosen.entries().map(([key, text]) => [key, text.string()]))
-        } : {})
-    };
-}
-function readAppliance(value) {
-    knownKeys(value, ['product', 'chosen', 'feetHeight']);
-    const feet = value.optional('feetHeight');
-    const chosen = value.optional('chosen');
-    return {
-        product: value.required('product').string(),
-        ...(chosen ? {
-            chosen: Object.fromEntries(chosen.entries().map(([key, text]) => [key, text.string()]))
-        } : {}),
-        ...(feet ? { feetHeight: feet.number() } : {})
-    };
-}
-/** an object keyed by these words; a key not of them throws */
-function keyedBy(value, words, read) {
-    const out = {};
-    for (const [key, entry] of value.entries()) {
-        const word = wordOf(words, key);
-        if (word === undefined)
-            value.fail(`${key}: not known`);
-        else
-            out[word] = read(entry);
-    }
-    return out;
-}
-function readSettings(value) {
-    knownKeys(value, [
-        'hardware', 'appliances', 'carcass', 'backPanel', 'shelf', 'crossRails', 'drawers', 'worktop',
-        'cutouts', 'hardwareLayout', 'plinth', 'pullOutShelf', 'doorDrawers', 'strip', 'plasterboard',
-        'installation'
-    ]);
-    const has = (key) => value.optional(key) !== undefined;
-    const carcass = sectionOf(value, 'carcass', ['depth', 'frontGap', 'legHeight', 'backFromWall']);
-    const backFromWall = carcass.optional('backFromWall');
-    const backPanel = sectionOf(value, 'backPanel', ['inset']);
-    const hardware = value.optional('hardware');
-    const appliances = value.optional('appliances');
-    const cutouts = value.optional('cutouts');
-    return {
-        hardware: hardware ? keyedBy(hardware, HARDWARE_ROLES, readChosen) : {},
-        appliances: appliances ? keyedBy(appliances, APPLIANCE_ROLES, readAppliance) : {},
-        carcass: {
-            depth: numberAt(carcass, 'depth'), frontGap: numberAt(carcass, 'frontGap'),
-            legHeight: numberAt(carcass, 'legHeight'),
-            ...(backFromWall ? { backFromWall: backFromWall.number() } : {})
-        },
-        backPanel: { inset: numberAt(backPanel, 'inset') },
-        shelf: readShelf(value),
-        ...(has('crossRails') ? { crossRails: readCrossRails(value) } : {}),
-        ...(has('drawers') ? { drawers: readDrawers(value) } : {}),
-        ...(has('worktop') ? { worktop: readWorktop(value) } : {}),
-        ...(cutouts ? {
-            cutouts: keyedBy(cutouts, CUTOUT_PURPOSES, entry => ({ fromBack: numberAt(knownKeys(entry, ['fromBack']), 'fromBack') }))
-        } : {}),
-        ...(has('hardwareLayout') ? { hardwareLayout: readHardwareLayout(value) } : {}),
-        ...(has('plinth') ? {
-            plinth: { setback: numberAt(sectionOf(value, 'plinth', ['setback']), 'setback') }
-        } : {}),
-        ...(has('pullOutShelf') ? { pullOutShelf: readPullOutShelf(value) } : {}),
-        ...(has('doorDrawers') ? { doorDrawers: readDoorDrawers(value) } : {}),
-        ...(has('strip') ? {
-            strip: { depth: numberAt(sectionOf(value, 'strip', ['depth']), 'depth') }
-        } : {}),
-        ...(has('plasterboard') ? { plasterboard: readPlasterboard(value) } : {}),
-        ...(has('installation') ? { installation: readInstallation(value) } : {})
-    };
-}
-function readShelf(settings) {
-    const shelf = sectionOf(settings, 'shelf', ['setback', 'clearance', 'pins', 'perDoor', 'grid', 'ventGap']);
-    const pins = sectionOf(shelf, 'pins', ['fromFront', 'fromBack']);
-    const perDoor = shelf.optional('perDoor');
-    const grid = shelf.optional('grid');
-    const ventGap = shelf.optional('ventGap');
-    const row = (each) => {
-        knownKeys(each, ['frontUpTo', 'count']);
-        const upTo = each.optional('frontUpTo');
-        return { count: numberAt(each, 'count'), ...(upTo ? { frontUpTo: upTo.number() } : {}) };
-    };
-    const gridOf = (each) => {
-        knownKeys(each, ['from', 'pitch', 'fixedEvery']);
-        return {
-            from: numberAt(each, 'from'), pitch: numberAt(each, 'pitch'),
-            fixedEvery: numberAt(each, 'fixedEvery')
-        };
-    };
-    return {
-        setback: numberAt(shelf, 'setback'), clearance: numberAt(shelf, 'clearance'),
-        pins: { fromFront: numberAt(pins, 'fromFront'), fromBack: numberAt(pins, 'fromBack') },
-        ...(perDoor ? { perDoor: perDoor.array().map(row) } : {}),
-        ...(grid ? { grid: gridOf(grid) } : {}),
-        ...(ventGap ? { ventGap: ventGap.number() } : {})
-    };
-}
-function readCrossRails(settings) {
-    const rails = sectionOf(settings, 'crossRails', ['depth', 'hobFront', 'hobPanelGap']);
-    return {
-        depth: numberAt(rails, 'depth'), hobFront: numberAt(rails, 'hobFront'),
-        hobPanelGap: numberAt(rails, 'hobPanelGap')
-    };
-}
-function readDrawers(settings) {
-    const drawers = sectionOf(settings, 'drawers', ['drawerMUpTo', 'board']);
-    const upTo = drawers.optional('drawerMUpTo');
-    const board = drawers.optional('board');
-    const boardOf = (each) => {
-        knownKeys(each, ['sideHeight', 'lift', 'setback', 'backClearance']);
-        return {
-            sideHeight: numberAt(each, 'sideHeight'), lift: numberAt(each, 'lift'),
-            setback: numberAt(each, 'setback'), backClearance: numberAt(each, 'backClearance')
-        };
-    };
-    return {
-        ...(upTo ? { drawerMUpTo: upTo.number() } : {}),
-        ...(board ? { board: boardOf(board) } : {})
-    };
-}
-function readWorktop(settings) {
-    const worktop = sectionOf(settings, 'worktop', ['overhang', 'endPanelOverhang']);
-    return {
-        overhang: numberAt(worktop, 'overhang'),
-        endPanelOverhang: numberAt(worktop, 'endPanelOverhang')
-    };
-}
-function readHardwareLayout(settings) {
-    const layout = sectionOf(settings, 'hardwareLayout', ['handle', 'leg', 'plinthGrille']);
-    const handle = layout.optional('handle');
-    const leg = layout.optional('leg');
-    const grille = layout.optional('plinthGrille');
-    const handleOf = (each) => {
-        knownKeys(each, ['fromEdge', 'fromBottom']);
-        return { fromEdge: numberAt(each, 'fromEdge'), fromBottom: numberAt(each, 'fromBottom') };
-    };
-    const legOf = (each) => {
-        knownKeys(each, ['fromSide', 'fromBack', 'fromFront']);
-        return {
-            fromSide: numberAt(each, 'fromSide'), fromBack: numberAt(each, 'fromBack'),
-            fromFront: numberAt(each, 'fromFront')
-        };
-    };
-    return {
-        ...(handle ? { handle: handleOf(handle) } : {}),
-        ...(leg ? { leg: legOf(leg) } : {}),
-        ...(grille ? {
-            plinthGrille: { fromFloor: numberAt(knownKeys(grille, ['fromFloor']), 'fromFloor') }
-        } : {})
-    };
-}
-function readPullOutShelf(settings) {
-    const shelf = sectionOf(settings, 'pullOutShelf', ['lift', 'spacerAbove', 'machineHeight', 'shelvesAbove']);
-    return {
-        lift: numberAt(shelf, 'lift'), spacerAbove: numberAt(shelf, 'spacerAbove'),
-        machineHeight: numberAt(shelf, 'machineHeight'), shelvesAbove: numberAt(shelf, 'shelvesAbove')
-    };
-}
-function readDoorDrawers(settings) {
-    const drawers = sectionOf(settings, 'doorDrawers', ['count', 'sideHeight', 'lift']);
-    return {
-        count: numberAt(drawers, 'count'), sideHeight: numberAt(drawers, 'sideHeight'),
-        lift: numberAt(drawers, 'lift')
-    };
-}
-function readPlasterboard(settings) {
-    const casing = sectionOf(settings, 'plasterboard', ['depth', 'studSpacing', 'layers']);
-    return {
-        depth: numberAt(casing, 'depth'), studSpacing: numberAt(casing, 'studSpacing'),
-        layers: numberAt(casing, 'layers')
-    };
-}
-function readInstallation(settings) {
-    const installation = sectionOf(settings, 'installation', ['sink', 'hood']);
-    const sink = installation.optional('sink');
-    const hood = installation.optional('hood');
-    return {
-        ...(sink ? {
-            sink: { tapFromBack: numberAt(knownKeys(sink, ['tapFromBack']), 'tapFromBack') }
-        } : {}),
-        ...(hood ? {
-            hood: { bottomHeight: numberAt(knownKeys(hood, ['bottomHeight']), 'bottomHeight') }
-        } : {})
-    };
-}
-function readGroup(value) {
-    knownKeys(value, ['group', 'name', 'columns', 'carcass']);
-    const carcass = value.optional('carcass');
-    const own = carcass ? knownKeys(carcass, ['backFromWall', 'depth', 'runner']) : undefined;
-    const back = own?.optional('backFromWall');
-    const depth = own?.optional('depth');
-    const runner = own?.optional('runner');
-    return {
-        group: numberAt(value, 'group'),
-        name: value.required('name').string(),
-        columns: value.required('columns').array().map(width => width.number()),
-        ...(own ? {
-            carcass: {
-                ...(back ? { backFromWall: back.number() } : {}),
-                ...(depth ? { depth: depth.number() } : {}),
-                ...(runner ? { runner: readChosen(runner) } : {})
-            }
-        } : {})
-    };
-}
-function readComponent(value) {
-    knownKeys(value, [
-        'group', 'column', 'span', 'height', 'type', 'tags', 'carcass', 'handle', 'hinge', 'gaps',
-        'note'
-    ]);
-    const text = (key) => value.optional(key)?.string();
-    const tags = value.optional('tags');
-    const gaps = value.optional('gaps');
-    const carcass = text('carcass');
-    const handle = text('handle');
-    const hinge = text('hinge');
-    const note = text('note');
-    return {
-        group: numberAt(value, 'group'), column: numberAt(value, 'column'),
-        span: numberAt(value, 'span'), height: numberAt(value, 'height'),
-        type: value.required('type').string(),
-        tags: tags ? tags.array().map(tag => tag.string()) : [],
-        ...(carcass !== undefined ? { carcass } : {}),
-        ...(handle !== undefined ? { handle } : {}),
-        ...(hinge !== undefined ? { hinge } : {}),
-        ...(gaps ? { gaps: readGaps(gaps) } : {}),
-        ...(note !== undefined ? { note } : {})
-    };
-}
-function readGaps(value) {
-    knownKeys(value, SIDES);
-    const out = {};
-    for (const side of SIDES) {
-        const entry = value.optional(side);
-        if (entry)
-            out[side] = entry.number();
-    }
-    return out;
-}
-function readNote(value) {
-    knownKeys(value, ['name', 'description', 'details']);
-    return {
-        name: value.required('name').string(),
-        description: value.required('description').string(),
-        details: value.required('details').string()
-    };
-}
-function designOf(value) {
-    knownKeys(value, ['format', 'version', 'materials', 'settings', 'groups', 'components', 'notes']);
-    const notes = value.optional('notes');
-    return {
-        materials: keyedBy(value.required('materials'), USES, entry => entry.string()),
-        settings: readSettings(value.required('settings')),
-        groups: value.required('groups').array().map(readGroup),
-        components: value.required('components').array().map(readComponent),
-        notes: notes ? notes.array().map(readNote) : []
-    };
-}
-async function read(file) {
-    const name = file.pathname.split('/').pop() ?? '';
-    return designOf(await json.read(file, FORMAT, VERSION, `room: ${name}`));
-}
-function fileText(design) {
-    const written = {
-        ...design,
-        components: design.components.map(({ tags, ...component }) => (tags.length ? { ...component, tags } : component))
-    };
-    return json.fileText(FORMAT, VERSION, written, (key, value) => key === 'settings'
+function stringify(file) {
+    return json.stringify(FORMAT, VERSION, file, (key, value) => key === 'settings'
         || (Array.isArray(value) && ['groups', 'components', 'notes'].includes(key)));
 }
 function featuresOf(design) {
@@ -444,7 +236,7 @@ function featuresOf(design) {
     let front = false;
     let handle = false;
     for (const component of design.components) {
-        const tags = tagsOf(component.tags).known;
+        const tags = tagsOf(component.tags ?? []).known;
         type.add(component.type);
         for (const each of tags)
             tag.add(each);
@@ -657,7 +449,7 @@ function itemsOf(design, warn) {
     const items = [];
     design.components.forEach((component, index) => {
         const at = placeLabel(component.group, component.column, component.span);
-        const { known: tags, unknown } = tagsOf(component.tags);
+        const { known: tags, unknown } = tagsOf(component.tags ?? []);
         const type = wordOf(TYPES, component.type);
         if (!groups.has(component.group)) {
             warn(`${at}: no group ${component.group} - skipped.`, index, true);
@@ -2201,4 +1993,4 @@ function assemble(design, catalog, ceilingHeight) {
         problems
     };
 }
-export const cabinets = { vocabulary, read, fileText, assemble, placeLabel };
+export const cabinets = { vocabulary, read, stringify, assemble, placeLabel };

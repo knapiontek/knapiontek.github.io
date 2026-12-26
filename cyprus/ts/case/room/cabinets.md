@@ -15,7 +15,7 @@ assemble stands for cabinetsOf; its views for what the callers read of its resul
 - `room/assembly.js:169` `return scene.cabinets ? { scene, cabinets: draft.cabinets ?? await readCabinets(id) } : { scene };`
 - `app/cabinet.js:321` `try { file = await readCabinets(id); } catch (e) { this.loading = ''; this.say(String(e), true); return; }`
 
-## cabinets.fileText
+## cabinets.stringify
 
 - `room/finish.js:118` `if (files.cabinets && finished.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) o`
 - `app/cabinet.js:405` `download(cabinetsText(this.design.file), 'application/json', name);`
