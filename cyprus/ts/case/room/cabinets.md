@@ -1,0 +1,30 @@
+# room/cabinets: audit
+
+Each operation of the contract with the calls of the prototype it stands for: file:line and the
+line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
+build stands for cabinetsOf; its views for what the callers read of its result: the layout
+(app/cabinet.js:190), the tree (room/assembly.js:230), the pieces, fronts and counts
+(room/docs.js:119), the problems (room/assembly.js:229, app/cabinet.js:133).
+
+## cabinets.vocabulary
+
+- `app/cabinet.js:21` `const { types: TYPES, tags: TAGS, fronts: FRONTS, sides: SIDES, hingeSides: HINGE_SIDES } = VOCABULARY;`
+
+## cabinets.read
+
+- `room/assembly.js:169` `return scene.cabinets ? { scene, cabinets: draft.cabinets ?? await readCabinets(id) } : { scene };`
+- `app/cabinet.js:321` `try { file = await readCabinets(id); } catch (e) { this.loading = ''; this.say(String(e), true); return; }`
+
+## cabinets.fileText
+
+- `room/finish.js:118` `if (files.cabinets && finished.cabinets && cabinetsText(finished.cabinets) !== cabinetsText(files.cabinets)) o`
+- `app/cabinet.js:405` `download(cabinetsText(this.design.file), 'application/json', name);`
+
+## cabinets.build
+
+- `room/assembly.js:227` `const built = cabinetsOf(files.cabinets, catalog);`
+- `app/cabinet.js:132` `const built = cabinetsOf(t.file, catalog);`
+
+## cabinets.placeLabel
+
+- `app/cabinet.js:214` `const parts = [placeLabel(Number(d.g), Number(d.c), Number(d.s)), d.k, [d.type || '', ...(d.tags ? d.tags.spli`

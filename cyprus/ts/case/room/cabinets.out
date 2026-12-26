@@ -1,0 +1,63 @@
+room/cabinets
+
+What a component may be, for the editor; a place as written
+  its types                                    12  ✓
+  a sink: in a cabinet or a drawer             [cabinet, drawer]  ✓
+  with a front                                 [cabinet, drawer]  ✓
+  a door's hinges                              [left, right]  ✓
+  group 1, column 4                            G1[4]  ✓
+  group 1, columns 1 to 3                      G1[1-3]  ✓
+
+A room's design read, and written again as it was
+  its groups, its components                   [1, 4]  ✓
+  the carcasses' back from the wall            0  ✓
+  written: its file, to the letter             true  ✓
+
+The run laid out: the components in their columns, the carcasses
+  its columns                                  [[0, 600], [600, 1200]]  ✓
+  the door: over the plinth                    [100, 820]  ✓
+  the carcasses: on the plinth, under the worktop [[K1, base, true], [K2, base, true]]  ✓
+  its depths from the wall: carcass back, front; the fronts', the plinth's faces [10, 560, 580, 510]  ✓
+  the worktop: from the wall to 20 before the fronts { fromWall: [0, 600], h: [820, 858], use: worktop }  ✓
+  the door's clear height: the bottom board's top to the rails' underside { bottom: 118, top: 802 }  ✓
+
+The door: its hinges clear of its shelf, the bumpers opposite them
+  how it opens, its hinges' side               [door, left]  ✓
+  its front, less its gaps                     [[2, 598], [102, 818]]  ✓
+  its hinges' heights                          [202, 718]  ✓
+  its bumpers: on the side by its handle, one by each hinge 2  ✓
+  it turns about its hinges' edge, the hinge's angle [{ id: door, pivot: [0, -18, 0], axis: [0, 0, 1], sign: -1, travel: 110 }]  ✓
+
+The drawer: of the system, its box's boards, out by its runners
+  a front over 350: the system D               { system: drawer, bins: false, inner: false }  ✓
+  all of it slides out toward the front        [{ id: drawer, direction: [0, -1, 0], distance: 500 }]  ✓
+  its boards: a bottom and a back              [Drawer bottom, Drawer back D]  ✓
+
+The pieces to cut: each with its edges, its holes
+  how many                                     18  ✓
+  the door's side: its sizes, its front edge banded [[550, 720], [front]]  ✓
+  its holes: the shelf's pins, the hinges' plates [shelfPin, shelfPin, plate, plate, plate, plate]  ✓
+  the worktop: its sizes; its front finished by its maker, nothing to band [[1200, 600], 0, [front]]  ✓
+  a front: lacquered all round, banded nowhere [{ long: 2, short: 2, sides: [top, bottom, left, right] }, 0]  ✓
+
+The model: a tree for the group, its products placed by their kinds
+  the group, what runs along it, the carcasses under the worktop [g1, g1/plinth, g1/worktop, g1/worktop/K1]  ✓
+  a carcass: its zero at its left, its back, its bottom, from the worktop's [0, -10, -720]  ✓
+  its boards                                   7  ✓
+  a leg: a product, drawn as tall as the plinth [hafele-axilo-h150, [0, 100]]  ✓
+
+What the cabinets hold, counted
+  carcasses, those hung                        [2, 0]  ✓
+  drawers by system                            { drawer: 1, drawerM: 0, board: 0 }  ✓
+  the products placed                          { shelfPin: 4, hinge: 2, bumper: 2, drawer: 1, handle: 2, leg: 8 }  ✓
+  the components by type                       { plinth: 1, cabinet: 1, drawer: 1, worktop: 1 }  ✓
+
+What is wrong in a component: told; it is skipped, or built and told
+  each, by its row                             [[4, true], [5, true], [6, false]]  ✓
+  what is said                                 [G2[1]: no group 2 - skipped., G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped., G1[2]: unknown tag glass.]  ✓
+
+What is wrong in the design: it throws
+  no board for the carcasses                   throws  ✓
+  a hinge that is no hinge                     throws  ✓
+
+every operation of the contract in a story  ✓

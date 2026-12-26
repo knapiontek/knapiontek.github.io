@@ -94,6 +94,10 @@ A kind's shape stands for the room's call of the prototype's shapeOf, through it
 
 - `room/cabinets.js:540` `if (bumpers) { fit(k, 'bumper', [other, -carcassFront, h], 'hardware', { gap }); F.bumpers++; }`
 
+## shelfPin.hole
+
+- `room/cabinets.js:532` `const pins = boards.adjustable.flatMap(b => [settings.shelf.pins.fromFront, depth - settings.shelf.pins.fromBa`
+
 ## shelfPin.shape
 
 - `room/cabinets.js:827` `for (const y of [carcassBack + at.fromBack, carcassFront - at.fromFront]) fit(node, 'shelfPin', [/** @type {nu`

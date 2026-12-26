@@ -1295,7 +1295,8 @@ function kindsOf(key, kind) {
     }
     if (kind.kind === 'shelfPin') {
         const pin = kind.entry;
-        return { shelfPin: { shape: hand => shapes.shelfPin(pin, hand) } };
+        const hole = (fromFront, shelfBottom) => ({ fromFront, height: shelfBottom - pin.belowShelf, diameter: pin.hole.diameter });
+        return { shelfPin: { hole, shape: hand => shapes.shelfPin(pin, hand) } };
     }
     if (kind.kind === 'bins') {
         const bins = kind.entry;

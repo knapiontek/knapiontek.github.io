@@ -76,6 +76,8 @@ const FILES: Readonly<Record<string, object>> = {
         cup: { diameter: 35, depth: 13, fromEdge: 22, inDoor: 11.5 },
         plate: { height: 44, thickness: 8.5, fromFront: [30, 75],
           holes: { spacing: 32, fromFront: 37, diameter: 2.5, depth: 10 } } },
+      'shelf-pins': { name: 'Shelf pins', shape: 'shelfPin', belowShelf: 3,
+        hole: { diameter: 5, depth: 10 } },
       'runners': { name: 'Ball runners', shape: 'ballRunners', clearance: 13, height: 45,
         holes: { diameter: 2.5, depth: 10, fromFront: [37, 229, 421], aboveBottom: 23 },
         unit: 'set',
@@ -204,7 +206,8 @@ story('Runners in the length chosen: the drawer\'s box as long as they', () => {
 });
 
 story('Hinges on the kitchen\'s doors, clear of the shelves and the pins\' holes', () => {
-  // prototype: room/cabinets.js:525, 580 (hingePost); 531 (hingeHeights); 648 (travelOf)
+  // prototype: room/cabinets.js:525, 580 (hingePost); 531-532 (the pins' holes: belowShelf,
+  //   hole.diameter), 533 (hingeHeights); 648 (travelOf)
   const hinge = covered(product('hinge').kind('hinge'), 'hinge');
   show('the post it needs on a short door', hinge.post, 80);
   show('it opens, degrees', hinge.openingAngle, 110);
@@ -214,7 +217,11 @@ story('Hinges on the kitchen\'s doors, clear of the shelves and the pins\' holes
     [150, 850, 1550, 2250]);
   show('a shelf at 210: the lower one over it (9 + 30)', hinge.heights([100, 820], [210], 18, []),
     [249, 720]);
-  const pins = [{ fromFront: 37, height: 265, diameter: 5 }];
+  const pin = covered(product('shelf-pins').kind('shelfPin'), 'shelfPin');
+  show('a shelf pin\'s hole, 37 from the front, under a shelf at 268', pin.hole(37, 268),
+    { fromFront: 37, height: 265, diameter: 5 });
+  show('drawn in the left side: the pin, its hole\'s marker', pin.shape('left').parts.length, 2);
+  const pins = [pin.hole(37, 268)];
   show('and a pin\'s hole under its plate\'s: up past it', hinge.heights([100, 820], [210], 18,
     pins), [254, 720]);
 });

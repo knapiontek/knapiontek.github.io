@@ -32,6 +32,8 @@ Hinges on the kitchen's doors, clear of the shelves and the pins' holes
   a base door 720 high: two, 100 from its ends [200, 720]  ✓
   a tall door 2300 high: four                  [150, 850, 1550, 2250]  ✓
   a shelf at 210: the lower one over it (9 + 30) [249, 720]  ✓
+  a shelf pin's hole, 37 from the front, under a shelf at 268 { fromFront: 37, height: 265, diameter: 5 }  ✓
+  drawn in the left side: the pin, its hole's marker 2  ✓
   and a pin's hole under its plate's: up past it [254, 720]  ✓
 
 Drawers of a system: their boxes, an inner drawer over one

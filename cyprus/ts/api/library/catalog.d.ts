@@ -159,6 +159,8 @@ export interface Bumper {
 }
 /** a shelf pin */
 export interface ShelfPin {
+  /** its hole in a carcass's side, so far from the front, under a shelf whose bottom is so high */
+  hole(fromFront: number, shelfBottom: number): ShelfPinHole;
   /** in the side on the hand given */
   shape(hand: Hand): Shape;
 }

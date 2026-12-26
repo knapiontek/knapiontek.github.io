@@ -1,0 +1,60 @@
+{
+ "format": "cabinets",
+ "version": 2,
+ "components": [
+  {"column": 1, "group": 1, "height": 50, "span": 4, "type": "plinth"},
+  {"carcass": "L4", "column": 1, "group": 1, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L4", "column": 1, "group": 1, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L4", "column": 1, "group": 1, "height": 349, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "L3", "column": 2, "group": 1, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L3", "column": 2, "group": 1, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L3", "column": 2, "group": 1, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "L2", "column": 3, "group": 1, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L2", "column": 3, "group": 1, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L2", "column": 3, "group": 1, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "L2U", "column": 3, "group": 1, "height": 340, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "L1", "column": 4, "group": 1, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L1", "column": 4, "group": 1, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "L1", "column": 4, "group": 1, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "L1U", "column": 4, "group": 1, "height": 1020, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"column": 1, "group": 2, "height": 50, "span": 4, "type": "plinth"},
+  {"carcass": "P1", "column": 1, "group": 2, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P1", "column": 1, "group": 2, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P1", "column": 1, "group": 2, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P1U", "column": 1, "group": 2, "height": 1360, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P2", "column": 2, "group": 2, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P2", "column": 2, "group": 2, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P2", "column": 2, "group": 2, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P2U", "column": 2, "group": 2, "height": 1020, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P3", "column": 3, "group": 2, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P3", "column": 3, "group": 2, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P3", "column": 3, "group": 2, "height": 689, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P3U", "column": 3, "group": 2, "height": 340, "span": 1, "tags": ["open"], "type": "cabinet"},
+  {"carcass": "P4", "column": 4, "group": 2, "height": 318, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P4", "column": 4, "group": 2, "height": 309, "span": 1, "tags": ["open"], "type": "drawer"},
+  {"carcass": "P4", "column": 4, "group": 2, "height": 349, "span": 1, "tags": ["open"], "type": "cabinet"}
+ ],
+ "groups": [
+  {"carcass": {"backFromWall": 10, "depth": 297, "runner": {"chosen": {"length": "250"}, "product": "gtv-pk-pro-h45"}}, "columns": [475, 475, 800, 800], "group": 1, "name": "by the left wall"},
+  {"carcass": {"backFromWall": 10}, "columns": [800, 800, 800, 750], "group": 2, "name": "by the right wall"}
+ ],
+ "materials": {"backPanel": "hdf-white-3", "carcass": "white-melamine-18", "drawerBox": "white-melamine-16", "plinth": "plinth-pvc-50-white"},
+ "notes": [
+  {"description": "Walk-in wardrobe 3, Upper", "details": "Two runs along the long walls with the passage between them: shallow (300) by the left wall, deep (400) opposite.", "name": "Room"},
+  {"description": "Sides the full height of the carcass, the bottom and the top between them, the back of HDF nailed on behind; at most 1316 high", "details": "Where a run is taller, a second carcass (its name + U) stands on the lower one at 1366, the fixed shelf’s line, screwed to it through its bottom. Under the slope each carcass is lower: its top stays clear of the lowest point of the ceiling over it.", "name": "Carcass"},
+  {"description": "On one grid of the room: 686 above the floor, then every 340", "details": "Fixed on every second line (they stiffen the carcass), adjustable on pins on the others; every shelf level with its neighbours’.", "name": "Shelves"},
+  {"description": "Two at the bottom of every carcass, boxes of 16 mm board on full-extension ball runners, push to open", "details": "The runners as long as the carcass allows: 250 in a 300 carcass, 350 in a 400 one, 750 in the niche.", "name": "Drawers"},
+  {"description": "Levelling feet under every carcass, a waterproof PVC plinth in front, set back 30", "details": "", "name": "Plinth"},
+  {"description": "The cheapest plain white melamine", "details": "Edge banding only where an edge is seen: the front edges of the sides, the bottom, the top and the shelves; the top edges of the drawer boxes.", "name": "Board"}
+ ],
+ "settings": {
+  "appliances": {},
+  "backPanel": {"inset": 1},
+  "carcass": {"depth": 397, "frontGap": 2, "legHeight": 4},
+  "drawers": {"board": {"backClearance": 40, "lift": 10, "setback": 2, "sideHeight": 264}},
+  "hardware": {"leg": {"product": "leveling-feet-50"}, "runner": {"chosen": {"length": "350"}, "product": "gtv-pk-pro-h45"}, "shelfPin": {"product": "shelf-pins-5-zinc"}},
+  "hardwareLayout": {"leg": {"fromBack": 62, "fromFront": 95, "fromSide": 50}},
+  "plinth": {"setback": 30},
+  "shelf": {"clearance": 1, "grid": {"fixedEvery": 2, "from": 686, "pitch": 340}, "pins": {"fromBack": 65, "fromFront": 69}, "setback": 20}
+ }
+}
