@@ -28,24 +28,24 @@ export default async function (check) {
 
   /* --- use case: the estimate: a quantity from the model, the library's price, the value --- */
   const item = (/** @type {string} */ name) => /** @type {number} */ (E.rows?.findIndex(r => r.cells[1] === name)) + 1;
-  check('hinges and bumpers: the fittings placed (29 each), at the library\'s price', v(E, 4, item('Blum hinge with mounting plate')) === 29 && v(E, 4, item('Blum bumper')) === 29 && E.rows?.[item('Blum hinge with mounting plate') - 1].cells[6].v === 16.73);
-  check('legs 40, their plinth clips half; shelf pins a pack (64), handles in pairs (12)', v(E, 4, item('Häfele AXILO legs')) === 40 && v(E, 4, item('Häfele plinth clip')) === 20 && v(E, 4, item('Shelf pins')) === 1 && v(E, 4, item('IKEA ENERYDA handle')) === 12);
+  check('hinges and bumpers: the fittings placed (31 each), at the library\'s price', v(E, 4, item('Blum hinge with mounting plate')) === 31 && v(E, 4, item('Blum bumper')) === 31 && E.rows?.[item('Blum hinge with mounting plate') - 1].cells[6].v === 16.73);
+  check('legs 44, their plinth clips half; shelf pins a pack (60), handles in pairs (13)', v(E, 4, item('Häfele AXILO legs')) === 44 && v(E, 4, item('Häfele plinth clip')) === 22 && v(E, 4, item('Shelf pins')) === 1 && v(E, 4, item('IKEA ENERYDA handle')) === 13);
   const fronts = E.rows?.[item('Shaker fronts') - 1].cells[4];
-  check('the fronts: the cut list\'s m² (its cell, live in the XLSX), 8.347', fronts.f === "'Cut list'!$G$26" && Math.abs(v(E, 4, item('Shaker fronts')) - 8.34735) < 1e-9);
-  check('the carcass board: the sheets to buy, the m² with the waste over a sheet, up (7)', /^ROUNDUP\('Cut list'!\$G\$95\*\(1\+\$C\$3\)\/\$C\$4,0\)$/.test(E.rows?.[item('Carcass board') - 1].cells[4].f) && v(E, 4, item('Carcass board')) === 7);
+  check('the fronts: the cut list\'s m² (its cell, live in the XLSX), 8.522', fronts.f === "'Cut list'!$G$26" && Math.abs(v(E, 4, item('Shaker fronts')) - 8.522298) < 1e-9);
+  check('the carcass board: the sheets to buy, the m² with the waste over a sheet, up (8)', /^ROUNDUP\('Cut list'!\$G\$98\*\(1\+\$C\$3\)\/\$C\$4,0\)$/.test(E.rows?.[item('Carcass board') - 1].cells[4].f) && v(E, 4, item('Carcass board')) === 8);
   const grand = /** @type {number} */ (E.rows?.findIndex(r => r.kind === 'grand')) + 1;
-  check('the total gross: the furniture, the appliances, the reserve (36140.84)', Math.abs(v(E, 7, grand) - 36140.84) < 0.005);
+  check('the total gross: the furniture, the appliances, the reserve (36962.19)', Math.abs(v(E, 7, grand) - 36962.19) < 0.005);
 
   /* --- use case: the cut list: a block a board, the parts as the order form has them --- */
   const label = (/** @type {string} */ l) => C.rows?.find(r => r.cells[0] === l)?.cells || [];
-  check('a part: its label, its sizes the longer first, its finished edges along each, its quantity, where it goes', label('KO-30').slice(1, 6).join() === 'Side,720,1,550,0' && label('KO-30')[11].startsWith('K11'));
-  check('the worktop: its cut-outs from its left and its back (the hob\'s, the sink\'s), one line each', label('BL-01')[10] === 'CH 560×490 @ 179x54\nCS 680×420 @ 1555x110');
-  check('a block\'s sums: the fronts 8.347 m², 24 pieces', Math.abs(v(C, 6, 26) - 8.34735) < 1e-9 && v(C, 7, 26) === 24);
+  check('a part: its label, its sizes the longer first, its finished edges along each, its quantity, where it goes', label('KO-32').slice(1, 6).join() === 'Side,720,1,550,0' && label('KO-32')[11].startsWith('K10'));
+  check('the worktop: its cut-outs from its left and its back (the hob\'s, the sink\'s), one line each', label('BL-01')[10] === 'CH 560×490 @ 429x54\nCS 680×420 @ 1805x110');
+  check('a block\'s sums: the fronts 8.522 m², 25 pieces', Math.abs(v(C, 6, 26) - 8.522298) < 1e-9 && v(C, 7, 26) === 25);
   const rows = $.cutList(cabinets.pieces.filter(P => P.carcass === 'K23' && P.id === 'side'));
   check('cutList: K23\'s two sides (left, right; drilled otherwise) one row of 2, nothing to cut out', rows.length === 1 && rows[0].qty === 2 && rows[0].drillings.length === 0 && rows[0].key === $.cutKey(rows[0]));
 
   /* --- use case: the placeholders, filled from the model, the library and the file --- */
-  check('a board\'s name and thickness; the fittings; the counts; a setting', fill('{m:carcass}') === 'Egger U708 ST9 Light Grey chipboard 18' && fill('{nodes:hinge}') === '29' && fill('{n:carcasses}') === '16' && fill('{s:carcass.depth}') === '550');
+  check('a board\'s name and thickness; the fittings; the counts; a setting', fill('{m:carcass}') === 'Egger U708 ST9 Light Grey chipboard 18' && fill('{nodes:hinge}') === '31' && fill('{n:carcasses}') === '17' && fill('{s:carcass.depth}') === '550');
   check('an item in its carcass: the oven\'s space in K25, its fit; a front\'s size', fill('{i:K25/oven.space}') === '591' && fill('{i:K25/oven.fit.fasciaH1}') === '1265' && fill('{i:K27/fridge.frontHeight}') !== '…');
   check('the makers\': an appliance\'s ({a:sink.cutout.width}), a fitting\'s ({h:hinge.cup.diameter}); an expression', fill('{a:sink.cutout.width}') === '680' && fill('{h:hinge.cup.diameter}') === '35' && fill('{=<k:K25.innerWidth> - 4}') === '560');
   check('the file\'s values, a note\'s number, a formula of the file', fill('{v:sheet.length}') === '2800' && fill('{note:oven}') === '1' && fill('{f:ovenOnShelfAbove}') === '4');

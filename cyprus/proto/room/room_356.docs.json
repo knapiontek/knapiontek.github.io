@@ -470,8 +470,8 @@
     {
      "id": "dishwasher",
      "appliance": "dishwasher",
-     "topic": "Dishwasher Bosch SMV4HVX00E – G1[6]",
-     "description": "Sizes: {a:dishwasher.body.width} × {i:G1[6]/dishwasher.fit.bodyH1} × {a:dishwasher.body.depth}, the feet screwed out to the worktop's underside; the door {a:dishwasher.door.height}.\nFront {i:G1[6]/dishwasher.frontWidth} × {i:G1[6]/dishwasher.frontHeight}: {=<i:G1[6]/dishwasher.fit.doorH0> - <i:G1[6]/dishwasher.frontH0>} lower than the door, {=<i:G1[6]/dishwasher.fit.doorH1> - <i:G1[6]/dishwasher.frontH1>} under its top, {=(<a:dishwasher.body.width> - <i:G1[6]/dishwasher.frontWidth>) / 2} narrower at each side.\nFeet: {a:dishwasher.baseSetback} behind the front, the plinth before them.",
+     "topic": "Dishwasher Bosch SMV4HVX00E – G1[7]",
+     "description": "Sizes: {a:dishwasher.body.width} × {i:G1[7]/dishwasher.fit.bodyH1} × {a:dishwasher.body.depth}, the feet screwed out to the worktop's underside; the door {a:dishwasher.door.height}.\nFront {i:G1[7]/dishwasher.frontWidth} × {i:G1[7]/dishwasher.frontHeight}: {=<i:G1[7]/dishwasher.fit.doorH0> - <i:G1[7]/dishwasher.frontH0>} lower than the door, {=<i:G1[7]/dishwasher.fit.doorH1> - <i:G1[7]/dishwasher.frontH1>} under its top, {=(<a:dishwasher.body.width> - <i:G1[7]/dishwasher.frontWidth>) / 2} narrower at each side.\nFeet: {a:dishwasher.baseSetback} behind the front, the plinth before them.",
      "decide": "The front's weight: check in the manual (hinge SMZ5003 for heavy fronts)."
     },
     {

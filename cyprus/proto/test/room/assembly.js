@@ -34,7 +34,7 @@ export default async function (check) {
   check('no problems' + (problems.length ? ': ' + problems.map(p => p.text).join(' | ') : ''), problems.length === 0);
   check('the room\'s groups, under it', (/** @type {HouseNode} */ (H.node(room.slice(0, -1))).children || []).filter(n => n.type === 'cabinetGroup').map(n => n.id).join() === 'g1,g2,g3');
   /* the room at x 4190, y 440 of the house; the kitchen's West wall at x 5980 (wall 5) */
-  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner, on the floor: x 6044 – 9557, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9557,440,1068,0,'));
+  check('group 1: by the South wall, fronts North (turn 2), 64 from the West wall, behind group 2\'s corner, on the floor: x 6044 – 9807, y 440 – 1068 (its handles)', box('g1').startsWith('6044,9807,440,1068,0,'));
   check('group 1: the sink under the kitchen window (x 6580 – 8480): K12 x 7262 – 8062', box('g1/worktop/K12') === '7262,8062,468,1018,150,870');
   check('group 2: by the West wall, fronts East (turn 1): x 5980 – 6594 (its handles), y 440 – 3300; on the floor, its casing up to the ceiling (2720)', box('g2') === '5980,6594,440,3300,0,2720');
   const [k21, k1x] = [box('g2/plasterboard_1/K21'), box('g1/worktop/K1X')].map(b => b.split(',').map(Number));

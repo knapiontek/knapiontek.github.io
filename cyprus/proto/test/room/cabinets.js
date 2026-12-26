@@ -30,7 +30,7 @@ export default async function (check) {
   const carcass = (/** @type {string} */ name) => layout.flatMap(G => G.carcasses).find(c => c.name === name);
   check('the kitchen: no problems' + (problems.length ? ': ' + problems.map(p => p.text).join(' | ') : ''), problems.length === 0);
   check('three groups, g1 g2 g3; the carcasses by name, in their groups', groups.map(g => g.id).join() === 'g1,g2,g3'
-    && layout.map(G => G.carcasses.map(c => c.name).join(' ')).join(' | ') === 'K11 K12 K13 K1X | K21 K22 K23 K24 K25 K26 K27 K28 K29 K2X | K31 K32');
+    && layout.map(G => G.carcasses.map(c => c.name).join(' ')).join(' | ') === 'K10 K11 K12 K13 K1X | K21 K22 K23 K24 K25 K26 K27 K28 K29 K2X | K31 K32');
   check('their kinds: a base under the worktop, with a hob; a sink', carcass('K11')?.kind === 'base' && carcass('K11')?.flags.join() === 'hob' && carcass('K12')?.flags.join() === 'sink');
   check('the stack: K21 on the spaces of group 2 (plinth 150 + 720 + 38): at 908, on the worktop of group 1', carcass('K21')?.h0 === 908 && carcass('K21')?.kind === 'wall');
   check('a tall one on the plinth (four legs), the oven\'s; a fridge\'s with a grille', carcass('K25')?.kind === 'tall' && carcass('K25')?.legs === 4 && carcass('K27')?.flags.join() === 'fridge' && carcass('K27')?.grille === true);
@@ -39,8 +39,8 @@ export default async function (check) {
   /** a node by its path in a group @param {CabinetNode} g @param {string} path */
   const at = (g, path) => path.split('/').reduce((/** @type {CabinetNode | undefined} */ n, id) => n?.children?.find(c => c.id === id), g);
   const [g1, g2, g3] = groups, k11 = at(g1, 'worktop/K11');
-  check('K11 under the worktop, measured from it: 59 from its left, 28 from the wall, 720 under it', k11?.offset.join() === '59,-28,-720' && k11?.size?.join() === '800,-550,720');
-  check('the worktop from the wall (its zero) to 20 before the fronts: 28 + 550 + 2 + 18 + 20', at(g1, 'worktop')?.offset.join() === '0,0,870' && at(g1, 'worktop')?.size?.join() === '3513,-618,38');
+  check('K11 under the worktop, measured from it: 309 from its left (K10 before it), 28 from the wall, 720 under it', k11?.offset.join() === '309,-28,-720' && k11?.size?.join() === '800,-550,720');
+  check('the worktop from the wall (its zero) to 20 before the fronts: 28 + 550 + 2 + 18 + 20', at(g1, 'worktop')?.offset.join() === '0,0,870' && at(g1, 'worktop')?.size?.join() === '3763,-618,38');
   check('the tall units under the plasterboard over them, 14 from it', ['K21', 'K23', 'K25', 'K27', 'K29'].every(k => at(g2, 'plasterboard_1/' + k)?.offset[1] === -14) && at(g2, 'plasterboard_1/K21')?.offset[2] === 908 - 2568);
   check('the island\'s carcasses 310 from the back of its worktop; its back panel', at(g3, 'worktop/K31')?.offset[1] === -310 && !!at(g3, 'islandBackPanel'));
   check('a carcass\'s modules bottom up: the oven, the microwave in K25', (at(g2, 'plasterboard_1/K25')?.children || []).filter(c => c.type !== 'product').map(c => c.id).join() === 'cabinet_1,oven,microwave,cabinet_2');
@@ -51,7 +51,7 @@ export default async function (check) {
   const sizes = n => [n, ...(n.children || []).flatMap(sizes)];
   check('every node from its zero at its back toward the room: a negative y', groups.flatMap(sizes).every(n => !!n.size && n.size[1] < 0 && n.size[0] > 0 && n.size[2] > 0));
   const H = createHierarchy(/** @type {CabinetNode} */ (JSON.parse(JSON.stringify(g1))));
-  check('K11 in its group, 28 – 578 from the wall at y −28 – −578', H.box(/** @type {CabinetNode} */ (H.node('worktop/K11'))).join() === '59,859,-578,-28,150,870');
+  check('K11 in its group, 28 – 578 from the wall at y −28 – −578', H.box(/** @type {CabinetNode} */ (H.node('worktop/K11'))).join() === '309,1109,-578,-28,150,870');
   check('a group, a hierarchy: sound', H.checks().every(c => c.items.length === 0));
 
   /* --- use case: the maker cuts the boards: every body a board of the library, a material, or the room's metal --- */
@@ -74,8 +74,8 @@ export default async function (check) {
     check('a shaker front: its frame of four rails and its panel, recessed; less its gaps (3 at the sides and the top)', front.length === 5
       && Math.min(...front.map(p => /** @type {number[]} */ (p.box)[0])) === 3 && Math.max(...front.map(p => /** @type {number[]} */ (p.box)[1])) === 797 && Math.max(...front.map(p => /** @type {number[]} */ (p.box)[5])) === 417);
     check('the fronts in their plane: 2 before the carcass, 18 thick (y −552 – −570)', front.every(p => /** @type {number[]} */ (p.box)[2] >= -570 && /** @type {number[]} */ (p.box)[3] <= -552));
-    check('K23: a back behind its doors, fixed shelf at the joint, shelves behind the doors', (at(g2, 'plasterboard_1/K23')?.parts || []).filter(p => p.layer === 'backs').length === 1
-      && (at(g2, 'plasterboard_1/K23')?.parts || []).filter(p => p.layer === 'shelves' && p.product).length === 1 + 1 + 3);
+    check('K23: a back behind its doors, fixed shelf at the joint, shelves behind the doors (one of them the air fryer\'s pull-out)', (at(g2, 'plasterboard_1/K23')?.parts || []).filter(p => p.layer === 'backs').length === 1
+      && (at(g2, 'plasterboard_1/K23')?.parts || []).filter(p => p.layer === 'shelves' && p.product).length === 1 + 1 + 2);
     check('the worktop open at the sink\'s and the hob\'s cut-outs (their makers\')', (at(g1, 'worktop')?.parts || []).length > 4);
     check('drawers behind K25\'s door: two boxes of 5 boards', ['drawer_1', 'drawer_2'].every(id => (at(g2, 'plasterboard_1/K25/cabinet_1/' + id)?.parts || []).filter(p => p.layer === 'drawers').length === 5));
   }
@@ -103,9 +103,9 @@ export default async function (check) {
     check('the hardware: nodes of the library\'s products (hinges, bumpers, drawer systems, runners, pins, handles, legs, grilles)', ['blum-clip-top-blumotion-110-71b3550', 'blum-servo-drive-993-0530', 'blum-tandembox-antaro-d-500',
       'shelf-pins-5-zinc', 'ikea-eneryda-shell-brass', 'hafele-axilo-h150', 'gtv-plinth-grille-480x60', 'blum-movento-760h5000s'].every(k => groups.flatMap(sizes).some(n => product(n) === k)));
     const k23 = under(at(g2, 'plasterboard_1/K23')), door = under(at(g2, 'plasterboard_1/K23/cabinet_2'));
-    check('hinges: three on the 1200 door, two on the 720 one (plate and arm on the side, the cup in the door)', k23.filter(p => p.layer === 'hardware' && p.form === 'box').length === 2 * (3 + 2)
+    check('hinges: three on the 1200 door, two on the 720 one (plate and arm on the side, the cup in the door); the pull-out\'s two runners', k23.filter(p => p.layer === 'hardware' && p.form === 'box').length === 2 * (3 + 2) + 2
       && door.filter(p => p.layer === 'hardware' && p.form === 'cylinder').length === 2 * 3);
-    check('bumpers opposite the hinges; shelf pins under the adjustable shelves (4 each)', k23.filter(p => p.material === 'gasket').length === 5 && k23.filter(p => p.layer === 'shelves' && p.material === 'zinc').length === 4 * 4);
+    check('bumpers opposite the hinges; shelf pins under the adjustable shelves (4 each)', k23.filter(p => p.material === 'gasket').length === 5 && k23.filter(p => p.layer === 'shelves' && p.material === 'zinc').length === 3 * 4);
     const sinkDrawer = under(at(g1, 'worktop/K12/drawer_1')), cutlery = under(at(g3, 'worktop/K31/drawer_2'));
     check('a drawer of the system: its metal sides and gallery rails (D); the sink\'s with bins (3)', sinkDrawer.filter(p => p.material === 'drawerSide').length === 2 + 2 && sinkDrawer.filter(p => p.material === 'binGrey').length === 3 * 5);
     check('an inner drawer for cutlery: its sides and front, the insert', cutlery.filter(p => p.material === 'insertGrey').length === 5 && cutlery.filter(p => p.material === 'drawerSide').length === 2 + 2 + 1);
@@ -113,8 +113,8 @@ export default async function (check) {
     check('drawers behind a door on the runner chosen (' + ref.chosen?.length + '), as high as it (' + runner.height + ')', under(at(g2, 'plasterboard_1/K25')).some(p => p.material === 'zinc' && p.box && p.box[5] - p.box[4] === runner.height));
     const handles = groups.flatMap(under).filter(p => p.layer === 'handles' && p.box).map(p => /** @type {number[]} */ (p.box)), eneryda = /** @type {any} */ (catalog.product(/** @type {Record<string, import('../../types.js').ChosenProduct>} */ (file.settings.hardware).handle.product)).length;
     check('a cup handle as its maker gives it (ENERYDA, ' + eneryda + ' long, 30 deep), on every front with one, its two holes', handles.some(b => b[1] - b[0] === eneryda || b[5] - b[4] === eneryda) && handles.some(b => Math.abs(b[3] - b[2]) === 30 || Math.abs(b[3] - b[2]) === 27)
-      && under(g1).filter(p => p.layer === 'handles' && p.material === 'metal').length === 5 * 6 && under(g2).filter(p => p.layer === 'handles').length === 5 * 14 && under(g1).filter(p => p.material === 'markerHandle').length === 2 * 6);
-    check('legs: four under a carcass on the plinth; a grille before the oven\'s and the fridge\'s', under(g1).filter(p => p.layer === 'legs').length === 2 * 4 * 4
+      && under(g1).filter(p => p.layer === 'handles' && p.material === 'metal').length === 5 * 7 && under(g2).filter(p => p.layer === 'handles').length === 5 * 14 && under(g1).filter(p => p.material === 'markerHandle').length === 2 * 7);
+    check('legs: four under a carcass on the plinth; a grille before the oven\'s and the fridge\'s', under(g1).filter(p => p.layer === 'legs').length === 2 * 4 * 5
       && under(at(g2, 'plasterboard_1/K25')).some(p => p.layer === 'plinth') && under(at(g2, 'plasterboard_1/K27')).some(p => p.layer === 'plinth'));
     check('the holes: their markers in the layer Holes', groups.flatMap(under).filter(p => p.layer === 'holes').length > 200);
   }
@@ -133,33 +133,33 @@ export default async function (check) {
   {
     const { pieces, fronts, counts } = cabinetsOf(file, catalog);
     const of = (/** @type {string} */ carcass, /** @type {string} */ id) => pieces.filter(P => P.carcass === carcass && P.id === id);
-    check('the kitchen: 227 pieces (173 boards of the carcasses and drawers, 24 fronts, 14 strips, 3 plinths, 3 front panels, a wall panel, 2 worktops and 3 end panels, 4 of plasterboard)',
-      pieces.length === 227 && pieces.filter(P => P.id === 'front').length === 24 && pieces.filter(P => P.id === 'strip').length === 14 && pieces.filter(P => P.id === 'plasterboard').length === 4);
+    check('the kitchen: 246 pieces (191 boards of the carcasses and drawers, 25 fronts, 14 strips, 3 plinths, 3 front panels, a wall panel, 2 worktops and 3 end panels, 4 of plasterboard)',
+      pieces.length === 246 && pieces.filter(P => P.id === 'front').length === 25 && pieces.filter(P => P.id === 'strip').length === 14 && pieces.filter(P => P.id === 'plasterboard').length === 4);
     const [left, right] = of('K23', 'side');
     check('K23\'s sides: 550 × 1920 of the carcass\'s board, left and right, banded on the front edge (1920, along b)', left?.a === 550 && left.b === 1920 && left.material === 'egger-u708-st9-18'
       && left.hand === 'left' && right?.hand === 'right' && JSON.stringify(left.edges) === '[{"side":"front","length":1920,"along":"b"}]');
     const plates = left.holes.filter(o => o.kind === 'plate').map(o => o.y), pins = left.holes.filter(o => o.kind === 'shelfPin');
-    check('… their holes, from the front and the bottom: the hinge plates 37 in, 32 apart (the door hinged on the left); shelf pins 69 and 485 in; the bumpers in the other side\'s front edge',
-      left.holeFrom?.x === 'front' && plates.join() === '804,836,1339,1371,1801,1833' && pins.length === 8 && pins.every(o => o.x === 69 || o.x === 485)
-      && right.holes.filter(o => o.kind === 'bumper').every(o => o.from === 'bottom' && o.y === 0) && right.holes.filter(o => o.kind === 'bumper').map(o => o.x).join() === '820,1355,1817');
+    check('… their holes, from the front and the bottom: the hinge plates 37 in, 32 apart (the door hinged on the left); shelf pins 69 and 485 in (three shelves); the bumpers in the other side\'s front edge',
+      left.holeFrom?.x === 'front' && plates.join() === '804,836,1303,1335,1801,1833' && pins.length === 6 && pins.every(o => o.x === 69 || o.x === 485)
+      && right.holes.filter(o => o.kind === 'bumper').every(o => o.from === 'bottom' && o.y === 0) && right.holes.filter(o => o.kind === 'bumper').map(o => o.x).join() === '820,1319,1817');
     const door = of('K23', 'front').find(P => P.hand === 'left');
     check('a door: lacquered all round (its edges none to band), the hinges\' cups 22 from its hinged edge at their heights', !!door && door.edges.length === 0 && door.lacquer?.long === 2 && door.lacquer.short === 2
-      && door.holes.filter(o => o.kind === 'cup').map(o => o.x + '@' + o.y).join() === '22@100,22@635,22@1097' && door.holeFrom?.x === 'hinge');
+      && door.holes.filter(o => o.kind === 'cup').map(o => o.x + '@' + o.y).join() === '22@100,22@599,22@1097' && door.holeFrom?.x === 'hinge');
     const [wall, island] = pieces.filter(P => P.id === 'worktop');
-    check('the worktop of group 1: 3513 × 618, its front from the factory, its left end banded (over the end panel); the hob\'s and the sink\'s cut-outs from its left and its back',
-      wall.a === 3513 && wall.b === 618 && wall.factoryEdges.join() === 'front' && wall.edges.map(e => e.side + e.length).join() === 'left618'
-      && wall.cutouts.map(c => `${c.kind} ${c.width}×${c.depth} @ ${c.x},${c.y}`).join() === 'hob 560×490 @ 179,54,sink 680×420 @ 1555,110');
+    check('the worktop of group 1: 3763 × 618, its front from the factory, its left end banded (over the end panel); the hob\'s and the sink\'s cut-outs from its left and its back',
+      wall.a === 3763 && wall.b === 618 && wall.factoryEdges.join() === 'front' && wall.edges.map(e => e.side + e.length).join() === 'left618'
+      && wall.cutouts.map(c => `${c.kind} ${c.width}×${c.depth} @ ${c.x},${c.y}`).join() === 'hob 560×490 @ 429,54,sink 680×420 @ 1805,110');
     check('the island\'s: its back and both ends banded', island.edges.map(e => e.side).join() === 'back,left,right');
     check('a drawer\'s boards: the TANDEMBOX back banded on its top edge (seen as it slides out)', of('K11', 'drawerBack').every(P => P.edges.length === 1 && P.edges[0].side === 'top' && P.edges[0].length === 677));
     check('the strips lacquered on their front edge; the back strips at the carcasses\' backs, cut as they', pieces.filter(P => P.id === 'strip').every(P => P.lacquer?.long === 1 && P.lacqueredSides.join() === 'front')
       && pieces.filter(P => P.id === 'backStrip').length === 24);
-    check('the fronts: a door\'s hinges, the drawers behind it (2 boxes, runners 450), a drawer\'s system (D, M, with bins, with an inner drawer)', fronts.length === 24
+    check('the fronts: a door\'s hinges, the drawers behind it (2 boxes, runners 450), a drawer\'s system (D, M, with bins, with an inner drawer)', fronts.length === 25
       && fronts.find(F => F.carcass === 'K25' && F.doorDrawers)?.doorDrawers?.runnerLength === 450 && fronts.filter(F => F.drawer?.system === 'drawer').length === 4 && fronts.some(F => F.drawer?.bins) && fronts.filter(F => F.drawer?.inner).length === 2);
-    check('the counts: 16 carcasses, 24 fronts, 29 hinges, 29 bumpers, drawers 4 D 3 M, 2 inner, 4 behind doors, 16 + 6 shelves, 64 pins, 40 legs, 6 wall brackets',
-      counts.carcasses === 16 && counts.fronts === 24 && counts.hinges === 29 && counts.bumpers === 29 && counts.drawersD === 4 && counts.drawersM === 3 && counts.innerDrawers === 2 && counts.doorDrawers === 4
-      && counts.shelvesAdjustable === 16 && counts.shelvesFixed === 6 && counts.shelfPins === 64 && counts.legs === 40 && counts.wallBrackets === 6);
+    check('the counts: 17 carcasses, 25 fronts, 31 hinges, 31 bumpers, drawers 4 D 3 M, 2 inner, 6 behind doors, 15 + 6 shelves, 2 pull-out shelves, 60 pins, 44 legs, 6 wall brackets',
+      counts.carcasses === 17 && counts.fronts === 25 && counts.hinges === 31 && counts.bumpers === 31 && counts.drawersD === 4 && counts.drawersM === 3 && counts.innerDrawers === 2 && counts.doorDrawers === 6
+      && counts.shelvesAdjustable === 15 && counts.shelvesFixed === 6 && counts.pullOutShelves === 2 && counts.shelfPins === 60 && counts.legs === 44 && counts.wallBrackets === 6);
     check('… the joints of the strips (17924 screwed, 11040 from inside); the plasterboard\'s profiles (UD 10956, CD 14202, edge 5478; the casing from the floor to the ceiling); the types and tags',
-      counts.jointLength.screwed === 17924 && counts.jointLength.fromInside === 11040 && counts.plasterUD === 10956 && counts.plasterCD === 14202 && counts.plasterEdge === 5478 && counts.type.cabinet === 16 && counts.tag.island === 1);
+      counts.jointLength.screwed === 17924 && counts.jointLength.fromInside === 11040 && counts.plasterUD === 10956 && counts.plasterCD === 14202 && counts.plasterEdge === 5478 && counts.type.cabinet === 17 && counts.tag.island === 1);
     const item = (/** @type {string} */ type, /** @type {string} */ c) => layout.flatMap(G => G.items).find(i => i.type === type && i.carcass === c);
     const { layout: L2 } = cabinetsOf(file, catalog), fit = (/** @type {string} */ t, /** @type {string} */ c) => L2.flatMap(G => G.items).find(i => (i.type === t || i.tags.includes(t)) && i.carcass === c)?.fit;
     check('the appliances\' fits: the oven on the board under it (670), its fascia to 1265; the microwave on feet 4, its fascia 13 below; the dishwasher\'s door 151 – 870; the fridge on K27\'s bottom',
@@ -189,7 +189,7 @@ export default async function (check) {
     const noOffset = copy(); delete noOffset.groups[0].carcass;
     check('a group without its carcasses\' offset (its own or the settings\')', throws(() => cabinetsOf(noOffset, catalog)));
     const bad = copy();
-    bad.components.push({ group: 1, column: 4, span: 1, type: 'shelf', height: 100 }, { group: 1, column: 12, span: 3, type: 'space', height: 10 }, { group: 9, column: 1, type: 'space', height: 1 });
+    bad.components.push({ group: 1, column: 4, span: 1, type: 'shelf', height: 100 }, { group: 1, column: 13, span: 3, type: 'space', height: 10 }, { group: 9, column: 1, type: 'space', height: 1 });
     const skipped = cabinetsOf(bad, catalog).problems.filter(p => p.skipped).map(p => p.text);
     check('components skipped, the rest built: an unknown type, beyond the columns, no such group', skipped.length === 3 && skipped.some(t => t.includes('unknown type "shelf"')) && skipped.some(t => t.includes('runs out')) && skipped.some(t => t.includes('no group 9')));
   }

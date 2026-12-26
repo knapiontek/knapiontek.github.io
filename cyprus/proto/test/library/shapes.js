@@ -21,7 +21,7 @@ export default async function (check) {
   }));
   const drawn = Object.keys(chosen);
   /** @param {string} key  a key of chosen */
-  const of = key => shapeOf(chosen[key], undefined, chosen[key].draw === 'hood' ? { worktop: 650 } : {});
+  const of = key => shapeOf(chosen[key], undefined, chosen[key].draw === 'hood' ? { worktop: 650 } : chosen[key].draw === 'glassDoor' ? { hand: 'left' } : {});
   /** @param {() => unknown} f */
   const throws = f => { try { f(); return false; } catch (e) { return true; } };
 
