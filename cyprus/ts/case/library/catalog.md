@@ -166,3 +166,7 @@ A kind's shape stands for the room's call of the prototype's shapeOf, through it
 
 - `room/assembly.js:200` `const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.`
 - `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
+
+## downlight.shape, pendant.shape
+
+- `room/assembly.js:224` `H.add(room, { id, name: l.kind === 'pendant' ? 'Pendant' : 'Downlight', type: 'lamp', layer: l.kind + 's', off`

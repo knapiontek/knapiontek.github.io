@@ -418,6 +418,8 @@ function readCupHandle(value) {
     };
 }
 const LEG = entryType({ radius: true, footRadius: true, footHeight: true });
+const DOWNLIGHT = entryType({ diameter: true, depth: true });
+const PENDANT = entryType({ shadeDiameter: true });
 const readLeg = (value) => ({
     radius: value.required('radius').number(),
     footRadius: value.required('footRadius').number(),
@@ -833,6 +835,10 @@ function productType(group, shape) {
         return CUP_HANDLE;
     if (shape === 'leg')
         return LEG;
+    if (shape === 'downlight')
+        return DOWNLIGHT;
+    if (shape === 'pendant')
+        return PENDANT;
     if (shape === 'plinthGrille')
         return PLINTH_GRILLE;
     if (shape === 'trap')
@@ -920,6 +926,15 @@ function readKind(type, value) {
         return { kind: 'cupHandle', entry: readCupHandle(value) };
     if (type === LEG)
         return { kind: 'leg', entry: readLeg(value) };
+    if (type === DOWNLIGHT) {
+        const entry = {
+            diameter: value.required('diameter').number(), depth: value.required('depth').number()
+        };
+        return { kind: 'downlight', entry };
+    }
+    if (type === PENDANT) {
+        return { kind: 'pendant', entry: { shadeDiameter: value.required('shadeDiameter').number() } };
+    }
     if (type === PLINTH_GRILLE)
         return { kind: 'plinthGrille', entry: readPlinthGrille(value) };
     if (type === TRAP)
@@ -1154,7 +1169,7 @@ function hingeOf(hinge) {
         const row = hinge.perDoor.find(each => each.maxHeight === undefined
             || height <= each.maxHeight);
         if (row === undefined)
-            return [];
+            return undefined;
         const reach = thickness / 2 + hinge.aboveShelf;
         const near = shelves.filter(shelf => shelf > bottom && shelf < top);
         const missesPins = (at) => [at - spacing / 2, at + spacing / 2].every(holeAt => pins.every(pin => Math.hypot(pin.fromFront - fromFront, pin.height - holeAt)
@@ -1312,6 +1327,14 @@ function kindsOf(key, kind) {
         const leg = kind.entry;
         return { leg: { shape: height => shapes.leg(leg, height) } };
     }
+    if (kind.kind === 'downlight') {
+        const downlight = kind.entry;
+        return { downlight: { shape: ceiling => shapes.downlight(downlight, ceiling) } };
+    }
+    if (kind.kind === 'pendant') {
+        const pendant = kind.entry;
+        return { pendant: { shape: (ceiling, shade) => shapes.pendant(pendant, ceiling, shade) } };
+    }
     if (kind.kind === 'plinthGrille') {
         const grille = kind.entry;
         return { plinthGrille: { shape: maxWidth => shapes.plinthGrille(grille, maxWidth) } };
@@ -1386,7 +1409,7 @@ function kindsOf(key, kind) {
     }
     if (kind.kind === 'showerScreen') {
         const { body, dimensions } = kind.entry;
-        const shape = (opens, angle, size) => shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size), opens, angle);
+        const shape = (size) => shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size));
         return { showerScreen: { shape } };
     }
     return { ...fixtureKind(kind) };

@@ -354,10 +354,9 @@ story('On the walls: a mirror, a wall cabinet, a glass door in the niche', () =>
 story('The shower: a screen, a corner shower, its set, its drain', () => {
   // prototype: library/shapes.js:920, 921, 924, 925 (showerScreen, linearDrain, showerCorner,
   //   showerSet); room/assembly.js:201
-  const screen = shapes.showerScreen(400, { width: 1000, depth: 25, height: 2000 },
-    'in', 90);
+  const screen = shapes.showerScreen(400, { width: 1000, depth: 25, height: 2000 });
   show('the screen: its fixed pane, its door', screen.parts.length, 5);
-  show('its door opens in', turning(screen), [['door', [595, -12.5, 0], [0, 0, 1], 1, 90]]);
+  show('its door opens out', turning(screen), [['door', [595, -12.5, 0], [0, 0, 1], -1, 90]]);
   const corner = shapes.showerCorner({ glassThickness: 8, frontFromWall: 45, frontWidth: 1000,
     sideLength: 1000, fixedWidth: 400, paneHeight: 2000, door: { angle: 77, sign: 1 } },
   { width: 1013, depth: 1046, height: 2010 });
@@ -408,6 +407,21 @@ story('The bath and its tap standing on the floor', () => {
     plate: { radius: 45 }, spout: { reach: 312, h: 934 } },
   { width: 320, depth: 100, height: 1020 });
   show('the tap: its spout, lever, holder, plate, column, hand shower', tap.parts.length, 6);
+});
+
+story('The lamps: one in the ceiling, one hanging over a table', () => {
+  // prototype: room/assembly.js:141 (lampOf, drawn in the room there)
+  const downlight = shapes.downlight({ diameter: 70, depth: 100 }, 2600);
+  show('a downlight: its size, up to the ceiling', downlight.size,
+    { width: 70, depth: 70, height: 2600 });
+  show('its anchor: under it, on the floor', downlight.anchor, [35, -35, 0]);
+  show('its light: from its bulb, down', downlight.lights.map(light => [light.at, light.target]),
+    [[[35, -35, 2495], [35, -35, 0]]]);
+  const pendant = shapes.pendant({ shadeDiameter: 300 }, 2600, 1750);
+  show('a pendant: its cable, its shade, its rim, its bulb',
+    pendant.parts.map(part => part.form), ['cylinder', 'cylinder', 'ring', 'cylinder']);
+  show('its shade\'s rim at 1750', pendant.parts[2]?.form === 'ring' ? pendant.parts[2].at : [],
+    [150, -150, 1750]);
 });
 
 story('The building: a hatch, a pipe, a riser', () => {

@@ -142,7 +142,7 @@ On the walls: a mirror, a wall cabinet, a glass door in the niche
 
 The shower: a screen, a corner shower, its set, its drain
   the screen: its fixed pane, its door         5  ✓
-  its door opens in                            [[door, [595, -12.5, 0], [0, 0, 1], 1, 90]]  ✓
+  its door opens out                           [[door, [595, -12.5, 0], [0, 0, 1], -1, 90]]  ✓
   the corner shower: its panes, posts, profiles 14  ✓
   its door                                     [[door, [400, -45, 0], [0, 0, 1], 1, 77]]  ✓
   the set: its arm and hose as tubes           [box, tube, cylinder]  ✓
@@ -159,6 +159,13 @@ The bath and its tap standing on the floor
   the bath: its shell, its waste               [mesh, cylinder]  ✓
   its shell's points and triangles             [[866, 1440]]  ✓
   the tap: its spout, lever, holder, plate, column, hand shower 6  ✓
+
+The lamps: one in the ceiling, one hanging over a table
+  a downlight: its size, up to the ceiling     { width: 70, depth: 70, height: 2600 }  ✓
+  its anchor: under it, on the floor           [35, -35, 0]  ✓
+  its light: from its bulb, down               [[[35, -35, 2495], [35, -35, 0]]]  ✓
+  a pendant: its cable, its shade, its rim, its bulb [cylinder, cylinder, ring, cylinder]  ✓
+  its shade's rim at 1750                      [150, -150, 1750]  ✓
 
 The building: a hatch, a pipe, a riser
   the hatch: a box its size                    [1, [metal]]  ✓

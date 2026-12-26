@@ -77,6 +77,8 @@ const FILES: { readonly [path: string]: object } = {
         cup: { diameter: 35, depth: 13, fromEdge: 22, inDoor: 11.5 },
         plate: { height: 44, thickness: 8.5, fromFront: [30, 75],
           holes: { spacing: 32, fromFront: 37, diameter: 2.5, depth: 10 } } },
+      'downlight': { name: 'Downlight', shape: 'downlight', diameter: 70, depth: 100 },
+      'pendant': { name: 'Pendant', shape: 'pendant', shadeDiameter: 300 },
       'shelf-pins': { name: 'Shelf pins', shape: 'shelfPin', belowShelf: 3,
         hole: { diameter: 5, depth: 10 } },
       'runners': { name: 'Ball runners', shape: 'ballRunners', clearance: 13, height: 45,
@@ -333,6 +335,15 @@ story('Asked wrong: it says which', () => {
     'throws');
   show('an option it has not', thrown(() => catalog.product('egger-u708-st9-18',
     { metal: 'brass' })), 'throws');
+});
+
+story('The lamps: under the room\'s ceiling, the pendant\'s shade where the room hangs it', () => {
+  // prototype: room/assembly.js:224 (lampOf)
+  const downlight = product('downlight').kind('downlight').shape(2500);
+  show('a downlight: up to the ceiling', downlight.size.height, 2500);
+  const pendant = product('pendant').kind('pendant').shape(2500, 1600);
+  show('a pendant: its shade\'s light, toward the floor',
+    pendant.lights.map(light => light.target[2]), [0]);
 });
 
 told();

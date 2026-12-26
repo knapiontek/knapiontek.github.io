@@ -97,4 +97,8 @@ Asked wrong: it says which
   a board asked as a hinge                     throws  ✓
   an option it has not                         throws  ✓
 
+The lamps: under the room's ceiling, the pendant's shade where the room hangs it
+  a downlight: up to the ceiling               2500  ✓
+  a pendant: its shade's light, toward the floor [0]  ✓
+
 every operation of the contract in a story  ✓

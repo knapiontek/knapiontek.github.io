@@ -16,13 +16,13 @@ import type {
 } from '../../api/library/catalog.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
-  CupHandleDimensions, DishwasherDimensions, DoorSpan, DrawerSystemDimensions, Drilling, Fascia,
-  FloorTapDimensions, Footprint, FridgeFreezerDimensions, GlassDoorDimensions, Hand,
-  HingeDimensions, HingedDoor, HobDimensions, HoodDimensions, KitchenTapDimensions, LegDimensions,
-  MicrowaveDimensions, OvenDimensions, PipeDimensions, PlinthGrilleDimensions,
-  PullOutRunnersDimensions, RiserDimensions, Shape, ShelfPinDimensions, ShowerCornerDimensions,
-  ShowerSetDimensions, SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions,
-  WcFrameDimensions
+  CupHandleDimensions, DishwasherDimensions, DoorSpan, DownlightDimensions, DrawerSystemDimensions,
+  Drilling, Fascia, FloorTapDimensions, Footprint, FridgeFreezerDimensions, GlassDoorDimensions,
+  Hand, HingedDoor, HingeDimensions, HobDimensions, HoodDimensions, KitchenTapDimensions,
+  LegDimensions, MicrowaveDimensions, OvenDimensions, PendantDimensions, PipeDimensions,
+  PlinthGrilleDimensions, PullOutRunnersDimensions, RiserDimensions, Shape, ShelfPinDimensions,
+  ShowerCornerDimensions, ShowerSetDimensions, SinkDimensions, Size, TowelRailDimensions,
+  TrapDimensions, WcBowlDimensions, WcFrameDimensions
 } from '../../api/library/shapes.js';
 import { json } from '../core/json.js';
 import { shapes } from './shapes.js';
@@ -648,6 +648,8 @@ function readCupHandle(value: Json): CupHandleDimensions {
 }
 
 const LEG = entryType<LegDimensions>({ radius: true, footRadius: true, footHeight: true });
+const DOWNLIGHT = entryType<DownlightDimensions>({ diameter: true, depth: true });
+const PENDANT = entryType<PendantDimensions>({ shadeDiameter: true });
 
 const readLeg = (value: Json): LegDimensions => ({
   radius: value.required('radius').number(),
@@ -1147,6 +1149,8 @@ type KindEntry =
   | { readonly kind: 'bins'; readonly entry: BinsDimensions }
   | { readonly kind: 'cupHandle'; readonly entry: CupHandleDimensions }
   | { readonly kind: 'leg'; readonly entry: LegDimensions }
+  | { readonly kind: 'downlight'; readonly entry: DownlightDimensions }
+  | { readonly kind: 'pendant'; readonly entry: PendantDimensions }
   | { readonly kind: 'plinthGrille'; readonly entry: PlinthGrilleDimensions }
   | { readonly kind: 'trap'; readonly entry: TrapDimensions }
   | { readonly kind: 'sink'; readonly entry: SinkEntry }
@@ -1191,6 +1195,8 @@ function productType(group: string, shape: string | undefined): EntryType {
   if (shape === 'bins') return BINS;
   if (shape === 'cupHandle') return CUP_HANDLE;
   if (shape === 'leg') return LEG;
+  if (shape === 'downlight') return DOWNLIGHT;
+  if (shape === 'pendant') return PENDANT;
   if (shape === 'plinthGrille') return PLINTH_GRILLE;
   if (shape === 'trap') return TRAP;
   if (shape === 'sink') return SINK;
@@ -1240,6 +1246,15 @@ function readKind(type: EntryType, value: Json): KindEntry {
   if (type === BINS) return { kind: 'bins', entry: readBins(value) };
   if (type === CUP_HANDLE) return { kind: 'cupHandle', entry: readCupHandle(value) };
   if (type === LEG) return { kind: 'leg', entry: readLeg(value) };
+  if (type === DOWNLIGHT) {
+    const entry = {
+      diameter: value.required('diameter').number(), depth: value.required('depth').number()
+    };
+    return { kind: 'downlight', entry };
+  }
+  if (type === PENDANT) {
+    return { kind: 'pendant', entry: { shadeDiameter: value.required('shadeDiameter').number() } };
+  }
   if (type === PLINTH_GRILLE) return { kind: 'plinthGrille', entry: readPlinthGrille(value) };
   if (type === TRAP) return { kind: 'trap', entry: readTrap(value) };
   if (type === SINK) return { kind: 'sink', entry: readSink(value) };
@@ -1642,6 +1657,14 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
     const leg = kind.entry;
     return { leg: { shape: height => shapes.leg(leg, height) } };
   }
+  if (kind.kind === 'downlight') {
+    const downlight = kind.entry;
+    return { downlight: { shape: ceiling => shapes.downlight(downlight, ceiling) } };
+  }
+  if (kind.kind === 'pendant') {
+    const pendant = kind.entry;
+    return { pendant: { shape: (ceiling, shade) => shapes.pendant(pendant, ceiling, shade) } };
+  }
   if (kind.kind === 'plinthGrille') {
     const grille = kind.entry;
     return { plinthGrille: { shape: maxWidth => shapes.plinthGrille(grille, maxWidth) } };
@@ -1714,8 +1737,8 @@ function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
   }
   if (kind.kind === 'showerScreen') {
     const { body, dimensions } = kind.entry;
-    const shape = (opens: 'in' | 'out', angle: number, size?: Partial<Size>): Shape =>
-      shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size), opens, angle);
+    const shape = (size?: Partial<Size>): Shape =>
+      shapes.showerScreen(dimensions.fixedWidth, sizeOver(body, size));
     return { showerScreen: { shape } };
   }
   return { ...fixtureKind(kind) };

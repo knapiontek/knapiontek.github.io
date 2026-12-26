@@ -257,6 +257,17 @@ export interface LegDimensions {
   readonly footHeight: number;
 }
 
+/** a lamp set into the ceiling: its tube's diameter, its depth in the ceiling */
+export interface DownlightDimensions {
+  readonly diameter: number;
+  readonly depth: number;
+}
+
+/** a lamp hanging on its cable: its shade's diameter */
+export interface PendantDimensions {
+  readonly shadeDiameter: number;
+}
+
 /** a grille in a plinth: so wide at the most, so high */
 export interface PlinthGrilleDimensions {
   readonly width: number;
@@ -502,6 +513,12 @@ export interface Shapes {
   /** its column and its foot. Anchor: its axis on the floor. The room: the carcass's bottom
       over the floor */
   leg(leg: LegDimensions, height: number): Shape;
+  /** set into the ceiling, its light down. Anchor: under it, on the floor. The room: its
+      ceiling's height */
+  downlight(downlight: DownlightDimensions, ceilingHeight: number): Shape;
+  /** on its cable from the ceiling, its shade's rim so high, its light down. Anchor: under it,
+      on the floor. The room: its ceiling's height, the shade's */
+  pendant(pendant: PendantDimensions, ceilingHeight: number, shadeHeight: number): Shape;
   /** its frame and slats, as wide as the room allows. Anchor: its middle, on the plinth's face,
       its bottom. The room: the most it may be wide */
   plinthGrille(grille: PlinthGrilleDimensions, maxWidth: number): Shape;
@@ -547,9 +564,9 @@ export interface Shapes {
   wallCabinet(material: string, size: Size): Shape;
   /** its pane, turning about its edge on the hand's side, out to the front */
   glassDoor(door: GlassDoorDimensions, hand: Hand): Shape;
-  /** across the shower, in the size the room gives: its fixed pane at the end, its door on it.
-      The room: which way the door opens, how far (degrees) */
-  showerScreen(fixedWidth: number, size: Size, opens: 'in' | 'out', angle: number): Shape;
+  /** across the shower, in the size the room gives: its fixed pane at the end, its door on it,
+      opening out a quarter turn */
+  showerScreen(fixedWidth: number, size: Size): Shape;
   /** its frame and grate, in the size the room gives */
   linearDrain(size: Size): Shape;
   /** its rails, brackets, inlets and bars, in the size the room gives */

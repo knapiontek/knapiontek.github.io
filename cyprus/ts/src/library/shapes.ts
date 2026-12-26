@@ -8,12 +8,13 @@
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
-  CupHandleDimensions, DishwasherDimensions, DrawerSystemDimensions, Drilling, FloorTapDimensions,
-  FridgeFreezerDimensions, GlassDoorDimensions, Hand, HingeDimensions, HobDimensions, Hole,
-  HolePurpose, HoodDimensions, KitchenTapDimensions, LegDimensions, Light, MicrowaveDimensions,
-  Mover, OvenDimensions, Part, PipeDimensions, PlinthGrilleDimensions, PullOutRunnersDimensions,
-  RiserDimensions, Shape, Shapes, ShelfPinDimensions, ShowerCornerDimensions, ShowerSetDimensions,
-  SinkDimensions, Size, TowelRailDimensions, TrapDimensions, WcBowlDimensions, WcFrameDimensions
+  CupHandleDimensions, DishwasherDimensions, DownlightDimensions, DrawerSystemDimensions, Drilling,
+  FloorTapDimensions, FridgeFreezerDimensions, GlassDoorDimensions, Hand, HingeDimensions,
+  HobDimensions, Hole, HolePurpose, HoodDimensions, KitchenTapDimensions, LegDimensions, Light,
+  MicrowaveDimensions, Mover, OvenDimensions, Part, PendantDimensions, PipeDimensions,
+  PlinthGrilleDimensions, PullOutRunnersDimensions, RiserDimensions, Shape, Shapes,
+  ShelfPinDimensions, ShowerCornerDimensions, ShowerSetDimensions, SinkDimensions, Size,
+  TowelRailDimensions, TrapDimensions, WcBowlDimensions, WcFrameDimensions
 } from '../../api/library/shapes.js';
 
 /* ================= DRAWING ================= */
@@ -392,6 +393,48 @@ function cupHandleShape(handle: CupHandleDimensions, hand: Hand | 'lying', front
     drill(drawn, 'handle', [centre.x[0], 0, centre.h[0]], diameter, frontThickness, BACK);
   }
   return settled(drawn);
+}
+
+/** a downlight: its tube in the ceiling, its bulb at the tube's bottom, its light down; drawn
+    round its axis, at the middle of its square */
+function downlightShape(downlight: DownlightDimensions, ceilingHeight: number): Shape {
+  const radius = downlight.diameter / 2;
+  const bottom = ceilingHeight - downlight.depth;
+  const axisAt = (h: number): Vec3 => [radius, -radius, h];
+  const drawn = drawing();
+  tapered(drawn, axisAt(bottom + downlight.depth / 2), UP, downlight.depth, 40, 'tube', radius);
+  add(drawn, { form: 'ring', at: axisAt(bottom), axis: [0, 0, -1], radius: [0, radius * 0.8],
+    segments: 32, material: 'bulb' });
+  drawn.lights.push({
+    color: '#fff0dc', intensity: 11, distance: 0, angle: 1, penumbra: 1, decay: 2,
+    at: axisAt(bottom - 5), target: axisAt(0)
+  });
+  return drawnAs(drawn, { width: downlight.diameter, depth: downlight.diameter,
+    height: ceilingHeight }, axisAt(0));
+}
+
+/** a pendant: its cable from the ceiling, its shade (a cone open below), its rim in the room's
+    metal, its bulb in the shade, its light down; drawn round its axis, at the middle of its
+    square */
+function pendantShape(pendant: PendantDimensions, ceilingHeight: number, shadeHeight: number):
+  Shape {
+  const radius = pendant.shadeDiameter / 2;
+  const shade = radius * 0.6;
+  const cable = ceilingHeight - shadeHeight - shade;
+  const axisAt = (h: number): Vec3 => [radius, -radius, h];
+  const drawn = drawing();
+  tapered(drawn, axisAt(ceilingHeight - cable / 2), UP, cable, 6, 'gasket', 2);
+  tapered(drawn, axisAt(shadeHeight + shade / 2), UP, shade, 32, 'blackMetal', radius,
+    radius * 0.15);
+  add(drawn, { form: 'ring', at: axisAt(shadeHeight), axis: [0, 0, -1],
+    radius: [radius - 4, radius], segments: 48, material: 'metal' });
+  tapered(drawn, axisAt(shadeHeight + shade * 0.4), UP, 50, 20, 'bulb', 30);
+  drawn.lights.push({
+    color: '#ffd9a8', intensity: 7, distance: 5, angle: 1.2, penumbra: 0.8, decay: 2,
+    at: axisAt(shadeHeight + shade * 0.4), target: axisAt(0)
+  });
+  return drawnAs(drawn, { width: pendant.shadeDiameter, depth: pendant.shadeDiameter,
+    height: ceilingHeight }, axisAt(0));
 }
 
 /** a leg under a carcass: its column and its foot. Anchor: its axis on the floor. Options: the
@@ -890,9 +933,8 @@ function glassDoorShape(door: GlassDoorDimensions, hand: Hand): Shape {
 }
 
 /** a walk-in screen across the shower: a fixed pane at the end, a door on it turning about its
-    inner edge; the profiles in the fittings' metal */
-function showerScreenShape(fixedWidth: number, size: Size, opens: 'in' | 'out', angle: number):
-  Shape {
+    inner edge, out a quarter turn; the profiles in the fittings' metal */
+function showerScreenShape(fixedWidth: number, size: Size): Shape {
   const { width, depth, height } = size;
   const pane = 8;
   const paneFront = -depth / 2 - pane / 2;
@@ -903,7 +945,7 @@ function showerScreenShape(fixedWidth: number, size: Size, opens: 'in' | 'out', 
   box(drawn, spanned([width - 12, width], [-depth, 0], [0, height]), 'metal');
   box(drawn, spanned([fixedFrom, width], [-depth, 0], [0, 12]), 'metal');
   drawn.movers.push({ id: 'door', pivot: [fixedFrom - 5, -depth / 2, 0], axis: UP,
-    sign: opens === 'in' ? 1 : -1, travel: angle });
+    sign: -1, travel: 90 });
   box(drawn, spanned([5, fixedFrom - 5], [paneFront, paneBack], [5, height]), 'glass', 'door');
   box(drawn, spanned([20, 40], [paneFront - 6, paneBack + 6], [840, 1260]), 'metal', 'door');
   return sized(drawn, size);
@@ -1244,6 +1286,8 @@ export const shapes: Shapes = {
   shelfPin: shelfPinShape,
   cupHandle: cupHandleShape,
   leg: legShape,
+  downlight: downlightShape,
+  pendant: pendantShape,
   plinthGrille: plinthGrilleShape,
   oven: ovenShape,
   microwave: microwaveShape,

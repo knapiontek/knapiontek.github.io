@@ -1,5 +1,5 @@
 {
  "format": "catalog",
  "version": 1,
- "groups": ["appliances", "boards", "building", "fasteners", "hardware", "sanitary", "services", "tiles"]
+ "groups": ["appliances", "boards", "building", "fasteners", "hardware", "lighting", "sanitary", "services", "tiles"]
 }

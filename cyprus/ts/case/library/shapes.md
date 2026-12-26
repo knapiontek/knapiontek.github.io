@@ -175,3 +175,11 @@ room asks its product's kind (ts/case/library/catalog.md):
 ## shapes.riser
 
 - `library/shapes.js:949` `case 'riser': return riser(A, needs('a riser'));`
+
+## shapes.downlight
+
+- `room/assembly.js:143` `if (kind === 'downlight') return {`
+
+## shapes.pendant
+
+- `room/assembly.js:147` `const h = bottom;`

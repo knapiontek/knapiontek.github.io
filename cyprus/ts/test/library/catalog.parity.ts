@@ -192,23 +192,19 @@ interface Place {
   readonly fridgeHand: Hand;
   readonly trap?: { readonly drop: number; readonly reach: number; readonly toWall: number };
   readonly size?: Partial<Size>;
-  readonly opens: 'in' | 'out';
-  readonly angle: number;
 }
 const PLACES: readonly Place[] = [
   { hand: 'left', doorGap: 2, edgeOffset: 0, insideWidth: 564, insideDepth: 550, boxWidth: 500,
     shelfWidth: 500, leftGap: 5, rightGap: 5, handle: 'lying', frontThickness: 19, legHeight: 150,
-    maxGrilleWidth: 5000, feetHeight: 0, worktopBelow: 650, toCeiling: 0, fridgeHand: 'right',
-    opens: 'out', angle: 90 },
+    maxGrilleWidth: 5000, feetHeight: 0, worktopBelow: 650, toCeiling: 0, fridgeHand: 'right' },
   { hand: 'right', doorGap: 3, edgeOffset: 1.5, insideWidth: 400, insideDepth: 470, boxWidth: 470,
     shelfWidth: 520, leftGap: 7, rightGap: 4, handle: 'right', frontThickness: 18, legHeight: 120,
     maxGrilleWidth: 400, feetHeight: 30, worktopBelow: 600, toCeiling: 1100, fridgeHand: 'left',
-    trap: { drop: 280, reach: 250, toWall: 40 }, size: { width: 900, height: 1800 },
-    opens: 'in', angle: 77 },
+    trap: { drop: 280, reach: 250, toWall: 40 }, size: { width: 900, height: 1800 } },
   { hand: 'left', doorGap: 2, edgeOffset: 0, insideWidth: 464, insideDepth: 500, boxWidth: 420,
     shelfWidth: 440, leftGap: 6, rightGap: 6, handle: 'left', frontThickness: 22, legHeight: 100,
     maxGrilleWidth: 300, feetHeight: 10, worktopBelow: 700, toCeiling: 900, fridgeHand: 'right',
-    size: { depth: 300 }, opens: 'out', angle: 60 }
+    size: { depth: 300 } }
 ];
 
 /** a product's body as its file has it (the prototype's), with the place's size over it */
@@ -279,8 +275,8 @@ function drawnIn(ours: Product, theirs: PrototypeProduct, place: Place, key: str
     case 'glassDoor': return { ours: ours.kind('glassDoor').shape(place.hand),
       options: { hand: place.hand } };
     case 'showerScreen': return {
-      ours: ours.kind('showerScreen').shape(place.opens, place.angle, place.size),
-      options: { opens: place.opens, angle: place.angle }, size: sizeIn(theirs, place, key) };
+      ours: ours.kind('showerScreen').shape(place.size),
+      options: { opens: 'out', angle: 90 }, size: sizeIn(theirs, place, key) };
     case 'mirror': case 'wallCabinet': case 'linearDrain': case 'towelRail': case 'wcFrame':
     case 'showerCorner': case 'showerSet': case 'floorTap': case 'bath': case 'wcBowl':
     case 'box': case 'pipe': case 'riser':

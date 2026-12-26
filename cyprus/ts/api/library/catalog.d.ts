@@ -180,6 +180,16 @@ export interface Leg {
   /** under a carcass so high over the floor */
   shape(height: number): Shape;
 }
+/** a lamp in the ceiling */
+export interface Downlight {
+  /** under a ceiling so high */
+  shape(ceilingHeight: number): Shape;
+}
+/** a lamp hanging from the ceiling */
+export interface Pendant {
+  /** under a ceiling so high, its shade's rim so high */
+  shape(ceilingHeight: number, shadeHeight: number): Shape;
+}
 /** a grille in a plinth */
 export interface PlinthGrille {
   /** where so wide is the most */
@@ -279,9 +289,8 @@ export interface GlassDoor {
 }
 /** a walk-in shower screen */
 export interface ShowerScreen {
-  /** its door opening in or out, so far (degrees); in the size given, each one over its
-      maker's */
-  shape(opens: 'in' | 'out', angle: number, size?: Partial<Size>): Shape;
+  /** in the size given, each one over its maker's; its door opening out */
+  shape(size?: Partial<Size>): Shape;
 }
 
 /** the kinds a room asks a product as */
@@ -297,6 +306,8 @@ export interface ProductKinds {
   readonly bins: Bins;
   readonly cupHandle: CupHandle;
   readonly leg: Leg;
+  readonly downlight: Downlight;
+  readonly pendant: Pendant;
   readonly plinthGrille: PlinthGrille;
   readonly trap: Trap;
   readonly sink: Sink;
