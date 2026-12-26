@@ -1,0 +1,906 @@
+
+The bathroom's surfaces
+  as many                                      18  ✓
+  w1 Wall 1 · along x at y 0                   the same  ✓
+  w1 outlines                                  the same  ✓
+  w1 outlines in the room                      the same  ✓
+  w2 Wall 2 · along y at x 3000                the same  ✓
+  w2 outlines                                  the same  ✓
+  w2 outlines in the room                      the same  ✓
+  w3 Wall 3 · along x at y 2500                the same  ✓
+  w3 outlines                                  the same  ✓
+  w3 outlines in the room                      the same  ✓
+  w4 Wall 4 · along y at x 0                   the same  ✓
+  w4 outlines                                  the same  ✓
+  w4 outlines in the room                      the same  ✓
+  b1s0 Casing 1 · face y−                      the same  ✓
+  b1s0 outlines                                the same  ✓
+  b1s0 outlines in the room                    the same  ✓
+  b1s3 Casing 1 · face x+                      the same  ✓
+  b1s3 outlines                                the same  ✓
+  b1s3 outlines in the room                    the same  ✓
+  b1c1s1 Casing 1 · niche 1 · side y+          the same  ✓
+  b1c1s1 outlines                              the same  ✓
+  b1c1s1 outlines in the room                  the same  ✓
+  b1c1s2 Casing 1 · niche 1 · side x−          the same  ✓
+  b1c1s2 outlines                              the same  ✓
+  b1c1s2 outlines in the room                  the same  ✓
+  b1c1s3 Casing 1 · niche 1 · side x+          the same  ✓
+  b1c1s3 outlines                              the same  ✓
+  b1c1s3 outlines in the room                  the same  ✓
+  b1t Casing 1 · top                           the same  ✓
+  b1t outlines                                 the same  ✓
+  b1t outlines in the room                     the same  ✓
+  b1c1f Casing 1 · niche 1 · floor             the same  ✓
+  b1c1f outlines                               the same  ✓
+  b1c1f outlines in the room                   the same  ✓
+  b1c1t Casing 1 · niche 1 · top               the same  ✓
+  b1c1t outlines                               the same  ✓
+  b1c1t outlines in the room                   the same  ✓
+  b2s0 Casing 2 · face y−                      the same  ✓
+  b2s0 outlines                                the same  ✓
+  b2s0 outlines in the room                    the same  ✓
+  b2s1 Casing 2 · face y+                      the same  ✓
+  b2s1 outlines                                the same  ✓
+  b2s1 outlines in the room                    the same  ✓
+  b2s2 Casing 2 · face x−                      the same  ✓
+  b2s2 outlines                                the same  ✓
+  b2s2 outlines in the room                    the same  ✓
+  b2s3 Casing 2 · face x+                      the same  ✓
+  b2s3 outlines                                the same  ✓
+  b2s3 outlines in the room                    the same  ✓
+  b2t Casing 2 · top                           the same  ✓
+  b2t outlines                                 the same  ✓
+  b2t outlines in the room                     the same  ✓
+  f Floor                                      the same  ✓
+  f outlines                                   the same  ✓
+  f outlines in the room                       the same  ✓
+
+The bathroom's tiles: each pattern, both ways
+  w1 grid along x: count                       the same  ✓
+  w1 grid along x: pieces                      the same  ✓
+  w1 grid along x: edge cuts                   the same  ✓
+  w1 grid along y: count                       the same  ✓
+  w1 grid along y: pieces                      the same  ✓
+  w1 grid along y: edge cuts                   the same  ✓
+  w1 half along x: count                       the same  ✓
+  w1 half along x: pieces                      the same  ✓
+  w1 half along x: edge cuts                   the same  ✓
+  w1 half along y: count                       the same  ✓
+  w1 half along y: pieces                      the same  ✓
+  w1 half along y: edge cuts                   the same  ✓
+  w1 third along x: count                      the same  ✓
+  w1 third along x: pieces                     the same  ✓
+  w1 third along x: edge cuts                  the same  ✓
+  w1 third along y: count                      the same  ✓
+  w1 third along y: pieces                     the same  ✓
+  w1 third along y: edge cuts                  the same  ✓
+  w1 quarter along x: count                    the same  ✓
+  w1 quarter along x: pieces                   the same  ✓
+  w1 quarter along x: edge cuts                the same  ✓
+  w1 quarter along y: count                    the same  ✓
+  w1 quarter along y: pieces                   the same  ✓
+  w1 quarter along y: edge cuts                the same  ✓
+  w2 grid along x: count                       the same  ✓
+  w2 grid along x: pieces                      the same  ✓
+  w2 grid along x: edge cuts                   the same  ✓
+  w2 grid along y: count                       the same  ✓
+  w2 grid along y: pieces                      the same  ✓
+  w2 grid along y: edge cuts                   the same  ✓
+  w2 half along x: count                       the same  ✓
+  w2 half along x: pieces                      the same  ✓
+  w2 half along x: edge cuts                   the same  ✓
+  w2 half along y: count                       the same  ✓
+  w2 half along y: pieces                      the same  ✓
+  w2 half along y: edge cuts                   the same  ✓
+  w2 third along x: count                      the same  ✓
+  w2 third along x: pieces                     the same  ✓
+  w2 third along x: edge cuts                  the same  ✓
+  w2 third along y: count                      the same  ✓
+  w2 third along y: pieces                     the same  ✓
+  w2 third along y: edge cuts                  the same  ✓
+  w2 quarter along x: count                    the same  ✓
+  w2 quarter along x: pieces                   the same  ✓
+  w2 quarter along x: edge cuts                the same  ✓
+  w2 quarter along y: count                    the same  ✓
+  w2 quarter along y: pieces                   the same  ✓
+  w2 quarter along y: edge cuts                the same  ✓
+  w3 grid along x: count                       the same  ✓
+  w3 grid along x: pieces                      the same  ✓
+  w3 grid along x: edge cuts                   the same  ✓
+  w3 grid along y: count                       the same  ✓
+  w3 grid along y: pieces                      the same  ✓
+  w3 grid along y: edge cuts                   the same  ✓
+  w3 half along x: count                       the same  ✓
+  w3 half along x: pieces                      the same  ✓
+  w3 half along x: edge cuts                   the same  ✓
+  w3 half along y: count                       the same  ✓
+  w3 half along y: pieces                      the same  ✓
+  w3 half along y: edge cuts                   the same  ✓
+  w3 third along x: count                      the same  ✓
+  w3 third along x: pieces                     the same  ✓
+  w3 third along x: edge cuts                  the same  ✓
+  w3 third along y: count                      the same  ✓
+  w3 third along y: pieces                     the same  ✓
+  w3 third along y: edge cuts                  the same  ✓
+  w3 quarter along x: count                    the same  ✓
+  w3 quarter along x: pieces                   the same  ✓
+  w3 quarter along x: edge cuts                the same  ✓
+  w3 quarter along y: count                    the same  ✓
+  w3 quarter along y: pieces                   the same  ✓
+  w3 quarter along y: edge cuts                the same  ✓
+  w4 grid along x: count                       the same  ✓
+  w4 grid along x: pieces                      the same  ✓
+  w4 grid along x: edge cuts                   the same  ✓
+  w4 grid along y: count                       the same  ✓
+  w4 grid along y: pieces                      the same  ✓
+  w4 grid along y: edge cuts                   the same  ✓
+  w4 half along x: count                       the same  ✓
+  w4 half along x: pieces                      the same  ✓
+  w4 half along x: edge cuts                   the same  ✓
+  w4 half along y: count                       the same  ✓
+  w4 half along y: pieces                      the same  ✓
+  w4 half along y: edge cuts                   the same  ✓
+  w4 third along x: count                      the same  ✓
+  w4 third along x: pieces                     the same  ✓
+  w4 third along x: edge cuts                  the same  ✓
+  w4 third along y: count                      the same  ✓
+  w4 third along y: pieces                     the same  ✓
+  w4 third along y: edge cuts                  the same  ✓
+  w4 quarter along x: count                    the same  ✓
+  w4 quarter along x: pieces                   the same  ✓
+  w4 quarter along x: edge cuts                the same  ✓
+  w4 quarter along y: count                    the same  ✓
+  w4 quarter along y: pieces                   the same  ✓
+  w4 quarter along y: edge cuts                the same  ✓
+  b1s0 grid along x: count                     the same  ✓
+  b1s0 grid along x: pieces                    the same  ✓
+  b1s0 grid along x: edge cuts                 the same  ✓
+  b1s0 grid along y: count                     the same  ✓
+  b1s0 grid along y: pieces                    the same  ✓
+  b1s0 grid along y: edge cuts                 the same  ✓
+  b1s0 half along x: count                     the same  ✓
+  b1s0 half along x: pieces                    the same  ✓
+  b1s0 half along x: edge cuts                 the same  ✓
+  b1s0 half along y: count                     the same  ✓
+  b1s0 half along y: pieces                    the same  ✓
+  b1s0 half along y: edge cuts                 the same  ✓
+  b1s0 third along x: count                    the same  ✓
+  b1s0 third along x: pieces                   the same  ✓
+  b1s0 third along x: edge cuts                the same  ✓
+  b1s0 third along y: count                    the same  ✓
+  b1s0 third along y: pieces                   the same  ✓
+  b1s0 third along y: edge cuts                the same  ✓
+  b1s0 quarter along x: count                  the same  ✓
+  b1s0 quarter along x: pieces                 the same  ✓
+  b1s0 quarter along x: edge cuts              the same  ✓
+  b1s0 quarter along y: count                  the same  ✓
+  b1s0 quarter along y: pieces                 the same  ✓
+  b1s0 quarter along y: edge cuts              the same  ✓
+  b1s3 grid along x: count                     the same  ✓
+  b1s3 grid along x: pieces                    the same  ✓
+  b1s3 grid along x: edge cuts                 the same  ✓
+  b1s3 grid along y: count                     the same  ✓
+  b1s3 grid along y: pieces                    the same  ✓
+  b1s3 grid along y: edge cuts                 the same  ✓
+  b1s3 half along x: count                     the same  ✓
+  b1s3 half along x: pieces                    the same  ✓
+  b1s3 half along x: edge cuts                 the same  ✓
+  b1s3 half along y: count                     the same  ✓
+  b1s3 half along y: pieces                    the same  ✓
+  b1s3 half along y: edge cuts                 the same  ✓
+  b1s3 third along x: count                    the same  ✓
+  b1s3 third along x: pieces                   the same  ✓
+  b1s3 third along x: edge cuts                the same  ✓
+  b1s3 third along y: count                    the same  ✓
+  b1s3 third along y: pieces                   the same  ✓
+  b1s3 third along y: edge cuts                the same  ✓
+  b1s3 quarter along x: count                  the same  ✓
+  b1s3 quarter along x: pieces                 the same  ✓
+  b1s3 quarter along x: edge cuts              the same  ✓
+  b1s3 quarter along y: count                  the same  ✓
+  b1s3 quarter along y: pieces                 the same  ✓
+  b1s3 quarter along y: edge cuts              the same  ✓
+  b1c1s1 grid along x: count                   the same  ✓
+  b1c1s1 grid along x: pieces                  the same  ✓
+  b1c1s1 grid along x: edge cuts               the same  ✓
+  b1c1s1 grid along y: count                   the same  ✓
+  b1c1s1 grid along y: pieces                  the same  ✓
+  b1c1s1 grid along y: edge cuts               the same  ✓
+  b1c1s1 half along x: count                   the same  ✓
+  b1c1s1 half along x: pieces                  the same  ✓
+  b1c1s1 half along x: edge cuts               the same  ✓
+  b1c1s1 half along y: count                   the same  ✓
+  b1c1s1 half along y: pieces                  the same  ✓
+  b1c1s1 half along y: edge cuts               the same  ✓
+  b1c1s1 third along x: count                  the same  ✓
+  b1c1s1 third along x: pieces                 the same  ✓
+  b1c1s1 third along x: edge cuts              the same  ✓
+  b1c1s1 third along y: count                  the same  ✓
+  b1c1s1 third along y: pieces                 the same  ✓
+  b1c1s1 third along y: edge cuts              the same  ✓
+  b1c1s1 quarter along x: count                the same  ✓
+  b1c1s1 quarter along x: pieces               the same  ✓
+  b1c1s1 quarter along x: edge cuts            the same  ✓
+  b1c1s1 quarter along y: count                the same  ✓
+  b1c1s1 quarter along y: pieces               the same  ✓
+  b1c1s1 quarter along y: edge cuts            the same  ✓
+  b1c1s2 grid along x: count                   the same  ✓
+  b1c1s2 grid along x: pieces                  the same  ✓
+  b1c1s2 grid along x: edge cuts               the same  ✓
+  b1c1s2 grid along y: count                   the same  ✓
+  b1c1s2 grid along y: pieces                  the same  ✓
+  b1c1s2 grid along y: edge cuts               the same  ✓
+  b1c1s2 half along x: count                   the same  ✓
+  b1c1s2 half along x: pieces                  the same  ✓
+  b1c1s2 half along x: edge cuts               the same  ✓
+  b1c1s2 half along y: count                   the same  ✓
+  b1c1s2 half along y: pieces                  the same  ✓
+  b1c1s2 half along y: edge cuts               the same  ✓
+  b1c1s2 third along x: count                  the same  ✓
+  b1c1s2 third along x: pieces                 the same  ✓
+  b1c1s2 third along x: edge cuts              the same  ✓
+  b1c1s2 third along y: count                  the same  ✓
+  b1c1s2 third along y: pieces                 the same  ✓
+  b1c1s2 third along y: edge cuts              the same  ✓
+  b1c1s2 quarter along x: count                the same  ✓
+  b1c1s2 quarter along x: pieces               the same  ✓
+  b1c1s2 quarter along x: edge cuts            the same  ✓
+  b1c1s2 quarter along y: count                the same  ✓
+  b1c1s2 quarter along y: pieces               the same  ✓
+  b1c1s2 quarter along y: edge cuts            the same  ✓
+  b1c1s3 grid along x: count                   the same  ✓
+  b1c1s3 grid along x: pieces                  the same  ✓
+  b1c1s3 grid along x: edge cuts               the same  ✓
+  b1c1s3 grid along y: count                   the same  ✓
+  b1c1s3 grid along y: pieces                  the same  ✓
+  b1c1s3 grid along y: edge cuts               the same  ✓
+  b1c1s3 half along x: count                   the same  ✓
+  b1c1s3 half along x: pieces                  the same  ✓
+  b1c1s3 half along x: edge cuts               the same  ✓
+  b1c1s3 half along y: count                   the same  ✓
+  b1c1s3 half along y: pieces                  the same  ✓
+  b1c1s3 half along y: edge cuts               the same  ✓
+  b1c1s3 third along x: count                  the same  ✓
+  b1c1s3 third along x: pieces                 the same  ✓
+  b1c1s3 third along x: edge cuts              the same  ✓
+  b1c1s3 third along y: count                  the same  ✓
+  b1c1s3 third along y: pieces                 the same  ✓
+  b1c1s3 third along y: edge cuts              the same  ✓
+  b1c1s3 quarter along x: count                the same  ✓
+  b1c1s3 quarter along x: pieces               the same  ✓
+  b1c1s3 quarter along x: edge cuts            the same  ✓
+  b1c1s3 quarter along y: count                the same  ✓
+  b1c1s3 quarter along y: pieces               the same  ✓
+  b1c1s3 quarter along y: edge cuts            the same  ✓
+  b1t grid along x: count                      the same  ✓
+  b1t grid along x: pieces                     the same  ✓
+  b1t grid along x: edge cuts                  the same  ✓
+  b1t grid along y: count                      the same  ✓
+  b1t grid along y: pieces                     the same  ✓
+  b1t grid along y: edge cuts                  the same  ✓
+  b1t half along x: count                      the same  ✓
+  b1t half along x: pieces                     the same  ✓
+  b1t half along x: edge cuts                  the same  ✓
+  b1t half along y: count                      the same  ✓
+  b1t half along y: pieces                     the same  ✓
+  b1t half along y: edge cuts                  the same  ✓
+  b1t third along x: count                     the same  ✓
+  b1t third along x: pieces                    the same  ✓
+  b1t third along x: edge cuts                 the same  ✓
+  b1t third along y: count                     the same  ✓
+  b1t third along y: pieces                    the same  ✓
+  b1t third along y: edge cuts                 the same  ✓
+  b1t quarter along x: count                   the same  ✓
+  b1t quarter along x: pieces                  the same  ✓
+  b1t quarter along x: edge cuts               the same  ✓
+  b1t quarter along y: count                   the same  ✓
+  b1t quarter along y: pieces                  the same  ✓
+  b1t quarter along y: edge cuts               the same  ✓
+  b1c1f grid along x: count                    the same  ✓
+  b1c1f grid along x: pieces                   the same  ✓
+  b1c1f grid along x: edge cuts                the same  ✓
+  b1c1f grid along y: count                    the same  ✓
+  b1c1f grid along y: pieces                   the same  ✓
+  b1c1f grid along y: edge cuts                the same  ✓
+  b1c1f half along x: count                    the same  ✓
+  b1c1f half along x: pieces                   the same  ✓
+  b1c1f half along x: edge cuts                the same  ✓
+  b1c1f half along y: count                    the same  ✓
+  b1c1f half along y: pieces                   the same  ✓
+  b1c1f half along y: edge cuts                the same  ✓
+  b1c1f third along x: count                   the same  ✓
+  b1c1f third along x: pieces                  the same  ✓
+  b1c1f third along x: edge cuts               the same  ✓
+  b1c1f third along y: count                   the same  ✓
+  b1c1f third along y: pieces                  the same  ✓
+  b1c1f third along y: edge cuts               the same  ✓
+  b1c1f quarter along x: count                 the same  ✓
+  b1c1f quarter along x: pieces                the same  ✓
+  b1c1f quarter along x: edge cuts             the same  ✓
+  b1c1f quarter along y: count                 the same  ✓
+  b1c1f quarter along y: pieces                the same  ✓
+  b1c1f quarter along y: edge cuts             the same  ✓
+  b1c1t grid along x: count                    the same  ✓
+  b1c1t grid along x: pieces                   the same  ✓
+  b1c1t grid along x: edge cuts                the same  ✓
+  b1c1t grid along y: count                    the same  ✓
+  b1c1t grid along y: pieces                   the same  ✓
+  b1c1t grid along y: edge cuts                the same  ✓
+  b1c1t half along x: count                    the same  ✓
+  b1c1t half along x: pieces                   the same  ✓
+  b1c1t half along x: edge cuts                the same  ✓
+  b1c1t half along y: count                    the same  ✓
+  b1c1t half along y: pieces                   the same  ✓
+  b1c1t half along y: edge cuts                the same  ✓
+  b1c1t third along x: count                   the same  ✓
+  b1c1t third along x: pieces                  the same  ✓
+  b1c1t third along x: edge cuts               the same  ✓
+  b1c1t third along y: count                   the same  ✓
+  b1c1t third along y: pieces                  the same  ✓
+  b1c1t third along y: edge cuts               the same  ✓
+  b1c1t quarter along x: count                 the same  ✓
+  b1c1t quarter along x: pieces                the same  ✓
+  b1c1t quarter along x: edge cuts             the same  ✓
+  b1c1t quarter along y: count                 the same  ✓
+  b1c1t quarter along y: pieces                the same  ✓
+  b1c1t quarter along y: edge cuts             the same  ✓
+  b2s0 grid along x: count                     the same  ✓
+  b2s0 grid along x: pieces                    the same  ✓
+  b2s0 grid along x: edge cuts                 the same  ✓
+  b2s0 grid along y: count                     the same  ✓
+  b2s0 grid along y: pieces                    the same  ✓
+  b2s0 grid along y: edge cuts                 the same  ✓
+  b2s0 half along x: count                     the same  ✓
+  b2s0 half along x: pieces                    the same  ✓
+  b2s0 half along x: edge cuts                 the same  ✓
+  b2s0 half along y: count                     the same  ✓
+  b2s0 half along y: pieces                    the same  ✓
+  b2s0 half along y: edge cuts                 the same  ✓
+  b2s0 third along x: count                    the same  ✓
+  b2s0 third along x: pieces                   the same  ✓
+  b2s0 third along x: edge cuts                the same  ✓
+  b2s0 third along y: count                    the same  ✓
+  b2s0 third along y: pieces                   the same  ✓
+  b2s0 third along y: edge cuts                the same  ✓
+  b2s0 quarter along x: count                  the same  ✓
+  b2s0 quarter along x: pieces                 the same  ✓
+  b2s0 quarter along x: edge cuts              the same  ✓
+  b2s0 quarter along y: count                  the same  ✓
+  b2s0 quarter along y: pieces                 the same  ✓
+  b2s0 quarter along y: edge cuts              the same  ✓
+  b2s1 grid along x: count                     the same  ✓
+  b2s1 grid along x: pieces                    the same  ✓
+  b2s1 grid along x: edge cuts                 the same  ✓
+  b2s1 grid along y: count                     the same  ✓
+  b2s1 grid along y: pieces                    the same  ✓
+  b2s1 grid along y: edge cuts                 the same  ✓
+  b2s1 half along x: count                     the same  ✓
+  b2s1 half along x: pieces                    the same  ✓
+  b2s1 half along x: edge cuts                 the same  ✓
+  b2s1 half along y: count                     the same  ✓
+  b2s1 half along y: pieces                    the same  ✓
+  b2s1 half along y: edge cuts                 the same  ✓
+  b2s1 third along x: count                    the same  ✓
+  b2s1 third along x: pieces                   the same  ✓
+  b2s1 third along x: edge cuts                the same  ✓
+  b2s1 third along y: count                    the same  ✓
+  b2s1 third along y: pieces                   the same  ✓
+  b2s1 third along y: edge cuts                the same  ✓
+  b2s1 quarter along x: count                  the same  ✓
+  b2s1 quarter along x: pieces                 the same  ✓
+  b2s1 quarter along x: edge cuts              the same  ✓
+  b2s1 quarter along y: count                  the same  ✓
+  b2s1 quarter along y: pieces                 the same  ✓
+  b2s1 quarter along y: edge cuts              the same  ✓
+  b2s2 grid along x: count                     the same  ✓
+  b2s2 grid along x: pieces                    the same  ✓
+  b2s2 grid along x: edge cuts                 the same  ✓
+  b2s2 grid along y: count                     the same  ✓
+  b2s2 grid along y: pieces                    the same  ✓
+  b2s2 grid along y: edge cuts                 the same  ✓
+  b2s2 half along x: count                     the same  ✓
+  b2s2 half along x: pieces                    the same  ✓
+  b2s2 half along x: edge cuts                 the same  ✓
+  b2s2 half along y: count                     the same  ✓
+  b2s2 half along y: pieces                    the same  ✓
+  b2s2 half along y: edge cuts                 the same  ✓
+  b2s2 third along x: count                    the same  ✓
+  b2s2 third along x: pieces                   the same  ✓
+  b2s2 third along x: edge cuts                the same  ✓
+  b2s2 third along y: count                    the same  ✓
+  b2s2 third along y: pieces                   the same  ✓
+  b2s2 third along y: edge cuts                the same  ✓
+  b2s2 quarter along x: count                  the same  ✓
+  b2s2 quarter along x: pieces                 the same  ✓
+  b2s2 quarter along x: edge cuts              the same  ✓
+  b2s2 quarter along y: count                  the same  ✓
+  b2s2 quarter along y: pieces                 the same  ✓
+  b2s2 quarter along y: edge cuts              the same  ✓
+  b2s3 grid along x: count                     the same  ✓
+  b2s3 grid along x: pieces                    the same  ✓
+  b2s3 grid along x: edge cuts                 the same  ✓
+  b2s3 grid along y: count                     the same  ✓
+  b2s3 grid along y: pieces                    the same  ✓
+  b2s3 grid along y: edge cuts                 the same  ✓
+  b2s3 half along x: count                     the same  ✓
+  b2s3 half along x: pieces                    the same  ✓
+  b2s3 half along x: edge cuts                 the same  ✓
+  b2s3 half along y: count                     the same  ✓
+  b2s3 half along y: pieces                    the same  ✓
+  b2s3 half along y: edge cuts                 the same  ✓
+  b2s3 third along x: count                    the same  ✓
+  b2s3 third along x: pieces                   the same  ✓
+  b2s3 third along x: edge cuts                the same  ✓
+  b2s3 third along y: count                    the same  ✓
+  b2s3 third along y: pieces                   the same  ✓
+  b2s3 third along y: edge cuts                the same  ✓
+  b2s3 quarter along x: count                  the same  ✓
+  b2s3 quarter along x: pieces                 the same  ✓
+  b2s3 quarter along x: edge cuts              the same  ✓
+  b2s3 quarter along y: count                  the same  ✓
+  b2s3 quarter along y: pieces                 the same  ✓
+  b2s3 quarter along y: edge cuts              the same  ✓
+  b2t grid along x: count                      the same  ✓
+  b2t grid along x: pieces                     the same  ✓
+  b2t grid along x: edge cuts                  the same  ✓
+  b2t grid along y: count                      the same  ✓
+  b2t grid along y: pieces                     the same  ✓
+  b2t grid along y: edge cuts                  the same  ✓
+  b2t half along x: count                      the same  ✓
+  b2t half along x: pieces                     the same  ✓
+  b2t half along x: edge cuts                  the same  ✓
+  b2t half along y: count                      the same  ✓
+  b2t half along y: pieces                     the same  ✓
+  b2t half along y: edge cuts                  the same  ✓
+  b2t third along x: count                     the same  ✓
+  b2t third along x: pieces                    the same  ✓
+  b2t third along x: edge cuts                 the same  ✓
+  b2t third along y: count                     the same  ✓
+  b2t third along y: pieces                    the same  ✓
+  b2t third along y: edge cuts                 the same  ✓
+  b2t quarter along x: count                   the same  ✓
+  b2t quarter along x: pieces                  the same  ✓
+  b2t quarter along x: edge cuts               the same  ✓
+  b2t quarter along y: count                   the same  ✓
+  b2t quarter along y: pieces                  the same  ✓
+  b2t quarter along y: edge cuts               the same  ✓
+  f grid along x: count                        the same  ✓
+  f grid along x: pieces                       the same  ✓
+  f grid along x: edge cuts                    the same  ✓
+  f grid along y: count                        the same  ✓
+  f grid along y: pieces                       the same  ✓
+  f grid along y: edge cuts                    the same  ✓
+  f half along x: count                        the same  ✓
+  f half along x: pieces                       the same  ✓
+  f half along x: edge cuts                    the same  ✓
+  f half along y: count                        the same  ✓
+  f half along y: pieces                       the same  ✓
+  f half along y: edge cuts                    the same  ✓
+  f third along x: count                       the same  ✓
+  f third along x: pieces                      the same  ✓
+  f third along x: edge cuts                   the same  ✓
+  f third along y: count                       the same  ✓
+  f third along y: pieces                      the same  ✓
+  f third along y: edge cuts                   the same  ✓
+  f quarter along x: count                     the same  ✓
+  f quarter along x: pieces                    the same  ✓
+  f quarter along x: edge cuts                 the same  ✓
+  f quarter along y: count                     the same  ✓
+  f quarter along y: pieces                    the same  ✓
+  f quarter along y: edge cuts                 the same  ✓
+
+The attic's surfaces
+  as many                                      15  ✓
+  w1 Wall 1 · along x at y 0                   the same  ✓
+  w1 outlines                                  the same  ✓
+  w1 outlines in the room                      the same  ✓
+  w2 Wall 2 · along y at x 4000                the same  ✓
+  w2 outlines                                  the same  ✓
+  w2 outlines in the room                      the same  ✓
+  w3 Wall 3 · along x at y 3000                the same  ✓
+  w3 outlines                                  the same  ✓
+  w3 outlines in the room                      the same  ✓
+  w4 Wall 4 · along y at x 1500                the same  ✓
+  w4 outlines                                  the same  ✓
+  w4 outlines in the room                      the same  ✓
+  w5 Wall 5 · along x at y 4200                the same  ✓
+  w5 outlines                                  the same  ✓
+  w5 outlines in the room                      the same  ✓
+  w6 Wall 6 · along y at x 0                   the same  ✓
+  w6 outlines                                  the same  ✓
+  w6 outlines in the room                      the same  ✓
+  b1s1 Casing 1 · face y+                      the same  ✓
+  b1s1 outlines                                the same  ✓
+  b1s1 outlines in the room                    the same  ✓
+  b1s2 Casing 1 · face x−                      the same  ✓
+  b1s2 outlines                                the same  ✓
+  b1s2 outlines in the room                    the same  ✓
+  b1c1s1 Casing 1 · niche 1 · side y+          the same  ✓
+  b1c1s1 outlines                              the same  ✓
+  b1c1s1 outlines in the room                  the same  ✓
+  b1c1s2 Casing 1 · niche 1 · side x−          the same  ✓
+  b1c1s2 outlines                              the same  ✓
+  b1c1s2 outlines in the room                  the same  ✓
+  b1c1s3 Casing 1 · niche 1 · side x+          the same  ✓
+  b1c1s3 outlines                              the same  ✓
+  b1c1s3 outlines in the room                  the same  ✓
+  b1t Casing 1 · top                           the same  ✓
+  b1t outlines                                 the same  ✓
+  b1t outlines in the room                     the same  ✓
+  b1c1f Casing 1 · niche 1 · floor             the same  ✓
+  b1c1f outlines                               the same  ✓
+  b1c1f outlines in the room                   the same  ✓
+  b1c1t Casing 1 · niche 1 · top               the same  ✓
+  b1c1t outlines                               the same  ✓
+  b1c1t outlines in the room                   the same  ✓
+  f Floor                                      the same  ✓
+  f outlines                                   the same  ✓
+  f outlines in the room                       the same  ✓
+
+The attic's tiles: each pattern, both ways
+  w1 grid along x: count                       the same  ✓
+  w1 grid along x: pieces                      the same  ✓
+  w1 grid along x: edge cuts                   the same  ✓
+  w1 grid along y: count                       the same  ✓
+  w1 grid along y: pieces                      the same  ✓
+  w1 grid along y: edge cuts                   the same  ✓
+  w1 half along x: count                       the same  ✓
+  w1 half along x: pieces                      the same  ✓
+  w1 half along x: edge cuts                   the same  ✓
+  w1 half along y: count                       the same  ✓
+  w1 half along y: pieces                      the same  ✓
+  w1 half along y: edge cuts                   the same  ✓
+  w1 third along x: count                      the same  ✓
+  w1 third along x: pieces                     the same  ✓
+  w1 third along x: edge cuts                  the same  ✓
+  w1 third along y: count                      the same  ✓
+  w1 third along y: pieces                     the same  ✓
+  w1 third along y: edge cuts                  the same  ✓
+  w1 quarter along x: count                    the same  ✓
+  w1 quarter along x: pieces                   the same  ✓
+  w1 quarter along x: edge cuts                the same  ✓
+  w1 quarter along y: count                    the same  ✓
+  w1 quarter along y: pieces                   the same  ✓
+  w1 quarter along y: edge cuts                the same  ✓
+  w2 grid along x: count                       the same  ✓
+  w2 grid along x: pieces                      the same  ✓
+  w2 grid along x: edge cuts                   the same  ✓
+  w2 grid along y: count                       the same  ✓
+  w2 grid along y: pieces                      the same  ✓
+  w2 grid along y: edge cuts                   the same  ✓
+  w2 half along x: count                       the same  ✓
+  w2 half along x: pieces                      the same  ✓
+  w2 half along x: edge cuts                   the same  ✓
+  w2 half along y: count                       the same  ✓
+  w2 half along y: pieces                      the same  ✓
+  w2 half along y: edge cuts                   the same  ✓
+  w2 third along x: count                      the same  ✓
+  w2 third along x: pieces                     the same  ✓
+  w2 third along x: edge cuts                  the same  ✓
+  w2 third along y: count                      the same  ✓
+  w2 third along y: pieces                     the same  ✓
+  w2 third along y: edge cuts                  the same  ✓
+  w2 quarter along x: count                    the same  ✓
+  w2 quarter along x: pieces                   the same  ✓
+  w2 quarter along x: edge cuts                the same  ✓
+  w2 quarter along y: count                    the same  ✓
+  w2 quarter along y: pieces                   the same  ✓
+  w2 quarter along y: edge cuts                the same  ✓
+  w3 grid along x: count                       the same  ✓
+  w3 grid along x: pieces                      the same  ✓
+  w3 grid along x: edge cuts                   the same  ✓
+  w3 grid along y: count                       the same  ✓
+  w3 grid along y: pieces                      the same  ✓
+  w3 grid along y: edge cuts                   the same  ✓
+  w3 half along x: count                       the same  ✓
+  w3 half along x: pieces                      the same  ✓
+  w3 half along x: edge cuts                   the same  ✓
+  w3 half along y: count                       the same  ✓
+  w3 half along y: pieces                      the same  ✓
+  w3 half along y: edge cuts                   the same  ✓
+  w3 third along x: count                      the same  ✓
+  w3 third along x: pieces                     the same  ✓
+  w3 third along x: edge cuts                  the same  ✓
+  w3 third along y: count                      the same  ✓
+  w3 third along y: pieces                     the same  ✓
+  w3 third along y: edge cuts                  the same  ✓
+  w3 quarter along x: count                    the same  ✓
+  w3 quarter along x: pieces                   the same  ✓
+  w3 quarter along x: edge cuts                the same  ✓
+  w3 quarter along y: count                    the same  ✓
+  w3 quarter along y: pieces                   the same  ✓
+  w3 quarter along y: edge cuts                the same  ✓
+  w4 grid along x: count                       the same  ✓
+  w4 grid along x: pieces                      the same  ✓
+  w4 grid along x: edge cuts                   the same  ✓
+  w4 grid along y: count                       the same  ✓
+  w4 grid along y: pieces                      the same  ✓
+  w4 grid along y: edge cuts                   the same  ✓
+  w4 half along x: count                       the same  ✓
+  w4 half along x: pieces                      the same  ✓
+  w4 half along x: edge cuts                   the same  ✓
+  w4 half along y: count                       the same  ✓
+  w4 half along y: pieces                      the same  ✓
+  w4 half along y: edge cuts                   the same  ✓
+  w4 third along x: count                      the same  ✓
+  w4 third along x: pieces                     the same  ✓
+  w4 third along x: edge cuts                  the same  ✓
+  w4 third along y: count                      the same  ✓
+  w4 third along y: pieces                     the same  ✓
+  w4 third along y: edge cuts                  the same  ✓
+  w4 quarter along x: count                    the same  ✓
+  w4 quarter along x: pieces                   the same  ✓
+  w4 quarter along x: edge cuts                the same  ✓
+  w4 quarter along y: count                    the same  ✓
+  w4 quarter along y: pieces                   the same  ✓
+  w4 quarter along y: edge cuts                the same  ✓
+  w5 grid along x: count                       the same  ✓
+  w5 grid along x: pieces                      the same  ✓
+  w5 grid along x: edge cuts                   the same  ✓
+  w5 grid along y: count                       the same  ✓
+  w5 grid along y: pieces                      the same  ✓
+  w5 grid along y: edge cuts                   the same  ✓
+  w5 half along x: count                       the same  ✓
+  w5 half along x: pieces                      the same  ✓
+  w5 half along x: edge cuts                   the same  ✓
+  w5 half along y: count                       the same  ✓
+  w5 half along y: pieces                      the same  ✓
+  w5 half along y: edge cuts                   the same  ✓
+  w5 third along x: count                      the same  ✓
+  w5 third along x: pieces                     the same  ✓
+  w5 third along x: edge cuts                  the same  ✓
+  w5 third along y: count                      the same  ✓
+  w5 third along y: pieces                     the same  ✓
+  w5 third along y: edge cuts                  the same  ✓
+  w5 quarter along x: count                    the same  ✓
+  w5 quarter along x: pieces                   the same  ✓
+  w5 quarter along x: edge cuts                the same  ✓
+  w5 quarter along y: count                    the same  ✓
+  w5 quarter along y: pieces                   the same  ✓
+  w5 quarter along y: edge cuts                the same  ✓
+  w6 grid along x: count                       the same  ✓
+  w6 grid along x: pieces                      the same  ✓
+  w6 grid along x: edge cuts                   the same  ✓
+  w6 grid along y: count                       the same  ✓
+  w6 grid along y: pieces                      the same  ✓
+  w6 grid along y: edge cuts                   the same  ✓
+  w6 half along x: count                       the same  ✓
+  w6 half along x: pieces                      the same  ✓
+  w6 half along x: edge cuts                   the same  ✓
+  w6 half along y: count                       the same  ✓
+  w6 half along y: pieces                      the same  ✓
+  w6 half along y: edge cuts                   the same  ✓
+  w6 third along x: count                      the same  ✓
+  w6 third along x: pieces                     the same  ✓
+  w6 third along x: edge cuts                  the same  ✓
+  w6 third along y: count                      the same  ✓
+  w6 third along y: pieces                     the same  ✓
+  w6 third along y: edge cuts                  the same  ✓
+  w6 quarter along x: count                    the same  ✓
+  w6 quarter along x: pieces                   the same  ✓
+  w6 quarter along x: edge cuts                the same  ✓
+  w6 quarter along y: count                    the same  ✓
+  w6 quarter along y: pieces                   the same  ✓
+  w6 quarter along y: edge cuts                the same  ✓
+  b1s1 grid along x: count                     the same  ✓
+  b1s1 grid along x: pieces                    the same  ✓
+  b1s1 grid along x: edge cuts                 the same  ✓
+  b1s1 grid along y: count                     the same  ✓
+  b1s1 grid along y: pieces                    the same  ✓
+  b1s1 grid along y: edge cuts                 the same  ✓
+  b1s1 half along x: count                     the same  ✓
+  b1s1 half along x: pieces                    the same  ✓
+  b1s1 half along x: edge cuts                 the same  ✓
+  b1s1 half along y: count                     the same  ✓
+  b1s1 half along y: pieces                    the same  ✓
+  b1s1 half along y: edge cuts                 the same  ✓
+  b1s1 third along x: count                    the same  ✓
+  b1s1 third along x: pieces                   the same  ✓
+  b1s1 third along x: edge cuts                the same  ✓
+  b1s1 third along y: count                    the same  ✓
+  b1s1 third along y: pieces                   the same  ✓
+  b1s1 third along y: edge cuts                the same  ✓
+  b1s1 quarter along x: count                  the same  ✓
+  b1s1 quarter along x: pieces                 the same  ✓
+  b1s1 quarter along x: edge cuts              the same  ✓
+  b1s1 quarter along y: count                  the same  ✓
+  b1s1 quarter along y: pieces                 the same  ✓
+  b1s1 quarter along y: edge cuts              the same  ✓
+  b1s2 grid along x: count                     the same  ✓
+  b1s2 grid along x: pieces                    the same  ✓
+  b1s2 grid along x: edge cuts                 the same  ✓
+  b1s2 grid along y: count                     the same  ✓
+  b1s2 grid along y: pieces                    the same  ✓
+  b1s2 grid along y: edge cuts                 the same  ✓
+  b1s2 half along x: count                     the same  ✓
+  b1s2 half along x: pieces                    the same  ✓
+  b1s2 half along x: edge cuts                 the same  ✓
+  b1s2 half along y: count                     the same  ✓
+  b1s2 half along y: pieces                    the same  ✓
+  b1s2 half along y: edge cuts                 the same  ✓
+  b1s2 third along x: count                    the same  ✓
+  b1s2 third along x: pieces                   the same  ✓
+  b1s2 third along x: edge cuts                the same  ✓
+  b1s2 third along y: count                    the same  ✓
+  b1s2 third along y: pieces                   the same  ✓
+  b1s2 third along y: edge cuts                the same  ✓
+  b1s2 quarter along x: count                  the same  ✓
+  b1s2 quarter along x: pieces                 the same  ✓
+  b1s2 quarter along x: edge cuts              the same  ✓
+  b1s2 quarter along y: count                  the same  ✓
+  b1s2 quarter along y: pieces                 the same  ✓
+  b1s2 quarter along y: edge cuts              the same  ✓
+  b1c1s1 grid along x: count                   the same  ✓
+  b1c1s1 grid along x: pieces                  the same  ✓
+  b1c1s1 grid along x: edge cuts               the same  ✓
+  b1c1s1 grid along y: count                   the same  ✓
+  b1c1s1 grid along y: pieces                  the same  ✓
+  b1c1s1 grid along y: edge cuts               the same  ✓
+  b1c1s1 half along x: count                   the same  ✓
+  b1c1s1 half along x: pieces                  the same  ✓
+  b1c1s1 half along x: edge cuts               the same  ✓
+  b1c1s1 half along y: count                   the same  ✓
+  b1c1s1 half along y: pieces                  the same  ✓
+  b1c1s1 half along y: edge cuts               the same  ✓
+  b1c1s1 third along x: count                  the same  ✓
+  b1c1s1 third along x: pieces                 the same  ✓
+  b1c1s1 third along x: edge cuts              the same  ✓
+  b1c1s1 third along y: count                  the same  ✓
+  b1c1s1 third along y: pieces                 the same  ✓
+  b1c1s1 third along y: edge cuts              the same  ✓
+  b1c1s1 quarter along x: count                the same  ✓
+  b1c1s1 quarter along x: pieces               the same  ✓
+  b1c1s1 quarter along x: edge cuts            the same  ✓
+  b1c1s1 quarter along y: count                the same  ✓
+  b1c1s1 quarter along y: pieces               the same  ✓
+  b1c1s1 quarter along y: edge cuts            the same  ✓
+  b1c1s2 grid along x: count                   the same  ✓
+  b1c1s2 grid along x: pieces                  the same  ✓
+  b1c1s2 grid along x: edge cuts               the same  ✓
+  b1c1s2 grid along y: count                   the same  ✓
+  b1c1s2 grid along y: pieces                  the same  ✓
+  b1c1s2 grid along y: edge cuts               the same  ✓
+  b1c1s2 half along x: count                   the same  ✓
+  b1c1s2 half along x: pieces                  the same  ✓
+  b1c1s2 half along x: edge cuts               the same  ✓
+  b1c1s2 half along y: count                   the same  ✓
+  b1c1s2 half along y: pieces                  the same  ✓
+  b1c1s2 half along y: edge cuts               the same  ✓
+  b1c1s2 third along x: count                  the same  ✓
+  b1c1s2 third along x: pieces                 the same  ✓
+  b1c1s2 third along x: edge cuts              the same  ✓
+  b1c1s2 third along y: count                  the same  ✓
+  b1c1s2 third along y: pieces                 the same  ✓
+  b1c1s2 third along y: edge cuts              the same  ✓
+  b1c1s2 quarter along x: count                the same  ✓
+  b1c1s2 quarter along x: pieces               the same  ✓
+  b1c1s2 quarter along x: edge cuts            the same  ✓
+  b1c1s2 quarter along y: count                the same  ✓
+  b1c1s2 quarter along y: pieces               the same  ✓
+  b1c1s2 quarter along y: edge cuts            the same  ✓
+  b1c1s3 grid along x: count                   the same  ✓
+  b1c1s3 grid along x: pieces                  the same  ✓
+  b1c1s3 grid along x: edge cuts               the same  ✓
+  b1c1s3 grid along y: count                   the same  ✓
+  b1c1s3 grid along y: pieces                  the same  ✓
+  b1c1s3 grid along y: edge cuts               the same  ✓
+  b1c1s3 half along x: count                   the same  ✓
+  b1c1s3 half along x: pieces                  the same  ✓
+  b1c1s3 half along x: edge cuts               the same  ✓
+  b1c1s3 half along y: count                   the same  ✓
+  b1c1s3 half along y: pieces                  the same  ✓
+  b1c1s3 half along y: edge cuts               the same  ✓
+  b1c1s3 third along x: count                  the same  ✓
+  b1c1s3 third along x: pieces                 the same  ✓
+  b1c1s3 third along x: edge cuts              the same  ✓
+  b1c1s3 third along y: count                  the same  ✓
+  b1c1s3 third along y: pieces                 the same  ✓
+  b1c1s3 third along y: edge cuts              the same  ✓
+  b1c1s3 quarter along x: count                the same  ✓
+  b1c1s3 quarter along x: pieces               the same  ✓
+  b1c1s3 quarter along x: edge cuts            the same  ✓
+  b1c1s3 quarter along y: count                the same  ✓
+  b1c1s3 quarter along y: pieces               the same  ✓
+  b1c1s3 quarter along y: edge cuts            the same  ✓
+  b1t grid along x: count                      the same  ✓
+  b1t grid along x: pieces                     the same  ✓
+  b1t grid along x: edge cuts                  the same  ✓
+  b1t grid along y: count                      the same  ✓
+  b1t grid along y: pieces                     the same  ✓
+  b1t grid along y: edge cuts                  the same  ✓
+  b1t half along x: count                      the same  ✓
+  b1t half along x: pieces                     the same  ✓
+  b1t half along x: edge cuts                  the same  ✓
+  b1t half along y: count                      the same  ✓
+  b1t half along y: pieces                     the same  ✓
+  b1t half along y: edge cuts                  the same  ✓
+  b1t third along x: count                     the same  ✓
+  b1t third along x: pieces                    the same  ✓
+  b1t third along x: edge cuts                 the same  ✓
+  b1t third along y: count                     the same  ✓
+  b1t third along y: pieces                    the same  ✓
+  b1t third along y: edge cuts                 the same  ✓
+  b1t quarter along x: count                   the same  ✓
+  b1t quarter along x: pieces                  the same  ✓
+  b1t quarter along x: edge cuts               the same  ✓
+  b1t quarter along y: count                   the same  ✓
+  b1t quarter along y: pieces                  the same  ✓
+  b1t quarter along y: edge cuts               the same  ✓
+  b1c1f grid along x: count                    the same  ✓
+  b1c1f grid along x: pieces                   the same  ✓
+  b1c1f grid along x: edge cuts                the same  ✓
+  b1c1f grid along y: count                    the same  ✓
+  b1c1f grid along y: pieces                   the same  ✓
+  b1c1f grid along y: edge cuts                the same  ✓
+  b1c1f half along x: count                    the same  ✓
+  b1c1f half along x: pieces                   the same  ✓
+  b1c1f half along x: edge cuts                the same  ✓
+  b1c1f half along y: count                    the same  ✓
+  b1c1f half along y: pieces                   the same  ✓
+  b1c1f half along y: edge cuts                the same  ✓
+  b1c1f third along x: count                   the same  ✓
+  b1c1f third along x: pieces                  the same  ✓
+  b1c1f third along x: edge cuts               the same  ✓
+  b1c1f third along y: count                   the same  ✓
+  b1c1f third along y: pieces                  the same  ✓
+  b1c1f third along y: edge cuts               the same  ✓
+  b1c1f quarter along x: count                 the same  ✓
+  b1c1f quarter along x: pieces                the same  ✓
+  b1c1f quarter along x: edge cuts             the same  ✓
+  b1c1f quarter along y: count                 the same  ✓
+  b1c1f quarter along y: pieces                the same  ✓
+  b1c1f quarter along y: edge cuts             the same  ✓
+  b1c1t grid along x: count                    the same  ✓
+  b1c1t grid along x: pieces                   the same  ✓
+  b1c1t grid along x: edge cuts                the same  ✓
+  b1c1t grid along y: count                    the same  ✓
+  b1c1t grid along y: pieces                   the same  ✓
+  b1c1t grid along y: edge cuts                the same  ✓
+  b1c1t half along x: count                    the same  ✓
+  b1c1t half along x: pieces                   the same  ✓
+  b1c1t half along x: edge cuts                the same  ✓
+  b1c1t half along y: count                    the same  ✓
+  b1c1t half along y: pieces                   the same  ✓
+  b1c1t half along y: edge cuts                the same  ✓
+  b1c1t third along x: count                   the same  ✓
+  b1c1t third along x: pieces                  the same  ✓
+  b1c1t third along x: edge cuts               the same  ✓
+  b1c1t third along y: count                   the same  ✓
+  b1c1t third along y: pieces                  the same  ✓
+  b1c1t third along y: edge cuts               the same  ✓
+  b1c1t quarter along x: count                 the same  ✓
+  b1c1t quarter along x: pieces                the same  ✓
+  b1c1t quarter along x: edge cuts             the same  ✓
+  b1c1t quarter along y: count                 the same  ✓
+  b1c1t quarter along y: pieces                the same  ✓
+  b1c1t quarter along y: edge cuts             the same  ✓
+  f grid along x: count                        the same  ✓
+  f grid along x: pieces                       the same  ✓
+  f grid along x: edge cuts                    the same  ✓
+  f grid along y: count                        the same  ✓
+  f grid along y: pieces                       the same  ✓
+  f grid along y: edge cuts                    the same  ✓
+  f half along x: count                        the same  ✓
+  f half along x: pieces                       the same  ✓
+  f half along x: edge cuts                    the same  ✓
+  f half along y: count                        the same  ✓
+  f half along y: pieces                       the same  ✓
+  f half along y: edge cuts                    the same  ✓
+  f third along x: count                       the same  ✓
+  f third along x: pieces                      the same  ✓
+  f third along x: edge cuts                   the same  ✓
+  f third along y: count                       the same  ✓
+  f third along y: pieces                      the same  ✓
+  f third along y: edge cuts                   the same  ✓
+  f quarter along x: count                     the same  ✓
+  f quarter along x: pieces                    the same  ✓
+  f quarter along x: edge cuts                 the same  ✓
+  f quarter along y: count                     the same  ✓
+  f quarter along y: pieces                    the same  ✓
+  f quarter along y: edge cuts                 the same  ✓
+
+The cut pieces' outlines
+  compared                                     505  ✓
+  apart by less than 1 (a crossing on a corner, or by it) 1  ✓
+  apart by more than 1                         []  ✓

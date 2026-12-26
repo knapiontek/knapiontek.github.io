@@ -1,0 +1,37 @@
+room/tiles
+
+A bathroom's surfaces: its walls, its casing, its floor
+  each, as the scene names it                  [w1 Wall 1 · along x at y 0, w2 Wall 2 · along y at x 2000, w3 Wall 3 · along x at y 1600, w4 Wall 4 · along y at x 0, b1s0 Casing 1 · face y−, b1s3 Casing 1 · face x+, b1c1s1 Casing 1 · niche 1 · side y+, b1c1s2 Casing 1 · niche 1 · side x−, b1c1s3 Casing 1 · niche 1 · side x+, b1t Casing 1 · top, b1c1f Casing 1 · niche 1 · floor, b1c1t Casing 1 · niche 1 · top, f Floor]  ✓
+  the front wall: in x, h at y 0, facing in    [y, 0, 1]  ✓
+  less its door: beside it, over it (its x: the room's x; its y: h) [{ x: [0, 300], y: [0, 2500] }, { x: [1100, 2000], y: [0, 2500] }, { x: [300, 1100], y: [2100, 2500] }]  ✓
+  the back wall: less the casing against it    [{ x: [900, 2000], y: [0, 2500] }, { x: [0, 900], y: [1100, 2500] }]  ✓
+  the casing's front: round its niche's mouth  [{ x: [0, 200], y: [0, 1100] }, { x: [700, 900], y: [0, 1100] }, { x: [200, 700], y: [0, 600] }, { x: [200, 700], y: [1000, 1100] }]  ✓
+  the niche's left side: at x 200, facing into it; its x: the room's y [x, 200, 1, [{ x: [1400, 1500], y: [600, 1000] }]]  ✓
+  the floor: its own tiles, level at 0, facing up [floor, h, 0, 1]  ✓
+  with the doorway, round the drain and the casing [{ x: [900, 1200], y: [0, 1600] }, { x: [1200, 2000], y: [0, 200] }, { x: [1200, 2000], y: [260, 1600] }, { x: [0, 900], y: [0, 1400] }, { x: [300, 1100], y: [-100, 0] }]  ✓
+  its outlines: each area, nothing over it     5  ✓
+
+The floor's tiles, laid from a point outside the room
+  598 × 298 along x, a grid: counted           { area: 3.05, tiles: 26, whole: 8, cut: 18 }  ✓
+  the least piece at each edge (low x, y; high x, y) { low: [448, 58], high: [350, 140] }  ✓
+  the first piece: in the doorway, cut from row −1 { rect: { x: [300, 448], y: [-100, -42] }, row: -1, column: 0, corner: [-150, -340], whole: false }  ✓
+  a half bond: each row moved half a tile      0.5  ✓
+  counted                                      { area: 3.05, tiles: 27, whole: 10, cut: 17 }  ✓
+  its edges                                    { low: [148, 58], high: [50, 140] }  ✓
+  along y: counted                             { area: 3.05, tiles: 28, whole: 8, cut: 20 }  ✓
+  its edges                                    { low: [148, 58], high: [50, 440] }  ✓
+  a third bond moves a row a third             0.333  ✓
+
+An attic's walls, under the roof
+  the low wall: up to the roof over it, 1000   [[[0, 0], [3000, 0], [3000, 1000], [0, 1000]]]  ✓
+  a side wall: under the slope, then the ceiling [[[0, 0], [3000, 0], [3000, 2600], [2000, 2600], [0, 1000]]]  ✓
+  the high wall: up to the ceiling             [[[0, 0], [3000, 0], [3000, 2600], [0, 2600]]]  ✓
+  the side wall's corner under the roof, in the room [3000, 2000, 2600]  ✓
+  its tiles, lying along it from its corner: counted { area: 6.2, tiles: 39, whole: 30, cut: 9 }  ✓
+  its edges                                    { low: [598, 298], high: [598, 200] }  ✓
+
+The edges of nothing laid; a point of the floor in the room
+  the edges of nothing laid                    throws  ✓
+  a floor's point in the room: on the floor    [500, 700, 0]  ✓
+
+every operation of the contract in a story  ✓
