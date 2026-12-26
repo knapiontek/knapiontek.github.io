@@ -17,7 +17,14 @@ ts/
   test/<module>.<check>.ts       a check of a module: its data whole, its rules against the
                                  prototype's; .out its output, kept
   test/project.<check>.ts        a check of the whole project (none yet)
-  data/<folder>/…                the app's data (see below)
+```
+
+Beside `ts/`, in the project's root:
+
+```
+data/<folder>/…                  the app's data, by its owner's folder: library, room, house
+                                 (see below)
+js/                              the app in JavaScript, compiled from ts/src (to come)
 ```
 
 A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the

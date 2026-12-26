@@ -1,4 +1,4 @@
-// ts/test/library/catalog.data.ts: the check of the library's data (ts/data/library), whole.
+// ts/test/library/catalog.data.ts: the check of the library's data (data/library), whole.
 // The catalog opened on the files as they are: every product made with each of its options,
 // every material, every image read, each into its type, a fault said where it is; and every
 // image shown by a product or a material.
@@ -22,7 +22,7 @@ async function fromDisk(input: RequestInfo | URL): Promise<Response> {
 }
 globalThis.fetch = fromDisk;
 
-const LIBRARY = new URL('../../data/library/', import.meta.url);
+const LIBRARY = new URL('../../../data/library/', import.meta.url);
 const groupFiles = await readdir(new URL('products/', LIBRARY));
 const imageFiles = await readdir(new URL('textures/', LIBRARY));
 const groups = groupFiles.map(file => file.replace(/\.json$/, '')).sort();
