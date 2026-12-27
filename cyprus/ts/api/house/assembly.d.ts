@@ -12,7 +12,7 @@
 // Assembled, the house is a tree (core/hierarchy): the model's nodes, each room's shell worked
 // out of the house round it (its walls and their openings, its ceiling, the roof's slopes over
 // it, its doorways: room/assembly's RoomShell), and what stands in each room with a scene under
-// it (room/assembly). What is drawn of the house: house/shapes.
+// it (room/assembly). What is drawn of the house (house/shapes) on the nodes drawn.
 //
 // The house's axes: doc/archon.md's: x East, y North, h up (right-handed), zero at its front
 // right (South-West) corner at ±0.00. A node's offset: from its parent's zero; no node is turned.
@@ -28,6 +28,7 @@ import type { NodeIn } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
 import type { Room, RoomNode, RoomShell, SceneFile, Facing } from '../room/assembly';
 import type { CabinetsFile, Problem } from '../room/cabinets';
+import type { NodeDrawn } from './shapes';
 
 /* ================= THE MODEL ================= */
 
@@ -348,7 +349,8 @@ export interface ModelFile extends ModelNode {
 /* ================= THE HOUSE ASSEMBLED ================= */
 
 /** a node of the house: its kind, its name, its layer and floor (an element's: its type's;
-    none: drawn on none) */
+    none: drawn on none); a node drawn, what is drawn of it (house/shapes: its parts in its
+    axes, its moving parts) */
 export type HouseNode =
   | { readonly kind: 'site'; readonly name: string; readonly layer: string;
       readonly floor: string }
@@ -356,14 +358,14 @@ export type HouseNode =
   | { readonly kind: 'group'; readonly name: string }
   | { readonly kind: 'floor'; readonly name: string; readonly level: string }
   | { readonly kind: 'element'; readonly name: string; readonly element: Element;
-      readonly type: ElementType; readonly layer: string }
+      readonly type: ElementType; readonly layer: string } & NodeDrawn
   | { readonly kind: 'opening'; readonly name: string; readonly opening: Opening;
-      readonly layer: string }
-  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string }
-  | { readonly kind: 'roof'; readonly name: string; readonly layer: string }
+      readonly layer: string } & NodeDrawn
+  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string } & NodeDrawn
+  | { readonly kind: 'roof'; readonly name: string; readonly layer: string } & NodeDrawn
   | { readonly kind: 'roofWindow'; readonly name: string; readonly window: RoofWindow;
-      readonly layer: string }
-  | { readonly kind: 'stair'; readonly name: string; readonly layer: string }
+      readonly layer: string } & NodeDrawn
+  | { readonly kind: 'stair'; readonly name: string; readonly layer: string } & NodeDrawn
   | { readonly kind: 'void'; readonly name: string }
   | { readonly kind: 'room'; readonly name: string; readonly place: RoomPlace;
       readonly shell: RoomShell };

@@ -7,4 +7,32 @@ A passage's door line: where its leaf stands across its wall
   a window: no passage                         undefined  ✓
   a gate: no passage (the garage ends at its wall) undefined  ✓
 
+The elements: cut by the roof and the openings, split between the floors
+  the roof's ridge, its top: about 8822        8822  ✓
+  the knee wall cut by the roof: from 3060 up to its underside, under 4300 true  ✓
+  the garden wall less its window: through it, above the window only (2400 – 2720) [[2400, 2720]]  ✓
+  the garden wall beside its window: floor to slab [[0, 2720]]  ✓
+  the wall between the flights, its own section: 2720 to y 6568, falling under the upper flight to 2110 at the landing (y 7665): 2113 at 7660 [2720, 2113]  ✓
+  the EPS split at 2720: Ground below, Upper above [ground, upper]  ✓
+  the EPS: its raw under the finish, insulation true  ✓
+
+The roof: two slopes, their own layer, their faces by side
+  two slopes                                   2  ✓
+  their layer: the roof's planes               true  ✓
+  their eaves, eave to eave                    [0, 9100]  ✓
+  a roof window's hole: through the slope at its middle []  ✓
+
+An entrance door: its leaf and the window beside it, each its own node
+  its leaf 600 – 1600                          [600, 1600]  ✓
+  its handle 725 – 755: 140 into its leaf      [725, 755]  ✓
+  the window's glass under 600                 true  ✓
+
+An inner door: its frame and its leaf, the leaf on its hinge
+  its frame: no mover                          true  ✓
+  its leaf and handles: on the leaf            [doorWhite, doorWhite, steel, steel, steel, steel]  ✓
+  the leaf's hinge: an upright axis, 90°       [[leaf, [0, 0, 1], 90]]  ✓
+
+Every look the library's
+  every material, every cap, every raw, the roof's faces: in materials.json []  ✓
+
 every operation of the contract in a story  ✓

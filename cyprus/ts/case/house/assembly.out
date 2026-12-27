@@ -28,6 +28,7 @@ The house assembled: its tree, its rooms, their problems
   the kitchen's groups under it                [g1, g2, g3]  ✓
   no problems                                  []  ✓
   an opening: on its layer                     windows  ✓
+  a node drawn: its parts, its moving parts (the roof: two slopes; an inner door: its frame, its leaf on its hinge) [[2, 0], [12, 1]]  ✓
 
 An editor's draft: a room's files in place of the repo's
   the repo's bathroom: its fixtures            13  ✓

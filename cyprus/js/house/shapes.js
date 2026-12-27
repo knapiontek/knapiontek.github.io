@@ -1,11 +1,13 @@
 // ts/src/house/shapes.ts: house/shapes, implemented. Its contract: api/house/shapes.d.ts.
 //
-// In sections: the sides of the house; a passage's door line.
-/* ================= THE SIDES ================= */
-/** a compass side: the axis it faces along (x East, y North), the way */
+// In sections: the sides of the house; a passage's door line; the house placed; the prisms of
+// the model; the elements; the roof; the windows and the outer doors; the roof windows; the
+// inner doors; the stair; what is drawn.
+import { geometry } from '../core/geometry.js';
+const { region, slope, solid } = geometry;
 const SIDE = {
     E: { axis: 'x', sign: 1 }, W: { axis: 'x', sign: -1 },
-    N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }
+    N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, down: { axis: 'h', sign: -1 }
 };
 /* ================= A PASSAGE'S DOOR LINE ================= */
 /** where a plane stands across a wall, so deep from the wall's face on a side */
@@ -36,4 +38,379 @@ function doorLine(opening, box, wall, frames) {
         }
     }
 }
-export const houseShapes = { doorLine };
+/* ================= THE HOUSE PLACED ================= */
+const DEG = Math.PI / 180;
+const plus = (zero, offset) => [zero[0] + offset[0], zero[1] + offset[1], zero[2] + offset[2]];
+/** a node's box in the house: its zero, its size */
+const boxAt = (zero, size) => ({ x: [zero[0], zero[0] + size[0]], y: [zero[1], zero[1] + size[1]],
+    h: [zero[2], zero[2] + size[2]] });
+/** a line of a node's (over y, h, in its axes), in the house's */
+const lineIn = (line, zero) => ({ ...line, h: line.h + zero[2], y: line.y + zero[1] });
+/** every element and opening of the house with its zero and box in the house's axes */
+function placed(house) {
+    const elements = [];
+    const openings = [];
+    const group = (zero, list) => {
+        for (const element of list) {
+            const type = house.types[element.type];
+            if (type === undefined)
+                throw new Error(`house: ${element.id}: type ${element.type}`);
+            const at = plus(zero, element.offset);
+            const wall = { element, type, zero: at, box: boxAt(at, element.size) };
+            elements.push(wall);
+            for (const opening of element.openings ?? []) {
+                const own = plus(at, opening.offset);
+                openings.push({ opening, wall, zero: own, box: boxAt(own, opening.size) });
+                if (opening.kind !== 'gate' && opening.kind !== 'entrance')
+                    continue;
+                for (const window of opening.windows ?? []) {
+                    const beside = plus(own, window.offset);
+                    openings.push({ opening: window, wall, zero: beside, box: boxAt(beside, window.size) });
+                }
+            }
+        }
+    };
+    group(house.foundation.offset, house.foundation.elements);
+    for (const floor of house.floors)
+        group(floor.offset, floor.elements);
+    group(house.facade.offset, house.facade.elements);
+    group(house.roof.offset, house.roof.elements);
+    return { elements, openings };
+}
+function roofLines(house) {
+    const { roof } = house;
+    const tan = Math.tan(roof.pitch * DEG);
+    return {
+        tan, depth: roof.thickness / Math.cos(roof.pitch * DEG),
+        under: [{ height: roof.eave, rise: tan }, { height: roof.eave + tan * roof.width, rise: -tan }]
+    };
+}
+/** a line of the model (its height at y, rising the roof's pitch toward +y or −y) as a slope */
+const slopeOf = (line, roof) => ({ height: line.h - line.pitch * roof.tan * line.y, rise: line.pitch * roof.tan });
+/** the plane facing +x: its x along y, its y along h */
+const ACROSS_X = { normal: [1, 0, 0], offset: 0 };
+/** a section over y, h swept along x */
+const alongX = (section, x) => solid.sweep(ACROSS_X, section, x);
+/** a box under its slopes; through a section over y, h (none: the box's) */
+function prism(box, under, section) {
+    const cut = solid.cut(solid.of(box), under.map(slope.under));
+    return section === undefined ? cut
+        : solid.intersect(cut, alongX(region.ofPolygon(section), box.x));
+}
+/** the limits of an open range along an axis, as half-spaces */
+function limits(range, axis) {
+    const along = (sign) => [axis === 0 ? sign : 0, axis === 1 ? sign : 0, axis === 2 ? sign : 0];
+    return [
+        ...(range?.from === undefined ? [] : [{ normal: along(-1), offset: -range.from }]),
+        ...(range?.to === undefined ? [] : [{ normal: along(1), offset: range.to }])
+    ];
+}
+/** a rect over u, h: a region of a wall's plane */
+const rect2 = (u, h) => region.ofRect({ x: u, y: h });
+/** the part of a region between u = from and u = to */
+const stripOf = (of, from, to) => region.clip(of, [{ normal: [-1, 0], offset: -from }, { normal: [1, 0], offset: to }]);
+/** the part of a region within width of middle along h: a bar across it */
+const bandOf = (of, axis, middle, width) => {
+    const normal = (sign) => [axis === 0 ? sign : 0, axis === 1 ? sign : 0];
+    return region.clip(of, [{ normal: normal(-1), offset: -(middle - width / 2) },
+        { normal: normal(1), offset: middle + width / 2 }]);
+};
+/** a region less every region of a list */
+const less = (of, cuts) => cuts.reduce((rest, cut) => region.minus(rest, cut), of);
+/** a solid less every solid of a list */
+const lessAll = (of, cuts) => cuts.reduce((rest, cut) => solid.minus(rest, cut), of);
+/** the middle of a solid's heights */
+const middleOf = (of) => {
+    const heights = solid.heights(of);
+    return heights === undefined ? 0 : (heights[0] + heights[1]) / 2;
+};
+function parts(house) {
+    const given = [];
+    const movers = new Map();
+    const give = (id, zero, part) => {
+        if (!solid.isEmpty(part.solid))
+            given.push({ id, zero, part });
+    };
+    const roof = roofLines(house);
+    const { elements, openings } = placed(house);
+    const levels = house.floors.map(floor => floor.level);
+    const floorOf = (h) => (h < house.split ? levels[0] : levels[levels.length - 1]) ?? '';
+    const frames = house.frames;
+    /* ---------- the prisms of the model ---------- */
+    const elementPrism = (placedElement) => {
+        const { element, zero, box } = placedElement;
+        const lines = (element.below ?? []).map(line => slopeOf(lineIn(line, zero), roof));
+        const section = element.section?.map((point) => [point[0] + zero[1], point[1] + zero[2]]);
+        return prism(box, element.top === 'roof' ? [...lines, ...roof.under] : lines, section);
+    };
+    const openingPrism = (opening) => {
+        const below = 'below' in opening.opening ? opening.opening.below ?? [] : [];
+        return prism(opening.box, below.map(line => slopeOf(lineIn(line, opening.zero), roof)));
+    };
+    const elementById = new Map(elements.map(each => [each.element.id, each]));
+    const voids = new Map(house.stair.voids.map(each => {
+        const zero = plus(house.stair.offset, each.offset);
+        return [each.id, each.boxes.map(box => solid.of(boxAt(plus(zero, box.offset), box.size)))];
+    }));
+    const cutPrisms = (id) => {
+        const element = elementById.get(id);
+        return element ? [elementPrism(element)] : voids.get(id) ?? [];
+    };
+    const openingPrisms = openings.map(openingPrism);
+    /* ---------- the elements: cut, split between the floors, finished ---------- */
+    const finishesOf = (each) => house.finishes.filter(rule => (rule.elements ? rule.elements.includes(each.element.id)
+        : !!each.type.facade && (!rule.side || rule.side === each.element.outer)));
+    const finishCuts = (rule) => [
+        ...limits(rule.x, 0), ...limits(rule.y, 1), ...limits(rule.h, 2),
+        ...(rule.below ?? []).map(line => slope.under(slopeOf(line, roof)))
+    ];
+    for (const each of elements) {
+        const { element, type } = each;
+        let cut = lessAll(elementPrism(each), (element.cuts ?? []).flatMap(cutPrisms));
+        if (type.opened)
+            cut = lessAll(cut, openingPrisms);
+        const halves = solid.split(cut, house.split);
+        const pieces = finishesOf(each).reduce((sofar, rule) => sofar.flatMap(piece => {
+            const inner = solid.cut(piece.solid, finishCuts(rule));
+            return [{ solid: inner, material: rule.material },
+                { solid: solid.minus(piece.solid, inner), material: piece.material }];
+        }), [halves.below, halves.above].map(half => ({ solid: half, material: type.material })));
+        for (const piece of pieces) {
+            give(element.id, each.zero, {
+                solid: piece.solid, material: piece.material, cap: type.cap,
+                floor: element.floor ?? type.floor ?? floorOf(middleOf(piece.solid)),
+                ...(type.facade ? { raw: type.facade.raw } : {})
+            });
+        }
+    }
+    /* ---------- the roof: two slopes less its cuts and the roof windows ---------- */
+    const { roof: model } = house;
+    /** the slope a span of y is under: the nearer eave's */
+    const slopeFor = (y) => roof.under[(y[0] + y[1]) / 2 > model.width / 2 ? 1 : 0];
+    /** a slab of the roof between y and y′ along a slope, from depth[0] to depth[1] over it */
+    const slopeSlab = (x, y, along, depth) => {
+        const h = (at) => slope.heightAt(along, at);
+        return alongX(region.ofPolygon([[y[0], h(y[0]) + depth[0]], [y[1], h(y[1]) + depth[0]],
+            [y[1], h(y[1]) + depth[1]], [y[0], h(y[0]) + depth[1]]]), x);
+    };
+    /** a slab square to a slope: between the lines square to it through the roof's top at y and
+        y′, from depth[0] to depth[1] over its underside */
+    const squareSlab = (x, y, along, depth) => {
+        const at = (where, over) => {
+            const t = (over - roof.depth) / (1 + along.rise * along.rise);
+            return [where - along.rise * t, slope.heightAt(along, where) + roof.depth + t];
+        };
+        return alongX(region.ofPolygon([at(y[0], depth[0]), at(y[1], depth[0]),
+            at(y[1], depth[1]), at(y[0], depth[1])]), x);
+    };
+    const roofWindows = model.windows.map(window => {
+        const zero = plus(model.offset, window.offset);
+        const box = boxAt(zero, window.size);
+        return { window, zero, x: box.x, y: box.y };
+    });
+    {
+        const zero = model.offset;
+        const slopes = [
+            slopeSlab(model.x, [0, model.width / 2], roof.under[0], [0, roof.depth]),
+            slopeSlab(model.x, [model.width / 2, model.width], roof.under[1], [0, roof.depth])
+        ];
+        const holes = [...model.cuts.flatMap(cutPrisms), ...roofWindows.map(window => squareSlab(window.x, window.y, slopeFor(window.y), [-roof.depth, 2 * roof.depth]))];
+        for (const each of slopes) {
+            give(model.id, zero, {
+                solid: lessAll(each, holes), material: model.faces.top, cap: model.cap,
+                floor: model.floor, layer: 'roofPlanes', faces: model.faces, eaves: [0, model.width]
+            });
+        }
+    }
+    /* ---------- the windows and the outer doors: flush with their wall's outer face ---------- */
+    /** a part drawn as it is, never cut */
+    const fixture = (id, zero, of, material, edges = false) => give(id, zero, { solid: of, material, cap: material, floor: floorOf(middleOf(of)),
+        ...(edges ? {} : { edges: false }) });
+    /** the plane of an opening, its wall's outer face toward outer */
+    const planeOf = (opening, outer) => {
+        const side = SIDE[outer];
+        const wall = opening.wall.box;
+        const face = side.axis === 'x' ? wall.x[side.sign > 0 ? 1 : 0] : wall.y[side.sign > 0 ? 1 : 0];
+        const facesX = side.axis === 'x';
+        const span = facesX ? opening.box.y : opening.box.x;
+        const below = 'below' in opening.opening ? opening.opening.below ?? [] : [];
+        const heads = facesX ? below.map(line => {
+            const along = slopeOf(lineIn(line, opening.zero), roof);
+            return { normal: [-along.rise, 1], offset: along.height };
+        }) : [];
+        const outline = region.clip(rect2(span, opening.box.h), heads);
+        const across = (depth) => {
+            const ends = [face - side.sign * depth[0], face - side.sign * depth[1]];
+            return [Math.min(...ends), Math.max(...ends)];
+        };
+        const slab = (of, depth) => {
+            const [low, high] = across(depth);
+            if (facesX)
+                return alongX(of, [low, high]);
+            /* facing y: the plane facing −y, its x along x, its y along h */
+            return solid.sweep({ normal: [0, -1, 0], offset: 0 }, of, [-high, -low]);
+        };
+        return { outline, facesX, slab };
+    };
+    /** a leaf: its grooves, its handle where its node puts it (none: no handle) */
+    const leafFixtures = (door, id, zero, plane, of, box, handleAt) => {
+        const look = frames.leaves[door.kind];
+        fixture(id, zero, plane.slab(of, look.depth), look.material);
+        const [h1, h2] = box.h;
+        const handle = handleAt === undefined || !look.handle ? undefined
+            : rect2([handleAt - look.handle.width / 2, handleAt + look.handle.width / 2], [h1 + look.handle.centre - look.handle.length / 2,
+                h1 + look.handle.centre + look.handle.length / 2]);
+        if (handle && look.handle) {
+            fixture(id, zero, plane.slab(handle, look.handle.depth), look.handle.material);
+        }
+        for (let i = 1; i <= look.grooves; i++) {
+            const groove = bandOf(of, 1, h1 + (h2 - h1) * i / (look.grooves + 1), look.grooveHeight);
+            fixture(id, zero, plane.slab(less(groove, handle ? [handle] : []), look.grooveDepth), look.groove);
+        }
+    };
+    /** a glazed opening's frame, bars and glass: the frame inset all round, mullions through,
+        transoms stopping at them; the panes the glass between the bars */
+    const glazedFixtures = (glazed, id, zero, plane, outline) => {
+        const inner = region.polygons(outline).map(polygon => region.inset(polygon, frames.width))
+            .reduce((all, each) => region.union(all, each));
+        const cols = glazed.cols ?? 1;
+        const bounds = region.polygons(inner).flatMap(polygon => polygon.map(point => point[0]));
+        const [u1, u2] = [Math.min(...bounds), Math.max(...bounds)];
+        const mullions = [];
+        for (let i = 1; i < cols; i++) {
+            mullions.push(bandOf(inner, 0, u1 + (u2 - u1) * i / cols, frames.bar));
+        }
+        const transoms = (glazed.transoms ?? []).map(h => less(bandOf(inner, 1, h + zero[2], frames.bar), mullions));
+        const bars = [...mullions, ...transoms];
+        for (const piece of [region.minus(outline, inner), ...bars]) {
+            fixture(id, zero, plane.slab(piece, [0, frames.depth]), frames.material);
+        }
+        const glass = [(frames.depth - frames.glassDepth) / 2,
+            (frames.depth + frames.glassDepth) / 2];
+        fixture(id, zero, plane.slab(less(inner, bars), glass), frames.glass);
+    };
+    for (const each of openings) {
+        const { opening } = each;
+        if (opening.kind === 'door')
+            continue;
+        const plane = planeOf(each, opening.outer);
+        if (!('leaves' in opening)) {
+            glazedFixtures(opening, opening.id, each.zero, plane, plane.outline);
+            continue;
+        }
+        for (const leaf of opening.leaves) {
+            const zero = plus(each.zero, leaf.offset);
+            const box = boxAt(zero, leaf.size);
+            const along = plane.facesX ? box.y : box.x;
+            leafFixtures(opening, leaf.id, zero, plane, stripOf(plane.outline, along[0], along[1]), box, leaf.handle === undefined ? undefined : along[0] + leaf.handle);
+        }
+    }
+    /* ---------- the roof windows: in the slope, four bars and the glass between ---------- */
+    for (const { window, zero, x, y } of roofWindows) {
+        const look = model.windowFrame;
+        const across = look.width * Math.cos(model.pitch * DEG);
+        const along = slopeFor(y);
+        const over = (depth) => [roof.depth + depth[0], roof.depth + depth[1]];
+        const inner = [x[0] + look.width, x[1] - look.width];
+        const bars = [
+            [[x[0], inner[0]], y], [[inner[1], x[1]], y],
+            [inner, [y[0], y[0] + across]], [inner, [y[1] - across, y[1]]]
+        ];
+        for (const [bx, by] of bars) {
+            give(window.id, zero, { solid: squareSlab(bx, by, along, over(look.frame)),
+                material: look.material, cap: look.material, floor: model.floor, edges: false });
+        }
+        give(window.id, zero, { solid: squareSlab(inner, [y[0] + across, y[1] - across], along, over(look.glass)), material: look.glazing, cap: look.glazing, floor: model.floor,
+            edges: false });
+    }
+    /* ---------- the inner doors: hidden, the leaf flush with the wall on the door's flush side, a
+       frame of two steps; the leaf and its handles turn about the hinge ---------- */
+    const look = frames.innerDoor;
+    for (const each of openings) {
+        const { opening, zero } = each;
+        if (opening.kind !== 'door')
+            continue;
+        const { x, y, h } = each.box;
+        const runsX = x[1] - x[0] > y[1] - y[0];
+        const [u1, u2] = runsX ? x : y;
+        const [n1, n2] = runsX ? y : x;
+        const sign = SIDE[opening.opens].sign;
+        const flushSign = SIDE[opening.flush].sign;
+        const flush = flushSign > 0 ? n2 : n1;
+        const back = flush - flushSign * look.depth;
+        const middle = (flush + back) / 2;
+        const near = sign === flushSign ? [middle, flush] : [back, middle];
+        const far = sign === flushSign ? [back, middle] : [middle, flush];
+        const face = sign === flushSign ? flush : back;
+        /** a box from ranges along the wall, across it and up, in the house's axes */
+        const boxOf = (u, n, up) => {
+            const across = [Math.min(n[0], n[1]), Math.max(n[0], n[1])];
+            return solid.of(runsX ? { x: u, y: across, h: up } : { x: across, y: u, h: up });
+        };
+        const steps = [[near, look.frame], [far, look.stop]];
+        for (const [depth, width] of steps) {
+            fixture(opening.id, zero, boxOf([u1, u1 + width], depth, [h[0], h[1] - width]), look.frameMaterial, true);
+            fixture(opening.id, zero, boxOf([u2 - width, u2], depth, [h[0], h[1] - width]), look.frameMaterial, true);
+            fixture(opening.id, zero, boxOf([u1, u2], depth, [h[1] - width, h[1]]), look.frameMaterial, true);
+        }
+        const a = u1 + look.frame + look.gap;
+        const b = u2 - look.frame - look.gap;
+        const floor = floorOf((h[0] + h[1]) / 2);
+        const leaf = (of, material) => give(opening.id, zero, { solid: of, material, cap: material, floor, mover: 'leaf' });
+        leaf(boxOf([a, b], near, [h[0] + look.bottom, h[1] - look.frame - look.gap]), look.material);
+        leaf(boxOf([u1 + look.stop + look.gap, u2 - look.stop - look.gap], far, [h[0] + look.bottom, h[1] - look.stop - look.gap]), look.material);
+        const hinge = SIDE[opening.hinge].sign > 0 ? b : a;
+        const free = hinge === a ? b : a;
+        const inward = free > hinge ? -1 : 1;
+        const handle = look.handle;
+        const hu = free + inward * handle.inset;
+        const hh = h[0] + handle.height;
+        const faces = [[face, sign], [face - sign * look.depth, -sign]];
+        for (const [f, out] of faces) {
+            leaf(boxOf([hu - handle.rosette / 2, hu + handle.rosette / 2], [f, f + out * handle.rosetteDepth], [hh - handle.rosette / 2, hh + handle.rosette / 2]), handle.material);
+            const lever = inward > 0 ? [hu, hu + handle.lever] : [hu - handle.lever, hu];
+            leaf(boxOf(lever, [f + out * handle.offset, f + out * (handle.offset + handle.width)], [hh - handle.width / 2, hh + handle.width / 2]), handle.material);
+        }
+        /* the hinge: an upright axis on the opening face */
+        const axis = runsX ? [hinge, face] : [face, hinge];
+        const turn = (runsX ? Math.sign(free - hinge) * sign : -Math.sign(free - hinge) * sign) > 0;
+        movers.set(opening.id, [{
+                id: 'leaf', pivot: [axis[0] - zero[0], axis[1] - zero[1], h[0] - zero[2]], axis: [0, 0, 1],
+                sign: turn ? 1 : -1, travel: look.angle
+            }]);
+    }
+    /* ---------- the stair: floating treads, the landing a flight of one ---------- */
+    {
+        const { stair } = house;
+        const base = house.floors[0]?.offset[2] ?? 0;
+        const top = house.floors[house.floors.length - 1]?.offset[2] ?? 0;
+        const rise = (top - base) / stair.risers;
+        for (const flight of stair.flights) {
+            const step = (flight.y[1] - flight.y[0]) / flight.count;
+            for (let i = 0; i < flight.count; i++) {
+                const ya = flight.y[0] + i * step;
+                const yb = ya + step;
+                const at = base + (flight.first + i) * rise;
+                const tread = solid.of({
+                    x: [Math.min(...flight.x), Math.max(...flight.x)],
+                    y: [Math.min(ya, yb), Math.max(ya, yb)], h: [at - stair.tread, at]
+                });
+                give(stair.id, stair.offset, { solid: tread, material: stair.material,
+                    cap: stair.material, floor: floorOf(middleOf(tread)) });
+            }
+        }
+    }
+    /* ---------- each node its parts, in its own axes ---------- */
+    const drawn = new Map();
+    for (const { id, zero, part } of given) {
+        const offset = [-zero[0], -zero[1], -zero[2]];
+        const moved = { ...part, solid: solid.place({ offset, turn: 0 }, part.solid),
+            ...(part.eaves === undefined ? {} : { eaves: [part.eaves[0] - zero[1],
+                    part.eaves[1] - zero[1]] }) };
+        const node = drawn.get(id) ?? { parts: [], movers: movers.get(id) ?? [] };
+        node.parts.push(moved);
+        drawn.set(id, node);
+    }
+    return Object.fromEntries(drawn);
+}
+export const houseShapes = { doorLine, parts };

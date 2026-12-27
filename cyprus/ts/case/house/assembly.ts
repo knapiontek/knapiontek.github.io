@@ -94,7 +94,7 @@ story('An L-shaped room: a wall each side of its floor, none where its rects mee
 });
 
 story('The house assembled: its tree, its rooms, their problems', () => {
-  // prototype: house/assembly.js:30 (assembleHouse), 58 (assembleRoom)
+  // prototype: house/assembly.js:30 (assembleHouse), 44 (houseShapes), 58 (assembleRoom)
   show('the site at the root, the house on it', [house.tree.id, house.tree.children
     ?.map(node => node.id)], ['site', ['house']]);
   show('the house: its foundation, floors, facade, roof, stair', find(house.tree, 'house')
@@ -106,6 +106,14 @@ story('The house assembled: its tree, its rooms, their problems', () => {
   show('no problems', house.problems, []);
   const window = find(house.tree, 'window_bathroom_7')?.data;
   show('an opening: on its layer', window?.kind === 'opening' && window.layer, 'windows');
+  /* what is drawn of a node, on it (house/shapes) */
+  const drawnOf = (id: string): readonly [number, number] | undefined => {
+    const data = find(house.tree, id)?.data;
+    return data && 'movers' in data ? [data.parts.length, data.movers.length] : undefined;
+  };
+  show('a node drawn: its parts, its moving parts (the roof: two slopes; an inner door: its'
+    + ' frame, its leaf on its hinge)', [drawnOf('roof'), drawnOf('door_vestibule_1_garage_2')],
+  [[2, 0], [12, 1]]);
 });
 
 story('An editor\'s draft: a room\'s files in place of the repo\'s', () => {

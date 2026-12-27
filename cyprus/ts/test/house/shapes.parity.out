@@ -1,0 +1,9 @@
+
+Every node drawn, each of its looks: its volume, its box in the node's axes
+  the same nodes drawn                         []  ✓
+  each look as the prototype's                 []  ✓
+  nodes, looks compared                        [109, 172]  ✓
+
+Each inner door's hinge, as the prototype's
+  the same hinges                              []  ✓
+  inner doors compared                         11  ✓
