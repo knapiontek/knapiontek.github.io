@@ -34,9 +34,10 @@ js/                              the app in JavaScript: ts/src compiled, the sam
 ```
 
 A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the
-three are one to one. `test/` holds checks at the path of the module they check, only where
-there is something to check beyond the use cases. Checks need nothing of `src/` beyond what the
-project has: no helper is put in the code for a check.
+three are one to one; a contract of types only (core/sheet) is its `api/` alone. `test/` holds
+checks at the path of the module they check, only where there is something to check beyond the
+use cases. Checks need nothing of `src/` beyond what the project has: no helper is put in the
+code for a check.
 
 Two kinds of stories, apart:
 - a use case (`case/<module>.ts`): how the contract is used, on small data written in it, so

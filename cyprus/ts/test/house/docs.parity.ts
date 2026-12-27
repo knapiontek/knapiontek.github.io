@@ -1,0 +1,126 @@
+// ts/test/house/docs.parity.ts: house/docs against the prototype: the house's sheets, the
+// prototype's (proto/house/docs.js, from its assembly, its model.json and its rooms' files) and
+// the module's (from data/), compared row by row, cell by cell. The prototype's cells read as
+// the module writes them: { f } a formula, { v, input } a number to change, null and '' an
+// empty cell, 'cat' a category, a column's z its format; the Rooms' Note column (no room has a
+// note) left out. The prototype is only read.
+// Run: npx tsx ts/test/house/docs.parity.ts > ts/test/house/docs.parity.out
+
+/// <reference types="node" />
+import { readFile } from 'node:fs/promises';
+import type { Cell, Row, Sheet } from '../../api/core/sheet';
+import type { Houses } from '../../api/house/assembly';
+import type { HouseDocs } from '../../api/house/docs';
+import type { Catalogs } from '../../api/library/catalog';
+import { show, story } from '../../show';
+
+console.log('house/docs parity');
+
+/** a value of the prototype's: its fields, as it gives them */
+type PrototypeRecord = { readonly [field: string]: unknown };
+
+/** the modules as the browser runs them: js/, compiled from src/, seen through their contracts */
+const JS = new URL('../../../js/', import.meta.url);
+const { houses }: { readonly houses: Houses } = await import(new URL('house/assembly.js', JS).href);
+const { houseDocs }: { readonly houseDocs: HouseDocs } =
+  await import(new URL('house/docs.js', JS).href);
+const { catalogs }: { readonly catalogs: Catalogs } =
+  await import(new URL('library/catalog.js', JS).href);
+
+/** what the prototype's modules give, as they give them */
+interface PrototypeHierarchy {
+  node(path: string): unknown;
+}
+interface PrototypeHouse {
+  assembleHouse(catalog: unknown): Promise<{ readonly hierarchy: PrototypeHierarchy;
+    readonly laid: unknown }>;
+}
+interface PrototypeCatalog {
+  openCatalog(): Promise<unknown>;
+}
+interface PrototypeDocs {
+  houseSheets(house: unknown, catalog: unknown, hierarchy: PrototypeHierarchy, laid: unknown):
+    readonly unknown[];
+}
+
+/** the app reads its files by fetch; here they come from the disk */
+async function fromDisk(input: RequestInfo | URL): Promise<Response> {
+  const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url);
+  return new Response(await readFile(url));
+}
+globalThis.fetch = fromDisk;
+
+const ROOT = new URL('../../../', import.meta.url);
+const PROTO = new URL('proto/', ROOT);
+const prototypeHouse: PrototypeHouse = await import(new URL('house/assembly.js', PROTO).href);
+const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
+const prototypeDocs: PrototypeDocs = await import(new URL('house/docs.js', PROTO).href);
+const theirCatalog = await prototypeLibrary.openCatalog();
+const theirs = await prototypeHouse.assembleHouse(theirCatalog);
+const theirSheets = prototypeDocs.houseSheets(theirs.hierarchy.node('house'), theirCatalog,
+  theirs.hierarchy, theirs.laid);
+
+const DATA = new URL('data/', ROOT);
+const catalog = await catalogs.open(new URL('library/', DATA));
+const model = await houses.read(new URL('house/model.json', DATA));
+const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
+  catalog);
+const ours = houseDocs.sheets(model, house, catalog);
+
+/* ================= THE PROTOTYPE'S CELLS, AS THE MODULE WRITES THEM ================= */
+
+function isRecord(value: unknown): value is PrototypeRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+const records = (value: unknown): readonly PrototypeRecord[] =>
+  (Array.isArray(value) ? value.filter(isRecord) : []);
+
+function cellOf(value: unknown): Cell {
+  if (value === null || value === '' || value === undefined) return undefined;
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (!isRecord(value)) return String(value);
+  if (typeof value.f === 'string') return { formula: value.f };
+  if (typeof value.v === 'number') return { value: value.v, input: true };
+  return { text: String(value.text), links: records(value.links).map(link =>
+    ({ text: String(link.text), href: String(link.href) })) };
+}
+const KINDS: { readonly [kind: string]: Row['kind'] } =
+  { title: 'title', head: 'head', cat: 'category', sum: 'sum' };
+function sheetOf(value: unknown): Sheet {
+  const sheet = isRecord(value) ? value : {};
+  const name = String(sheet.name);
+  /* a column: as it is, but its format (z) */
+  const columns = records(sheet.cols).map(column => Object.fromEntries(Object.entries(column)
+    .map(([key, value]) => [key === 'z' ? 'format' : key, value])));
+  return { name, columns: columns.map(column => ({ width: Number(column.width), ...column })),
+    rows: records(sheet.rows).map(row => {
+    const all = Array.isArray(row.cells) ? row.cells.map(cellOf) : [];
+    const cells = name === 'Rooms' && all.length === 4 ? all.slice(0, 3) : all;
+    const kind = typeof row.kind === 'string' ? KINDS[row.kind] : undefined;
+    return kind === undefined ? { cells } : { kind, cells };
+  }) };
+}
+
+/* ================= THE SHEETS ================= */
+
+/** a row as text: its kind, its cells */
+const said = (row: Row | undefined): string => (row === undefined ? 'none'
+  : `${row.kind ?? ''}: ${JSON.stringify(row.cells.map(cell => cell ?? null))}`);
+
+story('The house\'s sheets, row by row, cell by cell, as the prototype\'s', () => {
+  const their = theirSheets.map(sheetOf);
+  show('the same sheets', ours.map(sheet => sheet.name), their.map(sheet => sheet.name));
+  for (const sheet of ours) {
+    const other = their.find(each => each.name === sheet.name);
+    const rows = Math.max(sheet.rows.length, other?.rows.length ?? 0);
+    const differ: string[] = [];
+    for (let i = 0; i < rows; i++) {
+      const [a, b] = [said(sheet.rows[i]), said(other?.rows[i])];
+      if (a !== b) differ.push(`row ${i + 1}: ${a} vs ${b}`);
+    }
+    show(`${sheet.name}: ${sheet.rows.length} rows, each as the prototype's`, differ, []);
+    const columns = (of: Sheet | undefined): string => JSON.stringify((of?.columns ?? [])
+      .map(column => Object.entries(column).sort()).slice(0, sheet.name === 'Rooms' ? 3 : 99));
+    show(`${sheet.name}: its columns as the prototype's`, columns(sheet), columns(other));
+  }
+});

@@ -2,7 +2,7 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
-doorLine stands for the door line the prototype's drawing leaves on an opening's node; parts for
+doorLine stands for the door line the prototype's drawing leaves on an opening's node; shapes for
 the parts and movers it leaves on each node drawn.
 
 ## houseShapes.doorLine
@@ -11,7 +11,7 @@ the parts and movers it leaves on each node drawn.
 - `house/shapes.js:190` `n.doorLine = plane.at(F.depth / 2);   // its door line: where its frame stands (its middle), across the wall`
 - `house/shapes.js:226` `o.node.doorLine = middle;   // its door line: where its leaf stands (its middle), across the wall; the rooms o`
 
-## houseShapes.parts
+## houseShapes.shapes
 
 - `house/assembly.js:44` `houseShapes(built, house);`
 - `house/shapes.js:36` `export function houseShapes(H, HOUSE) {`
