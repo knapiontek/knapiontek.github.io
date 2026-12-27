@@ -32,9 +32,8 @@ const sheet = (name: string): Sheet | undefined => sheets.find(each => each.name
 /** a sheet's rows of a kind (none: its plain rows) */
 const rowsOf = (name: string, kind?: Row['kind']): readonly Row[] =>
   sheet(name)?.rows.filter(row => row.kind === kind) ?? [];
-const text = (cell: Cell): string => (cell === undefined ? '' : typeof cell === 'object'
-  ? ('text' in cell ? cell.text : 'formula' in cell ? `=${cell.formula}` : String(cell.value))
-  : String(cell));
+const text = (cell: Cell): string => (cell === undefined ? ''
+  : typeof cell === 'object' ? cell.text : String(cell));
 const line = (row: Row | undefined): string => (row ? row.cells.map(text).join(' | ') : 'none');
 
 story('The house\'s sheets', () => {
@@ -49,8 +48,8 @@ story('The rooms: a floor a block, the model\'s area against archon\'s, summed',
   const kitchen = rowsOf('Rooms').find(row => row.cells[0] === '356. Room');
   show('a room: its number and name, the model\'s area (its rectangles), archon\'s',
     line(kitchen), '356. Room | 50.74 | 50.55');
-  show('a floor\'s sum: its rooms\' rows', rowsOf('Rooms', 'sum').map(line),
-    ['Total | =SUM(B4:B8) | =SUM(C4:C8)', 'Total | =SUM(B11:B18) | =SUM(C11:C18)']);
+  show('a floor\'s sum: its rooms\' areas, counted here', rowsOf('Rooms', 'sum').map(line),
+    ['Total | 91.57 | 91.22', 'Total | 90.43 | 88']);
 });
 
 story('The tiles as laid: each room\'s floor and walls, the area, its price, the value', () => {
@@ -63,25 +62,21 @@ story('The tiles as laid: each room\'s floor and walls, the area, its price, the
       by('Atlas Concorde Log Icon Oak')], [5, 3, 7]);
   show('the kitchen\'s floor', line(rows.find(row => row.cells[1] === '356. Room')),
     'Paradyż My Way Authority Graphite | 356. Room | floor | 76 tiles: 43 whole, 33 cut | 50.77'
-    + ' | 119.92 | =E5*F5');
-  show('each: its product with its shop\'s link, how many tiles (whole, cut), its area, its price'
-    + ' to change, its value', rows.every(row => {
+    + ' | 119.92 | 6088.34');
+  show('each: its product with its shop\'s link, how many tiles (whole, cut), its area, its price,'
+    + ' its value: the area × the price, to 0.01', rows.every(row => {
     const [name, , , laid, area, price, value] = row.cells;
-    return typeof name === 'object' && 'links' in name && name.links.length > 0
+    return typeof name === 'object' && name.links.length > 0
       && /tiles: \d+ whole, \d+ cut$/.test(String(laid)) && typeof area === 'number' && area > 0
-      && (price === undefined ? value === undefined : typeof price === 'object'
-        && 'input' in price && typeof value === 'object' && 'formula' in value);
+      && (price === undefined ? value === undefined : typeof price === 'number'
+        && value === Math.round(area * price * 100) / 100);
   }), true);
   show('a price not known (the oak\'s): its price and its value empty, never 0',
     line(rows.find(row => row.cells[1] === '2. Bedroom')),
     'Atlas Concorde Log Icon Oak Forest 300×1200 mm | 2. Bedroom | floor | 110 tiles: 48 whole,'
     + ' 62 cut | 28.91 |  | ');
-  show('a price: the product\'s, a m²', rows.some(row => {
-    const price = row.cells[5];
-    return typeof price === 'object' && 'value' in price && price.value === 119.92;
-  }), true);
-  show('the sums: the area, the value', line(rowsOf('Tiles', 'sum')[0]),
-    'Total |  |  |  | =SUM(E3:E17) |  | =SUM(G3:G17)');
+  show('the sums: the area, the value (the oak\'s out: no price)', line(rowsOf('Tiles', 'sum')[0]),
+    'Total |  |  |  | 230.49 |  | 18283.9');
 });
 
 story('The inner doors as bought: each its product and its extras, its floor, its price', () => {
@@ -95,12 +90,10 @@ story('The inner doors as bought: each its product and its extras, its floor, it
   show('every door its product: eleven doors, two with a WC handle',
     [rows.length, rows.filter(row => String(row.cells[2]).startsWith('WC handle')).length],
     [13, 2]);
-  show('a door\'s price to change: every set\'s', rows.filter(row =>
-    String(row.cells[2]).startsWith('Porta')).every(row => {
-    const price = row.cells[3];
-    return typeof price === 'object' && 'input' in price;
-  }), true);
-  show('their sum', line(rowsOf('Doors', 'sum')[0]), 'Total |  |  | =SUM(D3:D15)');
+  show('a door\'s price: every set\'s', rows.filter(row =>
+    String(row.cells[2]).startsWith('Porta')).every(row => typeof row.cells[3] === 'number'), true);
+  show('their sum (the handles out: no price)', line(rowsOf('Doors', 'sum')[0]),
+    'Total |  |  | 17413.84');
 });
 
 story('The notes under their source', () => {

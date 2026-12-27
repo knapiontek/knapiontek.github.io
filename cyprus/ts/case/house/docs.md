@@ -16,16 +16,19 @@ its houseSheets'; the contract gives the four together.
 
 ## Not as in the prototype, on purpose
 
-- The cells (core/sheet): a formula `{ formula }`, not `{ f }`; a number to change
-  `{ value, input }`, not `{ v, input }`; an empty cell undefined, not null or ''; a category's
-  row 'category', not 'cat'; a column's format `format`, not `z` (house/docs.js:71).
+- No formula and no number to change: every number counted here, a sum of the rows above it
+  (to 0.01: the values shown), a tile's value its area × its price; the prototype writes Excel's
+  formulas ({ f }) and prices the viewer changes ({ v, input }), counted on the screen
+  (house/docs.js:34, 57). A document shows what was counted; one who counts further does it in
+  a spreadsheet. An empty cell undefined, not null or ''; a category's row 'category', not
+  'cat'; a column's format `format`, not `z` (house/docs.js:71).
 - Rooms: no Note column; no room of the model has a note (house/docs.js:32).
 - Doors: no door to choose; every inner door has its product (house/assembly checks it;
   house/docs.js:81).
 - Tiles: the product as the scene chose it (its options), as the room lays it; the prototype
   asks the library for the product alone (house/docs.js:54); no scene chooses options now.
-- Tiles: a price not known, its value empty too (the prototype's formula gives 0,
-  house/docs.js:54): nothing pretended.
+- A price not known: its value empty too, out of the sum (the prototype's formula gives 0,
+  house/docs.js:57): nothing pretended.
 - A link of a product with no address is no link of its cell; every link of the library has
   one now.
 - The doors: by the model's floors and walls, in their order; the prototype walks the tree

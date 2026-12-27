@@ -21,9 +21,13 @@ const floorName = (floor: Floor): string => floor.name ?? floor.id;
 const areaOf = (rects: readonly Rect[]): number => Math.round(rects.reduce((sum, rect) =>
   sum + (rect.x[1] - rect.x[0]) * (rect.y[1] - rect.y[0]), 0) / 1e4) / 100;
 
-/** a product's price, the viewer's to change; none: not known */
-const priceOf = (product: Product): Cell =>
-  (product.price === undefined ? undefined : { value: product.price.amount, input: true });
+/** to 0.01: an area in m², money */
+const cents = (value: number): number => Math.round(value * 100) / 100;
+/** the sum of a column's numbers, to 0.01: its empty cells out */
+const sumOf = (rows: readonly Row[], column: number): number => cents(rows.reduce((sum, row) => {
+  const cell = row.cells[column];
+  return typeof cell === 'number' ? sum + cell : sum;
+}, 0));
 
 /** a product's name, with its shops' links when it has any */
 function named(product: Product): Cell {
@@ -41,14 +45,11 @@ function roomsSheet(model: ModelFile): Sheet {
     { kind: 'head', cells: ['Room', 'Model [m²]', 'Archon [m²]'] }];
   for (const floor of model.house.floors.filter(each => each.rooms.length)) {
     rows.push({ kind: 'category', cells: [floorName(floor)] });
-    const first = rows.length + 1;
-    for (const room of floor.rooms) {
+    const its = floor.rooms.map((room): Row => {
       const area = room.area ?? [{ x: [0, room.size[0]], y: [0, room.size[1]] }];
-      rows.push({ cells: [roomName(room), areaOf(area), room.drawnArea] });
-    }
-    const last = rows.length;
-    rows.push({ kind: 'sum', cells: ['Total', { formula: `SUM(B${first}:B${last})` },
-      { formula: `SUM(C${first}:C${last})` }] });
+      return { cells: [roomName(room), areaOf(area), room.drawnArea] };
+    });
+    rows.push(...its, { kind: 'sum', cells: ['Total', sumOf(its, 1), sumOf(its, 2)] });
   }
   rows.push({ cells: ['The model at the blocks\' faces; archon after plaster.'] });
   return { name: 'Rooms', columns, rows };
@@ -64,7 +65,7 @@ function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
     { width: 14, digits: 2, fix: 10, format: MONEY }];
   const rows: Row[] = [{ kind: 'title', cells: ['Tiles'] }, { kind: 'head',
     cells: ['Tile', 'Room', 'Where', 'Laid', 'Area [m²]', 'Price [zł/m²]', 'Value [zł]'] }];
-  const first = rows.length + 1;
+  const laidRows: Row[] = [];
   for (const floor of model.house.floors) {
     for (const room of floor.rooms) {
       const laid = house.rooms.find(each => each.id === room.id)?.room.laid ?? [];
@@ -73,17 +74,15 @@ function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
         if (tiles === undefined) continue;
         const product = catalog.product(tiles.tiling.product, tiles.tiling.chosen);
         const { count } = tiles;
-        const row = rows.length + 1;
-        const price = priceOf(product);
-        rows.push({ cells: [named(product), roomName(room), where,
+        const price = product.price?.amount;
+        laidRows.push({ cells: [named(product), roomName(room), where,
           `${count.tiles} tiles: ${count.whole} whole, ${count.cut} cut`, count.area,
-          price, price === undefined ? undefined : { formula: `E${row}*F${row}` }] });
+          price, price === undefined ? undefined : cents(count.area * price)] });
       }
     }
   }
-  const last = rows.length;
-  rows.push({ kind: 'sum', cells: ['Total', undefined, undefined, undefined,
-    { formula: `SUM(E${first}:E${last})` }, undefined, { formula: `SUM(G${first}:G${last})` }] });
+  rows.push(...laidRows, { kind: 'sum', cells: ['Total', undefined, undefined, undefined,
+    sumOf(laidRows, 4), undefined, sumOf(laidRows, 6)] });
   rows.push({ cells: ['As laid by the rooms\' scenes (3D); the glue, the grout, the silicone and'
     + ' the work not counted.'] });
   return { name: 'Tiles', columns, rows };
@@ -96,7 +95,7 @@ function doorsSheet(model: ModelFile, catalog: Catalog): Sheet {
     { width: 50, share: 4 }, { width: 12, digits: 2, fix: 10, format: MONEY }];
   const rows: Row[] = [{ kind: 'title', cells: ['Inner doors'] },
     { kind: 'head', cells: ['Door', 'Floor', 'Bought', 'Price [zł]'] }];
-  const first = rows.length + 1;
+  const bought: Row[] = [];
   for (const floor of model.house.floors) {
     const doors = floor.elements.flatMap(element => (element.openings ?? [])
       .filter((opening): opening is InnerDoor => opening.kind === 'door'));
@@ -104,12 +103,11 @@ function doorsSheet(model: ModelFile, catalog: Catalog): Sheet {
       const where = `${door.label} ${door.id.replace(/^door_/, '').replace(/_/g, ' ')}`;
       for (const key of [door.product, ...door.extras ?? []]) {
         const product = catalog.product(key);
-        rows.push({ cells: [where, floorName(floor), product.name, priceOf(product)] });
+        bought.push({ cells: [where, floorName(floor), product.name, product.price?.amount] });
       }
     }
   }
-  rows.push({ kind: 'sum', cells: ['Total', undefined, undefined,
-    { formula: `SUM(D${first}:D${rows.length})` }] });
+  rows.push(...bought, { kind: 'sum', cells: ['Total', undefined, undefined, sumOf(bought, 3)] });
   return { name: 'Doors', columns, rows };
 }
 

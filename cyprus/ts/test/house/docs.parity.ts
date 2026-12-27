@@ -1,10 +1,12 @@
 // ts/test/house/docs.parity.ts: house/docs against the prototype: the house's sheets, the
 // prototype's (proto/house/docs.js, from its assembly, its model.json and its rooms' files) and
 // the module's (from data/), compared row by row, cell by cell. The prototype's cells read as
-// the module writes them: { f } a formula, { v, input } a number to change, null and '' an
-// empty cell, 'cat' a category, a column's z its format; the Rooms' Note column (no room has a
-// note) left out; a tile's value with no price: empty (the prototype's formula gives 0). The
-// prototype is only read.
+// the module writes them: a formula ({ f }) as its number (the prototype's evaluator, to 0.01),
+// a number to change ({ v, input }) as its number, null and '' an empty cell, 'cat' a
+// category, a column's z its format; the Rooms' Note column (no room has a note) left out; a
+// tile's value with no price: empty (the prototype's formula gives 0); a number the same to
+// 0.01 (a sum: of the values shown, the prototype's of the values unrounded). The prototype is
+// only read.
 // Run: npx tsx ts/test/house/docs.parity.ts > ts/test/house/docs.parity.out
 
 /// <reference types="node" />
@@ -39,6 +41,10 @@ interface PrototypeHouse {
 interface PrototypeCatalog {
   openCatalog(): Promise<unknown>;
 }
+interface PrototypeSheet {
+  evaluator(book: { readonly sheets: readonly unknown[] }):
+    (sheet: unknown, column: number, row: number) => number;
+}
 interface PrototypeDocs {
   houseSheets(house: unknown, catalog: unknown, hierarchy: PrototypeHierarchy, laid: unknown):
     readonly unknown[];
@@ -56,6 +62,7 @@ const PROTO = new URL('proto/', ROOT);
 const prototypeHouse: PrototypeHouse = await import(new URL('house/assembly.js', PROTO).href);
 const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
 const prototypeDocs: PrototypeDocs = await import(new URL('house/docs.js', PROTO).href);
+const prototypeSheet: PrototypeSheet = await import(new URL('core/sheet.js', PROTO).href);
 const theirCatalog = await prototypeLibrary.openCatalog();
 const theirs = await prototypeHouse.assembleHouse(theirCatalog);
 const theirSheets = prototypeDocs.houseSheets(theirs.hierarchy.node('house'), theirCatalog,
@@ -76,12 +83,14 @@ function isRecord(value: unknown): value is PrototypeRecord {
 const records = (value: unknown): readonly PrototypeRecord[] =>
   (Array.isArray(value) ? value.filter(isRecord) : []);
 
-function cellOf(value: unknown): Cell {
+/** a cell as the module writes it: a formula and a number to change as their numbers (the
+    prototype's evaluator, to 0.01) */
+function cellOf(value: unknown, counted: () => number): Cell {
   if (value === null || value === '' || value === undefined) return undefined;
   if (typeof value === 'string' || typeof value === 'number') return value;
   if (!isRecord(value)) return String(value);
-  if (typeof value.f === 'string') return { formula: value.f };
-  if (typeof value.v === 'number') return { value: value.v, input: true };
+  if (typeof value.f === 'string') return Math.round(counted() * 100) / 100;
+  if (typeof value.v === 'number') return value.v;
   return { text: String(value.text), links: records(value.links).map(link =>
     ({ text: String(link.text), href: String(link.href) })) };
 }
@@ -89,13 +98,15 @@ const KINDS: { readonly [kind: string]: Row['kind'] } =
   { title: 'title', head: 'head', cat: 'category', sum: 'sum' };
 function sheetOf(value: unknown): Sheet {
   const sheet = isRecord(value) ? value : {};
+  const count = prototypeSheet.evaluator({ sheets: theirSheets });
   const name = String(sheet.name);
   /* a column: as it is, but its format (z) */
   const columns = records(sheet.cols).map(column => Object.fromEntries(Object.entries(column)
     .map(([key, value]) => [key === 'z' ? 'format' : key, value])));
   return { name, columns: columns.map(column => ({ width: Number(column.width), ...column })),
-    rows: records(sheet.rows).map(row => {
-    const all = Array.isArray(row.cells) ? row.cells.map(cellOf) : [];
+    rows: records(sheet.rows).map((row, r) => {
+    const all = Array.isArray(row.cells) ? row.cells.map((cell: unknown, c: number) =>
+      cellOf(cell, () => count(value, c, r + 1))) : [];
     const unpriced = name === 'Tiles' && row.kind === undefined && all.length === 7
       && all[5] === undefined;
     const cells = name === 'Rooms' && all.length === 4 ? all.slice(0, 3)
@@ -118,9 +129,19 @@ story('The house\'s sheets, row by row, cell by cell, as the prototype\'s', () =
     const other = their.find(each => each.name === sheet.name);
     const rows = Math.max(sheet.rows.length, other?.rows.length ?? 0);
     const differ: string[] = [];
+    /* a number the same to 0.01: a sum of the values shown (the module's), against the sum of
+       the values unrounded (the prototype's) */
+    const same = (first: Row | undefined, second: Row | undefined): boolean =>
+      first !== undefined && second !== undefined && first.kind === second.kind
+      && first.cells.length === second.cells.length && first.cells.every((cell, c) => {
+        const other = second.cells[c];
+        return typeof cell === 'number' && typeof other === 'number'
+          ? Math.abs(cell - other) <= 0.011 : JSON.stringify(cell) === JSON.stringify(other);
+      });
     for (let i = 0; i < rows; i++) {
-      const [a, b] = [said(sheet.rows[i]), said(other?.rows[i])];
-      if (a !== b) differ.push(`row ${i + 1}: ${a} vs ${b}`);
+      if (!same(sheet.rows[i], other?.rows[i])) {
+        differ.push(`row ${i + 1}: ${said(sheet.rows[i])} vs ${said(other?.rows[i])}`);
+      }
     }
     show(`${sheet.name}: ${sheet.rows.length} rows, each as the prototype's`, differ, []);
     const columns = (of: Sheet | undefined): string => JSON.stringify((of?.columns ?? [])
