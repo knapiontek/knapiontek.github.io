@@ -46,7 +46,7 @@ const read = await Promise.all(images.map(key => catalog.texture(key)));
 
 story('The files, each into its type', () => {
   show('groups of products', groups.length, 9);
-  show('products, each with each of its options', products.length, 111);
+  show('products, each with each of its options', products.length, 113);
   show('materials', materials.length, 61);
   show('images', read.length, 8);
 });

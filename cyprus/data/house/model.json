@@ -421,12 +421,12 @@
         "hinge": "W",
         "id": "door_hall_3_bathroom_7",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [350, 0, 0],
         "opens": "N",
         "product": "porta-hide-wc-80",
-        "size": [900, 120, 2050]
+        "size": [900, 120, 2070]
        }
       ],
       "size": [1670, 120, 2720],
@@ -442,11 +442,12 @@
         "hinge": "W",
         "id": "door_vestibule_1_boiler_8",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [310, 0, 0],
         "opens": "N",
-        "size": [900, 120, 2050]
+        "product": "porta-hide-80",
+        "size": [900, 120, 2070]
        }
       ],
       "size": [2610, 120, 2720],
@@ -462,11 +463,12 @@
         "hinge": "N",
         "id": "door_vestibule_1_hall_3",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [0, 1870, 0],
         "opens": "W",
-        "size": [240, 900, 2050]
+        "product": "porta-hide-80",
+        "size": [240, 900, 2070]
        }
       ],
       "size": [240, 3310, 2720],
@@ -489,11 +491,12 @@
         "hinge": "W",
         "id": "door_vestibule_1_garage_2",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [335, 0, 0],
         "opens": "S",
-        "size": [900, 120, 2050]
+        "product": "porta-hide-80",
+        "size": [900, 120, 2070]
        }
       ],
       "size": [2610, 120, 2720],
@@ -716,11 +719,12 @@
         "hinge": "E",
         "id": "door_bedroom_2_wardrobe_4",
         "kind": "door",
-        "label": "700/2050",
+        "label": "800/2070",
         "name": "Door 700/2050",
-        "offset": [790, 0, 0],
+        "offset": [740, 0, 0],
         "opens": "S",
-        "size": [700, 120, 2050]
+        "product": "porta-hide-70",
+        "size": [800, 120, 2070]
        }
       ],
       "size": [1590, 120, 2850],
@@ -738,12 +742,12 @@
         "hinge": "W",
         "id": "door_hall_1_bathroom_5",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [1870, 0, 0],
         "opens": "N",
         "product": "porta-hide-wc-80",
-        "size": [900, 120, 2050]
+        "size": [900, 120, 2070]
        }
       ],
       "size": [3540, 120, 2850],
@@ -760,11 +764,12 @@
         "hinge": "E",
         "id": "door_bedroom_2_wardrobe_3",
         "kind": "door",
-        "label": "700/2050",
+        "label": "800/2070",
         "name": "Door 700/2050",
-        "offset": [125, 0, 0],
+        "offset": [75, 0, 0],
         "opens": "N",
-        "size": [700, 120, 2050]
+        "product": "porta-hide-70",
+        "size": [800, 120, 2070]
        }
       ],
       "size": [950, 120, 2850],
@@ -789,11 +794,12 @@
         "hinge": "N",
         "id": "door_hall_1_bedroom_2",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [0, 3175, 0],
         "opens": "E",
-        "size": [120, 900, 2050]
+        "product": "porta-hide-80",
+        "size": [120, 900, 2070]
        }
       ],
       "size": [120, 4310, 2850],
@@ -834,33 +840,36 @@
         "hinge": "N",
         "id": "door_bedroom_7_wardrobe_8",
         "kind": "door",
-        "label": "700/2050",
+        "label": "800/2070",
         "name": "Door 700/2050",
-        "offset": [0, 3110, 0],
+        "offset": [0, 3060, 0],
         "opens": "W",
-        "size": [120, 700, 2050]
+        "product": "porta-hide-70",
+        "size": [120, 800, 2070]
        },
        {
         "flush": "E",
         "hinge": "S",
         "id": "door_hall_1_bedroom_7",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [0, 1260, 0],
         "opens": "W",
-        "size": [120, 900, 2050]
+        "product": "porta-hide-80",
+        "size": [120, 900, 2070]
        },
        {
         "flush": "E",
         "hinge": "N",
         "id": "door_hall_1_bedroom_6",
         "kind": "door",
-        "label": "900/2050",
+        "label": "900/2070",
         "name": "Door 900/2050",
         "offset": [0, 180, 0],
         "opens": "W",
-        "size": [120, 900, 2050]
+        "product": "porta-hide-80",
+        "size": [120, 900, 2070]
        }
       ],
       "size": [120, 5210, 2850],
@@ -1223,7 +1232,7 @@
    "Wardrobes 3 and 4 on Upper with narrow doors 700/2050 from the bedroom (archon: an opening without a door and without the wall).",
    "Upper room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.",
    "The facade (graphite, white, timber) read from the archon renderings: a picture, not a dimension.",
-   "The inner doors have standard openings (our decision, not archon's 820–940): 900 × 2050 for a door \"80\" to a room, 700 × 2050 for a door \"60\" to a wardrobe; each kept on archon's centre."
+   "The inner doors: archon draws them as swings with no size labels (≈ 820 – 940 wide scaled from the plans, no height). Built as Porta HIDE sets (leaf + concealed frame), hidden doors, in the openings Porta asks for: 900 × 2070 for a HIDE 80, 800 × 2070 for a HIDE 70 (the wardrobes; no HIDE 60 is sold); each kept on archon's centre."
   ],
   "offset": [15800, 14900, 520],
   "roof": {

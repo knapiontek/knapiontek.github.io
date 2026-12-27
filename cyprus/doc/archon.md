@@ -218,10 +218,10 @@ Roof: graphite tiles on top; underside, ends and eaves white.
 | garage door | 2750/2250 | garage front | 0 – 440 | 5200 – 7950 | 0 → 2250 |
 | entrance door | 1600/2100 | entrance wall | 900 – 1340 | 2950 – 4550 | 0 → 2100 (leaf 1000 on the garage side, glass beside it) |
 | boiler room door | 800/2100 | entrance wall | 900 – 1340 | 1690 – 2490 | 0 → 2100 (glazed) |
-| door | 870/2050 (900, § 13) | #9 | 1690 – 2560 | 4870 – 4990 | 0 → 2050 |
-| door | 920/2050 (900, § 13) | #7 | 3950 – 4190 | 3300 – 4220 | 0 → 2050 |
-| door | 900/2050 | #6a | 4540 – 5440 | 2830 – 2950 | 0 → 2050 |
-| door | 920/2050 (900, § 13) | #6b | 1640 – 2560 | 2830 – 2950 | 0 → 2050 |
+| door | ≈ 870 scaled, no label (900/2070, § 13) | #9 | 1690 – 2560 | 4870 – 4990 | 0 → no height given (→ 2070, § 13) |
+| door | ≈ 920 scaled, no label (900/2070, § 13) | #7 | 3950 – 4190 | 3300 – 4220 | 0 → no height given (→ 2070, § 13) |
+| door | ≈ 900 scaled, no label (900/2070, § 13) | #6a | 4540 – 5440 | 2830 – 2950 | 0 → no height given (→ 2070, § 13) |
+| door | ≈ 920 scaled, no label (900/2070, § 13) | #6b | 1640 – 2560 | 2830 – 2950 | 0 → no height given (→ 2070, § 13) |
 
 ### Stair
 
@@ -271,11 +271,11 @@ archon's areas are after plaster: 2–4 % smaller.
 | window | 6000/3460 | garden gable | 12760 – 13200 | 1550 – 7550 | 3060 → 6520, top parallel to the roof: h = 6520 − tan 42° · \|y − 4550\| |
 | window | 2200/2850 | front gable | 0 – 440 | 5220 – 7420 | 3060 → 5910, top: h = 5910 − tan 42° · (y − 5220); transom at 3900 |
 | window | 2200/2850 | front gable | 0 – 440 | 1680 – 3880 | 3060 → 5910, top: h = 5910 − tan 42° · (3880 − y); transom at 3900 |
-| door | 890/2050 (900, § 13) | #6 | 7730 – 7850 | 3620 – 4510 | 3060 → 5110 |
-| door | 900/2050 | #3 | 5800 – 6700 (6060 – 6960, § 13) | 3450 – 3570 | 3060 → 5110 |
-| door | 820/2050 (700, § 13) | #12 | 4070 – 4190 | 6500 – 7320 | 3060 → 5110 |
-| door | 940/2050 (900, § 13) | #12 | 4070 – 4190 | 4690 – 5630 | 3060 → 5110 |
-| door | 900/2050 | #12 | 4070 – 4190 | 3630 – 4530 | 3060 → 5110 |
+| door | ≈ 890 scaled, no label (900/2070, § 13) | #6 | 7730 – 7850 | 3620 – 4510 | 3060 → no height given (→ 5130, § 13) |
+| door | ≈ 900 scaled, no label (900/2070, § 13) | #3 | 5800 – 6700 (6060 – 6960, § 13) | 3450 – 3570 | 3060 → no height given (→ 5130, § 13) |
+| door | ≈ 820 scaled, no label (800/2070, § 13) | #12 | 4070 – 4190 | 6500 – 7320 | 3060 → no height given (→ 5130, § 13) |
+| door | ≈ 940 scaled, no label (900/2070, § 13) | #12 | 4070 – 4190 | 4690 – 5630 | 3060 → no height given (→ 5130, § 13) |
+| door | ≈ 900 scaled, no label (900/2070, § 13) | #12 | 4070 – 4190 | 3630 – 4530 | 3060 → no height given (→ 5130, § 13) |
 
 Front gable windows run floor to ceiling: 2850 = Upper clear height (3060 → 5910, printed in the section); the front elevation measures ≈ 3140 → ≈ 5800 (±36). The white band under them ends at 3060.
 
@@ -345,15 +345,15 @@ The owner's decisions and what was built otherwise.
 |---|---|---|
 | Ground shower recess (bathroom 7) | 840 × 1370, x 3350 – 4190, y 440 – 1810 | 900 × 1000: x 3350 – 4250 (900 from the glass line at x 4250), y 440 – 1440 (1000 along the window wall). Walls: #7 from y 1440, #8 at y 1440 – 1560, #10 to y 1560 |
 | Upper shower 1000 × 1000 (bathroom 5) | x 6830 – 7730, y 2400 – 3450 (garden end) | x 5000 – 6000, y 2450 – 3450 (front end, by the door wall) |
-| Upper bathroom door 900/2050 (#3) | x 5800 – 6700 | x 6060 – 6960 (260 toward the garden, clears the shower) |
+| Upper bathroom door (#3) | x 5800 – 6700 | x 6060 – 6960 (260 toward the garden, clears the shower) |
 | Chimney and wall #2 | chimney y 4550 – 5310; #2 block 120, x 7730 – 7850 | chimney y 4750 – 5510 (760 × 760, face flush with #4 at y 4750); #2 block 240, x 7730 – 7970, y 5510 – 8660 (living room 4910 → 4790), load-bearing: on a foundation wall and a footing like #4 and #7 (§ 7.1); Upper #5 and #6 run to the chimney (y 5510, 4750) |
 | Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground), x 4190 – 4880 / y 2840 – 3450 (Upper), second stack on the roof | heat pump, one chimney (living room); no vent shaft, no second stack: the space goes to the hall (Ground) and room 6 (Upper); Upper wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
 | Wall under the stair (garage) | diagonal, (7730, ≈ 6390) → (6780, ≈ 5870) | none: the stair floats; the garage outline keeps y 6130 toward the stair |
 | Roof build-up (§ 6) | 646 vertical (≈ 480 across the slope): top 4510 at the outer wall face, ridge 8600 | 640 across the slope (861 vertical), as wide as a portal wing (EPS 200 + block 240 + EPS 200): one width for the white frame; same underside, so the top rises: 4725 at the outer wall face, ridge ≈ 8820, chimney ≈ 180 above it |
 | Garden bedroom ceiling (§ 6) | flat at 5910 over the whole Upper | cathedral over x 9560 – 12760; flat ceiling ends at x 9440; block 120 wall x 9440 – 9560, h 5910 → roof, closes the Attic |
-| Inner doors (§ 9, § 10) | widths scaled from the plans: 820 – 940 | all 900/2050, wardrobe doors 700/2050 (the owner's sizes; the plans' scale is not exact), centred where archon draws them: Ground #9 x 1675 – 2575, #7 y 3310 – 4210, #6b x 1650 – 2550; Upper #6 y 3615 – 4515, #12 (room 7) y 4710 – 5610, #12 (wardrobe 8, 700) y 6560 – 7260 |
+| Inner doors (§ 9, § 10) | drawn as swings, no size labels (labels only on the windows, the entrance, the boiler room door and the garage door): widths ≈ 820 – 940 scaled from the plans (the plans' scale not exact), no height | Porta HIDE sets (leaf + concealed frame), in the openings Porta asks for: 900/2070 for a HIDE 80, 800/2070 for a HIDE 70 (the wardrobes; no HIDE 60 is sold), h 0 → 2070 (Ground), 3060 → 5130 (Upper); centred where archon draws them: Ground #9 x 1675 – 2575, #7 y 3310 – 4210, #6b x 1650 – 2550; Upper #6 y 3615 – 4515, #12 (room 7) y 4710 – 5610, #12 (wardrobe 8, 800) y 6510 – 7310 |
 | Wall #12 (Upper, § 10) | x 4070 – 4190, y 2610 – 8660 | only from y 3450: room 6 runs on between y 2610 and 3450 |
-| Wardrobes 3 and 4 (Upper) | open to the bedroom, no door | each closed by a block 120 wall with a door 700/2050, h 3060 → 5110: wardrobe 3: wall x 8490 – 9440, y 5190 – 5310, door x 8615 – 9315; wardrobe 4: #3 runs on to x 9440 (x 7850 – 9440), door x 8640 – 9340 |
+| Wardrobes 3 and 4 (Upper) | open to the bedroom, no door | each closed by a block 120 wall with a door 800/2070 (Porta HIDE 70), h 3060 → 5130: wardrobe 3: wall x 8490 – 9440, y 5190 – 5310, door x 8565 – 9365; wardrobe 4: #3 runs on to x 9440 (x 7850 – 9440), door x 8590 – 9390 |
 | Recess soffit EPS (§ 8.3) | thickness not given (EPS 200 elsewhere) | 470, h 2250 – 2720: underside at the garage door head, so the white front band is one level bar over the garage and the recess |
 
 Showers are fittings, not geometry: only their walls and doors are here.

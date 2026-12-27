@@ -115,15 +115,14 @@ export interface OuterDoor extends ModelNode {
 }
 
 /** an inner door, hidden: its label, the side its hinge is on, the side it opens to, the side
-    its leaf is flush with the wall; its product (the library's; none: not chosen yet), what
-    comes with it */
+    its leaf is flush with the wall; its product (the library's), what comes with it */
 export interface InnerDoor extends ModelNode {
   readonly kind: 'door';
   readonly label: string;
   readonly hinge: Facing;
   readonly opens: Facing;
   readonly flush: Facing;
-  readonly product?: string;
+  readonly product: string;
   readonly extras?: readonly string[];
 }
 

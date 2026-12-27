@@ -2,7 +2,7 @@ data/library, read by library/catalog
 
 The files, each into its type
   groups of products                           9  ✓
-  products, each with each of its options      111  ✓
+  products, each with each of its options      113  ✓
   materials                                    61  ✓
   images                                       8  ✓
 

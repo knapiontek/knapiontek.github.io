@@ -148,6 +148,20 @@ story('Wrong models: each fault throws, saying where', () => {
   show('an id twice', faults[0], 'house: model.json: wall2: an id twice');
   show('a type not named', faults[1], 'house: model.json: wall3: type block100: not named');
   show('a cut naming nothing', faults[2], 'house: model.json: slab: cut chimny: names nothing');
+  const floors = model.house.floors.map(floor => ({
+    ...floor, elements: floor.elements.map(element => (element.openings ? {
+      ...element, openings: element.openings.map(opening =>
+        (opening.kind === 'door' ? { ...opening, product: 'porta-hide-x' } : opening))
+    } : element))
+  }));
+  show('an inner door whose product is not the library\'s', (() => {
+    try {
+      houses.assemble({ ...model, house: { ...model.house, floors } }, files, catalog);
+      return 'does not throw';
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  })(), 'house: door_hall_3_bathroom_7: library: no product porta-hide-x');
   show('a file of another version', faults[3],
     'house: model.json: house 1, the code reads house 2');
 });

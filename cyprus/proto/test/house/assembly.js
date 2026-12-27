@@ -74,8 +74,8 @@ export default async function (check) {
     check('§ 7: the slab with its ring beam, h 2720 – 3060', box('ground/slab') === '200,13000,200,8900,2720,3060');
     check('§ 7.1: the footing of #2 (as built), h −1320 → −920', box('foundation/footingWall2') === '7550,8150,5690,8480,-1320,-920');
     check('§ 8.3, § 13: the recess soffit EPS 470, h 2250 – 2720', box('facade/epsSoffit') === '0,900,640,4550,2250,2720');
-    check('§ 13: the door in #9, 900, x 1675 – 2575', box('ground/wall9/door_vestibule_1_garage_2') === '1675,2575,4870,4990,0,2050');
-    check('§ 13: Upper bathroom door, x 6060 – 6960', box('upper/upper3b/door_hall_1_bathroom_5') === '6060,6960,3450,3570,3060,5110');
+    check('§ 13: the door in #9, 900, x 1675 – 2575, 2070 high (a Porta HIDE 80\'s opening)', box('ground/wall9/door_vestibule_1_garage_2') === '1675,2575,4870,4990,0,2070');
+    check('§ 13: Upper bathroom door, x 6060 – 6960', box('upper/upper3b/door_hall_1_bathroom_5') === '6060,6960,3450,3570,3060,5130');
     check('§ 10: the garden gable window, x 12760 – 13200, h 3060 → 6520', box('upper/gableGarden/window_bedroom_2') === '12760,13200,1550,7550,3060,6520');
     check('§ 6: the roof window above the stairs, x 5870 – 6810, y 7820 – 8860', box('roof/roofWindow_hall_1').startsWith('5870,6810,7820,8860'));
     /* square to the roof (42°): each prism of the window (bars, glass) and the roof's edges round its hole, their short sides across the slope */

@@ -42,7 +42,7 @@ const OUTER_DOOR = json.object({
 });
 const INNER_DOOR = json.object({
     ...NODE, kind: json.oneOf(['door']), label: text, hinge: FACING, opens: FACING,
-    flush: FACING, product: optional(text), extras: optional(texts)
+    flush: FACING, product: text, extras: optional(texts)
 });
 /** an opening, by its kind */
 const OPENING = {
@@ -362,6 +362,19 @@ async function readRooms(model, folder) {
 /* ================= THE HOUSE ASSEMBLED ================= */
 function assemble(model, files, catalog) {
     const { house } = model;
+    /* each inner door's product: the library's */
+    for (const element of elementsOf(house)) {
+        for (const opening of element.openings ?? []) {
+            if (opening.kind !== 'door')
+                continue;
+            try {
+                catalog.product(opening.product);
+            }
+            catch (fault) {
+                throw new Error(`house: ${opening.id}: ${fault instanceof Error ? fault.message : fault}`);
+            }
+        }
+    }
     const { elements, rooms: placedRooms } = placed(house);
     const assembled = [];
     const problems = [];
