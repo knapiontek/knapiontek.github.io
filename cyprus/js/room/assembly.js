@@ -6,6 +6,7 @@
 // counted and drawn as faces); the cabinets (room/cabinets assembles them, here each group is
 // placed); the room assembled from them, in that order.
 import { geometry } from '../core/geometry.js';
+import * as v from 'valibot';
 import { json } from '../core/json.js';
 import { cabinets } from './cabinets.js';
 import { tiles } from './tiles.js';
@@ -14,38 +15,47 @@ const FORMAT = 'scene';
 const VERSION = 2;
 /** the way a thing faces: its turn */
 const TURN = { S: 0, E: 1, N: 2, W: 3 };
-const { number, text, vec2, vec3, range, optional } = json;
-const FACING = json.oneOf(['S', 'E', 'N', 'W']);
-const BOX = json.object({ x: range, y: range, h: range });
-const SIZE = json.object({
+const number = v.number();
+const text = v.string();
+const { vec2 } = json;
+const { vec3 } = json;
+const { range } = json;
+const optional = v.exactOptional;
+const FACING = v.picklist(['S', 'E', 'N', 'W']);
+const BOX = v.strictObject({ x: range, y: range, h: range });
+const SIZE = v.strictObject({
     width: optional(number), depth: optional(number), height: optional(number)
 });
-const CHOSEN = optional(json.mapOf(text));
+const CHOSEN = optional(v.record(v.string(), text));
 /** a list whose items' ids are each once */
 function identified(item, idOf) {
-    return json.ruled(json.list(item), items => new Set(items.map(idOf)).size === items.length, 'each id once');
+    return v.pipe(v.array(item), v.check(items => new Set(items.map(idOf)).size === items.length, 'each id once'));
 }
-const TILING = json.object({
-    product: text, chosen: CHOSEN, size: optional(vec2), lengthAlong: json.oneOf(['x', 'y']),
-    pattern: json.oneOf(['grid', 'half', 'third', 'quarter']),
-    joint: optional(json.ruled(number, joint => joint > 0, 'mm over 0')),
-    starts: identified(json.object({ surface: text, from: vec2 }), start => start.surface),
-    grout: json.ruled(text, grout => /^#[0-9a-f]{6}$/i.test(grout), 'a colour #rrggbb')
+const TILING = v.strictObject({
+    product: text, chosen: CHOSEN, size: optional(vec2), lengthAlong: v.picklist(['x', 'y']),
+    pattern: v.picklist(['grid', 'half', 'third', 'quarter']),
+    joint: optional(v.pipe(number, v.check(joint => joint > 0, 'mm over 0'))),
+    starts: identified(v.strictObject({ surface: text, from: vec2 }), start => start.surface),
+    grout: v.pipe(text, v.check(grout => /^#[0-9a-f]{6}$/i.test(grout), 'a colour #rrggbb'))
 });
-const TILES = json.object({ floor: optional(TILING), walls: optional(TILING) });
-const PLACEMENT = json.object({ group: number, offset: vec2, front: FACING });
-const FIXTURE = json.object({
+const TILES = v.strictObject({
+    floor: optional(TILING), walls: optional(TILING)
+});
+const PLACEMENT = v.strictObject({
+    group: number, offset: vec2, front: FACING
+});
+const FIXTURE = v.strictObject({
     id: text, product: text, chosen: CHOSEN, offset: vec3, front: FACING, layer: text,
-    size: optional(SIZE), inFloor: optional(json.flag),
-    hand: optional(json.oneOf(['left', 'right']))
+    size: optional(SIZE), inFloor: optional(v.boolean()),
+    hand: optional(v.picklist(['left', 'right']))
 });
-const CASING = json.object({
-    id: text, name: text, box: BOX, niches: json.list(BOX), material: text
+const CASING = v.strictObject({
+    id: text, name: text, box: BOX, niches: v.array(BOX), material: text
 });
-const LAMP = json.object({
+const LAMP = v.strictObject({
     id: text, product: text, chosen: CHOSEN, offset: vec2, shadeHeight: optional(number)
 });
-const SCENE_FILE = json.object({
+const SCENE_FILE = v.strictObject({
     metal: optional(text), tiles: optional(TILES),
     cabinets: optional(identified(PLACEMENT, placement => placement.group)),
     fixtures: optional(identified(FIXTURE, fixture => fixture.id)),
@@ -57,8 +67,7 @@ async function read(url) {
     return json.read(url, FORMAT, VERSION, `room: ${name}`, SCENE_FILE);
 }
 function stringify(scene) {
-    return json.stringify(FORMAT, VERSION, scene, (key, value) => key === 'tiles'
-        || (Array.isArray(value) && ['cabinets', 'fixtures', 'casings', 'lamps'].includes(key)));
+    return json.stringify(FORMAT, VERSION, scene);
 }
 /* ================= FIXTURES AND LAMPS ================= */
 /** what a scene's fault throws: where in the file it is, what is wrong */

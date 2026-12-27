@@ -1,31 +1,31 @@
 // ts/api/core/json.d.ts: the contract of core/json. Types only: no code, nothing to run.
 //
 // A file of data: JSON of a format and its version, {"format": …, "version": …, the data}. Its
-// text parsed once, then checked against a schema: a description of a type, written once beside
-// the type, the compiler seeing that the two agree. Checked, the data is of its type: every field
-// there, of its kind, no other. Data written back as such a file's text. The module that owns a
-// file reads it with these; nothing here knows any file.
+// text parsed once (JSON.parse), then checked against a schema (Valibot: valibot.dev, the
+// schemas written with it, beside the types they check). Checked, the data is of its type: every
+// field there, of its kind, no other. Data written back as such a file's text: an object a
+// field a line, a list of values on its line. The module that owns a file reads it with these;
+// nothing here knows any file.
+//
+// A schema is Valibot's own (v.strictObject, v.array, v.picklist, v.record, v.exactOptional,
+// v.pipe with v.check). An object's fields are written `satisfies Fields<T>`: the compiler sees
+// that they are the type's, every one and no other, each of its field's type.
 //
 // Rules:
-//   - a check gives its type or throws, saying where: the file, then the path in it
-//     (room: a.scene.json: cabinets[1].front: one of S, E, N, W; is "X").
-//   - null in a file is a value missing.
+//   - a check gives its type or throws, saying where: the file, then the path in it, then what
+//     is wrong (room: a.scene.json: cabinets[1].front: "S" | "E" | "N" | "W"; is "X").
 //   - every operation has a caller: an operation the project does not call is not here.
 
+import type { ExactOptionalSchema, GenericSchema } from 'valibot';
 import type { Range, Vec2, Vec3 } from './geometry';
 
 /* ================= SCHEMAS ================= */
 
-/** what a value must be */
-export interface Schema<T> {
-  /** the value, checked: of its type, or a throw saying where (at: the file and the path) */
-  check(value: unknown, at: string): T;
-}
+/** what a value must be: a Valibot schema whose output is T */
+export type Schema<T> = GenericSchema<unknown, T>;
 
 /** a field that may be missing, by its schema */
-export interface Optional<T> {
-  readonly optional: Schema<T>;
-}
+export type Optional<T> = ExactOptionalSchema<Schema<T>, undefined>;
 
 /** the keys of a type that may be missing */
 type OptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : never }[keyof T];
@@ -39,43 +39,25 @@ export type Fields<T> = {
 /* ================= THE MODULE ================= */
 
 export interface Jsons {
-  readonly number: Schema<number>;
-  readonly text: Schema<string>;
-  readonly flag: Schema<boolean>;
-  /** two numbers; three numbers; two, the first not over the second */
+  /** a point on a plan, in space: two numbers, three */
   readonly vec2: Schema<Vec2>;
   readonly vec3: Schema<Vec3>;
+  /** a range: two numbers, the low first */
   readonly range: Schema<Range>;
-  /** any value, as it is: checked later, by its owner (a product, once its options are on it) */
-  readonly value: Schema<unknown>;
-  /** a text, one of these words */
-  oneOf<const Word extends string>(words: readonly Word[]): Schema<Word>;
-  /** two of a kind */
-  pair<T>(item: Schema<T>): Schema<readonly [T, T]>;
-  list<T>(item: Schema<T>): Schema<readonly T[]>;
-  /** a field that may be missing */
-  optional<T>(schema: Schema<T>): Optional<T>;
-  /** an object: these fields, no other (a key not known: a fault) */
-  object<T>(fields: Fields<NoInfer<T>>): Schema<T>;
-  /** an object keyed by some of these words, each value by its schema */
-  keyed<const Key extends string, T>(keys: readonly Key[], item: Schema<T>):
-    Schema<{ readonly [key in Key]?: T }>;
-  /** an object of any keys, each value by its schema */
-  mapOf<T>(item: Schema<T>): Schema<{ readonly [key: string]: T }>;
-  /** an object of any keys, each value by its schema: its entries in the file's order */
-  entries<T>(item: Schema<T>): Schema<readonly (readonly [string, T])[]>;
-  /** a value of the schema that also keeps a rule: what it must be, said when it does not */
-  ruled<T>(schema: Schema<T>, rule: (value: T) => boolean, what: string): Schema<T>;
-
+  /** a value in hand checked (a product's fields with its options over them): of its type, or a
+      throw saying where (where: who checks it, what it is) */
+  check<T>(schema: Schema<T>, value: unknown, where: string): T;
   /** the file at url: of this format and version, its data checked; where: who reads it, the
       file (room: a.scene.json) */
   read<T>(url: URL, format: string, version: number, where: string, schema: Schema<T>):
     Promise<T>;
   /** a file already in hand (an editor's draft), as read checks it */
   file<T>(value: unknown, format: string, version: number, where: string, schema: Schema<T>): T;
-  /** data as a file's text, as the repo writes it: the format and version, then a field a line;
-      an open field (open says which) an item or an entry a line. An object's keys in natural
-      order (downlight2 before downlight10), a list's items as they are: a change, a small diff */
-  stringify(format: string, version: number, data: object,
-    open: (key: string, value: unknown) => boolean): string;
+  /** data as a file's text, as the repo writes it: the format and version first, then its
+      fields; an object opened, a field a line, as deep as the data goes, indented by one; a
+      list with no object in it on its line ([2510, 2190], ["sink", "bins"]), a list of
+      objects opened, an item a line. An
+      object's keys in natural order (downlight2 before downlight10), a list's items as they
+      are: a change, a small diff */
+  stringify(format: string, version: number, data: object): string;
 }

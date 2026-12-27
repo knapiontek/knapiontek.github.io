@@ -10,6 +10,7 @@
 // A group's axes: zero at the wall, its left end, the floor; a depth from the wall d is at
 // y = −d (fromWall). A draft's box is in the group's axes; a node's zero is its box's left, back,
 // bottom corner.
+import * as v from 'valibot';
 import { json } from '../core/json.js';
 /* ================= THE VOCABULARY ================= */
 const FORMAT = 'cabinets';
@@ -151,73 +152,76 @@ function tagsOf(words) {
 /** the integers' check: a whole number */
 const isWhole = (value) => Number.isInteger(value);
 /* ================= THE FILE: ITS SCHEMA, READ, AS TEXT ================= */
-const CHOSEN = json.object({ product: json.text, chosen: json.optional(json.mapOf(json.text)) });
-const CHOSEN_APPLIANCE = json.object({
-    product: json.text, chosen: json.optional(json.mapOf(json.text)),
-    feetHeight: json.optional(json.number)
+const CHOSEN = v.strictObject({
+    product: v.string(), chosen: v.exactOptional(v.record(v.string(), v.string()))
 });
-const { number, optional } = json;
-const SETTINGS = json.object({
-    hardware: json.keyed(HARDWARE_ROLES, CHOSEN),
-    appliances: json.keyed(APPLIANCE_ROLES, CHOSEN_APPLIANCE),
-    carcass: json.object({
+const CHOSEN_APPLIANCE = v.strictObject({
+    product: v.string(), chosen: v.exactOptional(v.record(v.string(), v.string())),
+    feetHeight: v.exactOptional(v.number())
+});
+const number = v.number();
+const optional = v.exactOptional;
+const SETTINGS = v.strictObject({
+    hardware: v.record(v.picklist(HARDWARE_ROLES), CHOSEN),
+    appliances: v.record(v.picklist(APPLIANCE_ROLES), CHOSEN_APPLIANCE),
+    carcass: v.strictObject({
         depth: number, frontGap: number, legHeight: number, backFromWall: optional(number)
     }),
-    backPanel: json.object({ inset: number }),
-    shelf: json.object({
+    backPanel: v.strictObject({ inset: number }),
+    shelf: v.strictObject({
         setback: number, clearance: number,
-        pins: json.object({ fromFront: number, fromBack: number }),
-        perDoor: optional(json.list(json.object({ frontUpTo: optional(number), count: number }))),
-        grid: optional(json.object({ from: number, pitch: number, fixedEvery: number })),
+        pins: v.strictObject({ fromFront: number, fromBack: number }),
+        perDoor: optional(v.array(v.strictObject({ frontUpTo: optional(number), count: number }))),
+        grid: optional(v.strictObject({ from: number, pitch: number, fixedEvery: number })),
         ventGap: optional(number)
     }),
-    crossRails: optional(json.object({ depth: number, hobFront: number, hobPanelGap: number })),
-    drawers: optional(json.object({
+    crossRails: optional(v.strictObject({ depth: number, hobFront: number, hobPanelGap: number })),
+    drawers: optional(v.strictObject({
         drawerMUpTo: optional(number),
-        board: optional(json.object({
+        board: optional(v.strictObject({
             sideHeight: number, lift: number, setback: number, backClearance: number
         }))
     })),
-    worktop: optional(json.object({ overhang: number, endPanelOverhang: number })),
-    cutouts: optional(json.keyed(CUTOUT_PURPOSES, json.object({ fromBack: number }))),
-    hardwareLayout: optional(json.object({
-        handle: optional(json.object({ fromEdge: number, fromBottom: number })),
-        leg: optional(json.object({ fromSide: number, fromBack: number, fromFront: number })),
-        plinthGrille: optional(json.object({ fromFloor: number }))
+    worktop: optional(v.strictObject({ overhang: number, endPanelOverhang: number })),
+    cutouts: optional(v.record(v.picklist(CUTOUT_PURPOSES), v.strictObject({ fromBack: number }))),
+    hardwareLayout: optional(v.strictObject({
+        handle: optional(v.strictObject({ fromEdge: number, fromBottom: number })),
+        leg: optional(v.strictObject({ fromSide: number, fromBack: number, fromFront: number })),
+        plinthGrille: optional(v.strictObject({ fromFloor: number }))
     })),
-    plinth: optional(json.object({ setback: number })),
-    pullOutShelf: optional(json.object({
+    plinth: optional(v.strictObject({ setback: number })),
+    pullOutShelf: optional(v.strictObject({
         lift: number, spacerAbove: number, machineHeight: number, shelvesAbove: number
     })),
-    doorDrawers: optional(json.object({ count: number, sideHeight: number, lift: number })),
-    strip: optional(json.object({ depth: number })),
-    plasterboard: optional(json.object({ depth: number, studSpacing: number, layers: number })),
-    installation: optional(json.object({
-        sink: optional(json.object({ tapFromBack: number })),
-        hood: optional(json.object({ bottomHeight: number }))
+    doorDrawers: optional(v.strictObject({ count: number, sideHeight: number, lift: number })),
+    strip: optional(v.strictObject({ depth: number })),
+    plasterboard: optional(v.strictObject({ depth: number, studSpacing: number, layers: number })),
+    installation: optional(v.strictObject({
+        sink: optional(v.strictObject({ tapFromBack: number })),
+        hood: optional(v.strictObject({ bottomHeight: number }))
     }))
 });
-const GROUP = json.object({
-    group: number, name: json.text, columns: json.list(number),
-    carcass: optional(json.object({
+const GROUP = v.strictObject({
+    group: number, name: v.string(), columns: v.array(number),
+    carcass: optional(v.strictObject({
         backFromWall: optional(number), depth: optional(number), runner: optional(CHOSEN)
     }))
 });
-const COMPONENT = json.object({
-    group: number, column: number, span: number, height: number, type: json.text,
-    tags: optional(json.list(json.text)), carcass: optional(json.text),
-    handle: optional(json.text), hinge: optional(json.text),
-    gaps: optional(json.object({
+const COMPONENT = v.strictObject({
+    group: number, column: number, span: number, height: number, type: v.string(),
+    tags: optional(v.array(v.string())), carcass: optional(v.string()),
+    handle: optional(v.string()), hinge: optional(v.string()),
+    gaps: optional(v.strictObject({
         left: optional(number), right: optional(number), top: optional(number),
         bottom: optional(number)
     })),
-    note: optional(json.text)
+    note: optional(v.string())
 });
-const CABINETS_FILE = json.object({
-    materials: json.keyed(USES, json.text), settings: SETTINGS, groups: json.list(GROUP),
-    components: json.list(COMPONENT),
-    notes: optional(json.list(json.object({
-        name: json.text, description: json.text, details: json.text
+const CABINETS_FILE = v.strictObject({
+    materials: v.record(v.picklist(USES), v.string()), settings: SETTINGS, groups: v.array(GROUP),
+    components: v.array(COMPONENT),
+    notes: optional(v.array(v.strictObject({
+        name: v.string(), description: v.string(), details: v.string()
     })))
 });
 async function read(url) {
@@ -225,8 +229,7 @@ async function read(url) {
     return json.read(url, FORMAT, VERSION, `room: ${name}`, CABINETS_FILE);
 }
 function stringify(file) {
-    return json.stringify(FORMAT, VERSION, file, (key, value) => key === 'settings'
-        || (Array.isArray(value) && ['groups', 'components', 'notes'].includes(key)));
+    return json.stringify(FORMAT, VERSION, file);
 }
 function featuresOf(design) {
     const type = new Set();

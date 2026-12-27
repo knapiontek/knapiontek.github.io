@@ -6,7 +6,7 @@
 
 import type { Box, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
 import type { NodeIn } from '../../api/core/hierarchy.js';
-import type { Schema } from '../../api/core/json.js';
+import type { Fields, Schema } from '../../api/core/json.js';
 import type {
   AssembledRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
   Glazed, House, HouseLine, HouseModel, HouseNode, Houses, InnerDoor, Lawn, Leaf, LeafLook,
@@ -16,6 +16,7 @@ import type {
 import type { Catalog } from '../../api/library/catalog.js';
 import type { RoomNode, RoomShell } from '../../api/room/assembly.js';
 import type { RoomWall } from '../../api/room/tiles.js';
+import * as v from 'valibot';
 import { json } from '../core/json.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
@@ -26,121 +27,121 @@ import { houseShapes } from './shapes.js';
 const FORMAT = 'house';
 const VERSION = 2;
 
-const { number, text, flag, vec2, vec3, range, optional } = json;
-const texts = json.list(text);
-const FACING = json.oneOf(['S', 'E', 'N', 'W']);
-const SIDE: Schema<Side> = json.oneOf(['S', 'E', 'N', 'W', 'down']);
-const RECT: Schema<Rect> = json.object({ x: range, y: range });
-const RECTS = json.list(RECT);
+const number = v.number();
+const text = v.string();
+const flag = v.boolean();
+const { vec2 } = json;
+const { vec3 } = json;
+const { range } = json;
+const optional = v.exactOptional;
+const texts = v.array(text);
+const FACING = v.picklist(['S', 'E', 'N', 'W']);
+const SIDE: Schema<Side> = v.picklist(['S', 'E', 'N', 'W', 'down']);
+const RECT = v.strictObject({ x: range, y: range } satisfies Fields<Rect>);
+const RECTS = v.array(RECT);
 /** up the roof's pitch toward +y (1) or −y (−1) */
-const PITCH: Schema<1 | -1> = {
-  check: (value, at) =>
-    (json.ruled(number, n => n === 1 || n === -1, 'one of 1, -1').check(value, at) > 0 ? 1 : -1)
-};
-const LINE: Schema<HouseLine> = json.object({ h: number, y: number, pitch: PITCH });
-const LINES = optional(json.list(LINE));
-const OPEN_RANGE: Schema<OpenRange> = json.object({ from: optional(number), to: optional(number) });
+const PITCH: Schema<1 | -1> = v.picklist([1, -1]);
+const LINE = v.strictObject({ h: number, y: number, pitch: PITCH } satisfies Fields<HouseLine>);
+const LINES = optional(v.array(LINE));
+const OPEN_RANGE = v.strictObject({
+  from: optional(number), to: optional(number)
+} satisfies Fields<OpenRange>);
 
 /** what every node has */
 const NODE = { id: text, name: optional(text), offset: vec3, size: vec3 };
-const BOX_NODE: Schema<ModelNode> = json.object(NODE);
+const BOX_NODE = v.strictObject(NODE satisfies Fields<ModelNode>);
 
-const ELEMENT_TYPE: Schema<ElementType> = json.object({
+const ELEMENT_TYPE = v.strictObject({
   name: text, material: text, cap: text, thickness: optional(number), layer: text,
   floor: optional(text), opened: optional(flag), host: optional(flag), ceiling: optional(flag),
-  facade: optional(json.object({ raw: text }))
-});
-const GLAZED: Schema<Glazed> = json.object({
-  ...NODE, kind: json.oneOf(['window', 'glassDoor']), label: optional(text), outer: FACING,
-  cols: optional(number), transoms: optional(json.list(number)), below: LINES
-});
-const LEAF: Schema<Leaf> = json.object({ ...NODE, handle: optional(number) });
-const OUTER_DOOR: Schema<OuterDoor> = json.object({
-  ...NODE, kind: json.oneOf(['gate', 'entrance']), label: text, outer: FACING,
-  leaves: json.list(LEAF), windows: optional(json.list(GLAZED))
-});
-const INNER_DOOR: Schema<InnerDoor> = json.object({
-  ...NODE, kind: json.oneOf(['door']), label: text, hinge: FACING, opens: FACING,
+  facade: optional(v.strictObject({ raw: text }))
+} satisfies Fields<ElementType>);
+const GLAZED = v.strictObject({
+  ...NODE, kind: v.picklist(['window', 'glassDoor']), label: optional(text), outer: FACING,
+  cols: optional(number), transoms: optional(v.array(number)), below: LINES
+} satisfies Fields<Glazed>);
+const LEAF = v.strictObject({ ...NODE, handle: optional(number) } satisfies Fields<Leaf>);
+const OUTER_DOOR = v.strictObject({
+  ...NODE, kind: v.picklist(['gate', 'entrance']), label: text, outer: FACING,
+  leaves: v.array(LEAF), windows: optional(v.array(GLAZED))
+} satisfies Fields<OuterDoor>);
+const INNER_DOOR = v.strictObject({
+  ...NODE, kind: v.picklist(['door']), label: text, hinge: FACING, opens: FACING,
   flush: FACING, product: text, extras: optional(texts)
-});
+} satisfies Fields<InnerDoor>);
 /** an opening, by its kind */
-const OPENING: Schema<Opening> = {
-  check(value, at) {
-    const kind = typeof value === 'object' && value !== null && 'kind' in value
-      ? value.kind : undefined;
-    if (kind === 'window' || kind === 'glassDoor') return GLAZED.check(value, at);
-    if (kind === 'gate' || kind === 'entrance') return OUTER_DOOR.check(value, at);
-    if (kind === 'door') return INNER_DOOR.check(value, at);
-    throw new Error(`${at}.kind: one of window, glassDoor, gate, entrance, door; is ${
-      JSON.stringify(kind)}`);
-  }
-};
-const ELEMENT: Schema<Element> = json.object({
-  ...NODE, type: text, floor: optional(text), top: optional(json.oneOf(['roof'])),
-  section: optional(json.list(vec2)), below: LINES, cuts: optional(texts), outer: optional(SIDE),
-  openings: optional(json.list(OPENING))
-});
-const ELEMENTS: Schema<Elements> = json.object({ ...NODE, elements: json.list(ELEMENT) });
-const ROOM_PLACE: Schema<RoomPlace> = json.object({
+const OPENING: Schema<Opening> = v.variant('kind', [GLAZED, OUTER_DOOR, INNER_DOOR]);
+const ELEMENT = v.strictObject({
+  ...NODE, type: text, floor: optional(text), top: optional(v.picklist(['roof'])),
+  section: optional(v.array(vec2)), below: LINES, cuts: optional(texts), outer: optional(SIDE),
+  openings: optional(v.array(OPENING))
+} satisfies Fields<Element>);
+const ELEMENTS = v.strictObject({ ...NODE, elements: v.array(ELEMENT) } satisfies Fields<Elements>);
+const ROOM_PLACE = v.strictObject({
   ...NODE, use: text, number, drawnArea: number, area: optional(RECTS),
-  files: json.list(json.oneOf(['cabinets', 'docs', 'scene']))
-});
-const FLOOR: Schema<Floor> = json.object({
-  ...NODE, level: text, inside: RECTS, elements: json.list(ELEMENT), rooms: json.list(ROOM_PLACE)
-});
-const ROOF_WINDOW: Schema<RoofWindow> = json.object({ ...NODE, label: text, place: text });
-const ROOF: Schema<Roof> = json.object({
+  files: v.array(v.picklist(['cabinets', 'docs', 'scene']))
+} satisfies Fields<RoomPlace>);
+const FLOOR = v.strictObject({
+  ...NODE, level: text, inside: RECTS, elements: v.array(ELEMENT), rooms: v.array(ROOM_PLACE)
+} satisfies Fields<Floor>);
+const ROOF_WINDOW = v.strictObject({
+  ...NODE, label: text, place: text
+} satisfies Fields<RoofWindow>);
+const ROOF = v.strictObject({
   ...NODE, pitch: number, eave: number, width: number, thickness: number, x: range,
-  faces: json.object({ top: text, bottom: text, ends: text, eaves: text, reveals: text }),
+  faces: v.strictObject({ top: text, bottom: text, ends: text, eaves: text, reveals: text }),
   cap: text, cuts: texts, layer: text, floor: text,
-  windowFrame: json.object({
+  windowFrame: v.strictObject({
     width: number, frame: range, glass: range, material: text, glazing: text, layer: text
   }),
-  elements: json.list(ELEMENT), windows: json.list(ROOF_WINDOW)
-});
-const FLIGHT: Schema<Flight> = json.object({ x: vec2, y: vec2, first: number, count: number });
-const VOID: Schema<Void> = json.object({ ...NODE, boxes: json.list(BOX_NODE) });
-const STAIR: Schema<Stair> = json.object({
+  elements: v.array(ELEMENT), windows: v.array(ROOF_WINDOW)
+} satisfies Fields<Roof>);
+const FLIGHT = v.strictObject({
+  x: vec2, y: vec2, first: number, count: number
+} satisfies Fields<Flight>);
+const VOID = v.strictObject({ ...NODE, boxes: v.array(BOX_NODE) } satisfies Fields<Void>);
+const STAIR = v.strictObject({
   ...NODE, risers: number, tread: number, material: text, layer: text,
-  flights: json.list(FLIGHT), voids: json.list(VOID)
-});
-const FINISH: Schema<Finish> = json.object({
+  flights: v.array(FLIGHT), voids: v.array(VOID)
+} satisfies Fields<Stair>);
+const FINISH = v.strictObject({
   elements: optional(texts), side: optional(SIDE), x: optional(OPEN_RANGE),
   y: optional(OPEN_RANGE), h: optional(OPEN_RANGE), below: LINES, material: text
-});
-const LEAF_LOOK: Schema<LeafLook> = json.object({
+} satisfies Fields<Finish>);
+const LEAF_LOOK = v.strictObject({
   material: text, depth: range, grooves: number, groove: text, grooveDepth: range,
   grooveHeight: number,
-  handle: optional(json.object({
+  handle: optional(v.strictObject({
     length: number, width: number, depth: range, centre: number, material: text
   }))
-});
-const FRAMES: Schema<Frames> = json.object({
+} satisfies Fields<LeafLook>);
+const FRAMES = v.strictObject({
   width: number, depth: number, bar: number, glassDepth: number, material: text, glass: text,
-  innerDoor: json.object({
+  innerDoor: v.strictObject({
     frame: number, stop: number, gap: number, bottom: number, depth: number, angle: number,
     material: text, frameMaterial: text,
-    handle: json.object({
+    handle: v.strictObject({
       height: number, inset: number, rosette: number, rosetteDepth: number, offset: number,
       lever: number, width: number, material: text
     })
   }),
-  leaves: json.object({ gate: LEAF_LOOK, entrance: LEAF_LOOK })
-});
-const HOUSE_MODEL: Schema<HouseModel> = json.object({
-  ...NODE, source: text, notes: texts, split: number, types: json.mapOf(ELEMENT_TYPE),
-  frames: FRAMES, finishes: json.list(FINISH), foundation: ELEMENTS, floors: json.list(FLOOR),
+  leaves: v.strictObject({ gate: LEAF_LOOK, entrance: LEAF_LOOK })
+} satisfies Fields<Frames>);
+const HOUSE_MODEL = v.strictObject({
+  ...NODE, source: text, notes: texts, split: number, types: v.record(v.string(), ELEMENT_TYPE),
+  frames: FRAMES, finishes: v.array(FINISH), foundation: ELEMENTS, floors: v.array(FLOOR),
   facade: ELEMENTS, roof: ROOF, stair: STAIR
-});
-const LAWN: Schema<Lawn> = json.object({
+} satisfies Fields<HouseModel>);
+const LAWN = v.strictObject({
   rect: RECT, h: number, depth: number, material: text, aroundHouse: optional(flag)
-});
-const SURFACE: Schema<SiteSurface> =
-  json.object({ name: text, rect: RECT, h: number, material: text });
-const MODEL_FILE: Schema<ModelFile> = json.object({
-  ...NODE, lawn: LAWN, surfaces: json.list(SURFACE), layer: text, floor: text,
+} satisfies Fields<Lawn>);
+const SURFACE = v.strictObject({
+    name: text, rect: RECT, h: number, material: text
+  } satisfies Fields<SiteSurface>);
+const MODEL_FILE = v.strictObject({
+  ...NODE, lawn: LAWN, surfaces: v.array(SURFACE), layer: text, floor: text,
   house: HOUSE_MODEL
-});
+} satisfies Fields<ModelFile>);
 
 /** every element of the house: its foundation's, its floors', its facade's, under its roof */
 const elementsOf = (house: HouseModel): readonly Element[] => [

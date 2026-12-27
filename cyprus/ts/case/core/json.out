@@ -1,65 +1,40 @@
 core/json
 
-The kitchen's scene, read and checked as its room reads it
-  the metal                                    brass  ✓
-  the floor's tile                             paradyz-authority-graphite  ✓
-  laid along                                   x  ✓
-  its own size (none: the product's)           undefined  ✓
-  laid from, on surface f                      [[f, [4300, 4310]]]  ✓
-  its grout                                    #ffffff  ✓
-  cabinet groups                               [1, 2, 3]  ✓
-  facing                                       [N, E, S]  ✓
-  a pendant hangs to                           1750  ✓
-  a downlight has no bottom                    undefined  ✓
-  a lamp is at [x, y]                          2  ✓
+The shops read: a file's type, its schema beside it, the file checked whole
+  its shops, by key, the first                 bathroom-wholesale  ✓
+  a shop with its pages                        2  ✓
+  a shop without: none                         undefined  ✓
+  a file not there                             library: no.json: 404  ✓
+  a file of another version                    library: shops.json: shops 1, the code reads shops 2  ✓
 
-The kitchen's scene as its file's text, as the repo writes it: keys in order
-  lines                                        21  ✓
-  the fields, format and version first         [format, version, cabinets, lamps, metal, tiles]  ✓
-  the lamps                                    [downlight1, downlight2, downlight3, downlight4, pendant1, pendant2]  ✓
-  the floor, one line, its keys in order         "floor": {"dir": "x", "grout": "#ffffff", "offset": {"f": [4300, 4310]}, "pattern": "grid", "product": "paradyz-authority-graphite"}  ✓
-  the file as kept now: once rewritten         false  ✓
-  read and written again: the same text        true  ✓
+A point, a range: two numbers or three; a range its low first
+  a point on a plan                            [1200, 300]  ✓
+  a point in space                             [0, 0, 3060]  ✓
+  a range                                      [8490, 9440]  ✓
+  a range, its high first                      house: the low first; is [9440,8490]  ✓
+  a point of three on a plan                   scene: [2]: one too many  ✓
 
-Ten lamps and more: their keys in natural order
-  in order                                     [d2b, d10a, downlight1, downlight2, downlight10]  ✓
-  a field not there is not written             [{,  "format": "scene",,  "version": 1,,  "metal": "nickel", }]  ✓
-
-A board: a flag, two texts
-  the navy front is lacquered                  true  ✓
-  its sizes                                    [2800, 2070]  ✓
-  the grey board: null in the file, said nothing of undefined  ✓
-  its fields: those given                      [name, thickness]  ✓
-  a value kept as it is, for its owner to check { price: 7 }  ✓
-
-The shops: entries, each with its links if it has any
-  the first shop                               bathroom-wholesale  ✓
-  its links                                    [services (cutting, banding), furniture boards]  ✓
-  a shop with no links                         undefined  ✓
+Wrong values: each throws, saying the file, the path, what is wrong
+  a key missing                                library: shops.json: shops.a.name: missing  ✓
+  a key not known (a typo)                     library: shops.json: shops.a.link: not known  ✓
+  a value of another kind, in a list           library: shops.json: shops.a.links[0].name: string; is 1  ✓
+  a value not one of those it may be           room: "S" | "E" | "N" | "W"; is "X"  ✓
 
 A file from the editor, in hand: checked as if read
-  its data (the format and version are the file's) { materials: { carcass: egger-u708-st9-18 } }  ✓
-  a key not of the words                       cabinets: materials: carcas: not known; one of carcass, worktop  ✓
+  checked: its data                            { shops: { porta: { name: esklep-porta.pl } } }  ✓
+  not a file of data                           editor: not a file of data  ✓
 
-A product's options: keys the file names, each checked alike
-  the options, as written                      { metal: { brass: { code: 73445140 }, nickel: {  } } }  ✓
-  a value of the wrong kind                    library: p: metal.brass: an object; is 1  ✓
+Data as its file's text: an object a field a line; a list of values on its line
+  a room's scene written again: its file, to the letter true  ✓
+  nested: an object opened, a field a line; a list with no object in it on its line [{,  "format": "house",,  "version": 2,,  "floors": [,   {,    "id": "ground",,    "rooms": [,     {,      "area": [[0, 1000], [0, 2000]],,      "id": "hall_3",,      "tags": ["wet", "tiled"],     },    ],   },  ], }, ]  ✓
 
-Wrong files: each check throws, saying where
-  a file of another version                    room: a.scene.json: scene 2, the code reads scene 1  ✓
-  of another format                            room: a.scene.json: shops 1, the code reads scene 1  ✓
-  no data at all                               room: a.scene.json: not a file of data; is a list  ✓
-  a word not of the list                       room: a.scene.json: tiles.floor.dir: one of x, y; is "z"  ✓
-  a field missing                              room: a.scene.json: tiles.floor: dir missing  ✓
-  a number as text                             room: a.scene.json: tiles.floor.joint: a number; is "2"  ✓
-  a key mistyped                               room: a.scene.json: tiles.floor: pattren: not known  ✓
-  a value against its rule                     room: a.scene.json: tiles.floor.grout: a colour #rrggbb  ✓
-  a point of text                              room: a.scene.json: tiles.floor.offset.f[1]: a number; is "a"  ✓
-  two numbers where three are                  room: a: three numbers; is a list  ✓
-  a range low over high                        room: a: a range [low, high]  ✓
-  a flag as a word                             room: a: a flag; is "yes"  ✓
-  a list for an object                         room: a.scene.json: tiles: an object; is a list  ✓
-  a file not there                             room: no_room.scene.json: 404  ✓
+Ten lamps and more: their keys in natural order; a field undefined not written
+  downlight2 before downlight10                [downlight1, downlight2, downlight10]  ✓
+  a field undefined                            {
+ "format": "scene",
+ "version": 2
+}
+  ✓
   a value that is no data                      json: NaN is not data  ✓
 
 every operation of the contract in a story  ✓

@@ -2,7 +2,24 @@
  "format": "products",
  "version": 4,
  "products": {
-  "downlight-gu10-70": {"depth": 100, "diameter": 70, "name": "Downlight GU10, Ø 70", "price": {"amount": 0}, "shape": "downlight", "unit": "pc"},
-  "pendant-dome-300": {"name": "Pendant, a dome shade Ø 300", "price": {"amount": 0}, "shadeDiameter": 300, "shape": "pendant", "unit": "pc"}
+  "downlight-gu10-70": {
+   "depth": 100,
+   "diameter": 70,
+   "name": "Downlight GU10, Ø 70",
+   "price": {
+    "amount": 0
+   },
+   "shape": "downlight",
+   "unit": "pc"
+  },
+  "pendant-dome-300": {
+   "name": "Pendant, a dome shade Ø 300",
+   "price": {
+    "amount": 0
+   },
+   "shadeDiameter": 300,
+   "shape": "pendant",
+   "unit": "pc"
+  }
  }
 }

@@ -2,10 +2,25 @@
  "format": "scene",
  "version": 2,
  "cabinets": [
-  {"front": "W", "group": 1, "offset": [4440, 3010]}
+  {
+   "front": "W",
+   "group": 1,
+   "offset": [4440, 3010]
+  }
  ],
  "metal": "nickel",
  "tiles": {
-  "floor": {"grout": "#000000", "lengthAlong": "x", "pattern": "third", "product": "atlas-log-icon-oak-forest", "starts": [{"from": [8050, 4310], "surface": "f"}]}
+  "floor": {
+   "grout": "#000000",
+   "lengthAlong": "x",
+   "pattern": "third",
+   "product": "atlas-log-icon-oak-forest",
+   "starts": [
+    {
+     "from": [8050, 4310],
+     "surface": "f"
+    }
+   ]
+  }
  }
 }

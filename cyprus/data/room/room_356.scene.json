@@ -2,20 +2,69 @@
  "format": "scene",
  "version": 2,
  "cabinets": [
-  {"front": "N", "group": 1, "offset": [5617, 0]},
-  {"front": "E", "group": 2, "offset": [1790, 0]},
-  {"front": "S", "group": 3, "offset": [3374, 2518]}
+  {
+   "front": "N",
+   "group": 1,
+   "offset": [5617, 0]
+  },
+  {
+   "front": "E",
+   "group": 2,
+   "offset": [1790, 0]
+  },
+  {
+   "front": "S",
+   "group": 3,
+   "offset": [3374, 2518]
+  }
  ],
  "lamps": [
-  {"id": "pendant1", "offset": [3854, 2068], "product": "pendant-dome-300", "shadeHeight": 1750},
-  {"id": "pendant2", "offset": [4630, 2068], "product": "pendant-dome-300", "shadeHeight": 1750},
-  {"id": "downlight1", "offset": [4190, 402], "product": "downlight-gu10-70"},
-  {"id": "downlight2", "offset": [2722, 402], "product": "downlight-gu10-70"},
-  {"id": "downlight3", "offset": [2722, 1370], "product": "downlight-gu10-70"},
-  {"id": "downlight4", "offset": [2722, 2338], "product": "downlight-gu10-70"}
+  {
+   "id": "pendant1",
+   "offset": [3854, 2068],
+   "product": "pendant-dome-300",
+   "shadeHeight": 1750
+  },
+  {
+   "id": "pendant2",
+   "offset": [4630, 2068],
+   "product": "pendant-dome-300",
+   "shadeHeight": 1750
+  },
+  {
+   "id": "downlight1",
+   "offset": [4190, 402],
+   "product": "downlight-gu10-70"
+  },
+  {
+   "id": "downlight2",
+   "offset": [2722, 402],
+   "product": "downlight-gu10-70"
+  },
+  {
+   "id": "downlight3",
+   "offset": [2722, 1370],
+   "product": "downlight-gu10-70"
+  },
+  {
+   "id": "downlight4",
+   "offset": [2722, 2338],
+   "product": "downlight-gu10-70"
+  }
  ],
  "metal": "brass",
  "tiles": {
-  "floor": {"grout": "#ffffff", "lengthAlong": "x", "pattern": "grid", "product": "paradyz-authority-graphite", "starts": [{"from": [4300, 4310], "surface": "f"}]}
+  "floor": {
+   "grout": "#ffffff",
+   "lengthAlong": "x",
+   "pattern": "grid",
+   "product": "paradyz-authority-graphite",
+   "starts": [
+    {
+     "from": [4300, 4310],
+     "surface": "f"
+    }
+   ]
+  }
  }
 }

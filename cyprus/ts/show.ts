@@ -56,6 +56,8 @@ const TOLD = new Set<string>();
 /** whether a value is a group of operations (it has functions), not data to pass on */
 function operations(value: unknown): value is object {
   if (typeof value !== 'object' || value === null) return false;
+  /* a schema (Valibot's, a Standard Schema) is a value of the module, not operations */
+  if ('~standard' in value) return false;
   return Object.values(value).some(field => typeof field === 'function' || operations(field));
 }
 

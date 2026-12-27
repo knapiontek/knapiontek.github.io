@@ -2,29 +2,149 @@
  "format": "cabinets",
  "version": 2,
  "components": [
-  {"column": 1, "group": 1, "height": 324, "span": 2, "type": "space"},
-  {"carcass": "V1", "column": 1, "gaps": {"bottom": 2, "left": 2, "right": 2, "top": 2}, "group": 1, "height": 418, "span": 1, "tags": ["basin"], "type": "drawer"},
-  {"carcass": "V2", "column": 2, "gaps": {"bottom": 2, "left": 2, "right": 2, "top": 2}, "group": 1, "height": 418, "span": 1, "tags": ["basin"], "type": "drawer"},
-  {"column": 1, "group": 1, "height": 19, "span": 2, "tags": ["banded"], "type": "worktop"}
+  {
+   "column": 1,
+   "group": 1,
+   "height": 324,
+   "span": 2,
+   "type": "space"
+  },
+  {
+   "carcass": "V1",
+   "column": 1,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 418,
+   "span": 1,
+   "tags": ["basin"],
+   "type": "drawer"
+  },
+  {
+   "carcass": "V2",
+   "column": 2,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 418,
+   "span": 1,
+   "tags": ["basin"],
+   "type": "drawer"
+  },
+  {
+   "column": 1,
+   "group": 1,
+   "height": 19,
+   "span": 2,
+   "tags": ["banded"],
+   "type": "worktop"
+  }
  ],
  "groups": [
-  {"carcass": {"backFromWall": 0}, "columns": [800, 800], "group": 1, "name": "the vanity with two basins"}
+  {
+   "carcass": {
+    "backFromWall": 0
+   },
+   "columns": [800, 800],
+   "group": 1,
+   "name": "the vanity with two basins"
+  }
  ],
- "materials": {"backPanel": "hdf-white-3", "carcass": "egger-h1180-st37", "drawer": "egger-h1180-st37", "drawerBox": "board-16-drawer-parts", "worktop": "egger-h1180-st37"},
+ "materials": {
+  "backPanel": "hdf-white-3",
+  "carcass": "egger-h1180-st37",
+  "drawer": "egger-h1180-st37",
+  "drawerBox": "board-16-drawer-parts",
+  "worktop": "egger-h1180-st37"
+ },
  "notes": [
-  {"description": "Hung on the wall, its bottom 324 above the floor, the top at 760", "details": "Two carcasses of 800 side by side, screwed together, on hidden hangers; a drawer under each basin, push to open.", "name": "Vanity"},
-  {"description": "Carcasses, fronts and the top of one decor board, 18 mm", "details": "Banded all round where an edge is seen, the top on all four edges: a wet room.", "name": "Board"},
-  {"description": "Two, on the top, each over its drawer tagged basin", "details": "The drain and the tap’s hoses through the top, round holes from the basin’s template.", "name": "Basin"}
+  {
+   "description": "Hung on the wall, its bottom 324 above the floor, the top at 760",
+   "details": "Two carcasses of 800 side by side, screwed together, on hidden hangers; a drawer under each basin, push to open.",
+   "name": "Vanity"
+  },
+  {
+   "description": "Carcasses, fronts and the top of one decor board, 18 mm",
+   "details": "Banded all round where an edge is seen, the top on all four edges: a wet room.",
+   "name": "Board"
+  },
+  {
+   "description": "Two, on the top, each over its drawer tagged basin",
+   "details": "The drain and the tap’s hoses through the top, round holes from the basin’s template.",
+   "name": "Basin"
+  }
  ],
  "settings": {
-  "appliances": {"basin": {"chosen": {"material": "ceramicWhite"}, "product": "catalano-green-lux-60x40"}, "basinTap": {"chosen": {"metal": "nickel"}, "product": "hansgrohe-tecturis-e-110"}},
-  "backPanel": {"inset": 1},
-  "carcass": {"depth": 450, "frontGap": 2, "legHeight": 0},
-  "crossRails": {"depth": 100, "hobFront": 50, "hobPanelGap": 20},
-  "cutouts": {"basin": {"fromBack": 40}},
-  "drawers": {"drawerMUpTo": 350},
-  "hardware": {"drawer": {"product": "blum-tandembox-antaro-d-400"}, "drawerM": {"product": "blum-tandembox-antaro-m-400"}, "shelfPin": {"product": "shelf-pins-5-zinc"}},
-  "shelf": {"clearance": 1, "perDoor": [{"count": 1}], "pins": {"fromBack": 65, "fromFront": 69}, "setback": 18},
-  "worktop": {"endPanelOverhang": 3, "overhang": 10}
+  "appliances": {
+   "basin": {
+    "chosen": {
+     "material": "ceramicWhite"
+    },
+    "product": "catalano-green-lux-60x40"
+   },
+   "basinTap": {
+    "chosen": {
+     "metal": "nickel"
+    },
+    "product": "hansgrohe-tecturis-e-110"
+   }
+  },
+  "backPanel": {
+   "inset": 1
+  },
+  "carcass": {
+   "depth": 450,
+   "frontGap": 2,
+   "legHeight": 0
+  },
+  "crossRails": {
+   "depth": 100,
+   "hobFront": 50,
+   "hobPanelGap": 20
+  },
+  "cutouts": {
+   "basin": {
+    "fromBack": 40
+   }
+  },
+  "drawers": {
+   "drawerMUpTo": 350
+  },
+  "hardware": {
+   "drawer": {
+    "product": "blum-tandembox-antaro-d-400"
+   },
+   "drawerM": {
+    "product": "blum-tandembox-antaro-m-400"
+   },
+   "shelfPin": {
+    "product": "shelf-pins-5-zinc"
+   }
+  },
+  "shelf": {
+   "clearance": 1,
+   "perDoor": [
+    {
+     "count": 1
+    }
+   ],
+   "pins": {
+    "fromBack": 65,
+    "fromFront": 69
+   },
+   "setback": 18
+  },
+  "worktop": {
+   "endPanelOverhang": 3,
+   "overhang": 10
+  }
  }
 }

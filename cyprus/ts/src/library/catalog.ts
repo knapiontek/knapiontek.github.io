@@ -24,6 +24,7 @@ import type {
   ShowerCornerDimensions, ShowerSetDimensions, SinkDimensions, Size, TowelRailDimensions,
   TrapDimensions, WcBowlDimensions, WcFrameDimensions
 } from '../../api/library/shapes.js';
+import * as v from 'valibot';
 import { json } from '../core/json.js';
 import { shapes } from './shapes.js';
 
@@ -47,14 +48,16 @@ interface ScreenEntry {
 
 /* ================= SCHEMAS OF VALUES ================= */
 
-const { number, text, flag, vec2, range, optional } = json;
-const texts = json.list(text);
-const numbers = json.list(number);
+const number = v.number();
+const text = v.string();
+const flag = v.boolean();
+const { vec2 } = json;
+const { range } = json;
+const optional = v.exactOptional;
+const texts = v.array(text);
+const numbers = v.array(number);
 /** 1 or −1 */
-const SIGN: Schema<1 | -1> = {
-  check: (value, at) =>
-    (json.ruled(number, n => n === 1 || n === -1, 'one of 1, -1').check(value, at) === 1 ? 1 : -1)
-};
+const SIGN: Schema<1 | -1> = v.picklist([1, -1]);
 
 /* ================= THE INDEX, THE SHOPS ================= */
 
@@ -62,48 +65,51 @@ const SIGN: Schema<1 | -1> = {
 interface CatalogFile {
   readonly groups: readonly string[];
 }
-const CATALOG_FILE: Schema<CatalogFile> = json.object({ groups: texts });
+const CATALOG_FILE = v.strictObject({ groups: texts } satisfies Fields<CatalogFile>);
 
 /** a page: its name, its address */
 interface LinkEntry {
   readonly name: string;
   readonly url?: string;
 }
-const LINK: Schema<LinkEntry> = json.object({ name: text, url: optional(text) });
+const LINK = v.strictObject({ name: text, url: optional(text) } satisfies Fields<LinkEntry>);
 
 /** a shop of shops.json, by its key */
 interface ShopEntry {
   readonly name: string;
   readonly links?: readonly LinkEntry[];
 }
-const SHOPS_FILE: Schema<{ readonly shops: readonly (readonly [string, ShopEntry])[] }> =
-  json.object({
-    shops: json.entries(json.object({ name: text, links: optional(json.list(LINK)) }))
-  });
+const SHOPS_FILE = v.strictObject({
+    shops: v.pipe(v.record(v.string(), v.strictObject({
+      name: text, links: optional(v.array(LINK))
+    })), v.transform(Object.entries))
+  } satisfies Fields<{ readonly shops: readonly (readonly [string, ShopEntry])[] }>);
 
 /* ================= MATERIALS, TEXTURES ================= */
 
-const SPECKLE: Schema<Speckle> = json.object({
+const SPECKLE = v.strictObject({
   size: number, background: text, count: number, dot: vec2, tile: number,
-  dots: json.list(json.object({ above: number, color: text, alpha: optional(vec2) }))
-});
-const MATERIAL: Schema<Material> = json.object({
-  name: optional(text), finish: optional(json.oneOf(['metal'])), color: optional(text),
+  dots: v.array(v.strictObject({ above: number, color: text, alpha: optional(vec2) }))
+} satisfies Fields<Speckle>);
+const MATERIAL = v.strictObject({
+  name: optional(text), finish: optional(v.picklist(['metal'])), color: optional(text),
   roughness: optional(number), metalness: optional(number), clearcoat: optional(number),
   clearcoatRoughness: optional(number), opacity: optional(number), reflect: optional(number),
   emissive: optional(text), glow: optional(number), plan: optional(text),
-  hatch: optional(json.pair(text)),
-  noise: optional(json.object({ strength: number, grain: number, tile: number })),
-  grass: optional(json.object({ tile: number })),
-  slabs: optional(json.object({ size: number, jointColor: text })),
-  wood: optional(json.object({ decor: text, board: number, vertical: flag })),
-  image: optional(json.object({ key: text, turn: flag })),
+  hatch: optional(v.strictTuple([text, text])),
+  noise: optional(v.strictObject({ strength: number, grain: number, tile: number })),
+  grass: optional(v.strictObject({ tile: number })),
+  slabs: optional(v.strictObject({ size: number, jointColor: text })),
+  wood: optional(v.strictObject({ decor: text, board: number, vertical: flag })),
+  image: optional(v.strictObject({ key: text, turn: flag })),
   speckle: optional(SPECKLE)
-});
-const MATERIALS_FILE: Schema<{ readonly materials: readonly (readonly [string, Material])[] }> =
-  json.object({ materials: json.entries(MATERIAL) });
-const TEXTURE_FILE: Schema<Texture> =
-  json.object({ kind: json.oneOf(['wood', 'stone']), size: vec2, faces: texts });
+} satisfies Fields<Material>);
+const MATERIALS_FILE = v.strictObject({
+    materials: v.pipe(v.record(v.string(), MATERIAL), v.transform(Object.entries))
+  } satisfies Fields<{ readonly materials: readonly (readonly [string, Material])[] }>);
+const TEXTURE_FILE = v.strictObject({
+    kind: v.picklist(['wood', 'stone']), size: vec2, faces: texts
+  } satisfies Fields<Texture>);
 
 /* ================= PRODUCTS: WHAT EVERY ONE HAS ================= */
 
@@ -126,16 +132,20 @@ interface CommonEntry {
 }
 const COMMON_FIELDS: Fields<CommonEntry> = {
   name: text, code: optional(text), decor: optional(text), unit: optional(text),
-  price: optional(json.object({ amount: number, shop: optional(text), checked: optional(text) })),
-  links: optional(json.list(LINK)), shape: optional(text)
+  price: optional(v.strictObject({
+    amount: number, shop: optional(text), checked: optional(text)
+  })),
+  links: optional(v.array(LINK)), shape: optional(text)
 };
-const COMMON = json.object<CommonEntry>(COMMON_FIELDS);
+const COMMON = v.strictObject(COMMON_FIELDS satisfies Fields<CommonEntry>);
 
 /** what a product offers to choose, by field, by value: the fields each choice changes */
 type Options = { readonly [field: string]: { readonly [value: string]: {
   readonly [key: string]: unknown;
 } } };
-const OPTIONS: Schema<Options> = json.mapOf(json.mapOf(json.mapOf(json.value)));
+const OPTIONS: Schema<Options> = v.record(
+  v.string(), v.record(v.string(), v.record(v.string(), v.unknown()))
+);
 
 /* ================= PRODUCTS: THEIR KINDS ================= */
 
@@ -223,17 +233,21 @@ interface FixtureEntry<Dimensions> {
   readonly dimensions: Dimensions;
 }
 
-const BODY: Schema<Size> = json.object({ width: number, depth: number, height: number });
-const FOOTPRINT: Schema<Footprint> = json.object({ width: number, depth: number });
-const DRILLED: Schema<Drilling> = json.object({ diameter: number, depth: number });
-const CUTOUT: Schema<Cutout> = json.object({ width: number, depth: number });
-const FASCIA: Schema<Fascia> =
-  json.object({ width: number, height: number, thickness: number, bottom: number });
-const HINGED_DOOR: Schema<HingedDoor> =
-  json.object({ hinge: json.oneOf(['left', 'right', 'bottom']), angle: number });
-const DOOR_SPAN: Schema<DoorSpan> = json.object({ bottom: number, top: number });
-const RADIUS: Schema<{ readonly radius: number }> = json.object({ radius: number });
-const MATERIAL_KEY = { material: text };
+const BODY = v.strictObject({
+  width: number, depth: number, height: number
+} satisfies Fields<Size>);
+const FOOTPRINT = v.strictObject({ width: number, depth: number } satisfies Fields<Footprint>);
+const DRILLED = v.strictObject({ diameter: number, depth: number } satisfies Fields<Drilling>);
+const CUTOUT = v.strictObject({ width: number, depth: number } satisfies Fields<Cutout>);
+const FASCIA = v.strictObject({
+    width: number, height: number, thickness: number, bottom: number
+  } satisfies Fields<Fascia>);
+const HINGED_DOOR = v.strictObject({
+    hinge: v.picklist(['left', 'right', 'bottom']), angle: number
+  } satisfies Fields<HingedDoor>);
+const DOOR_SPAN = v.strictObject({ bottom: number, top: number } satisfies Fields<DoorSpan>);
+const RADIUS = v.strictObject({ radius: number } satisfies Fields<{ readonly radius: number }>);
+const MATERIAL_ONLY = v.strictObject({ material: text } satisfies Fields<MaterialEntry>);
 
 /** a product's kind, by its group or its shape, with what its kind has */
 type KindEntry =
@@ -288,183 +302,222 @@ interface KindSpec {
   read(fields: unknown, at: string): KindEntry;
 }
 
-/** a kind of its fields, its entry made of them as checked */
-function kindSpec<Entry>(fields: Fields<Entry>, make: (entry: Entry) => KindEntry): KindSpec {
-  const given: readonly (readonly [string, unknown])[] = Object.entries(fields);
-  const schema = json.object<Entry>(fields);
+/** an object's schema with its fields (v.strictObject's), of a type */
+type ObjectOf<T> = Schema<T> & { readonly entries: { readonly [key: string]: unknown } };
+
+/** a kind of its object's schema, its entry made of it as checked */
+function kindSpec<Entry>(schema: ObjectOf<Entry>, make: (entry: Entry) => KindEntry): KindSpec {
+  const given = Object.entries(schema.entries);
   return {
     keys: given.map(([key]) => key),
     numbers: given.filter(([, field]) => field === number
-      || (typeof field === 'object' && field !== null && 'optional' in field
-        && field.optional === number)).map(([key]) => key),
-    read: (value, at) => make(schema.check(value, at))
+      || (typeof field === 'object' && field !== null && 'wrapped' in field
+        && field.wrapped === number)).map(([key]) => key),
+    read: (value, at) => make(json.check(schema, value, at))
   };
 }
 
 /** a fixture's kind: its body and its own fields, its entry the two apart */
-function fixtureSpec<Dimensions>(fields: Fields<Dimensions>,
+function fixtureSpec<Dimensions>(schema: ObjectOf<Dimensions>,
   make: (entry: FixtureEntry<Dimensions>) => KindEntry): KindSpec {
-  const own = kindSpec<Dimensions>(fields, () => ({ kind: 'none' }));
-  const ownSchema = json.object<Dimensions>(fields);
-  const keys = ['body', ...own.keys];
+  const own = kindSpec<Dimensions>(schema, () => ({ kind: 'none' }));
   return {
-    keys, numbers: own.numbers,
+    keys: ['body', ...own.keys], numbers: own.numbers,
     read: (value, at) => {
       const { body, ...rest } = Object.fromEntries(fieldsOf(value));
-      return make({ body: BODY.check(body, `${at}.body`), dimensions: ownSchema.check(rest, at) });
+      return make({
+        body: json.check(BODY, body, `${at}.body`), dimensions: json.check(schema, rest, at)
+      });
     }
   };
 }
 
-const HINGE_HOLES = json.object<HingeDimensions['plate']['holes']>({
+const HINGE_HOLES = v.strictObject({
   spacing: number, fromFront: number, diameter: number, depth: number
-});
-const DRAWER_BOX = json.object<DrawerBoxEntry>({
+} satisfies Fields<HingeDimensions['plate']['holes']>);
+const DRAWER_BOX = v.strictObject({
   sideHeight: number, backHeight: number,
-  bottom: json.object({ inset: number, depth: number, fromBack: number }),
-  back: json.object({ inset: number }), lift: json.object({ bottom: number, above: number })
-});
+  bottom: v.strictObject({ inset: number, depth: number, fromBack: number }),
+  back: v.strictObject({ inset: number }), lift: v.strictObject({ bottom: number, above: number })
+} satisfies Fields<DrawerBoxEntry>);
 
 /** each kind by its shape's name; a board and a tile by their group */
 const KINDS: { readonly [shape: string]: KindSpec } = {
-  hinge: kindSpec<HingeEntry>({
+  hinge: kindSpec<HingeEntry>(v.strictObject({
     post: number, angle: number, fromEnd: number, aboveShelf: number,
-    perDoor: json.list(json.object({ maxHeight: optional(number), count: number })),
-    cup: json.object({ diameter: number, depth: number, fromEdge: number, inDoor: number }),
-    plate: json.object({ height: number, thickness: number, fromFront: range, holes: HINGE_HOLES })
-  }, entry => ({ kind: 'hinge', entry })),
-  drawerSystem: kindSpec<DrawerSystemEntry>({
+    perDoor: v.array(v.strictObject({ maxHeight: optional(number), count: number })),
+    cup: v.strictObject({ diameter: number, depth: number, fromEdge: number, inDoor: number }),
+    plate: v.strictObject({
+      height: number, thickness: number, fromFront: range, holes: HINGE_HOLES
+    })
+  } satisfies Fields<HingeEntry>), entry => ({ kind: 'hinge', entry })),
+  drawerSystem: kindSpec<DrawerSystemEntry>(v.strictObject({
     length: number, sideFromCarcass: number, sideThickness: number, fromBack: number,
     fromFront: number, box: DRAWER_BOX, hasGallery: optional(flag),
-    holes: json.object({ diameter: number, depth: number, fromFront: numbers,
+    holes: v.strictObject({ diameter: number, depth: number, fromFront: numbers,
       belowDrawer: number }),
-    inner: optional(json.object({ gap: number }))
-  }, entry => ({ kind: 'drawerSystem', entry })),
-  ballRunners: kindSpec<BallRunnersDimensions>({
+    inner: optional(v.strictObject({ gap: number }))
+  } satisfies Fields<DrawerSystemEntry>), entry => ({ kind: 'drawerSystem', entry })),
+  ballRunners: kindSpec<BallRunnersDimensions>(v.strictObject({
     length: number, height: number, clearance: number,
-    holes: json.object({ diameter: number, depth: number, fromFront: numbers, aboveBottom: number })
-  }, entry => ({ kind: 'ballRunners', entry })),
-  pullOutRunners: kindSpec<PullOutRunnersEntry>({
+    holes: v.strictObject({
+      diameter: number, depth: number, fromFront: numbers, aboveBottom: number
+    })
+  } satisfies Fields<BallRunnersDimensions>), entry => ({ kind: 'ballRunners', entry })),
+  pullOutRunners: kindSpec<PullOutRunnersEntry>(v.strictObject({
     length: number, clearance: number,
-    holes: json.object({ diameter: number, depth: number, fromFront: numbers, belowShelf: number })
-  }, entry => ({ kind: 'pullOutRunners', entry })),
-  bumper: kindSpec<BumperEntry>({ hole: DRILLED },
+    holes: v.strictObject({
+      diameter: number, depth: number, fromFront: numbers, belowShelf: number
+    })
+  } satisfies Fields<PullOutRunnersEntry>), entry => ({ kind: 'pullOutRunners', entry })),
+  bumper: kindSpec<BumperEntry>(v.strictObject({ hole: DRILLED } satisfies Fields<BumperEntry>),
     entry => ({ kind: 'bumper', entry })),
-  shelfPin: kindSpec<ShelfPinDimensions>({ hole: DRILLED, belowShelf: number },
+  shelfPin: kindSpec<ShelfPinDimensions>(v.strictObject({
+    hole: DRILLED, belowShelf: number
+  } satisfies Fields<ShelfPinDimensions>),
     entry => ({ kind: 'shelfPin', entry })),
-  bins: kindSpec<BinsDimensions>({ count: number, height: number },
+  bins: kindSpec<BinsDimensions>(v.strictObject({
+    count: number, height: number
+  } satisfies Fields<BinsDimensions>),
     entry => ({ kind: 'bins', entry })),
-  cupHandle: kindSpec<CupHandleDimensions>({
+  cupHandle: kindSpec<CupHandleDimensions>(v.strictObject({
     length: number, width: number, depth: number,
-    holes: json.object({ spacing: number, diameter: number })
-  }, entry => ({ kind: 'cupHandle', entry })),
-  leg: kindSpec<LegDimensions>({ radius: number, footRadius: number, footHeight: number },
+    holes: v.strictObject({ spacing: number, diameter: number })
+  } satisfies Fields<CupHandleDimensions>), entry => ({ kind: 'cupHandle', entry })),
+  leg: kindSpec<LegDimensions>(v.strictObject({
+    radius: number, footRadius: number, footHeight: number
+  } satisfies Fields<LegDimensions>),
     entry => ({ kind: 'leg', entry })),
-  downlight: kindSpec<DownlightDimensions>({ diameter: number, depth: number },
+  downlight: kindSpec<DownlightDimensions>(v.strictObject({
+    diameter: number, depth: number
+  } satisfies Fields<DownlightDimensions>),
     entry => ({ kind: 'downlight', entry })),
-  pendant: kindSpec<PendantDimensions>({ shadeDiameter: number },
+  pendant: kindSpec<PendantDimensions>(v.strictObject({
+    shadeDiameter: number
+  } satisfies Fields<PendantDimensions>),
     entry => ({ kind: 'pendant', entry })),
-  plinthGrille: kindSpec<PlinthGrilleDimensions>({ width: number, height: number },
+  plinthGrille: kindSpec<PlinthGrilleDimensions>(v.strictObject({
+    width: number, height: number
+  } satisfies Fields<PlinthGrilleDimensions>),
     entry => ({ kind: 'plinthGrille', entry })),
-  trap: kindSpec<TrapDimensions>({
-    drain: json.object({ diameter: number }), drop: range, reach: range,
-    outlet: json.object({ height: number, length: number, diameter: number,
+  trap: kindSpec<TrapDimensions>(v.strictObject({
+    drain: v.strictObject({ diameter: number }), drop: range, reach: range,
+    outlet: v.strictObject({ height: number, length: number, diameter: number,
       socketDiameter: number })
-  }, entry => ({ kind: 'trap', entry })),
-  sink: kindSpec<SinkEntry>({
-    body: FOOTPRINT, bowl: json.object({ width: number, height: number, depth: number }),
+  } satisfies Fields<TrapDimensions>), entry => ({ kind: 'trap', entry })),
+  sink: kindSpec<SinkEntry>(v.strictObject({
+    body: FOOTPRINT, bowl: v.strictObject({ width: number, height: number, depth: number }),
     rimHeight: number, wallThickness: number, cutout: CUTOUT
-  }, entry => ({ kind: 'sink', entry })),
-  hob: kindSpec<HobEntry>({ body: BODY, glass: FOOTPRINT, cutout: CUTOUT },
+  } satisfies Fields<SinkEntry>), entry => ({ kind: 'sink', entry })),
+  hob: kindSpec<HobEntry>(v.strictObject({
+    body: BODY, glass: FOOTPRINT, cutout: CUTOUT
+  } satisfies Fields<HobEntry>),
     entry => ({ kind: 'hob', entry })),
-  basin: kindSpec<BasinEntry>({
+  basin: kindSpec<BasinEntry>(v.strictObject({
     body: BODY, wallThickness: number, shelfDepth: number, material: text,
-    holes: json.list(json.object({
-      for: json.oneOf(['tap', 'drain']), diameter: number, along: number, fromBack: number
+    holes: v.array(v.strictObject({
+      for: v.picklist(['tap', 'drain']), diameter: number, along: number, fromBack: number
     }))
-  }, entry => ({ kind: 'basin', entry })),
-  oven: kindSpec<OvenDimensions>({
+  } satisfies Fields<BasinEntry>), entry => ({ kind: 'basin', entry })),
+  oven: kindSpec<OvenDimensions>(v.strictObject({
     body: BODY, fascia: FASCIA, door: HINGED_DOOR, controlPanelHeight: number
-  }, entry => ({ kind: 'oven', entry })),
-  microwave: kindSpec<MicrowaveDimensions>({
+  } satisfies Fields<OvenDimensions>), entry => ({ kind: 'oven', entry })),
+  microwave: kindSpec<MicrowaveDimensions>(v.strictObject({
     body: BODY, fascia: FASCIA, door: HINGED_DOOR, controlColumnWidth: number
-  }, entry => ({ kind: 'microwave', entry })),
-  dishwasher: kindSpec<DishwasherDimensions>({
-    body: BODY, door: json.object({ height: number, angle: number })
-  }, entry => ({ kind: 'dishwasher', entry })),
-  fridgeFreezer: kindSpec<FridgeFreezerDimensions>({
+  } satisfies Fields<MicrowaveDimensions>), entry => ({ kind: 'microwave', entry })),
+  dishwasher: kindSpec<DishwasherDimensions>(v.strictObject({
+    body: BODY, door: v.strictObject({ height: number, angle: number })
+  } satisfies Fields<DishwasherDimensions>), entry => ({ kind: 'dishwasher', entry })),
+  fridgeFreezer: kindSpec<FridgeFreezerDimensions>(v.strictObject({
     body: BODY, doorDepth: number,
-    doors: json.object({ freezer: DOOR_SPAN, fridge: DOOR_SPAN, angle: number })
-  }, entry => ({ kind: 'fridgeFreezer', entry })),
-  hood: kindSpec<HoodDimensions>({ body: BODY, chimney: FOOTPRINT },
+    doors: v.strictObject({ freezer: DOOR_SPAN, fridge: DOOR_SPAN, angle: number })
+  } satisfies Fields<FridgeFreezerDimensions>), entry => ({ kind: 'fridgeFreezer', entry })),
+  hood: kindSpec<HoodDimensions>(v.strictObject({
+    body: BODY, chimney: FOOTPRINT
+  } satisfies Fields<HoodDimensions>),
     entry => ({ kind: 'hood', entry })),
-  coffeeMachine: kindSpec<BodyEntry>({ body: BODY },
+  coffeeMachine: kindSpec<BodyEntry>(v.strictObject({ body: BODY } satisfies Fields<BodyEntry>),
     entry => ({ kind: 'coffeeMachine', entry })),
-  airFryer: kindSpec<BodyEntry>({ body: BODY },
+  airFryer: kindSpec<BodyEntry>(v.strictObject({ body: BODY } satisfies Fields<BodyEntry>),
     entry => ({ kind: 'airFryer', entry })),
-  kitchenTap: kindSpec<KitchenTapDimensions>({
-    height: number, length: number, base: json.object({ diameter: number, height: number }),
-    tubeDiameter: number, bendReach: number, spout: json.object({ height: number, reach: number }),
-    lever: json.object({ height: number, length: number })
-  }, entry => ({ kind: 'kitchenTap', entry })),
-  basinTap: kindSpec<BasinTapDimensions>({ height: number, spoutLength: number },
+  kitchenTap: kindSpec<KitchenTapDimensions>(v.strictObject({
+    height: number, length: number, base: v.strictObject({ diameter: number, height: number }),
+    tubeDiameter: number, bendReach: number, spout: v.strictObject({
+      height: number, reach: number
+    }),
+    lever: v.strictObject({ height: number, length: number })
+  } satisfies Fields<KitchenTapDimensions>), entry => ({ kind: 'kitchenTap', entry })),
+  basinTap: kindSpec<BasinTapDimensions>(v.strictObject({
+    height: number, spoutLength: number
+  } satisfies Fields<BasinTapDimensions>),
     entry => ({ kind: 'basinTap', entry })),
-  mirror: kindSpec<BodyEntry>({ body: BODY }, entry => ({ kind: 'mirror', entry })),
-  linearDrain: kindSpec<BodyEntry>({ body: BODY },
+  mirror: kindSpec<BodyEntry>(v.strictObject({
+    body: BODY
+  } satisfies Fields<BodyEntry>), entry => ({ kind: 'mirror', entry })),
+  linearDrain: kindSpec<BodyEntry>(v.strictObject({ body: BODY } satisfies Fields<BodyEntry>),
     entry => ({ kind: 'linearDrain', entry })),
-  wallCabinet: fixtureSpec<MaterialEntry>(MATERIAL_KEY,
-    entry => ({ kind: 'wallCabinet', entry })),
-  box: fixtureSpec<MaterialEntry>(MATERIAL_KEY, entry => ({ kind: 'box', entry })),
-  glassDoor: kindSpec<GlassDoorDimensions>({ body: BODY, material: text, angle: number },
+  wallCabinet: fixtureSpec<MaterialEntry>(MATERIAL_ONLY, entry => ({ kind: 'wallCabinet', entry })),
+  box: fixtureSpec<MaterialEntry>(MATERIAL_ONLY, entry => ({ kind: 'box', entry })),
+  glassDoor: kindSpec<GlassDoorDimensions>(v.strictObject({
+    body: BODY, material: text, angle: number
+  } satisfies Fields<GlassDoorDimensions>),
     entry => ({ kind: 'glassDoor', entry })),
-  showerScreen: fixtureSpec<ScreenEntry>({ fixedWidth: number },
+  showerScreen: fixtureSpec<ScreenEntry>(v.strictObject({
+    fixedWidth: number
+  } satisfies Fields<ScreenEntry>),
     entry => ({ kind: 'showerScreen', entry })),
-  towelRail: fixtureSpec<TowelRailDimensions>({
-    rail: RADIUS, bracket: json.object({ radius: number, heights: numbers }),
-    inlet: json.object({ radius: number, heights: range }),
-    bar: json.object({ radius: number, length: number, pitch: number, groups: json.list(range) })
-  }, entry => ({ kind: 'towelRail', entry })),
-  wcFrame: fixtureSpec<WcFrameDimensions>({
-    plate: json.object({
+  towelRail: fixtureSpec<TowelRailDimensions>(v.strictObject({
+    rail: RADIUS, bracket: v.strictObject({ radius: number, heights: numbers }),
+    inlet: v.strictObject({ radius: number, heights: range }),
+    bar: v.strictObject({ radius: number, length: number, pitch: number, groups: v.array(range) })
+  } satisfies Fields<TowelRailDimensions>), entry => ({ kind: 'towelRail', entry })),
+  wcFrame: fixtureSpec<WcFrameDimensions>(v.strictObject({
+    plate: v.strictObject({
       width: number, height: number, centreHeight: number, thickness: number, slot: vec2
     }),
-    frame: json.object({ profileSize: number, fromWall: range, railHeight: number }),
-    cistern: json.object({ inset: number, fromWall: range, heights: range }),
-    feet: json.object({ width: number, fromWall: range, height: number })
-  }, entry => ({ kind: 'wcFrame', entry })),
-  showerCorner: fixtureSpec<ShowerCornerDimensions>({
+    frame: v.strictObject({ profileSize: number, fromWall: range, railHeight: number }),
+    cistern: v.strictObject({ inset: number, fromWall: range, heights: range }),
+    feet: v.strictObject({ width: number, fromWall: range, height: number })
+  } satisfies Fields<WcFrameDimensions>), entry => ({ kind: 'wcFrame', entry })),
+  showerCorner: fixtureSpec<ShowerCornerDimensions>(v.strictObject({
     glassThickness: number, frontFromWall: number, frontWidth: number, sideLength: number,
-    fixedWidth: number, paneHeight: number, door: json.object({ angle: number, sign: SIGN })
-  }, entry => ({ kind: 'showerCorner', entry })),
-  showerSet: fixtureSpec<ShowerSetDimensions>({
-    arm: json.object({ x: number, h: number, reach: number, rise: number }), head: RADIUS,
-    thermostat: json.object({ x: range, h: number }), handset: json.object({ x: number, h: number })
-  }, entry => ({ kind: 'showerSet', entry })),
-  floorTap: fixtureSpec<FloorTapDimensions>({
-    column: json.object({ x: number, radius: number, height: number }), plate: RADIUS,
-    spout: json.object({ reach: number, h: number })
-  }, entry => ({ kind: 'floorTap', entry })),
-  bath: fixtureSpec<BathDimensions>({ rimWidth: number, floorHeight: number, material: text },
+    fixedWidth: number, paneHeight: number, door: v.strictObject({ angle: number, sign: SIGN })
+  } satisfies Fields<ShowerCornerDimensions>), entry => ({ kind: 'showerCorner', entry })),
+  showerSet: fixtureSpec<ShowerSetDimensions>(v.strictObject({
+    arm: v.strictObject({ x: number, h: number, reach: number, rise: number }), head: RADIUS,
+    thermostat: v.strictObject({
+      x: range, h: number
+    }), handset: v.strictObject({ x: number, h: number })
+  } satisfies Fields<ShowerSetDimensions>), entry => ({ kind: 'showerSet', entry })),
+  floorTap: fixtureSpec<FloorTapDimensions>(v.strictObject({
+    column: v.strictObject({ x: number, radius: number, height: number }), plate: RADIUS,
+    spout: v.strictObject({ reach: number, h: number })
+  } satisfies Fields<FloorTapDimensions>), entry => ({ kind: 'floorTap', entry })),
+  bath: fixtureSpec<BathDimensions>(v.strictObject({
+    rimWidth: number, floorHeight: number, material: text
+  } satisfies Fields<BathDimensions>),
     entry => ({ kind: 'bath', entry })),
-  wcBowl: fixtureSpec<WcBowlDimensions>({
-    rimHeight: number, bolts: json.object({ inset: number, h: number }), material: text
-  }, entry => ({ kind: 'wcBowl', entry })),
-  pipe: fixtureSpec<PipeDimensions>({ segments: number, material: text },
+  wcBowl: fixtureSpec<WcBowlDimensions>(v.strictObject({
+    rimHeight: number, bolts: v.strictObject({ inset: number, h: number }), material: text
+  } satisfies Fields<WcBowlDimensions>), entry => ({ kind: 'wcBowl', entry })),
+  pipe: fixtureSpec<PipeDimensions>(v.strictObject({
+    segments: number, material: text
+  } satisfies Fields<PipeDimensions>),
     entry => ({ kind: 'pipe', entry })),
-  riser: fixtureSpec<RiserDimensions>({
+  riser: fixtureSpec<RiserDimensions>(v.strictObject({
     segments: number, material: text,
-    socket: json.object({ radius: number, height: number, centreHeight: number })
-  }, entry => ({ kind: 'riser', entry }))
+    socket: v.strictObject({ radius: number, height: number, centreHeight: number })
+  } satisfies Fields<RiserDimensions>), entry => ({ kind: 'riser', entry }))
 };
-const BOARD_KIND = kindSpec<BoardEntry>({
+const BOARD_KIND = kindSpec<BoardEntry>(v.strictObject({
   thickness: number, depth: optional(number), frameWidth: optional(number),
   lacquered: optional(flag), factoryEdges: optional(texts), texture: optional(text),
   color: optional(text), core: optional(text),
-  coreSurface: optional(json.oneOf(['chipboard', 'fibre']))
-}, entry => ({ kind: 'board', entry }));
-const TILE_KIND = kindSpec<TileEntry>({
-  length: number, width: number, joint: number, formats: optional(json.list(vec2)), texture: text
-}, entry => ({ kind: 'tile', entry }));
+  coreSurface: optional(v.picklist(['chipboard', 'fibre']))
+} satisfies Fields<BoardEntry>), entry => ({ kind: 'board', entry }));
+const TILE_KIND = kindSpec<TileEntry>(v.strictObject({
+  length: number, width: number, joint: number, formats: optional(v.array(vec2)), texture: text
+} satisfies Fields<TileEntry>), entry => ({ kind: 'tile', entry }));
 /** a product of no kind a room asks: what every product has, only */
 const PLAIN: KindSpec = { keys: [], numbers: [], read: () => ({ kind: 'none' }) };
 
@@ -509,7 +562,7 @@ function readProduct(group: string, key: string, base: unknown,
   const at = `library: products/${group}.json: products.${key}`;
   const fields = fieldsOf(base);
   const kind = kindOf(group, fields.get('shape'));
-  const options = OPTIONS.check(fields.get('options') ?? {}, `${at}.options`);
+  const options = json.check(OPTIONS, fields.get('options') ?? {}, `${at}.options`);
   fields.delete('options');
   for (const [field, value] of chosen) {
     const data = options[field]?.[value];
@@ -532,7 +585,7 @@ function readProduct(group: string, key: string, base: unknown,
     && !kind.keys.includes(name) && fields.get(name) !== null);
   if (others.length) throw new Error(`${at}: ${others.join(', ')}: not known`);
   return {
-    common: COMMON.check(picked(fields, COMMON_KEYS), at),
+    common: json.check(COMMON, picked(fields, COMMON_KEYS), at),
     kind: kind.read(picked(fields, kind.keys), at)
   };
 }
@@ -541,13 +594,14 @@ function readProduct(group: string, key: string, base: unknown,
 function optionsOf(group: string, key: string,
   base: unknown): ReadonlyMap<string, readonly string[]> {
   const at = `library: products/${group}.json: products.${key}.options`;
-  const options = OPTIONS.check(fieldsOf(base).get('options') ?? {}, at);
+  const options = json.check(OPTIONS, fieldsOf(base).get('options') ?? {}, at);
   return new Map(Object.entries(options).map(([field, values]) => [field, Object.keys(values)]));
 }
 
 /** a products/<group>.json: its products by key, each read when chosen */
-const PRODUCTS_FILE: Schema<{ readonly products: readonly (readonly [string, unknown])[] }> =
-  json.object({ products: json.entries(json.value) });
+const PRODUCTS_FILE = v.strictObject({
+    products: v.pipe(v.record(v.string(), v.unknown()), v.transform(Object.entries))
+  } satisfies Fields<{ readonly products: readonly (readonly [string, unknown])[] }>);
 
 /* ================= THE CATALOG ================= */
 

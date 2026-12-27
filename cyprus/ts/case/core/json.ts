@@ -1,21 +1,21 @@
-// ts/case/core/json.ts: the use cases of core/json, as the library and the rooms read and write
-// their files: a file's type written once as a schema beside it, its text parsed and checked
-// against it. The files are the project's own, read from the disk as the app reads them.
+// ts/case/core/json.ts: the use cases of core/json, as the library, the rooms and the house read
+// and write their files: a file's type written once as a schema beside it (Valibot), its text
+// parsed and checked against it; data written back as the repo writes it. The files are the
+// project's own (data/), read from the disk as the app reads them.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/core/json.ts > ts/case/core/json.out
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
+import * as v from 'valibot';
 import type { Vec2 } from '../../api/core/geometry';
-import type { Schema } from '../../api/core/json';
+import type { Fields } from '../../api/core/json';
 import { json } from '../../src/core/json';
 import { covered, show, story, told } from '../../show';
 
 console.log('core/json');
 
-/* ================= THE FILES, FROM THE DISK ================= */
-
-const PROJECT = new URL('../../../', import.meta.url);
+const DATA = new URL('../../../data/', import.meta.url);
 
 /** the app reads its files by fetch; here they come from the disk */
 async function fromDisk(input: RequestInfo | URL): Promise<Response> {
@@ -39,254 +39,133 @@ function said(call: () => unknown): string {
     return error instanceof Error ? error.message : String(error);
   }
 }
-
-/* ================= A ROOM'S SCENE (THE PROTOTYPE'S), ITS TYPE AND ITS SCHEMA ================= */
-
-type Front = 'N' | 'E' | 'S' | 'W';
-type Pattern = 'grid' | 'half' | 'third' | 'quarter';
-
-interface Tiling {
-  readonly product: string;
-  readonly size?: string;
-  readonly dir: 'x' | 'y';
-  readonly pattern: Pattern;
-  readonly joint?: number;
-  readonly offset: readonly (readonly [string, Vec2])[];
-  readonly grout: string;
-}
-interface Placed {
-  readonly front: Front;
-  readonly offset: readonly [number, number, number];
-}
-interface Lamp {
-  readonly kind: 'downlight' | 'pendant';
-  readonly at: Vec2;
-  readonly bottom?: number;
-}
-interface Scene {
-  readonly metal?: string;
-  readonly tiles?: { readonly floor?: Tiling; readonly walls?: Tiling };
-  readonly cabinets?: readonly (readonly [string, Placed])[];
-  readonly fixtures?: unknown;
-  readonly builtIns?: unknown;
-  readonly lamps?: readonly (readonly [string, Lamp])[];
+async function saidOf(call: () => Promise<unknown>): Promise<string> {
+  try {
+    await call();
+    return 'nothing';
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
 }
 
-const GROUT = jsons.ruled(jsons.text, grout => /^#[0-9a-f]{6}$/i.test(grout), 'a colour #rrggbb');
-const TILING: Schema<Tiling> = jsons.object({
-  product: jsons.text, size: jsons.optional(jsons.text), dir: jsons.oneOf(['x', 'y']),
-  pattern: jsons.oneOf(['grid', 'half', 'third', 'quarter']), joint: jsons.optional(jsons.number),
-  offset: jsons.entries(jsons.vec2), grout: GROUT
-});
-const PLACED: Schema<Placed> =
-  jsons.object({ front: jsons.oneOf(['N', 'E', 'S', 'W']), offset: jsons.vec3 });
-const LAMP: Schema<Lamp> = jsons.object({
-  kind: jsons.oneOf(['downlight', 'pendant']), at: jsons.vec2,
-  bottom: jsons.optional(jsons.number)
-});
-const SCENE: Schema<Scene> = jsons.object({
-  metal: jsons.optional(jsons.text),
-  tiles: jsons.optional(jsons.object({
-    floor: jsons.optional(TILING), walls: jsons.optional(TILING)
-  })),
-  cabinets: jsons.optional(jsons.entries(PLACED)),
-  fixtures: jsons.optional(jsons.value), builtIns: jsons.optional(jsons.value),
-  lamps: jsons.optional(jsons.entries(LAMP))
-});
+/* ================= THE SHOPS: A TYPE, ITS SCHEMA ================= */
 
-/** the scene's open fields: a list, or entries each an object (as the repo writes a scene) */
-function open(_key: string, value: unknown): boolean {
-  if (Array.isArray(value)) return true;
-  if (typeof value !== 'object' || value === null) return false;
-  const isObject = (field: unknown): boolean =>
-    typeof field === 'object' && field !== null && !Array.isArray(field);
-  return Object.values(value).every(isObject);
+/** a page: its name, its address */
+interface Link {
+  readonly name: string;
+  readonly url?: string;
 }
-
-/** a scene as its file holds it: its entries as objects again */
-const asFile = (scene: Scene): object => ({
-  metal: scene.metal,
-  tiles: scene.tiles && {
-    floor: scene.tiles.floor && {
-      ...scene.tiles.floor, offset: Object.fromEntries(scene.tiles.floor.offset)
-    }
-  },
-  cabinets: scene.cabinets && Object.fromEntries(scene.cabinets),
-  lamps: scene.lamps && Object.fromEntries(scene.lamps)
-});
-
-/* ================= THE LIBRARY'S SHOPS AND BOARDS ================= */
-
+/** a shop: its name, its pages */
 interface Shop {
   readonly name: string;
-  readonly links?: readonly { readonly name: string; readonly url: string }[];
+  readonly links?: readonly Link[];
 }
-const SHOPS: Schema<{ readonly shops: readonly (readonly [string, Shop])[] }> = jsons.object({
-  shops: jsons.entries(jsons.object({
-    name: jsons.text,
-    links: jsons.optional(jsons.list(jsons.object({ name: jsons.text, url: jsons.text })))
-  }))
-});
-/** a board, as a product file has it: its thickness, lacquered or not, its sizes' names */
-interface Board {
-  readonly name: string;
-  readonly thickness: number;
-  readonly lacquered?: boolean;
-  readonly sizes?: readonly [string, string];
+/** the shops file: each shop by its key */
+interface ShopsFile {
+  readonly shops: { readonly [key: string]: Shop };
 }
-const BOARD: Schema<Board> = jsons.object({
-  name: jsons.text, thickness: jsons.number, lacquered: jsons.optional(jsons.flag),
-  sizes: jsons.optional(jsons.pair(jsons.text))
+const LINK = v.strictObject({
+  name: v.string(), url: v.exactOptional(v.string())
+} satisfies Fields<Link>);
+const SHOP = v.strictObject({
+  name: v.string(), links: v.exactOptional(v.array(LINK))
+} satisfies Fields<Shop>);
+const SHOPS_FILE = v.strictObject({
+  shops: v.record(v.string(), SHOP)
+} satisfies Fields<ShopsFile>);
+
+const shops = await jsons.read(new URL('library/shops.json', DATA), 'shops', 1,
+  'library: shops.json', SHOPS_FILE);
+const missing = await saidOf(() => jsons.read(new URL('library/no.json', DATA), 'shops', 1,
+  'library: no.json', SHOPS_FILE));
+const otherVersion = await saidOf(() => jsons.read(new URL('library/shops.json', DATA), 'shops',
+  2, 'library: shops.json', SHOPS_FILE));
+
+story('The shops read: a file\'s type, its schema beside it, the file checked whole', () => {
+  // prototype: library/catalog.js:28 (its files read), 60 (the shops kept)
+  show('its shops, by key, the first', Object.keys(shops.shops)[0], 'bathroom-wholesale');
+  show('a shop with its pages', shops.shops['m-hm']?.links?.length, 2);
+  show('a shop without: none', shops.shops.porta?.links, undefined);
+  show('a file not there', missing, 'library: no.json: 404');
+  show('a file of another version', otherVersion,
+    'library: shops.json: shops 1, the code reads shops 2');
 });
 
-/* ================= STORIES ================= */
+/* ================= POINTS, RANGES ================= */
 
-const SCENE_FILE = new URL('proto/room/room_356.scene.json', PROJECT);
-const kitchen = await jsons.read(SCENE_FILE, 'scene', 1, 'room: room_356.scene.json', SCENE);
-const KITCHEN_TEXT = await readFile(SCENE_FILE, 'utf8');
-const shops = await jsons.read(new URL('data/library/shops.json', PROJECT), 'shops', 1,
-  'library: shops.json', SHOPS);
-let absent = 'nothing';
-try {
-  const noRoom = new URL('proto/room/no_room.scene.json', PROJECT);
-  await jsons.read(noRoom, 'scene', 1, 'room: no_room.scene.json', SCENE);
-} catch (error) {
-  absent = error instanceof Error ? error.message : String(error);
-}
-
-story('The kitchen\'s scene, read and checked as its room reads it', () => {
-  // prototype: room/assembly.js:161 (its file read), 95, 100 (fixtures and lamps), 122, 123 (dir
-  //   and pattern)
-  const floor = kitchen.tiles?.floor;
-  show('the metal', kitchen.metal, 'brass');
-  show('the floor\'s tile', floor?.product, 'paradyz-authority-graphite');
-  show('laid along', floor?.dir, 'x');
-  show('its own size (none: the product\'s)', floor?.size, undefined);
-  show('laid from, on surface f', floor?.offset, [['f', [4300, 4310]]]);
-  show('its grout', floor?.grout, '#ffffff');
-  show('cabinet groups', kitchen.cabinets?.map(([group]) => group), ['1', '2', '3']);
-  show('facing', kitchen.cabinets?.map(([, group]) => group.front), ['N', 'E', 'S']);
-  const lamps = kitchen.lamps ?? [];
-  const pendant = lamps.find(([id]) => id === 'pendant1')?.[1];
-  const downlight = lamps.find(([id]) => id === 'downlight1')?.[1];
-  show('a pendant hangs to', pendant?.bottom, 1750);
-  show('a downlight has no bottom', downlight?.bottom, undefined);
-  show('a lamp is at [x, y]', pendant?.at.length, 2);
+story('A point, a range: two numbers or three; a range its low first', () => {
+  // prototype: room/assembly.js:124 (a point: two finite numbers)
+  const at: Vec2 = jsons.check(jsons.vec2, [1200, 300], 'scene');
+  show('a point on a plan', at, [1200, 300]);
+  show('a point in space', jsons.check(jsons.vec3, [0, 0, 3060], 'scene'), [0, 0, 3060]);
+  show('a range', jsons.check(jsons.range, [8490, 9440], 'house'), [8490, 9440]);
+  show('a range, its high first', said(() => jsons.check(jsons.range, [9440, 8490], 'house')),
+    'house: the low first; is [9440,8490]');
+  show('a point of three on a plan', said(() => jsons.check(jsons.vec2, [1, 2, 3], 'scene')),
+    'scene: [2]: one too many');
 });
 
-story('The kitchen\'s scene as its file\'s text, as the repo writes it: keys in order', () => {
-  // prototype: room/assembly.js:84 (sceneText); room/finish.js:117 (a scene changed, written)
-  const written = jsons.stringify('scene', 1, asFile(kitchen), open);
-  const lines = written.trimEnd().split('\n');
-  const fields = lines.filter(line => /^ "/.test(line));
-  const keys = fields.map(line => line.slice(2, line.indexOf('"', 2)));
-  show('lines', lines.length, 21);
-  show('the fields, format and version first', keys,
-    ['format', 'version', 'cabinets', 'lamps', 'metal', 'tiles']);
-  show('the lamps', lines.slice(9, 15).map(line => line.slice(3, line.indexOf('"', 3))),
-    ['downlight1', 'downlight2', 'downlight3', 'downlight4', 'pendant1', 'pendant2']);
-  show('the floor, one line, its keys in order', lines[18],
-    '  "floor": {"dir": "x", "grout": "#ffffff", "offset": {"f": [4300, 4310]}, "pattern":'
-    + ' "grid", "product": "paradyz-authority-graphite"}');
-  show('the file as kept now: once rewritten', written === KITCHEN_TEXT, false);
-  const reread = jsons.file(JSON.parse(written), 'scene', 1, 'room: again', SCENE);
-  show('read and written again: the same text',
-    jsons.stringify('scene', 1, asFile(reread), open) === written, true);
+/* ================= WHAT IS WRONG, SAYING WHERE ================= */
+
+story('Wrong values: each throws, saying the file, the path, what is wrong', () => {
+  // prototype: core/tools.js:15 (checkFormat's message); room/assembly.js:189 (a scene's faults)
+  const where = 'library: shops.json';
+  show('a key missing', said(() => jsons.check(SHOPS_FILE, { shops: { a: {} } }, where)),
+    'library: shops.json: shops.a.name: missing');
+  show('a key not known (a typo)', said(() => jsons.check(SHOPS_FILE,
+    { shops: { a: { name: 'A', link: [] } } }, where)),
+  'library: shops.json: shops.a.link: not known');
+  show('a value of another kind, in a list', said(() => jsons.check(SHOPS_FILE,
+    { shops: { a: { name: 'A', links: [{ name: 1 }] } } }, where)),
+  'library: shops.json: shops.a.links[0].name: string; is 1');
+  const FACING = v.picklist(['S', 'E', 'N', 'W']);
+  show('a value not one of those it may be', said(() => jsons.check(FACING, 'X', 'room')),
+    'room: "S" | "E" | "N" | "W"; is "X"');
 });
 
-story('Ten lamps and more: their keys in natural order', () => {
-  // prototype: room/assembly.js:84 (sceneText)
-  const at = { kind: 'downlight', at: [0, 0] };
-  const lamps = { downlight10: at, downlight2: at, downlight1: at, d2b: at, d10a: at };
-  const lines = jsons.stringify('scene', 1, { lamps }, open).split('\n').slice(4, 9);
-  show('in order', lines.map(line => line.slice(3, line.indexOf('"', 3))),
-    ['d2b', 'd10a', 'downlight1', 'downlight2', 'downlight10']);
-  const bare = jsons.stringify('scene', 1, { metal: 'nickel', tiles: undefined }, open);
-  show('a field not there is not written', bare.trimEnd().split('\n'),
-    ['{', ' "format": "scene",', ' "version": 1,', ' "metal": "nickel"', '}']);
-});
-
-story('A board: a flag, two texts', () => {
-  // prototype: library/catalog.js:28 (its files read); library/shapes.js:549 (A.lacquered)
-  const navy = BOARD.check({ name: 'Navy shaker', thickness: 18, lacquered: true,
-    sizes: ['2800', '2070'] }, 'library: boards:');
-  show('the navy front is lacquered', navy.lacquered, true);
-  show('its sizes', navy.sizes, ['2800', '2070']);
-  const grey = BOARD.check({ name: 'Grey', thickness: 18, lacquered: null }, 'library: boards:');
-  show('the grey board: null in the file, said nothing of', grey.lacquered, undefined);
-  show('its fields: those given', Object.keys(grey), ['name', 'thickness']);
-  show('a value kept as it is, for its owner to check', jsons.value.check({ price: 7 }, 'boards:'),
-    { price: 7 });
-});
-
-story('The shops: entries, each with its links if it has any', () => {
-  // prototype: library/catalog.js:28, 60 (shops read and kept)
-  const mhm = shops.shops.find(([key]) => key === 'm-hm')?.[1];
-  const tomdom = shops.shops.find(([key]) => key === 'tomdom')?.[1];
-  show('the first shop', shops.shops[0]?.[0], 'bathroom-wholesale');
-  show('its links', mhm?.links?.map(link => link.name),
-    ['services (cutting, banding)', 'furniture boards']);
-  show('a shop with no links', tomdom?.links, undefined);
-});
+/* ================= A FILE IN HAND ================= */
 
 story('A file from the editor, in hand: checked as if read', () => {
   // prototype: room/cabinets.js:310 (checkFormat in cabinetsOf)
-  const MATERIALS = jsons.object({
-    materials: jsons.keyed(['carcass', 'worktop'], jsons.text)
-  });
-  const edited = { format: 'cabinets', version: 1, materials: { carcass: 'egger-u708-st9-18' } };
-  const file = jsons.file(edited, 'cabinets', 1, 'cabinets', MATERIALS);
-  show('its data (the format and version are the file\'s)', file,
-    { materials: { carcass: 'egger-u708-st9-18' } });
-  show('a key not of the words', said(() => jsons.file({ ...edited, materials: { carcas: 'x' } },
-    'cabinets', 1, 'cabinets', MATERIALS)),
-  'cabinets: materials: carcas: not known; one of carcass, worktop');
+  const draft = { format: 'shops', version: 1, shops: { porta: { name: 'esklep-porta.pl' } } };
+  show('checked: its data', jsons.file(draft, 'shops', 1, 'editor', SHOPS_FILE),
+    { shops: { porta: { name: 'esklep-porta.pl' } } });
+  show('not a file of data', said(() => jsons.file([], 'shops', 1, 'editor', SHOPS_FILE)),
+    'editor: not a file of data');
 });
 
-story('A product\'s options: keys the file names, each checked alike', () => {
-  // prototype: library/catalog.js:56 (a product's options, by field, by value)
-  const OPTIONS = jsons.mapOf(jsons.mapOf(jsons.object({ code: jsons.optional(jsons.text) })));
-  const options = { metal: { brass: { code: '73445140' }, nickel: {} } };
-  show('the options, as written', OPTIONS.check(options, 'library: p:'), options);
-  show('a value of the wrong kind', said(() => OPTIONS.check({ metal: { brass: 1 } },
-    'library: p:')), 'library: p: metal.brass: an object; is 1');
+/* ================= DATA AS TEXT ================= */
+
+const sceneText = await readFile(new URL('room/bathroom_7.scene.json', DATA), 'utf8');
+
+story('Data as its file\'s text: an object a field a line; a list of values on its line', () => {
+  // prototype: room/assembly.js:84 (sceneText); room/finish.js:117 (a scene changed, written)
+  const parsed: unknown = JSON.parse(sceneText);
+  const fields = new Map(Object.entries(typeof parsed === 'object' && parsed !== null
+    ? parsed : {}));
+  fields.delete('format');
+  fields.delete('version');
+  const written = jsons.stringify('scene', 2, Object.fromEntries(fields));
+  show('a room\'s scene written again: its file, to the letter', written === sceneText, true);
+  const deep = jsons.stringify('house', 2, {
+    floors: [{ id: 'ground', rooms: [{ id: 'hall_3', area: [[0, 1000], [0, 2000]],
+      tags: ['wet', 'tiled'] }] }]
+  }).split('\n');
+  show('nested: an object opened, a field a line; a list with no object in it on its line', deep,
+    ['{', ' "format": "house",', ' "version": 2,', ' "floors": [', '  {', '   "id": "ground",',
+      '   "rooms": [', '    {', '     "area": [[0, 1000], [0, 2000]],', '     "id": "hall_3",',
+      '     "tags": ["wet", "tiled"]', '    }', '   ]', '  }', ' ]', '}', '']);
 });
 
-story('Wrong files: each check throws, saying where', () => {
-  // prototype: core/tools.js:15 (checkFormat's message); room/assembly.js:189 (a scene's faults)
-  const tile = { product: 'p', dir: 'x', pattern: 'grid', offset: {}, grout: '#ffffff' };
-  const sceneOf = (tiles: unknown): unknown => jsons.file({ format: 'scene', version: 1, tiles },
-    'scene', 1, 'room: a.scene.json', SCENE);
-  const floorOf = (floor: object): unknown => sceneOf({ floor });
-  const version2 = { format: 'scene', version: 2 };
-  show('a file of another version', said(() => jsons.file(version2, 'scene', 1,
-    'room: a.scene.json', SCENE)), 'room: a.scene.json: scene 2, the code reads scene 1');
-  show('of another format', said(() => jsons.file({ format: 'shops', version: 1 }, 'scene', 1,
-    'room: a.scene.json', SCENE)), 'room: a.scene.json: shops 1, the code reads scene 1');
-  show('no data at all', said(() => jsons.file([1, 2], 'scene', 1, 'room: a.scene.json', SCENE)),
-    'room: a.scene.json: not a file of data; is a list');
-  show('a word not of the list', said(() => floorOf({ ...tile, dir: 'z' })),
-    'room: a.scene.json: tiles.floor.dir: one of x, y; is "z"');
-  show('a field missing', said(() => floorOf({ product: 'p' })),
-    'room: a.scene.json: tiles.floor: dir missing');
-  show('a number as text', said(() => floorOf({ ...tile, joint: '2' })),
-    'room: a.scene.json: tiles.floor.joint: a number; is "2"');
-  show('a key mistyped', said(() => floorOf({ ...tile, pattren: 'grid' })),
-    'room: a.scene.json: tiles.floor: pattren: not known');
-  show('a value against its rule', said(() => floorOf({ ...tile, grout: 'white' })),
-    'room: a.scene.json: tiles.floor.grout: a colour #rrggbb');
-  show('a point of text', said(() => floorOf({ ...tile, offset: { f: [1, 'a'] } })),
-    'room: a.scene.json: tiles.floor.offset.f[1]: a number; is "a"');
-  show('two numbers where three are', said(() => jsons.vec3.check([1, 2], 'room: a:')),
-    'room: a: three numbers; is a list');
-  show('a range low over high', said(() => jsons.range.check([3, 1], 'room: a:')),
-    'room: a: a range [low, high]');
-  show('a flag as a word', said(() => jsons.flag.check('yes', 'room: a:')),
-    'room: a: a flag; is "yes"');
-  show('a list for an object', said(() => sceneOf([])),
-    'room: a.scene.json: tiles: an object; is a list');
-  show('a file not there', absent, 'room: no_room.scene.json: 404');
-  show('a value that is no data', said(() => jsons.stringify('scene', 1, { at: Number.NaN }, open)),
+story('Ten lamps and more: their keys in natural order; a field undefined not written', () => {
+  // prototype: room/assembly.js:84 (sceneText)
+  const keys = Object.keys(JSON.parse(jsons.stringify('scene', 2, {
+    lamps: { downlight10: 1, downlight2: 2, downlight1: 3 }
+  })).lamps);
+  show('downlight2 before downlight10', keys, ['downlight1', 'downlight2', 'downlight10']);
+  show('a field undefined', jsons.stringify('scene', 2, { metal: undefined }),
+    '{\n "format": "scene",\n "version": 2\n}\n');
+  show('a value that is no data', said(() => jsons.stringify('scene', 2, { at: Number.NaN })),
     'json: NaN is not data');
 });
 

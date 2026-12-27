@@ -160,72 +160,192 @@
    "size": [13200, 9100, 9000]
   },
   "finishes": [
-   {"h": {"to": 0}, "material": "plinth"},
-   {"h": {"from": 0}, "material": "graphite", "side": "E", "y": {"from": 640, "to": 8460}},
    {
-    "h": {"from": 2400, "to": 3060},
+    "h": {
+     "to": 0
+    },
+    "material": "plinth"
+   },
+   {
+    "h": {
+     "from": 0
+    },
+    "material": "graphite",
+    "side": "E",
+    "y": {
+     "from": 640,
+     "to": 8460
+    }
+   },
+   {
+    "h": {
+     "from": 2400,
+     "to": 3060
+    },
     "material": "woodHorizontal",
     "side": "E",
-    "y": {"from": 1550, "to": 7550}
+    "y": {
+     "from": 1550,
+     "to": 7550
+    }
    },
-   {"h": {"from": 0}, "material": "graphite", "side": "W", "y": {"from": 640, "to": 8460}},
    {
-    "h": {"from": 2250, "to": 3060},
+    "h": {
+     "from": 0
+    },
+    "material": "graphite",
+    "side": "W",
+    "y": {
+     "from": 640,
+     "to": 8460
+    }
+   },
+   {
+    "h": {
+     "from": 2250,
+     "to": 3060
+    },
     "material": "plasterWhite",
     "side": "W",
-    "x": {"from": 0, "to": 200},
-    "y": {"from": 640, "to": 8460}
+    "x": {
+     "from": 0,
+     "to": 200
+    },
+    "y": {
+     "from": 640,
+     "to": 8460
+    }
    },
    {
-    "below": [{"h": 5910, "pitch": -1, "y": 5220}, {"h": 5910, "pitch": 1, "y": 3880}],
-    "h": {"from": 3060},
+    "below": [
+     {
+      "h": 5910,
+      "pitch": -1,
+      "y": 5220
+     },
+     {
+      "h": 5910,
+      "pitch": 1,
+      "y": 3880
+     }
+    ],
+    "h": {
+     "from": 3060
+    },
     "material": "woodVertical",
     "side": "W",
-    "x": {"from": 0, "to": 200},
-    "y": {"from": 3880, "to": 5220}
+    "x": {
+     "from": 0,
+     "to": 200
+    },
+    "y": {
+     "from": 3880,
+     "to": 5220
+    }
    },
    {
-    "h": {"from": 0, "to": 2720},
+    "h": {
+     "from": 0,
+     "to": 2720
+    },
     "material": "woodVertical",
     "side": "W",
-    "x": {"from": 900, "to": 1100},
-    "y": {"from": 2490, "to": 2950}
+    "x": {
+     "from": 900,
+     "to": 1100
+    },
+    "y": {
+     "from": 2490,
+     "to": 2950
+    }
    },
    {
-    "h": {"from": 0, "to": 2720},
+    "h": {
+     "from": 0,
+     "to": 2720
+    },
     "material": "woodVertical",
     "side": "W",
-    "x": {"from": 900, "to": 1100},
-    "y": {"from": 640, "to": 1690}
+    "x": {
+     "from": 900,
+     "to": 1100
+    },
+    "y": {
+     "from": 640,
+     "to": 1690
+    }
    },
    {
-    "h": {"from": 0, "to": 2720},
+    "h": {
+     "from": 0,
+     "to": 2720
+    },
     "material": "graphite",
     "side": "S",
-    "x": {"from": 200, "to": 900},
-    "y": {"from": 4550, "to": 4750}
+    "x": {
+     "from": 200,
+     "to": 900
+    },
+    "y": {
+     "from": 4550,
+     "to": 4750
+    }
    },
    {
-    "h": {"from": 0, "to": 2720},
+    "h": {
+     "from": 0,
+     "to": 2720
+    },
     "material": "graphite",
     "side": "N",
-    "x": {"from": 0, "to": 1100},
-    "y": {"from": 440, "to": 640}
+    "x": {
+     "from": 0,
+     "to": 1100
+    },
+    "y": {
+     "from": 440,
+     "to": 640
+    }
    },
-   {"material": "graphite", "side": "down", "x": {"from": 200, "to": 1100}},
    {
-    "h": {"from": 0, "to": 2400},
+    "material": "graphite",
+    "side": "down",
+    "x": {
+     "from": 200,
+     "to": 1100
+    }
+   },
+   {
+    "h": {
+     "from": 0,
+     "to": 2400
+    },
     "material": "graphite",
     "side": "S",
-    "x": {"from": 4170, "to": 9870}
+    "x": {
+     "from": 4170,
+     "to": 9870
+    }
    },
    {
-    "h": {"from": 0, "to": 2400},
+    "h": {
+     "from": 0,
+     "to": 2400
+    },
     "material": "graphite",
     "side": "N",
-    "x": {"from": 3560, "to": 11930}
+    "x": {
+     "from": 3560,
+     "to": 11930
+    }
    },
-   {"elements": ["chimney"], "h": {"from": 7000}, "material": "graphite"}
+   {
+    "elements": ["chimney"],
+    "h": {
+     "from": 7000
+    },
+    "material": "graphite"
+   }
   ],
   "floors": [
    {
@@ -313,7 +433,13 @@
         "id": "gate_garage_2",
         "kind": "gate",
         "label": "2750/2250",
-        "leaves": [{"id": "gate_garage_2_leaf", "offset": [0, 0, 0], "size": [440, 2750, 2250]}],
+        "leaves": [
+         {
+          "id": "gate_garage_2_leaf",
+          "offset": [0, 0, 0],
+          "size": [440, 2750, 2250]
+         }
+        ],
         "name": "Gate 2750/2250",
         "offset": [-200, 450, 0],
         "outer": "W",
@@ -547,13 +673,27 @@
      }
     ],
     "id": "ground",
-    "inside": [{"x": [440, 12760], "y": [4990, 8660]}, {"x": [1340, 12760], "y": [440, 4990]}],
+    "inside": [
+     {
+      "x": [440, 12760],
+      "y": [4990, 8660]
+     },
+     {
+      "x": [1340, 12760],
+      "y": [440, 4990]
+     }
+    ],
     "level": "ground",
     "name": "Ground",
     "offset": [0, 0, 0],
     "rooms": [
      {
-      "area": [{"x": [0, 2610], "y": [0, 1920]}],
+      "area": [
+       {
+        "x": [0, 2610],
+        "y": [0, 1920]
+       }
+      ],
       "drawnArea": 4.84,
       "files": ["scene"],
       "id": "vestibule_1",
@@ -565,9 +705,18 @@
      },
      {
       "area": [
-       {"x": [6340, 7290], "y": [1140, 3670]},
-       {"x": [6220, 6340], "y": [910, 3670]},
-       {"x": [0, 6220], "y": [0, 3670]}
+       {
+        "x": [6340, 7290],
+        "y": [1140, 3670]
+       },
+       {
+        "x": [6220, 6340],
+        "y": [910, 3670]
+       },
+       {
+        "x": [0, 6220],
+        "y": [0, 3670]
+       }
       ],
       "drawnArea": 25.91,
       "files": ["scene"],
@@ -580,11 +729,26 @@
      },
      {
       "area": [
-       {"x": [3780, 8570], "y": [5070, 8220]},
-       {"x": [4300, 8570], "y": [4310, 5070]},
-       {"x": [0, 8570], "y": [2860, 4310]},
-       {"x": [0, 1670], "y": [2510, 2860]},
-       {"x": [1790, 8570], "y": [0, 2860]}
+       {
+        "x": [3780, 8570],
+        "y": [5070, 8220]
+       },
+       {
+        "x": [4300, 8570],
+        "y": [4310, 5070]
+       },
+       {
+        "x": [0, 8570],
+        "y": [2860, 4310]
+       },
+       {
+        "x": [0, 1670],
+        "y": [2510, 2860]
+       },
+       {
+        "x": [1790, 8570],
+        "y": [0, 2860]
+       }
       ],
       "drawnArea": 50.55,
       "files": ["cabinets", "docs", "scene"],
@@ -596,7 +760,16 @@
       "use": "room"
      },
      {
-      "area": [{"x": [840, 2510], "y": [0, 2390]}, {"x": [0, 840], "y": [0, 1000]}],
+      "area": [
+       {
+        "x": [840, 2510],
+        "y": [0, 2390]
+       },
+       {
+        "x": [0, 840],
+        "y": [0, 1000]
+       }
+      ],
       "drawnArea": 4.95,
       "files": ["cabinets", "docs", "scene"],
       "id": "bathroom_7",
@@ -607,7 +780,16 @@
       "use": "bathroom"
      },
      {
-      "area": [{"x": [0, 2610], "y": [1120, 2390]}, {"x": [0, 1890], "y": [0, 1120]}],
+      "area": [
+       {
+        "x": [0, 2610],
+        "y": [1120, 2390]
+       },
+       {
+        "x": [0, 1890],
+        "y": [0, 1120]
+       }
+      ],
       "drawnArea": 4.97,
       "files": ["scene"],
       "id": "boiler_8",
@@ -644,7 +826,18 @@
       "offset": [12760, 440, 0],
       "openings": [
        {
-        "below": [{"h": 3460, "pitch": -1, "y": 3000}, {"h": 3460, "pitch": 1, "y": 3000}],
+        "below": [
+         {
+          "h": 3460,
+          "pitch": -1,
+          "y": 3000
+         },
+         {
+          "h": 3460,
+          "pitch": 1,
+          "y": 3000
+         }
+        ],
         "cols": 4,
         "id": "window_bedroom_2",
         "kind": "window",
@@ -665,7 +858,13 @@
       "offset": [200, 440, 0],
       "openings": [
        {
-        "below": [{"h": 2850, "pitch": -1, "y": 0}],
+        "below": [
+         {
+          "h": 2850,
+          "pitch": -1,
+          "y": 0
+         }
+        ],
         "cols": 2,
         "id": "window_bedroom_7",
         "kind": "window",
@@ -677,7 +876,13 @@
         "transoms": [840]
        },
        {
-        "below": [{"h": 2850, "pitch": 1, "y": 2200}],
+        "below": [
+         {
+          "h": 2850,
+          "pitch": 1,
+          "y": 2200
+         }
+        ],
         "cols": 2,
         "id": "window_bedroom_6",
         "kind": "window",
@@ -900,16 +1105,30 @@
      }
     ],
     "id": "upper",
-    "inside": [{"x": [440, 12760], "y": [440, 8660]}],
+    "inside": [
+     {
+      "x": [440, 12760],
+      "y": [440, 8660]
+     }
+    ],
     "level": "upper",
     "name": "Upper",
     "offset": [0, 0, 3060],
     "rooms": [
      {
       "area": [
-       {"x": [1640, 2590], "y": [2120, 2800]},
-       {"x": [0, 2590], "y": [0, 2120]},
-       {"x": [2590, 3540], "y": [0, 1180]}
+       {
+        "x": [1640, 2590],
+        "y": [2120, 2800]
+       },
+       {
+        "x": [0, 2590],
+        "y": [0, 2120]
+       },
+       {
+        "x": [2590, 3540],
+        "y": [0, 1180]
+       }
       ],
       "drawnArea": 7.32,
       "files": ["scene"],
@@ -922,10 +1141,22 @@
      },
      {
       "area": [
-       {"x": [1710, 4910], "y": [0, 8220]},
-       {"x": [1590, 1710], "y": [3130, 4750]},
-       {"x": [640, 1590], "y": [3130, 4750]},
-       {"x": [0, 640], "y": [3130, 4310]}
+       {
+        "x": [1710, 4910],
+        "y": [0, 8220]
+       },
+       {
+        "x": [1590, 1710],
+        "y": [3130, 4750]
+       },
+       {
+        "x": [640, 1590],
+        "y": [3130, 4750]
+       },
+       {
+        "x": [0, 640],
+        "y": [3130, 4310]
+       }
       ],
       "drawnArea": 28.16,
       "files": ["scene"],
@@ -937,7 +1168,16 @@
       "use": "bedroom"
      },
      {
-      "area": [{"x": [640, 1590], "y": [0, 3350]}, {"x": [0, 640], "y": [200, 3350]}],
+      "area": [
+       {
+        "x": [640, 1590],
+        "y": [0, 3350]
+       },
+       {
+        "x": [0, 640],
+        "y": [200, 3350]
+       }
+      ],
       "drawnArea": 5.13,
       "files": ["cabinets", "docs", "scene"],
       "id": "wardrobe_3",
@@ -948,7 +1188,12 @@
       "use": "wardrobe"
      },
      {
-      "area": [{"x": [0, 1590], "y": [0, 3010]}],
+      "area": [
+       {
+        "x": [0, 1590],
+        "y": [0, 3010]
+       }
+      ],
       "drawnArea": 4.6,
       "files": ["cabinets", "docs", "scene"],
       "id": "wardrobe_4",
@@ -959,7 +1204,12 @@
       "use": "wardrobe"
      },
      {
-      "area": [{"x": [0, 2730], "y": [0, 3010]}],
+      "area": [
+       {
+        "x": [0, 2730],
+        "y": [0, 3010]
+       }
+      ],
       "drawnArea": 7.99,
       "files": ["cabinets", "docs", "scene"],
       "id": "bathroom_5",
@@ -970,7 +1220,16 @@
       "use": "bathroom"
      },
      {
-      "area": [{"x": [0, 3630], "y": [0, 4130]}, {"x": [3630, 4440], "y": [0, 3010]}],
+      "area": [
+       {
+        "x": [0, 3630],
+        "y": [0, 4130]
+       },
+       {
+        "x": [3630, 4440],
+        "y": [0, 3010]
+       }
+      ],
       "drawnArea": 16.53,
       "files": ["cabinets", "docs", "scene"],
       "id": "bedroom_6",
@@ -981,7 +1240,12 @@
       "use": "bedroom"
      },
      {
-      "area": [{"x": [0, 3630], "y": [0, 3970]}],
+      "area": [
+       {
+        "x": [0, 3630],
+        "y": [0, 3970]
+       }
+      ],
       "drawnArea": 14.11,
       "files": ["scene"],
       "id": "bedroom_7",
@@ -992,7 +1256,12 @@
       "use": "bedroom"
      },
      {
-      "area": [{"x": [0, 1520], "y": [0, 2850]}],
+      "area": [
+       {
+        "x": [0, 1520],
+        "y": [0, 2850]
+       }
+      ],
       "drawnArea": 4.16,
       "files": ["cabinets", "docs", "scene"],
       "id": "wardrobe_8",
@@ -1225,15 +1494,7 @@
   },
   "id": "house",
   "name": "Dom w papawerach 5 (G)",
-  "notes": [
-   "A heat pump instead of a gas boiler: one chimney (the living room), no ventilation shaft and no second chimney.",
-   "Build changes: the shower niche in the Ground bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the Upper bathroom door moved 260 mm toward the garden, a cathedral ceiling over the bedroom.",
-   "A cantilevered stair (no stringers), no wall under the flight.",
-   "Wardrobes 3 and 4 on Upper closed from the bedroom by a wall with a door 800/2070 (archon: an opening without a door and without the wall).",
-   "Upper room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.",
-   "The facade (graphite, white, timber) read from the archon renderings: a picture, not a dimension.",
-   "The inner doors assumed: Porta HIDE sets (leaf + concealed frame), 900 × 2070 for a HIDE 80, 800 × 2070 for a HIDE 70 (the wardrobes: no HIDE 60 is sold); each on archon's centre."
-  ],
+  "notes": ["A heat pump instead of a gas boiler: one chimney (the living room), no ventilation shaft and no second chimney.", "Build changes: the shower niche in the Ground bathroom 1000 × 900 mm (walls #7, #8, #10 moved), the Upper bathroom door moved 260 mm toward the garden, a cathedral ceiling over the bedroom.", "A cantilevered stair (no stringers), no wall under the flight.", "Wardrobes 3 and 4 on Upper closed from the bedroom by a wall with a door 800/2070 (archon: an opening without a door and without the wall).", "Upper room 6: the wall by the ventilation shaft removed (a heat recovery unit instead of the shaft); shelving in the niche.", "The facade (graphite, white, timber) read from the archon renderings: a picture, not a dimension.", "The inner doors assumed: Porta HIDE sets (leaf + concealed frame), 900 × 2070 for a HIDE 80, 800 × 2070 for a HIDE 70 (the wardrobes: no HIDE 60 is sold); each on archon's centre."],
   "offset": [15800, 14900, 520],
   "roof": {
    "cap": "timber",
@@ -1316,9 +1577,24 @@
   "split": 2720,
   "stair": {
    "flights": [
-    {"count": 11, "first": 1, "x": [7730, 6780], "y": [4750, 7665]},
-    {"count": 1, "first": 12, "x": [7730, 5830], "y": [8660, 7665]},
-    {"count": 4, "first": 13, "x": [6780, 5830], "y": [7665, 6370]}
+    {
+     "count": 11,
+     "first": 1,
+     "x": [7730, 6780],
+     "y": [4750, 7665]
+    },
+    {
+     "count": 1,
+     "first": 12,
+     "x": [7730, 5830],
+     "y": [8660, 7665]
+    },
+    {
+     "count": 4,
+     "first": 13,
+     "x": [6780, 5830],
+     "y": [7665, 6370]
+    }
    ],
    "id": "stair",
    "layer": "stair",
@@ -1386,7 +1662,12 @@
     "name": "ceiling with insulation",
     "thickness": 390
    },
-   "chimney": {"cap": "block", "layer": "chimney", "material": "plasterInside", "name": "chimney"},
+   "chimney": {
+    "cap": "block",
+    "layer": "chimney",
+    "material": "plasterInside",
+    "name": "chimney"
+   },
    "chimneyFoundation": {
     "cap": "concrete",
     "floor": "foundation",
@@ -1396,7 +1677,9 @@
    },
    "eps": {
     "cap": "insulation",
-    "facade": {"raw": "insulation"},
+    "facade": {
+     "raw": "insulation"
+    },
     "layer": "eps",
     "material": "plasterWhite",
     "name": "EPS 200 mm",
@@ -1405,7 +1688,9 @@
    },
    "epsSoffit": {
     "cap": "insulation",
-    "facade": {"raw": "insulation"},
+    "facade": {
+     "raw": "insulation"
+    },
     "layer": "eps",
     "material": "plasterWhite",
     "name": "EPS of the recess soffit 470 mm",
@@ -1461,7 +1746,10 @@
   "depth": 200,
   "h": 200,
   "material": "lawn",
-  "rect": {"x": [0, 44000], "y": [0, 39000]}
+  "rect": {
+   "x": [0, 44000],
+   "y": [0, 39000]
+  }
  },
  "layer": "site",
  "name": "Site",
@@ -1472,31 +1760,46 @@
    "h": 500,
    "material": "woodHorizontal",
    "name": "garden terrace",
-   "rect": {"x": [30000, 31500], "y": [15200, 23700]}
+   "rect": {
+    "x": [30000, 31500],
+    "y": [15200, 23700]
+   }
   },
   {
    "h": 500,
    "material": "woodHorizontal",
    "name": "terrace under the portal",
-   "rect": {"x": [29000, 30000], "y": [15540, 23360]}
+   "rect": {
+    "x": [29000, 30000],
+    "y": [15540, 23360]
+   }
   },
   {
    "h": 500,
    "material": "paving",
    "name": "entrance",
-   "rect": {"x": [14800, 16700], "y": [15540, 19450]}
+   "rect": {
+    "x": [14800, 16700],
+    "y": [15540, 19450]
+   }
   },
   {
    "h": 400,
    "material": "paving",
    "name": "driveway",
-   "rect": {"x": [11800, 15800], "y": [19500, 23360]}
+   "rect": {
+    "x": [11800, 15800],
+    "y": [19500, 23360]
+   }
   },
   {
    "h": 400,
    "material": "paving",
    "name": "path",
-   "rect": {"x": [11800, 14800], "y": [18020, 19220]}
+   "rect": {
+    "x": [11800, 14800],
+    "y": [18020, 19220]
+   }
   }
  ]
 }

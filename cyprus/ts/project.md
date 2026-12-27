@@ -83,7 +83,14 @@ changes takes the next version of its format. A file holds only what the code re
 shape a type can take: its reader knows every key, and a key it does not know is a fault. A
 file's types live in the implementation of the module that reads it (`src/<module>.ts`),
 never in `api/`: the module gives the others its contract, not its files. Files are written
-as `json.stringify` writes them: keys in natural order.
+as `json.stringify` writes them: keys in natural order, an object a field a line, as deep as
+the data goes; a list with no object in it on its line.
+
+Libraries, as Alpine and Three are, at a pinned version: Valibot 1.6.0 (the schemas a file is
+checked by). `src/` imports it by name (`import * as v from 'valibot'`); the page that runs
+`js/` maps the name to the CDN (jsDelivr) in its import map:
+`{"imports": {"valibot": "https://cdn.jsdelivr.net/npm/valibot@1.6.0/+esm"}}`.
+tsc and the use cases find it in a `node_modules/` beside the project, never committed.
 
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.

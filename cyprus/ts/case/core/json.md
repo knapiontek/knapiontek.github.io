@@ -2,9 +2,10 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
-The schemas (json.number … json.ruled) stand for the prototype's reading of its files by hand:
-a field taken, its type checked, its fault said. A file is parsed once and checked whole by its
-schema; the one assertion of the project (`json.object`) comes after every field is checked.
+The schemas are Valibot's (valibot.dev): they stand for the prototype's reading of its files by
+hand, a field taken, its type checked, its fault said. A file is parsed once (JSON.parse) and
+checked whole by its schema; an object's fields `satisfies Fields<T>`, so the compiler sees they
+are its type's. No assertion anywhere.
 
 ## read
 
@@ -23,48 +24,13 @@ schema; the one assertion of the project (`json.object`) comes after every field
 - `room/cabinets.js:48` `export const cabinetsText = file => jsonText(file, (k, v) => k === 'settings' || (Array.isArray(v) && ['groups`
 - `room/assembly.js:84` `export const sceneText = scene => jsonText(scene, (k, v) => Array.isArray(v)`
 
-## object (a field taken, missing or not known)
+## check (a value in hand: a product's fields with its options over them)
 
-- `room/assembly.js:47` `const t = /** @type {any} */ (tiles[k]), own = /** @type {any} */ (tileOf(catalog.product(t.product), t.size))`
-- `room/assembly.js:128` `const extra = Object.keys(t).filter(a => !['product', 'size', 'dir', 'pattern', 'joint', 'offset', 'grout'].in`
-
-## optional
-
-- `room/assembly.js:121` `if (t.size !== undefined && !tileOf(p, t.size)) faults.push(`tiles.${k}: size: one of ${formatsOf(p).map(f => `
-- `room/assembly.js:126` `if (t.joint !== undefined && !(Number.isFinite(t.joint) && t.joint > 0)) faults.push(`tiles.${k}: joint: mm > `
-
-## text, ruled
-
-- `room/assembly.js:127` `if (!(typeof t.grout === 'string' && /^#[0-9a-f]{6}$/i.test(t.grout))) faults.push(`tiles.${k}: grout: a colou`
-
-## number
-
-- `room/assembly.js:126` `if (t.joint !== undefined && !(Number.isFinite(t.joint) && t.joint > 0)) faults.push(`tiles.${k}: joint: mm > `
-
-## flag
-
-- `library/shapes.js:566` `return A.texture ? { finish: 'decor', texture: A.texture, ...core } : { finish: A.lacquered ? 'lacquer' : 'mat`
-- `room/cabinets.js:472` `const lacquered = use => Boolean(/** @type {any} */ (C.catalog.product(materials[use])).lacquered);`
-
-## oneOf
-
-- `room/assembly.js:100` `for (const [id, l] of Object.entries(scene.lamps || {})) if (!['downlight', 'pendant'].includes(l.kind) || !(A`
-- `room/assembly.js:122` `if (!['x', 'y'].includes(t.dir)) faults.push(`tiles.${k}: dir: x or y`);`
-- `room/assembly.js:123` `if (!PATTERNS.includes(t.pattern)) faults.push(`tiles.${k}: pattern: ${PATTERNS.join(', ')}`);`
-
-## vec2, vec3, range, pair, list
-
-- `room/assembly.js:124` `const point = (/** @type {any} */ p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);`
-
-## entries, mapOf, keyed
-
-- `room/assembly.js:95` `for (const [id, f] of Object.entries(scene.fixtures || {})) {`
-- `room/assembly.js:100` `for (const [id, l] of Object.entries(scene.lamps || {})) if (!['downlight', 'pendant'].includes(l.kind) || !(A`
 - `library/catalog.js:56` `for (const [field, options] of Object.entries(products[key].options || {})) for (const [value, o] of Object.en`
 
-## value
+## vec2, vec3, range
 
-- `room/assembly.js:119` `try { p = catalog.product(t.product); } catch { /* below */ }`
+- `room/assembly.js:124` `const point = (/** @type {any} */ p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);`
 
 ## What the prototype has and the contract leaves
 
@@ -84,3 +50,6 @@ schema; the one assertion of the project (`json.object`) comes after every field
   the repo, the first time it is written, comes back once in that order.
 - The format and version: `stringify` writes them from its arguments, `file` and `read` take
   them off; a module's types hold its data only.
+- The layout: an object a field a line, as deep as the data goes; a list with no object in it
+  on its line; not the prototype's own writer, which keeps chosen lists on one line by their
+  key (core/tools.js:41).

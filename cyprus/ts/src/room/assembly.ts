@@ -8,7 +8,7 @@
 
 import type { Box, Frame, Range, Rect, Slope, Turn, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type { NodeIn } from '../../api/core/hierarchy.js';
-import type { Schema } from '../../api/core/json.js';
+import type { Fields, Schema } from '../../api/core/json.js';
 import type { Catalog } from '../../api/library/catalog.js';
 import type { ExtrudePart, Shape, Size } from '../../api/library/shapes.js';
 import type {
@@ -19,6 +19,7 @@ import type {
 import type { Cabinets, CabinetsFile, Problem } from '../../api/room/cabinets.js';
 import type { Casing, Surface, TileCount, TiledRoom } from '../../api/room/tiles.js';
 import { geometry } from '../core/geometry.js';
+import * as v from 'valibot';
 import { json } from '../core/json.js';
 import { cabinets } from './cabinets.js';
 import { tiles } from './tiles.js';
@@ -31,50 +32,59 @@ const VERSION = 2;
 /** the way a thing faces: its turn */
 const TURN: { readonly [facing in Facing]: Turn } = { S: 0, E: 1, N: 2, W: 3 };
 
-const { number, text, vec2, vec3, range, optional } = json;
-const FACING: Schema<Facing> = json.oneOf(['S', 'E', 'N', 'W']);
-const BOX: Schema<Box> = json.object({ x: range, y: range, h: range });
-const SIZE: Schema<Partial<Size>> = json.object({
+const number = v.number();
+const text = v.string();
+const { vec2 } = json;
+const { vec3 } = json;
+const { range } = json;
+const optional = v.exactOptional;
+const FACING: Schema<Facing> = v.picklist(['S', 'E', 'N', 'W']);
+const BOX = v.strictObject({ x: range, y: range, h: range } satisfies Fields<Box>);
+const SIZE = v.strictObject({
   width: optional(number), depth: optional(number), height: optional(number)
-});
-const CHOSEN = optional(json.mapOf(text));
+} satisfies Fields<Partial<Size>>);
+const CHOSEN = optional(v.record(v.string(), text));
 
 /** a list whose items' ids are each once */
-function identified<T>(item: Schema<T>, idOf: (item: T) => string | number): Schema<readonly T[]> {
-  return json.ruled(json.list(item), items => new Set(items.map(idOf)).size === items.length,
-    'each id once');
+function identified<T>(item: Schema<T>,
+  idOf: (item: T) => string | number): Schema<readonly T[]> {
+  return v.pipe(
+    v.array(item), v.check(items => new Set(items.map(idOf)).size === items.length, 'each id once')
+  );
 }
 
-const TILING: Schema<Tiling> = json.object({
-  product: text, chosen: CHOSEN, size: optional(vec2), lengthAlong: json.oneOf(['x', 'y']),
-  pattern: json.oneOf(['grid', 'half', 'third', 'quarter']),
-  joint: optional(json.ruled(number, joint => joint > 0, 'mm over 0')),
-  starts: identified(json.object<SurfaceStart>({ surface: text, from: vec2 }),
+const TILING = v.strictObject({
+  product: text, chosen: CHOSEN, size: optional(vec2), lengthAlong: v.picklist(['x', 'y']),
+  pattern: v.picklist(['grid', 'half', 'third', 'quarter']),
+  joint: optional(v.pipe(number, v.check(joint => joint > 0, 'mm over 0'))),
+  starts: identified(v.strictObject({ surface: text, from: vec2 } satisfies Fields<SurfaceStart>),
     start => start.surface),
-  grout: json.ruled(text, grout => /^#[0-9a-f]{6}$/i.test(grout), 'a colour #rrggbb')
-});
-const TILES: Schema<SceneTiles> =
-  json.object({ floor: optional(TILING), walls: optional(TILING) });
-const PLACEMENT: Schema<GroupPlacement> =
-  json.object({ group: number, offset: vec2, front: FACING });
-const FIXTURE: Schema<SceneFixture> = json.object({
+  grout: v.pipe(text, v.check(grout => /^#[0-9a-f]{6}$/i.test(grout), 'a colour #rrggbb'))
+} satisfies Fields<Tiling>);
+const TILES = v.strictObject({
+  floor: optional(TILING), walls: optional(TILING)
+} satisfies Fields<SceneTiles>);
+const PLACEMENT = v.strictObject({
+  group: number, offset: vec2, front: FACING
+} satisfies Fields<GroupPlacement>);
+const FIXTURE = v.strictObject({
   id: text, product: text, chosen: CHOSEN, offset: vec3, front: FACING, layer: text,
-  size: optional(SIZE), inFloor: optional(json.flag),
-  hand: optional(json.oneOf(['left', 'right']))
-});
-const CASING: Schema<SceneCasing> = json.object({
-  id: text, name: text, box: BOX, niches: json.list(BOX), material: text
-});
-const LAMP: Schema<SceneLamp> = json.object({
+  size: optional(SIZE), inFloor: optional(v.boolean()),
+  hand: optional(v.picklist(['left', 'right']))
+} satisfies Fields<SceneFixture>);
+const CASING = v.strictObject({
+  id: text, name: text, box: BOX, niches: v.array(BOX), material: text
+} satisfies Fields<SceneCasing>);
+const LAMP = v.strictObject({
   id: text, product: text, chosen: CHOSEN, offset: vec2, shadeHeight: optional(number)
-});
-const SCENE_FILE: Schema<SceneFile> = json.object({
+} satisfies Fields<SceneLamp>);
+const SCENE_FILE = v.strictObject({
   metal: optional(text), tiles: optional(TILES),
   cabinets: optional(identified(PLACEMENT, placement => placement.group)),
   fixtures: optional(identified(FIXTURE, fixture => fixture.id)),
   casings: optional(identified(CASING, casing => casing.id)),
   lamps: optional(identified(LAMP, lamp => lamp.id))
-});
+} satisfies Fields<SceneFile>);
 
 async function read(url: URL): Promise<SceneFile> {
   const name = url.pathname.split('/').pop() ?? '';
@@ -82,8 +92,7 @@ async function read(url: URL): Promise<SceneFile> {
 }
 
 function stringify(scene: SceneFile): string {
-  return json.stringify(FORMAT, VERSION, scene, (key, value) => key === 'tiles'
-    || (Array.isArray(value) && ['cabinets', 'fixtures', 'casings', 'lamps'].includes(key)));
+  return json.stringify(FORMAT, VERSION, scene);
 }
 
 /* ================= FIXTURES AND LAMPS ================= */
