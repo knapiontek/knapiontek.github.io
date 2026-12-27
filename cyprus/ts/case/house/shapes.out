@@ -1,0 +1,10 @@
+house/shapes
+
+A passage's door line: where its leaf stands across its wall
+  a glass door: its frame's middle, 80 deep, 40 in from the outer face 1140  ✓
+  an entrance door: its leaf's middle, 10 – 70 in from the outer face 1140  ✓
+  an inner door: its leaf's middle, flush with the wall on its flush side 3550  ✓
+  a window: no passage                         undefined  ✓
+  a gate: no passage (the garage ends at its wall) undefined  ✓
+
+every operation of the contract in a story  ✓
