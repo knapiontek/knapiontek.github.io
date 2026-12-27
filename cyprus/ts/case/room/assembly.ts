@@ -53,7 +53,7 @@ const SHELL: RoomShell = {
     { along: 'x', at: 0, inward: 1, from: 0, to: 3000, openings: [] },
     { along: 'y', at: 3000, inward: -1, from: 0, to: 2000, openings: [] },
     { along: 'x', at: 2000, inward: -1, from: 0, to: 3000,
-      openings: [{ box: box(1000, 1800, 2000, 2200, 0, 2050), kind: 'door' }] },
+      openings: [{ box: box(1000, 1800, 2000, 2200, 0, 2070), kind: 'door' }] },
     { along: 'y', at: 0, inward: 1, from: 0, to: 2000, openings: [] }
   ],
   doorways: [rect([1000, 1800], [2000, 2100])]
