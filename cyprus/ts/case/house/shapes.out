@@ -26,6 +26,7 @@ An entrance door: its leaf and the window beside it, each its own node
   its leaf 600 – 1600                          [600, 1600]  ✓
   its handle 725 – 755: 140 into its leaf      [725, 755]  ✓
   the window's glass under 600                 true  ✓
+  the door itself: a shape with no parts, drawn by its leaf and its window { parts: [], movers: [] }  ✓
 
 An inner door: its frame and its leaf, the leaf on its hinge
   its frame: no mover                          true  ✓

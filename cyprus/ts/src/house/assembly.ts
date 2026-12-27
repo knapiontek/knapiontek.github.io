@@ -13,7 +13,7 @@ import type {
   ModelFile, ModelNode, OpenRange, Opening, OuterDoor, Roof, RoofWindow, RoomFiles,
   RoomFilesById, RoomPlace, RoomProblem, Side, SiteSurface, Stair, Void
 } from '../../api/house/assembly.js';
-import type { HouseDrawn, NodeDrawn } from '../../api/house/shapes.js';
+import type { HouseShape, ShapesById } from '../../api/house/shapes.js';
 import type { Catalog } from '../../api/library/catalog.js';
 import type { RoomNode, RoomShell } from '../../api/room/assembly.js';
 import type { RoomWall } from '../../api/room/tiles.js';
@@ -398,28 +398,32 @@ function nodeOf(node: ModelNode, data: HouseNode, children: readonly TreeNode[] 
   };
 }
 
-/** nothing drawn */
-const NOTHING: NodeDrawn = { parts: [], movers: [] };
+/** a node's shape: house/shapes gives every node drawn one */
+function shapeOf(shapes: ShapesById, id: string): HouseShape {
+  const shape = shapes[id];
+  if (shape === undefined) throw new Error(`house: ${id}: no shape`);
+  return shape;
+}
 
-function openingNode(opening: Opening, drawn: HouseDrawn): TreeNode {
+function openingNode(opening: Opening, shapes: ShapesById): TreeNode {
   const layer = OPENING_LAYER[opening.kind];
   const name = opening.name ?? opening.id;
   const children = opening.kind === 'gate' || opening.kind === 'entrance'
     ? [...opening.leaves.map(leaf => nodeOf(leaf, { kind: 'leaf', name: leaf.name ?? leaf.id,
-      layer, ...drawn[leaf.id] ?? NOTHING })),
-    ...(opening.windows ?? []).map(window => openingNode(window, drawn))] : [];
+      layer, shape: shapeOf(shapes, leaf.id) })),
+    ...(opening.windows ?? []).map(window => openingNode(window, shapes))] : [];
   return nodeOf(opening, { kind: 'opening', name, opening, layer,
-    ...drawn[opening.id] ?? NOTHING }, children);
+    shape: shapeOf(shapes, opening.id) }, children);
 }
 
-function elementNode(element: Element, types: HouseModel['types'], drawn: HouseDrawn):
+function elementNode(element: Element, types: HouseModel['types'], shapes: ShapesById):
   TreeNode {
   const type = types[element.type];
   if (type === undefined) throw new Error(`house: ${element.id}: type ${element.type}`);
   return nodeOf(element, {
     kind: 'element', name: element.name ?? type.name, element, type, layer: type.layer,
-    ...drawn[element.id] ?? NOTHING
-  }, (element.openings ?? []).map(opening => openingNode(opening, drawn)));
+    shape: shapeOf(shapes, element.id)
+  }, (element.openings ?? []).map(opening => openingNode(opening, shapes)));
 }
 
 /* ================= THE ROOMS' FILES ================= */
@@ -453,9 +457,9 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
     }
   }
   const { elements, rooms: placedRooms } = placed(house);
-  const drawn = houseShapes.parts(house);
+  const shapes = houseShapes.shapes(house);
   const elementNodes = (list: readonly Element[]): readonly TreeNode[] =>
-    list.map(element => elementNode(element, house.types, drawn));
+    list.map(element => elementNode(element, house.types, shapes));
   const assembled: AssembledRoom[] = [];
   const problems: RoomProblem[] = [];
   const roomNode = (place: RoomPlace): TreeNode => {
@@ -483,15 +487,15 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
       ])),
     elementsGroup(house.facade),
     nodeOf(roof, { kind: 'roof', name: roof.name ?? roof.id, layer: roof.layer,
-      ...drawn[roof.id] ?? NOTHING }, [
+      shape: shapeOf(shapes, roof.id) }, [
       ...elementNodes(roof.elements),
       ...roof.windows.map(window => nodeOf(window, {
         kind: 'roofWindow', name: window.name ?? window.id, window,
-        layer: roof.windowFrame.layer, ...drawn[window.id] ?? NOTHING
+        layer: roof.windowFrame.layer, shape: shapeOf(shapes, window.id)
       }))
     ]),
     nodeOf(stair, { kind: 'stair', name: stair.name ?? stair.id, layer: stair.layer,
-      ...drawn[stair.id] ?? NOTHING },
+      shape: shapeOf(shapes, stair.id) },
       stair.voids.map(each => nodeOf(each, { kind: 'void', name: each.name ?? each.id },
         each.boxes.map(box => nodeOf(box, { kind: 'void', name: box.name ?? box.id })))))
   ]);

@@ -11,7 +11,9 @@ import type {
   Element, ElementType, Finish, Frames, Glazed, HouseLine, HouseModel, Opening,
   OuterDoor, Side
 } from '../../api/house/assembly.js';
-import type { HouseDrawn, HousePart, HouseShapes } from '../../api/house/shapes.js';
+import type {
+  HousePart, HouseShape, HouseShapes, ShapesById
+} from '../../api/house/shapes.js';
 import type { Mover } from '../../api/library/shapes.js';
 import type { Facing } from '../../api/room/assembly.js';
 import { geometry } from '../core/geometry.js';
@@ -206,7 +208,7 @@ const middleOf = (of: Solid): number => {
   return heights === undefined ? 0 : (heights[0] + heights[1]) / 2;
 };
 
-function parts(house: HouseModel): HouseDrawn {
+function shapes(house: HouseModel): ShapesById {
   const given: Given[] = [];
   const movers = new Map<string, Mover[]>();
   const give = (id: string, zero: Vec3, part: HousePart): void => {
@@ -508,18 +510,20 @@ function parts(house: HouseModel): HouseDrawn {
     }
   }
 
-  /* ---------- each node its parts, in its own axes ---------- */
+  /* ---------- each node its shape, its parts in its own axes; every node drawn one ---------- */
   const drawn = new Map<string, { parts: HousePart[]; movers: readonly Mover[] }>();
+  const ids = [...elements.map(each => each.element.id), ...openings.flatMap(each =>
+    [each.opening.id, ...('leaves' in each.opening ? each.opening.leaves.map(leaf => leaf.id)
+      : [])]), ...model.windows.map(window => window.id), model.id, house.stair.id];
+  for (const id of ids) drawn.set(id, { parts: [], movers: movers.get(id) ?? [] });
   for (const { id, zero, part } of given) {
     const offset: Vec3 = [-zero[0], -zero[1], -zero[2]];
     const moved: HousePart = { ...part, solid: solid.place({ offset, turn: 0 }, part.solid),
       ...(part.eaves === undefined ? {} : { eaves: [part.eaves[0] - zero[1],
         part.eaves[1] - zero[1]] }) };
-    const node = drawn.get(id) ?? { parts: [], movers: movers.get(id) ?? [] };
-    node.parts.push(moved);
-    drawn.set(id, node);
+    drawn.get(id)?.parts.push(moved);
   }
-  return Object.fromEntries(drawn);
+  return Object.fromEntries([...drawn].map(([id, shape]): [string, HouseShape] => [id, shape]));
 }
 
-export const houseShapes: HouseShapes = { doorLine, parts };
+export const houseShapes: HouseShapes = { doorLine, shapes };

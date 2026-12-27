@@ -28,7 +28,7 @@ import type { NodeIn } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
 import type { Room, RoomNode, RoomShell, SceneFile, Facing } from '../room/assembly';
 import type { CabinetsFile, Problem } from '../room/cabinets';
-import type { NodeDrawn } from './shapes';
+import type { HouseShape } from './shapes';
 
 /* ================= THE MODEL ================= */
 
@@ -349,8 +349,7 @@ export interface ModelFile extends ModelNode {
 /* ================= THE HOUSE ASSEMBLED ================= */
 
 /** a node of the house: its kind, its name, its layer and floor (an element's: its type's;
-    none: drawn on none); a node drawn, what is drawn of it (house/shapes: its parts in its
-    axes, its moving parts) */
+    none: drawn on none); a node drawn, its shape (house/shapes) */
 export type HouseNode =
   | { readonly kind: 'site'; readonly name: string; readonly layer: string;
       readonly floor: string }
@@ -358,14 +357,17 @@ export type HouseNode =
   | { readonly kind: 'group'; readonly name: string }
   | { readonly kind: 'floor'; readonly name: string; readonly level: string }
   | { readonly kind: 'element'; readonly name: string; readonly element: Element;
-      readonly type: ElementType; readonly layer: string } & NodeDrawn
+      readonly type: ElementType; readonly layer: string; readonly shape: HouseShape }
   | { readonly kind: 'opening'; readonly name: string; readonly opening: Opening;
-      readonly layer: string } & NodeDrawn
-  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string } & NodeDrawn
-  | { readonly kind: 'roof'; readonly name: string; readonly layer: string } & NodeDrawn
+      readonly layer: string; readonly shape: HouseShape }
+  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string;
+      readonly shape: HouseShape }
+  | { readonly kind: 'roof'; readonly name: string; readonly layer: string;
+      readonly shape: HouseShape }
   | { readonly kind: 'roofWindow'; readonly name: string; readonly window: RoofWindow;
-      readonly layer: string } & NodeDrawn
-  | { readonly kind: 'stair'; readonly name: string; readonly layer: string } & NodeDrawn
+      readonly layer: string; readonly shape: HouseShape }
+  | { readonly kind: 'stair'; readonly name: string; readonly layer: string;
+      readonly shape: HouseShape }
   | { readonly kind: 'void'; readonly name: string }
   | { readonly kind: 'room'; readonly name: string; readonly place: RoomPlace;
       readonly shell: RoomShell };

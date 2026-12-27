@@ -6,7 +6,7 @@
 // the roof's two slopes less what cuts it and the roof windows; the windows and the outer doors
 // (frames, bars, glass, leaves with their grooves and handles), the inner doors (frame, leaf,
 // handles, the leaf on its hinge); the stair's treads. Each part given to its node, in the node's
-// own axes; house/assembly puts them on the tree.
+// own axes: the node's shape; house/assembly puts it on the node.
 //
 // A passage's door line: across its wall, where its leaf (a glass door: its frame) stands; the
 // rooms on its two sides end there (room/tiles: a doorway).
@@ -37,19 +37,21 @@ export interface HousePart {
   readonly eaves?: Range;
 }
 
-/** what is drawn of a node: its parts, its moving parts (an inner door's leaf) */
-export interface NodeDrawn {
+/** a node of the house as drawn: its parts (none: an outer door, drawn by its leaves and
+    windows), its moving parts (none: nothing moves) */
+export interface HouseShape {
   readonly parts: readonly HousePart[];
   readonly movers: readonly Mover[];
 }
 
-/** what is drawn of the house, by node id: a node drawn, only */
-export type HouseDrawn = { readonly [node: string]: NodeDrawn };
+/** the shapes of the house, by node id: every element, opening, leaf, roof window, the roof,
+    the stair */
+export type ShapesById = { readonly [node: string]: HouseShape };
 
 export interface HouseShapes {
   /** a passage's door line, across its wall (y on a wall along x, x on one along y): its box
       and its wall's in the house; none: not a passage (a window, a gate) */
   doorLine(opening: Opening, box: Box, wall: Box, frames: Frames): number | undefined;
-  /** what is drawn of the house, every node drawn */
-  parts(house: HouseModel): HouseDrawn;
+  /** the shape of every node of the house drawn */
+  shapes(house: HouseModel): ShapesById;
 }

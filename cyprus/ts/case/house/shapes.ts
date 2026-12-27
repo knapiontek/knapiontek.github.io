@@ -69,7 +69,7 @@ story('A passage\'s door line: where its leaf stands across its wall', () => {
 
 /* ================= WHAT IS DRAWN ================= */
 
-const drawn = shapes.parts(model.house);
+const drawn = shapes.shapes(model.house);
 const { solid } = geometry;
 
 /** every node of the house, its zero in the house's axes */
@@ -165,6 +165,8 @@ story('An entrance door: its leaf and the window beside it, each its own node', 
     [725, 755]);
   show('the window\'s glass under 600', (along('entrance_vestibule_1_window', 'glass')?.[1] ?? 0)
     <= 600, true);
+  show('the door itself: a shape with no parts, drawn by its leaf and its window',
+    drawn['entrance_vestibule_1'], { parts: [], movers: [] });
 });
 
 story('An inner door: its frame and its leaf, the leaf on its hinge', () => {
@@ -185,7 +187,7 @@ const known = new Set(Object.keys(typeof materials === 'object' && materials !==
   && materials.materials !== null ? materials.materials : {}));
 
 story('Every look the library\'s', () => {
-  // prototype: house/shapes.js:265 (each node its parts); test/house/assembly.js:124 (every material)
+  // prototype: house/shapes.js:265 (each node its parts); test/house/assembly.js:124 (materials)
   const looks = Object.values(drawn).flatMap(node => node.parts.flatMap(part =>
     [part.material, part.cap, part.raw ?? part.material, ...Object.values(part.faces ?? {})]));
   show('every material, every cap, every raw, the roof\'s faces: in materials.json',

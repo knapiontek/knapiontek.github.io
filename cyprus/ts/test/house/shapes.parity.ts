@@ -3,7 +3,8 @@
 // module's (from data/house/model.json). Their pieces are cut differently (the prototype gives
 // each convex prism, the module a solid of its pieces), so compared: every node drawn, each of
 // its looks (a material; on a mover, with it): its volume and its box in the node's axes; each
-// inner door's hinge. What stands in a room is not the house's. The prototype is only read.
+// inner door's hinge. What stands in a room is not the house's; an outer door, drawn by its
+// leaves and windows, has no parts of its own. The prototype is only read.
 // Run: npx tsx ts/test/house/shapes.parity.ts > ts/test/house/shapes.parity.out
 
 /// <reference types="node" />
@@ -53,7 +54,7 @@ const prototypeHouse: PrototypeHouse = await import(new URL('house/assembly.js',
 const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
 const theirs = await prototypeHouse.assembleHouse(await prototypeLibrary.openCatalog());
 const model = await houses.read(new URL('data/house/model.json', ROOT));
-const drawn = houseShapes.parts(model.house);
+const drawn = houseShapes.shapes(model.house);
 
 /* ================= A LOOK OF A NODE: ITS VOLUME, ITS BOX ================= */
 
@@ -95,6 +96,7 @@ const sixOf = (box: Box | undefined): readonly number[] =>
 
 const ours = new Map<string, Looks>();
 for (const [id, node] of Object.entries(drawn)) {
+  if (node.parts.length === 0) continue;
   const looks: Looks = new Map();
   for (const part of node.parts) {
     fill(looks, part.material + (part.mover ? ` on ${part.mover}` : ''), volumeOf(part.solid),

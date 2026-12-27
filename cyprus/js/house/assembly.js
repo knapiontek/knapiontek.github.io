@@ -331,26 +331,31 @@ function nodeOf(node, data, children = []) {
         ...(children.length ? { children } : {})
     };
 }
-/** nothing drawn */
-const NOTHING = { parts: [], movers: [] };
-function openingNode(opening, drawn) {
+/** a node's shape: house/shapes gives every node drawn one */
+function shapeOf(shapes, id) {
+    const shape = shapes[id];
+    if (shape === undefined)
+        throw new Error(`house: ${id}: no shape`);
+    return shape;
+}
+function openingNode(opening, shapes) {
     const layer = OPENING_LAYER[opening.kind];
     const name = opening.name ?? opening.id;
     const children = opening.kind === 'gate' || opening.kind === 'entrance'
         ? [...opening.leaves.map(leaf => nodeOf(leaf, { kind: 'leaf', name: leaf.name ?? leaf.id,
-                layer, ...drawn[leaf.id] ?? NOTHING })),
-            ...(opening.windows ?? []).map(window => openingNode(window, drawn))] : [];
+                layer, shape: shapeOf(shapes, leaf.id) })),
+            ...(opening.windows ?? []).map(window => openingNode(window, shapes))] : [];
     return nodeOf(opening, { kind: 'opening', name, opening, layer,
-        ...drawn[opening.id] ?? NOTHING }, children);
+        shape: shapeOf(shapes, opening.id) }, children);
 }
-function elementNode(element, types, drawn) {
+function elementNode(element, types, shapes) {
     const type = types[element.type];
     if (type === undefined)
         throw new Error(`house: ${element.id}: type ${element.type}`);
     return nodeOf(element, {
         kind: 'element', name: element.name ?? type.name, element, type, layer: type.layer,
-        ...drawn[element.id] ?? NOTHING
-    }, (element.openings ?? []).map(opening => openingNode(opening, drawn)));
+        shape: shapeOf(shapes, element.id)
+    }, (element.openings ?? []).map(opening => openingNode(opening, shapes)));
 }
 /* ================= THE ROOMS' FILES ================= */
 async function readRooms(model, folder) {
@@ -382,8 +387,8 @@ function assemble(model, files, catalog) {
         }
     }
     const { elements, rooms: placedRooms } = placed(house);
-    const drawn = houseShapes.parts(house);
-    const elementNodes = (list) => list.map(element => elementNode(element, house.types, drawn));
+    const shapes = houseShapes.shapes(house);
+    const elementNodes = (list) => list.map(element => elementNode(element, house.types, shapes));
     const assembled = [];
     const problems = [];
     const roomNode = (place) => {
@@ -410,15 +415,15 @@ function assemble(model, files, catalog) {
         ])),
         elementsGroup(house.facade),
         nodeOf(roof, { kind: 'roof', name: roof.name ?? roof.id, layer: roof.layer,
-            ...drawn[roof.id] ?? NOTHING }, [
+            shape: shapeOf(shapes, roof.id) }, [
             ...elementNodes(roof.elements),
             ...roof.windows.map(window => nodeOf(window, {
                 kind: 'roofWindow', name: window.name ?? window.id, window,
-                layer: roof.windowFrame.layer, ...drawn[window.id] ?? NOTHING
+                layer: roof.windowFrame.layer, shape: shapeOf(shapes, window.id)
             }))
         ]),
         nodeOf(stair, { kind: 'stair', name: stair.name ?? stair.id, layer: stair.layer,
-            ...drawn[stair.id] ?? NOTHING }, stair.voids.map(each => nodeOf(each, { kind: 'void', name: each.name ?? each.id }, each.boxes.map(box => nodeOf(box, { kind: 'void', name: box.name ?? box.id })))))
+            shape: shapeOf(shapes, stair.id) }, stair.voids.map(each => nodeOf(each, { kind: 'void', name: each.name ?? each.id }, each.boxes.map(box => nodeOf(box, { kind: 'void', name: box.name ?? box.id })))))
     ]);
     const tree = nodeOf(model, {
         kind: 'site', name: model.name ?? model.id, layer: model.layer, floor: model.floor

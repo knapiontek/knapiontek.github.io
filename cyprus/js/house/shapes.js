@@ -124,7 +124,7 @@ const middleOf = (of) => {
     const heights = solid.heights(of);
     return heights === undefined ? 0 : (heights[0] + heights[1]) / 2;
 };
-function parts(house) {
+function shapes(house) {
     const given = [];
     const movers = new Map();
     const give = (id, zero, part) => {
@@ -400,17 +400,19 @@ function parts(house) {
             }
         }
     }
-    /* ---------- each node its parts, in its own axes ---------- */
+    /* ---------- each node its shape, its parts in its own axes; every node drawn one ---------- */
     const drawn = new Map();
+    const ids = [...elements.map(each => each.element.id), ...openings.flatMap(each => [each.opening.id, ...('leaves' in each.opening ? each.opening.leaves.map(leaf => leaf.id)
+                : [])]), ...model.windows.map(window => window.id), model.id, house.stair.id];
+    for (const id of ids)
+        drawn.set(id, { parts: [], movers: movers.get(id) ?? [] });
     for (const { id, zero, part } of given) {
         const offset = [-zero[0], -zero[1], -zero[2]];
         const moved = { ...part, solid: solid.place({ offset, turn: 0 }, part.solid),
             ...(part.eaves === undefined ? {} : { eaves: [part.eaves[0] - zero[1],
                     part.eaves[1] - zero[1]] }) };
-        const node = drawn.get(id) ?? { parts: [], movers: movers.get(id) ?? [] };
-        node.parts.push(moved);
-        drawn.set(id, node);
+        drawn.get(id)?.parts.push(moved);
     }
-    return Object.fromEntries(drawn);
+    return Object.fromEntries([...drawn].map(([id, shape]) => [id, shape]));
 }
-export const houseShapes = { doorLine, parts };
+export const houseShapes = { doorLine, shapes };

@@ -109,7 +109,8 @@ story('The house assembled: its tree, its rooms, their problems', () => {
   /* what is drawn of a node, on it (house/shapes) */
   const drawnOf = (id: string): readonly [number, number] | undefined => {
     const data = find(house.tree, id)?.data;
-    return data && 'movers' in data ? [data.parts.length, data.movers.length] : undefined;
+    return data && 'shape' in data ? [data.shape.parts.length, data.shape.movers.length]
+      : undefined;
   };
   show('a node drawn: its parts, its moving parts (the roof: two slopes; an inner door: its'
     + ' frame, its leaf on its hinge)', [drawnOf('roof'), drawnOf('door_vestibule_1_garage_2')],
