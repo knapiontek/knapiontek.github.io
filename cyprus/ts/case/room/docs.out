@@ -1,0 +1,25 @@
+room/docs
+
+The cut list: a block for each kind or board, its code, its sums
+  the blocks: fronts, the carcasses' board, the drawers', the top [FR fronts, KO carcass, SZ drawerBox, BL worktops]  ✓
+  the carcasses: their board, pieces, m², banding m, cutting m [egger-h1180-st37, 10, 1.745, 4.724, 9.35]  ✓
+
+A row: the same pieces together, the longer side first, where each stands
+  the sides: 450 × 418, four, two in each carcass [[450, 418], 4, [V1 ×2, V2 ×2]]  ✓
+  their finished edge: one, along the width    [[front, 418, 1]]  ✓
+  a front: by what it does, width × height     [drawer, [796, 414], 2]  ✓
+  the top: each basin's two holes, its drain's Ø60 and its tap's Ø35 [[[400, 300], 60], [[400, 95], 35], [[1200, 300], 60], [[1200, 95], 35]]  ✓
+
+Every product in the room counted, where each stands
+  by their keys: the drawers, the basins, the lamps, the taps, the mirror [blum-tandembox-antaro-d-400 2, catalano-green-lux-60x40 2, downlight-gu10-70 2, hansgrohe-tecturis-e-110 2, mirror-led-600x800 1]  ✓
+  where: their nodes                           [downlight1, downlight2]  ✓
+
+A carcass more: its pieces, its front, its drawer follow
+  the carcasses' pieces: 10, then 14           [10, 14]  ✓
+  the fronts: 2, then 3                        [2, 3]  ✓
+  the drawers: 2, then 3                       3  ✓
+
+No cabinets: no cut list; the products in it still counted
+  no blocks; the mirror and the lamps          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓
+
+every operation of the contract in a story  ✓
