@@ -74,9 +74,10 @@ function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
         const product = catalog.product(tiles.tiling.product, tiles.tiling.chosen);
         const { count } = tiles;
         const row = rows.length + 1;
+        const price = priceOf(product);
         rows.push({ cells: [named(product), roomName(room), where,
           `${count.tiles} tiles: ${count.whole} whole, ${count.cut} cut`, count.area,
-          priceOf(product), { formula: `E${row}*F${row}` }] });
+          price, price === undefined ? undefined : { formula: `E${row}*F${row}` }] });
       }
     }
   }

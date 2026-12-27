@@ -175,4 +175,15 @@ story('Wrong models: each fault throws, saying where', () => {
     'house: model.json: house 1, the code reads house 2');
 });
 
+story('The house\'s own check: no solid of the house in another, nor in what stands in a room',
+  () => {
+  // prototype: house/assembly.js:162 (houseChecks)
+  const check = houses.check(house);
+  show('its name, what it found: nothing', [check.name, check.items],
+    ['House: no solid in another', []]);
+  show('what it looked at: the house\'s own solids, those in its rooms',
+    check.about.slice(0, check.about.indexOf(') against') + 1),
+    'Every solid of the house (330 of its own, 1808 in its rooms)');
+});
+
 told();

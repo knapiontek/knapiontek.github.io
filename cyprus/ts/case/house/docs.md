@@ -24,6 +24,8 @@ its houseSheets'; the contract gives the four together.
   house/docs.js:81).
 - Tiles: the product as the scene chose it (its options), as the room lays it; the prototype
   asks the library for the product alone (house/docs.js:54); no scene chooses options now.
+- Tiles: a price not known, its value empty too (the prototype's formula gives 0,
+  house/docs.js:54): nothing pretended.
 - A link of a product with no address is no link of its cell; every link of the library has
   one now.
 - The doors: by the model's floors and walls, in their order; the prototype walks the tree

@@ -47,4 +47,12 @@ Wrong scenes: each fault throws, saying where
   a group the design has not                   room: attic_1.scene.json: cabinets: group 2: the design has none  ✓
   groups placed, no design                     room: attic_1.scene.json: cabinets: no design  ✓
 
+No solid in another: what stands in the room as solids, the meetings, its check
+  the casing, under the slope, less its niche: its solids' layer [casing1 casings]  ✓
+  where the room is and named from where the check looks: the mirror upper/attic_1/mirror  ✓
+  two meeting by 1, two touching: the first pair only [a plinth × b plinth]  ✓
+  a casing and what it hides; two parts of one product: no meeting [casing1 casings × tap body, casing1 casings × tap spout]  ✓
+  the pairs kept only                          [a plinth × casing1 casings, b plinth × casing1 casings]  ✓
+  the room's own check: its name, what it found [Room: no solid in another, []]  ✓
+
 every operation of the contract in a story  ✓

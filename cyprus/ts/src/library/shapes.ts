@@ -5,7 +5,7 @@
 // appliance is drawn from its zero, its anchor given. A hole a fitting needs drilled is a marker
 // on the layer of holes.
 
-import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
+import type { Box, Range, Solid, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type {
   BallRunnersDimensions, BasinDimensions, BasinTapDimensions, BathDimensions, BinsDimensions,
   CupHandleDimensions, DishwasherDimensions, DownlightDimensions, DrawerSystemDimensions, Drilling,
@@ -16,6 +16,7 @@ import type {
   ShelfPinDimensions, ShowerCornerDimensions, ShowerSetDimensions, SinkDimensions, Size,
   TowelRailDimensions, TrapDimensions, WcBowlDimensions, WcFrameDimensions
 } from '../../api/library/shapes.js';
+import { geometry } from '../core/geometry.js';
 
 /* ================= DRAWING ================= */
 
@@ -1276,7 +1277,22 @@ function riserShape(riser: RiserDimensions, size: Size): Shape {
   return sized(drawn, size);
 }
 
+/* ================= A PART AS A SOLID ================= */
+
+/** the plane facing +x: its x along y, its y along h (an extrusion's outline) */
+const FACING_X = { normal: ACROSS, offset: 0 };
+
+/** a box; an extrusion along x; else none (round or flat) */
+function solidOf(part: Part): Solid | undefined {
+  if (part.form === 'box') return geometry.solid.of(part.box);
+  if (part.form !== 'extrude' || !geometry.vector.near(part.axis, ACROSS)) return undefined;
+  const outline = part.outline.map((point): Vec2 => [point[0] + part.at[1], point[1] + part.at[2]]);
+  return geometry.solid.sweep(FACING_X, geometry.region.ofPolygon(outline),
+    [part.at[0], part.at[0] + part.length]);
+}
+
 export const shapes: Shapes = {
+  solid: solidOf,
   hinge: hingeShape,
   bumper: bumperShape,
   drawerSystem: drawerSystemShape,

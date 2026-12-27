@@ -4,6 +4,7 @@
 // house); what the house tells a room (its shell); the tree; the rooms' files; the house
 // assembled; the menu's places.
 import * as v from 'valibot';
+import { geometry } from '../core/geometry.js';
 import { json } from '../core/json.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
@@ -434,4 +435,44 @@ function assemble(model, files, catalog) {
 function places(model) {
     return model.house.floors.map(floor => ({ id: floor.id, name: floor.name ?? floor.id, rooms: floor.rooms }));
 }
-export const houses = { read, readRooms, assemble, places };
+function check(house) {
+    const found = [];
+    const at = new Map();
+    const walk = (node, parent, above) => {
+        const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+        const path = above ? `${above}/${node.id}` : node.id;
+        const { data } = node;
+        if (data.kind === 'room') {
+            at.set(node.id, { frame, path });
+            return;
+        }
+        if (data.kind === 'element' || data.kind === 'opening' || data.kind === 'leaf'
+            || data.kind === 'roof' || data.kind === 'roofWindow' || data.kind === 'stair') {
+            for (const part of data.shape.parts) {
+                const layer = part.layer ?? data.layer;
+                found.push({ what: `${path} ${layer}`, layer, inRoom: false,
+                    solid: geometry.solid.place(frame, part.solid) });
+            }
+        }
+        for (const child of node.children ?? [])
+            walk(child, frame, path);
+    };
+    walk(house.tree, { offset: [0, 0, 0], turn: 0 }, '');
+    const houseSolids = found.length;
+    for (const { id, room } of house.rooms) {
+        const place = at.get(id);
+        if (place === undefined)
+            throw new Error(`house: ${id}: no room in the tree`);
+        for (const solid of roomAssembly.solids(room, place.frame, place.path)) {
+            found.push({ ...solid, inRoom: true });
+        }
+    }
+    return { name: 'House: no solid in another', about: `Every solid of the house (${houseSolids}`
+            + ` of its own, ${found.length - houseSolids} in its rooms) against every other, but what`
+            + ' stands in a room against itself (the room\'s own Test): each meeting of 1 mm or more each'
+            + ' way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows,'
+            + ' doors, the rooms\' boards). Not checked: what is round or bent (pipes, legs, hinge cups,'
+            + ' taps, lamps, a basin\'s bowl), seen in the 3D view; the tiles (they have no thickness).',
+        items: roomAssembly.meetings(found, (first, second) => !first.inRoom || !second.inRoom) };
+}
+export const houses = { read, readRooms, assemble, places, check };

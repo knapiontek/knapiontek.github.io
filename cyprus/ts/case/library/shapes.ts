@@ -7,11 +7,12 @@
 // ts/test/library/catalog.parity.ts.
 // Run: npx tsx ts/case/library/shapes.ts > ts/case/library/shapes.out
 
-import type { Vec3 } from '../../api/core/geometry';
+import type { Box, Vec3 } from '../../api/core/geometry';
 import type {
   DrawerSystemDimensions, FridgeFreezerDimensions, HingeDimensions, HolePurpose, OvenDimensions,
-  Shape, TrapDimensions
+  Part, Shape, TrapDimensions
 } from '../../api/library/shapes';
+import { geometry } from '../../src/core/geometry';
 import { shapes as implemented } from '../../src/library/shapes';
 import { covered, show, story, told } from '../../show';
 
@@ -370,6 +371,25 @@ story('The shower: a screen, a corner shower, its set, its drain', () => {
   const drain = shapes.linearDrain({ width: 880, depth: 60, height: 4 });
   show('the drain', [drain.size, looks(drain)],
     [{ width: 880, depth: 60, height: 4 }, ['steelPolished']]);
+});
+
+story('A part as a solid: a box, an extrusion along x; a round part none', () => {
+  // prototype: core/geometry.js:147 (solidOf: a box, a prism); room/assembly.js:255 (meetings)
+  const hood = shapes.hood({
+    body: { width: 598, height: 380, depth: 390 }, chimney: { width: 250, depth: 220 }
+  }, 650, 1100);
+  const bounds = (part: Part | undefined): Box | undefined => {
+    const solid = part && shapes.solid(part);
+    return solid && geometry.solid.bounds(solid);
+  };
+  show('the hood\'s body: its section pushed along x, 598 wide',
+    bounds(hood.parts.find(part => part.form === 'extrude')),
+    { x: [0, 598], y: [-390, 0], h: [0, 380] });
+  show('its chimney: a box', bounds(hood.parts.find(part => part.form === 'box')),
+    { x: [174, 424], y: [-220, 0], h: [380, 1100] });
+  const leg = shapes.leg({ radius: 15, footRadius: 24, footHeight: 12 }, 120);
+  show('a leg: round, no solid', leg.parts.map(part => shapes.solid(part)),
+    leg.parts.map(() => undefined));
 });
 
 story('By the wall: a towel rail, a WC on its frame', () => {

@@ -65,13 +65,17 @@ story('The tiles as laid: each room\'s floor and walls, the area, its price, the
     'Paradyż My Way Authority Graphite | 356. Room | floor | 76 tiles: 43 whole, 33 cut | 50.77'
     + ' | 119.92 | =E5*F5');
   show('each: its product with its shop\'s link, how many tiles (whole, cut), its area, its price'
-    + ' to change (none: not known, the oak\'s), its value', rows.every(row => {
+    + ' to change, its value', rows.every(row => {
     const [name, , , laid, area, price, value] = row.cells;
     return typeof name === 'object' && 'links' in name && name.links.length > 0
       && /tiles: \d+ whole, \d+ cut$/.test(String(laid)) && typeof area === 'number' && area > 0
-      && (price === undefined || typeof price === 'object' && 'input' in price)
-      && typeof value === 'object' && 'formula' in value;
+      && (price === undefined ? value === undefined : typeof price === 'object'
+        && 'input' in price && typeof value === 'object' && 'formula' in value);
   }), true);
+  show('a price not known (the oak\'s): its price and its value empty, never 0',
+    line(rows.find(row => row.cells[1] === '2. Bedroom')),
+    'Atlas Concorde Log Icon Oak Forest 300×1200 mm | 2. Bedroom | floor | 110 tiles: 48 whole,'
+    + ' 62 cut | 28.91 |  | ');
   show('a price: the product\'s, a m²', rows.some(row => {
     const price = row.cells[5];
     return typeof price === 'object' && 'value' in price && price.value === 119.92;

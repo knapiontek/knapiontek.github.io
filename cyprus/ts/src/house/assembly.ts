@@ -4,8 +4,8 @@
 // house); what the house tells a room (its shell); the tree; the rooms' files; the house
 // assembled; the menu's places.
 
-import type { Box, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
-import type { NodeIn } from '../../api/core/hierarchy.js';
+import type { Box, Frame, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
+import type { Check, NodeIn } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type {
   AssembledRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
@@ -15,9 +15,10 @@ import type {
 } from '../../api/house/assembly.js';
 import type { HouseShape, ShapesById } from '../../api/house/shapes.js';
 import type { Catalog } from '../../api/library/catalog.js';
-import type { RoomNode, RoomShell } from '../../api/room/assembly.js';
+import type { PlacedSolid, RoomNode, RoomShell } from '../../api/room/assembly.js';
 import type { RoomWall } from '../../api/room/tiles.js';
 import * as v from 'valibot';
+import { geometry } from '../core/geometry.js';
 import { json } from '../core/json.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
@@ -512,4 +513,50 @@ function places(model: ModelFile): readonly FloorPlaces[] {
     ({ id: floor.id, name: floor.name ?? floor.id, rooms: floor.rooms }));
 }
 
-export const houses: Houses = { read, readRooms, assemble, places };
+/* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
+
+/** a solid of the house's check: the house's own or a room's */
+interface HouseSolid extends PlacedSolid {
+  readonly inRoom: boolean;
+}
+
+function check(house: House): Check {
+  const found: HouseSolid[] = [];
+  const at = new Map<string, { readonly frame: Frame; readonly path: string }>();
+  const walk = (node: NodeIn<HouseNode | RoomNode>, parent: Frame, above: string): void => {
+    const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+    const path = above ? `${above}/${node.id}` : node.id;
+    const { data } = node;
+    if (data.kind === 'room') {
+      at.set(node.id, { frame, path });
+      return;
+    }
+    if (data.kind === 'element' || data.kind === 'opening' || data.kind === 'leaf'
+      || data.kind === 'roof' || data.kind === 'roofWindow' || data.kind === 'stair') {
+      for (const part of data.shape.parts) {
+        const layer = part.layer ?? data.layer;
+        found.push({ what: `${path} ${layer}`, layer, inRoom: false,
+          solid: geometry.solid.place(frame, part.solid) });
+      }
+    }
+    for (const child of node.children ?? []) walk(child, frame, path);
+  };
+  walk(house.tree, { offset: [0, 0, 0], turn: 0 }, '');
+  const houseSolids = found.length;
+  for (const { id, room } of house.rooms) {
+    const place = at.get(id);
+    if (place === undefined) throw new Error(`house: ${id}: no room in the tree`);
+    for (const solid of roomAssembly.solids(room, place.frame, place.path)) {
+      found.push({ ...solid, inRoom: true });
+    }
+  }
+  return { name: 'House: no solid in another', about: `Every solid of the house (${houseSolids}`
+    + ` of its own, ${found.length - houseSolids} in its rooms) against every other, but what`
+    + ' stands in a room against itself (the room\'s own Test): each meeting of 1 mm or more each'
+    + ' way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows,'
+    + ' doors, the rooms\' boards). Not checked: what is round or bent (pipes, legs, hinge cups,'
+    + ' taps, lamps, a basin\'s bowl), seen in the 3D view; the tiles (they have no thickness).',
+  items: roomAssembly.meetings(found, (first, second) => !first.inRoom || !second.inRoom) };
+}
+
+export const houses: Houses = { read, readRooms, assemble, places, check };

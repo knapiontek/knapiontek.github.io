@@ -25,6 +25,11 @@ places for placesOf.
 
 - `app/app.js:218` `SITE = site; this.places = placesOf(site);`
 
+## houses.check
+
+- `app/app.js:144` `const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k `
+- `house/assembly.js:162` `export function houseChecks(H, site, catalog) {`
+
 ## Not as in the prototype, on purpose
 
 - The model v2 (data/house/model.json): named parts in place of children of any type (a house's
@@ -45,3 +50,7 @@ places for placesOf.
   node for the room to read (house/assembly.js:94).
 - What is drawn of the house (house/shapes.js), the site's lawn (siteParts) and the house's
   checks (houseChecks): their own steps.
+- The house's check: the house's solids (its nodes' shapes, house/shapes) and its rooms'
+  (room/assembly: solids, where each room is); the site's lawn and surfaces not yet: the site
+  is not drawn yet (house/assembly.js:131, siteParts). One check, not a list of one
+  (house/assembly.js:165).

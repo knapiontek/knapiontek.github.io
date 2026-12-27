@@ -7,20 +7,21 @@
 // placed); the room assembled from them, in that order.
 
 import type { Box, Frame, Range, Rect, Slope, Turn, Vec2, Vec3 } from '../../api/core/geometry.js';
-import type { NodeIn } from '../../api/core/hierarchy.js';
+import type { Check, NodeIn } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type { Catalog } from '../../api/library/catalog.js';
-import type { ExtrudePart, Shape, Size } from '../../api/library/shapes.js';
+import type { ExtrudePart, Part, Shape, Size } from '../../api/library/shapes.js';
 import type {
-  CasingNode, Facing, FixtureNode, GroupPlacement, LaidSurface, LaidTiles, Room, RoomNode,
-  RoomShell, Rooms, SceneCasing, SceneFile, SceneFixture, SceneLamp, SceneTiles, SurfaceStart,
-  TiledFace, Tiling, TilesNode
+  CasingNode, Facing, FixtureNode, GroupPlacement, LaidSurface, LaidTiles, PlacedSolid, Room,
+  RoomNode, RoomShell, Rooms, SceneCasing, SceneFile, SceneFixture, SceneLamp, SceneTiles,
+  SurfaceStart, TiledFace, Tiling, TilesNode
 } from '../../api/room/assembly.js';
-import type { Cabinets, CabinetsFile, Problem } from '../../api/room/cabinets.js';
+import type { BoardPart, Cabinets, CabinetsFile, Problem } from '../../api/room/cabinets.js';
 import type { Casing, Surface, TileCount, TiledRoom } from '../../api/room/tiles.js';
 import { geometry } from '../core/geometry.js';
 import * as v from 'valibot';
 import { json } from '../core/json.js';
+import { shapes } from '../library/shapes.js';
 import { cabinets } from './cabinets.js';
 import { tiles } from './tiles.js';
 
@@ -342,4 +343,80 @@ function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | und
   };
 }
 
-export const rooms: Rooms = { read, stringify, assemble };
+/* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
+
+/** a node's parts: its own (boards, a casing's), its shape's (a product's) */
+function partsOf(data: RoomNode): readonly (BoardPart | Part)[] {
+  if (data.kind === 'tiles') return [];
+  if (data.kind === 'casing') return data.parts;
+  if (data.kind === 'fixture') return data.shape.parts;
+  return [...data.parts, ...data.shape?.parts ?? []];
+}
+
+/** what stands in a room, each node's solids where the room is */
+function solids(room: Room, frame: Frame, path: string): readonly PlacedSolid[] {
+  const found: PlacedSolid[] = [];
+  const walk = (node: NodeIn<RoomNode>, parent: Frame, above: string, layer: string): void => {
+    const own = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+    const at = above ? `${above}/${node.id}` : node.id;
+    const { data } = node;
+    const its = ('layer' in data ? data.layer : undefined) ?? layer;
+    const product = data.kind === 'fixture' || 'product' in data && data.product ? at : undefined;
+    for (const part of partsOf(data)) {
+      const solid = part.form === 'board' ? geometry.solid.of(part.box) : shapes.solid(part);
+      if (solid === undefined || geometry.solid.isEmpty(solid)) continue;
+      const placedLayer = part.layer ?? its;
+      found.push({ what: `${at} ${placedLayer}`, layer: placedLayer,
+        solid: geometry.solid.place(own, solid), ...(product ? { product } : {}) });
+    }
+    for (const child of node.children ?? []) walk(child, own, at, its);
+  };
+  for (const node of room.nodes) walk(node, frame, path, '');
+  return found;
+}
+
+const AXES: readonly ('x' | 'y' | 'h')[] = ['x', 'y', 'h'];
+
+/** what a casing hides: no meeting of its */
+const HIDDEN: readonly string[] = ['wcFrame', 'riser'];
+const hides = (first: PlacedSolid, second: PlacedSolid): boolean =>
+  first.layer === 'casings' && HIDDEN.includes(second.layer);
+
+function meetings<Placed extends PlacedSolid>(found: readonly Placed[],
+  keep: (first: Placed, second: Placed) => boolean): readonly string[] {
+  const boxes = found.map(each => geometry.solid.bounds(each.solid));
+  const items = new Set<string>();
+  found.forEach((first, i) => {
+    const a = boxes[i];
+    for (let j = i + 1; j < found.length; j++) {
+      const second = found[j];
+      const b = boxes[j];
+      if (second === undefined || a === undefined || b === undefined) continue;
+      if (first.product !== undefined && first.product === second.product) continue;
+      if (hides(first, second) || hides(second, first) || !keep(first, second)) continue;
+      const apart = AXES.some(axis =>
+        Math.min(a[axis][1], b[axis][1]) - Math.max(a[axis][0], b[axis][0]) < 1);
+      if (apart) continue;
+      if (!geometry.solid.isEmpty(geometry.solid.intersect(first.solid, second.solid))) {
+        items.add(`${first.what} × ${second.what}`);
+      }
+    }
+  });
+  return [...items];
+}
+
+const AT_ROOM: Frame = { offset: [0, 0, 0], turn: 0 };
+
+function check(room: Room): Check {
+  const found = solids(room, AT_ROOM, '');
+  return { name: 'Room: no solid in another', about: `Every solid in the room (${found.length})`
+    + ' against every other: each meeting of 1 mm or more each way listed, the accepted ones too'
+    + ' (two plinths crossing in a corner, a loose shelf at a hinge post). Checked: what is a box'
+    + ' or an extrusion (boards, fronts, worktops, casings, the bodies of appliances and'
+    + ' fixtures). Not checked: what is round or bent (pipes, legs, hinge cups, taps, lamps, a'
+    + ' basin\'s bowl), seen in the 3D view; the tiles (they have no thickness); nor the parts of'
+    + ' one product, nor what a casing hides (the WC\'s frame, the riser).',
+  items: meetings(found, () => true) };
+}
+
+export const rooms: Rooms = { read, stringify, assemble, solids, meetings, check };

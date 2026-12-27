@@ -41,6 +41,14 @@ export interface Node<Data> {
   readonly data: Data;
 }
 
+/** a check of a tree, for its Documents' Test: its name, what it checks and what it does not,
+    what it found (none: all well) */
+export interface Check {
+  readonly name: string;
+  readonly about: string;
+  readonly items: readonly string[];
+}
+
 /* ================= OPERATIONS ================= */
 
 /** a tree of nodes */

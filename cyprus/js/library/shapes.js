@@ -4,6 +4,7 @@
 // moved to its zero, its size its parts' box, its anchor where the drawing's zero is now. An
 // appliance is drawn from its zero, its anchor given. A hole a fitting needs drilled is a marker
 // on the layer of holes.
+import { geometry } from '../core/geometry.js';
 /* ================= DRAWING ================= */
 /** the ways a drawing points: along x; out of a face toward the front, into it; up, down */
 const ACROSS = [1, 0, 0];
@@ -1112,7 +1113,20 @@ function riserShape(riser, size) {
     tapered(drawn, [width / 2, -depth / 2, socket.centreHeight], UP, socket.height, riser.segments, riser.material, socket.radius);
     return sized(drawn, size);
 }
+/* ================= A PART AS A SOLID ================= */
+/** the plane facing +x: its x along y, its y along h (an extrusion's outline) */
+const FACING_X = { normal: ACROSS, offset: 0 };
+/** a box; an extrusion along x; else none (round or flat) */
+function solidOf(part) {
+    if (part.form === 'box')
+        return geometry.solid.of(part.box);
+    if (part.form !== 'extrude' || !geometry.vector.near(part.axis, ACROSS))
+        return undefined;
+    const outline = part.outline.map((point) => [point[0] + part.at[1], point[1] + part.at[2]]);
+    return geometry.solid.sweep(FACING_X, geometry.region.ofPolygon(outline), [part.at[0], part.at[0] + part.length]);
+}
 export const shapes = {
+    solid: solidOf,
     hinge: hingeShape,
     bumper: bumperShape,
     drawerSystem: drawerSystemShape,

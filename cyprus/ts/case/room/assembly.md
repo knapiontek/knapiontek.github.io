@@ -18,6 +18,21 @@ house/assembly.js tells a room (roomFacts) and its result for what the house rea
 
 - `house/assembly.js:58` `const R = await assembleRoom(room, catalog, drafts[room.id]);`
 
+## rooms.solids
+
+- `room/assembly.js:253` `for (const p of N.parts || shapeOfNode(N, catalog)?.parts || []) {`
+- `room/assembly.js:254` `const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';`
+
+## rooms.meetings
+
+- `room/assembly.js:247` `export function meetings(H, node, catalog, keep) {`
+- `house/assembly.js:164` `const { items, solids } = meetings(/** @type {any} */ (H), site, catalog, (a, b) => !inRoom(a) || !inRoom(b));`
+
+## rooms.check
+
+- `app/app.js:144` `const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k `
+- `room/assembly.js:279` `export function roomChecks(H, room, catalog) {`
+
 ## Not as in the prototype, on purpose
 
 - A lamp is a product of the library (data/library/products/lighting.json), drawn by its shape
@@ -35,4 +50,12 @@ house/assembly.js tells a room (roomFacts) and its result for what the house rea
 - The scene file v2: lists with an id in each (fixtures, casings, lamps, the groups by number),
   a tiling's starts a list of { surface, from }, dir as lengthAlong, builtIns as casings and
   their cuts as niches, a fixture's length, depth and height as its size.
-- Collision checks (meetings, roomChecks) are the house's, with its rooms: not here.
+- The solids of a room: given by the room (solids, where the room is and named from where the
+  check looks) and paired by meetings over any list of them; the prototype walks the tree under
+  a node (room/assembly.js:247). A room's own check: of the room assembled, in its axes.
+- A part as a solid: a box, an extrusion along x (library/shapes: solid), in a node turned any
+  quarter; the prototype's prisms only turned by none or a half (core/geometry.js:152).
+- Two solids meet when their common part is no nothing (core/geometry: thinner than 1 is
+  nothing): 1 or more each way, as the prototype's 1 mm each way and 1 mm³
+  (room/assembly.js:268).
+- A check: one, not a list of one (room/assembly.js:281).

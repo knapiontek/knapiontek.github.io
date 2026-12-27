@@ -183,3 +183,8 @@ room asks its product's kind (ts/case/library/catalog.md):
 ## shapes.pendant
 
 - `room/assembly.js:147` `const h = bottom;`
+
+## shapes.solid
+
+- `core/geometry.js:147` `export function solidOf(p, f) {`
+- `room/assembly.js:254` `const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';`

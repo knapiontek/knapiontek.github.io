@@ -149,6 +149,11 @@ The shower: a screen, a corner shower, its set, its drain
   its parts                                    12  ✓
   the drain                                    [{ width: 880, depth: 60, height: 4 }, [steelPolished]]  ✓
 
+A part as a solid: a box, an extrusion along x; a round part none
+  the hood's body: its section pushed along x, 598 wide { x: [0, 598], y: [-390, 0], h: [0, 380] }  ✓
+  its chimney: a box                           { x: [174, 424], y: [-220, 0], h: [380, 1100] }  ✓
+  a leg: round, no solid                       [undefined, undefined]  ✓
+
 By the wall: a towel rail, a WC on its frame
   the rail: its tubes, brackets, inlets, bars  27  ✓
   the frame: its plate, its steel, its cistern [metal, slot, frameSteel, cisternBlue]  ✓

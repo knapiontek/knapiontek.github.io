@@ -4,7 +4,8 @@
 // site), but what stands in a room (room/assembly's own parity); each room's shell (its ceiling,
 // the roof's slopes over it, its walls and their openings, its doorways: the prototype's
 // roomFacts); the rooms assembled (each node under a room: its path; what stands in a room as
-// room/assembly's parity has it, in the same shells) and the problems; the menu's places. The
+// room/assembly's parity has it, in the same shells) and the problems; the menu's places; the
+// checks, no solid in another: each room's own (room/assembly), the house's, each meeting. The
 // prototype is only read.
 // Run: npx tsx ts/test/house/assembly.parity.ts > ts/test/house/assembly.parity.out
 
@@ -14,7 +15,7 @@ import type { Box } from '../../api/core/geometry';
 import type { Hierarchies, Node } from '../../api/core/hierarchy';
 import type { Houses, HouseNode } from '../../api/house/assembly';
 import type { Catalogs } from '../../api/library/catalog';
-import type { RoomNode } from '../../api/room/assembly';
+import type { RoomNode, Rooms } from '../../api/room/assembly';
 import { show, story } from '../../show';
 
 /** a value of the prototype's: its fields, as it gives them */
@@ -25,6 +26,7 @@ const JS = new URL('../../../js/', import.meta.url);
 const { houses }: { readonly houses: Houses } = await import(new URL('house/assembly.js', JS).href);
 const { catalogs }: { readonly catalogs: Catalogs } =
   await import(new URL('library/catalog.js', JS).href);
+const { rooms }: { readonly rooms: Rooms } = await import(new URL('room/assembly.js', JS).href);
 const { hierarchy }: { readonly hierarchy: Hierarchies } =
   await import(new URL('core/hierarchy.js', JS).href);
 
@@ -36,6 +38,8 @@ interface PrototypeNode {
   readonly [field: string]: unknown;
 }
 interface PrototypeHierarchy {
+  readonly root: PrototypeNode;
+  node(path: string): PrototypeNode | undefined;
   walk(visit: (node: PrototypeNode) => void): void;
   box(node: PrototypeNode): readonly number[];
   chain(node: PrototypeNode): readonly PrototypeNode[];
@@ -46,6 +50,10 @@ interface PrototypeHouse {
     readonly problems: readonly PrototypeRecord[];
   }>;
   placesOf(hierarchy: unknown): readonly PrototypeRecord[];
+  houseChecks(hierarchy: unknown, site: unknown, catalog: unknown): readonly PrototypeRecord[];
+}
+interface PrototypeRoom {
+  roomChecks(hierarchy: unknown, room: unknown, catalog: unknown): readonly PrototypeRecord[];
 }
 interface PrototypeCatalog {
   openCatalog(): Promise<unknown>;
@@ -62,12 +70,17 @@ const ROOT = new URL('../../../', import.meta.url);
 const PROTO = new URL('proto/', ROOT);
 const prototypeHouse: PrototypeHouse = await import(new URL('house/assembly.js', PROTO).href);
 const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
-const theirs = await prototypeHouse.assembleHouse(await prototypeLibrary.openCatalog());
+const prototypeRoom: PrototypeRoom = await import(new URL('room/assembly.js', PROTO).href);
+const theirCatalog = await prototypeLibrary.openCatalog();
+const theirs = await prototypeHouse.assembleHouse(theirCatalog);
 const catalog = await catalogs.open(new URL('data/library/', ROOT));
 const model = await houses.read(new URL('data/house/model.json', ROOT));
 const ours = houses.assemble(model, await houses.readRooms(model, new URL('data/room/', ROOT)),
   catalog);
 const tree = hierarchy.create(ours.tree);
+/** each room's floor, by its id */
+const places = new Map(houses.places(model).flatMap(floor =>
+  floor.rooms.map(room => [room.id, floor.id])));
 
 /* ================= THE PROTOTYPE'S VALUES ================= */
 
@@ -182,4 +195,19 @@ story('The menu\'s places: each floor, its rooms', () => {
   })), prototypeHouse.placesOf(theirs.hierarchy).map(floor => ({
     id: floor.id, name: floor.name, rooms: records(floor.rooms).map(room => room.id)
   })));
+});
+
+story('The checks: no solid in another, each meeting as the prototype\'s', () => {
+  const items = (checks: readonly PrototypeRecord[]): readonly string[] => {
+    const found = checks[0]?.items;
+    return Array.isArray(found) ? found.map(String) : [];
+  };
+  for (const { id, room } of ours.rooms) {
+    const place = places.get(id);
+    const node = place && theirs.hierarchy.node(`house/${place}/${id}`);
+    show(`${id}: the room's own`, rooms.check(room).items,
+      node ? items(prototypeRoom.roomChecks(theirs.hierarchy, node, theirCatalog)) : ['none']);
+  }
+  show('the house\'s', houses.check(ours).items,
+    items(prototypeHouse.houseChecks(theirs.hierarchy, theirs.hierarchy.root, theirCatalog)));
 });

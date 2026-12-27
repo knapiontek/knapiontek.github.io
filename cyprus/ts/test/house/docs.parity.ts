@@ -3,7 +3,8 @@
 // the module's (from data/), compared row by row, cell by cell. The prototype's cells read as
 // the module writes them: { f } a formula, { v, input } a number to change, null and '' an
 // empty cell, 'cat' a category, a column's z its format; the Rooms' Note column (no room has a
-// note) left out. The prototype is only read.
+// note) left out; a tile's value with no price: empty (the prototype's formula gives 0). The
+// prototype is only read.
 // Run: npx tsx ts/test/house/docs.parity.ts > ts/test/house/docs.parity.out
 
 /// <reference types="node" />
@@ -95,7 +96,10 @@ function sheetOf(value: unknown): Sheet {
   return { name, columns: columns.map(column => ({ width: Number(column.width), ...column })),
     rows: records(sheet.rows).map(row => {
     const all = Array.isArray(row.cells) ? row.cells.map(cellOf) : [];
-    const cells = name === 'Rooms' && all.length === 4 ? all.slice(0, 3) : all;
+    const unpriced = name === 'Tiles' && row.kind === undefined && all.length === 7
+      && all[5] === undefined;
+    const cells = name === 'Rooms' && all.length === 4 ? all.slice(0, 3)
+      : unpriced ? [...all.slice(0, 6), undefined] : all;
     const kind = typeof row.kind === 'string' ? KINDS[row.kind] : undefined;
     return kind === undefined ? { cells } : { kind, cells };
   }) };

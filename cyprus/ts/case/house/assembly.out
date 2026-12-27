@@ -41,4 +41,8 @@ Wrong models: each fault throws, saying where
   an inner door whose product is not the library's house: door_hall_3_bathroom_7: library: no product porta-hide-x  ✓
   a file of another version                    house: model.json: house 1, the code reads house 2  ✓
 
+The house's own check: no solid of the house in another, nor in what stands in a room
+  its name, what it found: nothing             [House: no solid in another, []]  ✓
+  what it looked at: the house's own solids, those in its rooms Every solid of the house (330 of its own, 1808 in its rooms)  ✓
+
 every operation of the contract in a story  ✓

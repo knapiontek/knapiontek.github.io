@@ -13,7 +13,7 @@
 //     and typed; nothing is guessed for the room.
 //   - every type is a type a caller reads: a part's form not drawn here is not here.
 
-import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
+import type { Box, Range, Solid, Vec2, Vec3 } from '../core/geometry';
 
 /* ================= PARTS ================= */
 
@@ -481,6 +481,10 @@ export interface RiserDimensions {
     room gives of where it stands. A fitting is drawn round its anchor, its zero at its left,
     its back, its bottom. Drawn by library/catalog only: a room asks its product's kind */
 export interface Shapes {
+  /** the solid a part fills, in its axes: a box; an extrusion along x (a casing under a slope, a
+      hood's body). None: a part round or flat (a cylinder, a ring, a rectangle, a tube, a text,
+      a mesh), or an extrusion along another axis: not a solid a check looks at */
+  solid(part: Part): Solid | undefined;
   /** its mounting plate and arm, its cup in the door (turning with it); their holes. Anchor:
       the side's face, the carcass's front, the hinge's height. The room: the side it is on (left:
       the carcass's inside toward +x), the door's back before the carcass's front, the door's

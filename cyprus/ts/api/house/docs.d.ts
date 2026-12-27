@@ -4,7 +4,8 @@
 // house assembled and the library: data in, sheets out.
 //
 // Rules:
-//   - an area in m², to 0.01; a price in zł, the viewer's to change.
+//   - an area in m², to 0.01; a price in zł, the viewer's to change; a price not known: an
+//     empty cell, and its value too (never 0).
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Sheet } from '../core/sheet';

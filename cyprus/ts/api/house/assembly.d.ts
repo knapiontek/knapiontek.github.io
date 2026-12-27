@@ -24,7 +24,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Range, Rect, Vec2, Vec3 } from '../core/geometry';
-import type { NodeIn } from '../core/hierarchy';
+import type { Check, NodeIn } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
 import type { Room, RoomNode, RoomShell, SceneFile, Facing } from '../room/assembly';
 import type { CabinetsFile, Problem } from '../room/cabinets';
@@ -418,4 +418,8 @@ export interface Houses {
   assemble(model: ModelFile, rooms: RoomFilesById, catalog: Catalog): House;
   /** the menu's places: each floor and its rooms, as the model has them */
   places(model: ModelFile): readonly FloorPlaces[];
+  /** the house's own check: no solid of the house (its elements, the roof, the openings, the
+      stair) in another, nor in what stands in a room (a door in a fixture); what stands in a
+      room against itself is the room's own check (room/assembly) */
+  check(house: House): Check;
 }
