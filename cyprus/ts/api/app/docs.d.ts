@@ -11,6 +11,8 @@
 //   - a mark: ✓ (green) nothing to correct, a reference found; ✗ (red) to correct, not found.
 //   - the XLSX: the same cells, numbers as numbers (no formula); a text with links: its first
 //     link the cell's; a mark as its text (✓, ✗).
+//   - its screen: the pieces 'docs' and 'sheet' and the part sheetView(docs), added on import:
+//     a tab a sheet, the sheet's table; a tree's rows open and closed; read only.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Check } from '../core/hierarchy';
@@ -64,11 +66,13 @@ export interface Row {
   readonly cells: readonly Cell[];
 }
 
-/** a sheet: its name (its tab), its columns, its rows */
+/** a sheet: its name (its tab), its columns, its rows; a tree's rows shown open at first (none:
+    closed, its first level shown) */
 export interface Sheet {
   readonly name: string;
   readonly columns: readonly Column[];
   readonly rows: readonly Row[];
+  readonly tree?: 'open';
 }
 
 /** a book: its title, its sheets */
@@ -88,6 +92,23 @@ export type Scope =
     readonly docs: DocsById; readonly checks: readonly Check[] }
   | { readonly kind: 'room'; readonly id: string; readonly name: string; readonly room: Room;
     readonly docs?: DocsFile; readonly checks: readonly Check[] };
+
+/* ================= THE SCREEN ================= */
+
+/** the Documents screen, once it is up: a new book shown (what is shown changed; its title:
+    the same sheet stays open), the book saved as an XLSX file */
+export interface DocsScreen {
+  set(book: Book, title: string, subtitle: string): void;
+  xlsx(file: string): Promise<void>;
+}
+/** what the screen shows first: its title, its subtitle, the book; the screen given once it is
+    up */
+export interface Docs {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly book: Book;
+  ready(screen: DocsScreen): void;
+}
 
 export interface AppDocs {
   /** the book of what is shown:

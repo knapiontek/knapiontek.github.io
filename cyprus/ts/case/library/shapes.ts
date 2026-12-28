@@ -41,6 +41,11 @@ const moving = (shape: Shape): readonly string[] =>
 const turning = (shape: Shape): readonly (readonly [string, Vec3, Vec3, number, number])[] =>
   shape.movers.map(mover => [mover.id, mover.pivot, mover.axis, mover.sign, mover.travel]);
 
+/** its lights: what each is, where, toward what (a spot's) */
+const lit = (shape: Shape): readonly (readonly [string, Vec3, Vec3?])[] =>
+  shape.lights.map(light => light.kind === 'spot' ? [light.kind, light.at, light.target]
+    : [light.kind, light.at]);
+
 /** its forms, each once, in the order drawn */
 const forms = (shape: Shape): readonly string[] => [...new Set(shape.parts.map(part => part.form))];
 
@@ -251,8 +256,8 @@ story('The hood on the wall, its chimney up to the ceiling', () => {
   const drawn = shapes.hood(hood, 650, 1100);
   show('its size: up to the ceiling', drawn.size, { width: 598, depth: 390, height: 1100 });
   show('its anchor: its middle, at the wall, its bottom: its zero', drawn.anchor, [299, 0, 0]);
-  show('its two spots, toward the worktop', drawn.lights.map(light => [light.at, light.target]), [
-    [[149, -300, -5], [149, -220, -650]], [[449, -300, -5], [449, -220, -650]]
+  show('its two spots, toward the worktop', lit(drawn), [
+    ['spot', [149, -300, -5], [149, -220, -650]], ['spot', [449, -300, -5], [449, -220, -650]]
   ]);
   show('its parts: its body, its chimney, its strip light', drawn.parts.length, 3);
 });
@@ -435,13 +440,15 @@ story('The lamps: one in the ceiling, one hanging over a table', () => {
   show('a downlight: its size, up to the ceiling', downlight.size,
     { width: 70, depth: 70, height: 2600 });
   show('its anchor: under it, on the floor', downlight.anchor, [35, -35, 0]);
-  show('its light: from its bulb, down', downlight.lights.map(light => [light.at, light.target]),
-    [[[35, -35, 2495], [35, -35, 0]]]);
+  show('its light: from its bulb, down', lit(downlight),
+    [['spot', [35, -35, 2495], [35, -35, 0]]]);
   const pendant = shapes.pendant({ shadeDiameter: 300 }, 2600, 1750);
   show('a pendant: its cable, its shade, its rim, its bulb',
     pendant.parts.map(part => part.form), ['cylinder', 'cylinder', 'ring', 'cylinder']);
   show('its shade\'s rim at 1750', pendant.parts[2]?.form === 'ring' ? pendant.parts[2].at : [],
     [150, -150, 1750]);
+  show('its lights: a soft one round its bulb, a spot down from it', lit(pendant),
+    [['point', [150, -150, 1786]], ['spot', [150, -150, 1786], [150, -150, 0]]]);
 });
 
 story('The building: a hatch, a pipe, a riser', () => {

@@ -35,7 +35,7 @@ const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
 const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
   catalog);
-const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model.house)));
+const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model)));
 const SIGHT: { readonly fov: readonly [number, number]; readonly zoom: number;
   readonly wheel: number } = { fov: [40, 90], zoom: 30, wheel: 5 };
 const WALK = { eye: 1600, low: 500, step: 300, head: 100, reach: 150, speed: 1400, turn: 90 };

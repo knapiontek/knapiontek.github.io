@@ -8,6 +8,14 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `app/view2d.js:43` `export function planOf(H, catalog, settings) {`
 - `app/app.js:134` `this.plan = planOf(/** @type {any} */ (SITE), CATALOG, PLAN);`
 
+## The screen
+
+The piece plan and the part planView run in the browser only: here their lines.
+
+- `app/view2d.js:262` `part('plan', ...)`: the same piece: the plan's note over the sheet.
+- `app/view2d.js:264` `component('planView', () => {`: the wheel zooms about the cursor (1 to 8), a drag
+  moves the sheet.
+
 ## Not as in the prototype, on purpose
 
 - The house as its file gives it (its floors, rooms, openings, roof, stair), what is drawn of it

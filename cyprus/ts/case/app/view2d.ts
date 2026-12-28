@@ -31,7 +31,7 @@ const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
 const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
   catalog);
-const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model.house)));
+const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model)));
 const SETTINGS: PlanSettings = { cut: { ground: 1500, upper: 800 }, clearHeights: [1400, 2200],
   note: 'Garden at the top, the front at the bottom. Hatched: EPS.' };
 const plan = views.plan(model, model3d, catalog, SETTINGS);

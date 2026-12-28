@@ -17,6 +17,9 @@ for the house's check of its solids.
 - `house/shapes.js:251` `const base = level(FLOORS[0]), rise = (level(TOP_FLOOR) - base) / ST.risers;`
 - `house/shapes.js:265` `n.parts = cells.map(({ S, ...c }) => /** @type {Part} */ ({ form: 'prism', x: [S.x1 - p[0], S.x2 - p[0]], poly`
 
+- `house/assembly.js:45` `root.parts = siteParts(built, root, house);`
+- `house/assembly.js:131` `function siteParts(H, site, house) {`
+
 ## houseShapes.model3d
 
 - `app/view3d.js:372` `(function collect(n) {`
@@ -40,8 +43,11 @@ for the house's check of its solids.
 - The door line is the model's (house/assembly, its host): a gate is no passage (the
   prototype's type has no passage), nor a window.
 - The house's check here: it needs the shapes; the house's solids (its nodes' shapes) and its
-  rooms' (room/assembly: solids, where each room is); the site's lawn and surfaces not yet
-  (house/assembly.js:131, siteParts). One check, not a list of one (house/assembly.js:165).
+  rooms' (room/assembly: solids, where each room is), the site's lawn and surfaces among the
+  house's. One check, not a list of one (house/assembly.js:165).
+- The site drawn here (shapes, its node's shape), the prototype's by its assembly
+  (house/assembly.js:131); the footprint the box round the house's elements, the prototype's
+  round every node with parts under the house: the same box.
 - A glazed door's plane: on its own wall (the element it is an opening of), not the host found
   by intersecting (house/shapes.js:139).
 - What is drawn: given back, by node id; the tree (house/assembly) knows no shape. The

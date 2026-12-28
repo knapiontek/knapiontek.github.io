@@ -1,0 +1,26 @@
+app/cabinet
+
+The kitchen's file as tables, and back
+  its rows: groups, columns, components, notes [3, 36, 61, 22]  ✓
+  a component's cells: text, as typed          [1, space, string]  ✓
+  the tables back: the file as read            true  ✓
+
+A cell changed: the file as the tables say; a row empty or wrong left out, said
+  the first component 120 high                 120  ✓
+  a column of no group: flagged, said          [invalid, [Columns, row 37: a group of the table Groups, the width whole mm ≥ 0.]]  ✓
+  an empty note: left out                      [true, 22]  ✓
+  an empty row of each table                   [true, true, true]  ✓
+
+The tables drawn: the fronts; a component the cabinets skip, its row flagged
+  drawn, nothing wrong                         [true, []]  ✓
+  each part with its facts                     61  ✓
+  a component in no group: skipped by the cabinets, its row flagged [invalid, true]  ✓
+  a part in words                              G1[2] · K11 · drawer, hob · 800 × 300 · front 796 × 296 · gaps 2:2:2:2 · by the hob  ✓
+  a design with no group: nothing to draw        ✓
+
+The materials' table: each use's board, its size, colour, lacquer; the thickest first
+  as many as the file's uses                   14  ✓
+  the thickest first: a worktop                true  ✓
+  a lacquered front                            true  ✓
+
+every operation of the contract in a story  ✓

@@ -109,6 +109,6 @@ Asked wrong: it says which
 
 The lamps: under the room's ceiling, the pendant's shade where the room hangs it
   a downlight: up to the ceiling               2500  ✓
-  a pendant: its shade's light, toward the floor [0]  ✓
+  a pendant: a soft light round its bulb, its shade's spot toward the floor [point, 0]  ✓
 
 every operation of the contract in a story  ✓

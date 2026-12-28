@@ -211,6 +211,6 @@ story('The checks: no solid in another, each overlap as the prototype\'s', () =>
     show(`${id}: the room's own`, rooms.check(room).items,
       node ? items(prototypeRoom.roomChecks(theirs.hierarchy, node, theirCatalog)) : ['none']);
   }
-  show('the house\'s', houseShapes.check(ours, houseShapes.shapes(model.house)).items,
+  show('the house\'s', houseShapes.check(ours, houseShapes.shapes(model)).items,
     items(prototypeHouse.houseChecks(theirs.hierarchy, theirs.hierarchy.root, theirCatalog)));
 });

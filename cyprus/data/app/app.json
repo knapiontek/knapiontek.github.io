@@ -1,0 +1,212 @@
+{
+ "format": "app",
+ "version": 2,
+ "layers": {
+  "floors": {
+   "name": "Floors",
+   "layers": {
+    "foundation": "Foundation",
+    "ground": "Ground",
+    "upper": "Upper",
+    "attic": "Attic"
+   }
+  },
+  "groups": {
+   "name": "Groups",
+   "layers": {}
+  },
+  "construction": {
+   "name": "Construction",
+   "layers": {
+    "walls": {
+     "name": "Walls",
+     "layers": {
+      "blocks": "Blocks",
+      "chimney": "Chimney",
+      "eps": "EPS",
+      "facade": "Facade"
+     }
+    },
+    "slab": "Slabs",
+    "roof": {
+     "name": "Roof",
+     "layers": {
+      "roofPlanes": "Roof planes",
+      "roofWindows": "Roof windows"
+     }
+    },
+    "openings": {
+     "name": "Openings",
+     "layers": {
+      "windows": "Windows",
+      "outerDoors": "Outer doors",
+      "innerDoors": "Inner doors"
+     }
+    },
+    "stair": "Stair",
+    "site": {
+     "name": "Site",
+     "layers": {
+      "lawn": "Lawn",
+      "terraces": "Terraces",
+      "paving": "Paving"
+     }
+    }
+   }
+  },
+  "interiors": {
+   "name": "Interiors",
+   "layers": {
+    "tiles": {
+     "name": "Tiles",
+     "layers": {
+      "floorTiles": "Floor tiles",
+      "wallTiles": "Wall tiles"
+     }
+    },
+    "carcasses": {
+     "name": "Carcasses",
+     "layers": {
+      "boards": "Boards",
+      "backs": "Backs",
+      "shelves": "Shelves",
+      "drawers": "Drawers",
+      "hardware": "Hinges and runners",
+      "holes": "Holes",
+      "legs": "Legs"
+     }
+    },
+    "fronts": {
+     "name": "Fronts",
+     "layers": {
+      "doorsAndDrawers": "Doors and drawers",
+      "handles": "Handles",
+      "strips": "Front strips",
+      "frontPanels": "Panels",
+      "plinth": "Plinth"
+     }
+    },
+    "worktops": {
+     "name": "Worktops",
+     "layers": {
+      "worktop": "Worktop",
+      "endPanels": "End panels",
+      "wallPanel": "Wall panel"
+     }
+    },
+    "appliances": {
+     "name": "Appliances",
+     "layers": {
+      "sink": "Sink",
+      "trap": "Trap",
+      "hob": "Hob",
+      "hood": "Hood",
+      "oven": "Oven",
+      "microwave": "Microwave",
+      "coffee": "Coffee machine",
+      "airfryer": "Air fryer",
+      "fridge": "Fridge",
+      "dishwasher": "Dishwasher"
+     }
+    },
+    "sanitary": {
+     "name": "Sanitary",
+     "layers": {
+      "basin": "Basin",
+      "bath": "Bath",
+      "wc": "WC",
+      "shower": "Shower",
+      "mirror": "Mirror",
+      "wallCabinet": "Wall cabinet",
+      "radiator": "Radiator"
+     }
+    },
+    "builtIns": {
+     "name": "Built-ins",
+     "layers": {
+      "casings": "Casings",
+      "plasterboard": "Plasterboard"
+     }
+    },
+    "installations": {
+     "name": "Installations",
+     "layers": {
+      "riser": "Riser",
+      "wcFrame": "WC frame"
+     }
+    },
+    "lights": {
+     "name": "Lights",
+     "layers": {
+      "pendants": "Pendants",
+      "downlights": "Downlights"
+     }
+    }
+   }
+  },
+  "drawing": {
+   "name": "Drawing",
+   "layers": {
+    "edges": "Edges"
+   }
+  }
+ },
+ "view": {
+  "sun": {
+   "az": 225,
+   "el": 35,
+   "k": 1,
+   "clouds": 0.7,
+   "night": false
+  },
+  "edges": {
+   "color": "#7d807b",
+   "opacity": 0.45
+  },
+  "light": {
+   "exposure": 0.85,
+   "sun": {
+    "intensity": 1.35,
+    "color": "#fff1dc"
+   },
+   "sky": {
+    "intensity": 0.6,
+    "color": "#cfe0ff",
+    "groundColor": "#a9a596",
+    "gradient": [[0, "#5f8fc4"], [0.32, "#9dbfe0"], [0.49, "#e4ecef"], [0.51, "#b7bfae"], [1, "#6f7a5e"]]
+   },
+   "fog": {
+    "color": "#dfe7ea",
+    "near": 60000,
+    "far": 160000
+   },
+   "clouds": {
+    "sun": 0.2,
+    "sky": 2.2,
+    "blur": 8
+   }
+  },
+  "plan": {
+   "cut": {
+    "ground": 1500,
+    "upper": 800
+   },
+   "clearHeights": [1400, 2200],
+   "note": "Garden at the top, the front at the bottom. Hatched: EPS."
+  },
+  "sight": {
+   "fov": [40, 90],
+   "zoom": 30,
+   "wheel": 5
+  },
+  "walk": {
+   "eye": 1600,
+   "low": 500,
+   "step": 300,
+   "head": 100,
+   "reach": 150,
+   "speed": 1400,
+   "turn": 90
+  }
+ }
+}

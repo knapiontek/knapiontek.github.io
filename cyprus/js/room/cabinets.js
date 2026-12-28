@@ -43,9 +43,10 @@ const FRONT_TYPES = ['cabinet', 'drawer'];
 /** in a carcass (by its name; a dishwasher none) */
 const BOX_TYPES = [...FRONT_TYPES, 'oven', 'microwave'];
 const BOARD_TYPES = ['worktop', 'endPanel', 'wallPanel', 'plinth', 'frontPanel', 'strip', 'cabinet', 'drawer'];
+/** the uses in their order: the order the files gave them in (the prototype's), shown so */
 const USES = [
-    ...BOARD_TYPES, 'islandWorktop', 'islandEndPanel', 'carcass', 'backPanel', 'drawerBox',
-    'hobPanel'
+    'carcass', 'drawerBox', 'hobPanel', 'backPanel', 'cabinet', 'drawer', 'frontPanel', 'strip',
+    'plinth', 'wallPanel', 'worktop', 'islandWorktop', 'endPanel', 'islandEndPanel'
 ];
 const DEPTH_USES = ['worktop', 'islandWorktop', 'endPanel', 'islandEndPanel'];
 const HARDWARE_ROLES = [
@@ -101,7 +102,8 @@ const FACING = {
     left: [-1, 0, 0], right: [1, 0, 0], back: [0, 1, 0], front: [0, -1, 0], bottom: [0, 0, -1],
     top: [0, 0, 1]
 };
-const vocabulary = { types: TYPES, tags: TAGS, fronts: FRONT_TYPES, handleSides: SIDES, hingeSides: HANDS };
+const vocabulary = { types: TYPES, tags: TAGS, fronts: FRONT_TYPES,
+    handleSides: SIDES, hingeSides: HANDS, uses: USES };
 /* ================= SMALL HELPERS ================= */
 /** one of these words, if the text is */
 function wordOf(words, text) {

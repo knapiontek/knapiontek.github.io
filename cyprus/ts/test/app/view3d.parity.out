@@ -1,9 +1,9 @@
-(node:27692) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+(node:16125) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
-house: what is drawn, by group and look; the edges, by group
-  groups and looks drawn                       319  ✓
+the site: what is drawn, by group and look; the edges, by group
+  groups and looks drawn                       322  ✓
   their area (m²): each the prototype's        []  ✓
   edges: each layer's and floor's length (m) the prototype's []  ✓
   nothing left undrawn                         0  ✓

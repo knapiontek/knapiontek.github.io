@@ -1,9 +1,9 @@
 // ts/test/house/shapes.parity.ts: house/shapes against the prototype: what is drawn of the house,
-// the prototype's (proto/house/shapes.js, run by its assembly from its model.json) and the
-// module's (from data/house/model.json). Their pieces are cut differently (the prototype gives
-// each convex prism, the module a solid of its pieces), so compared: every node drawn, each of
-// its looks (a material; on a mover, with it): its volume and its box in the node's axes; each
-// inner door's hinge. What stands in a room is not the house's; an outer door, drawn by its
+// the prototype's (proto/house/shapes.js, run by its assembly from its model.json; the site's
+// lawn and surfaces: its assembly's) and the module's (from data/house/model.json). Their pieces
+// are cut differently (the prototype gives each convex prism, the module a solid of its pieces),
+// so compared: every node drawn, each of its looks (a material; on a mover, with it): its
+// volume and its box in the node's axes; each inner door's hinge. What stands in a room is not the house's; an outer door, drawn by its
 // leaves and windows, has no parts of its own. The prototype is only read.
 // Run: npx tsx ts/test/house/shapes.parity.ts > ts/test/house/shapes.parity.out
 
@@ -31,6 +31,7 @@ interface PrototypeNode {
   readonly [field: string]: unknown;
 }
 interface PrototypeHierarchy {
+  readonly root: PrototypeNode;
   walk(visit: (node: PrototypeNode) => void): void;
   chain(node: PrototypeNode): readonly PrototypeNode[];
 }
@@ -54,7 +55,7 @@ const prototypeHouse: PrototypeHouse = await import(new URL('house/assembly.js',
 const prototypeLibrary: PrototypeCatalog = await import(new URL('library/catalog.js', PROTO).href);
 const theirs = await prototypeHouse.assembleHouse(await prototypeLibrary.openCatalog());
 const model = await houses.read(new URL('data/house/model.json', ROOT));
-const drawn = houseShapes.shapes(model.house);
+const drawn = houseShapes.shapes(model);
 
 /* ================= A LOOK OF A NODE: ITS VOLUME, ITS BOX ================= */
 
@@ -118,11 +119,20 @@ const inRoom = (chain: readonly PrototypeNode[]): boolean =>
   chain.slice(0, -1).some(each => each.area !== undefined);
 const theirLooks = new Map<string, Looks>();
 const theirHinges = new Map<string, readonly PrototypeRecord[]>();
-theirs.hierarchy.walk(node => {
+/** a node's looks, the prototype's; its walk visits no root: the site, given here */
+function theirNode(node: PrototypeNode): void {
   if (inRoom(theirs.hierarchy.chain(node)) || node.area !== undefined) return;
-  const prisms = records(node.parts).filter(part => part.form === 'prism');
-  if (prisms.length) {
+  const parts = records(node.parts);
+  const prisms = parts.filter(part => part.form === 'prism');
+  const boxes = parts.filter(part => part.form === 'box');
+  if (prisms.length || boxes.length) {
     const looks: Looks = new Map();
+    for (const part of boxes) {
+      /* a box: x, y, h low and high (the site's lawn and surfaces) */
+      const [x1 = 0, x2 = 0, y1 = 0, y2 = 0, h1 = 0, h2 = 0] = numbers(part.box);
+      fill(looks, String(part.material), (x2 - x1) * (y2 - y1) * (h2 - h1),
+        [x1, x2, y1, y2, h1, h2]);
+    }
     for (const part of prisms) {
       /* a prism: its section over y, h (a polygon) swept along x */
       const poly = (Array.isArray(part.poly) ? part.poly : []).map(numbers);
@@ -141,7 +151,9 @@ theirs.hierarchy.walk(node => {
     theirLooks.set(node.id, looks);
   }
   if (node.type === 'door') theirHinges.set(node.id, records(node.movers));
-});
+}
+theirNode(theirs.hierarchy.root);
+theirs.hierarchy.walk(theirNode);
 
 /* ================= WHAT IS DRAWN ================= */
 

@@ -71,25 +71,25 @@ Every product, each rule, its shape: the catalog, then the prototype
   mdf-english-navy-18 board                    { frameWidth: 0, thickness: 18 }  ✓
   mdf-english-navy-18 look                     { color: #3a4868, core: { color: #b89d76, surface: fibre }, finish: lacquer }  ✓
   egger-h1199-st12 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
-  egger-h1199-st12 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1199 }  ✓
+  egger-h1199-st12 look                        { color: #3d3129, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1199 }  ✓
   egger-h1181-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
-  egger-h1181-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1181 }  ✓
+  egger-h1181-st37 look                        { color: #6e4c33, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1181 }  ✓
   egger-h1399-st10 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
-  egger-h1399-st10 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1399 }  ✓
+  egger-h1399-st10 look                        { color: #7b6651, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1399 }  ✓
   egger-h1346-st32 board                       { depth: 2070, frameWidth: 0, thickness: 18 }  ✓
-  egger-h1346-st32 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1346 }  ✓
+  egger-h1346-st32 look                        { color: #4b4845, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1346 }  ✓
   egger-h1176-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18.6 }  ✓
-  egger-h1176-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1176 }  ✓
+  egger-h1176-st37 look                        { color: #d9d0c3, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1176 }  ✓
   egger-h1180-st37 board                       { depth: 2070, frameWidth: 0, thickness: 18.6 }  ✓
-  egger-h1180-st37 look                        { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-h1180-st37 look                        { color: #b69671, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
   egger-worktop-h1180-st37-38x650 board        { depth: 650, frameWidth: 0, thickness: 38 }  ✓
-  egger-worktop-h1180-st37-38x650 look         { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-worktop-h1180-st37-38x650 look         { color: #b69671, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
   egger-worktop-h1180-st37-38x920 board        { depth: 920, frameWidth: 0, thickness: 38 }  ✓
-  egger-worktop-h1180-st37-38x920 look         { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-worktop-h1180-st37-38x920 look         { color: #b69671, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
   egger-end-panel-h1180-st37-38x650 board      { depth: 650, frameWidth: 0, thickness: 38 }  ✓
-  egger-end-panel-h1180-st37-38x650 look       { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-end-panel-h1180-st37-38x650 look       { color: #b69671, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
   egger-end-panel-h1180-st37-38x920 board      { depth: 920, frameWidth: 0, thickness: 38 }  ✓
-  egger-end-panel-h1180-st37-38x920 look       { core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
+  egger-end-panel-h1180-st37-38x920 look       { color: #b69671, core: { color: #cdbb94, surface: chipboard }, finish: decor, texture: egger-h1180 }  ✓
   board-16-drawer-parts board                  { frameWidth: 0, thickness: 16 }  ✓
   board-16-drawer-parts look                   { color: #efefec, core: { color: #d9cfb4, surface: chipboard }, finish: matt }  ✓
   white-melamine-18 board                      { depth: 2070, frameWidth: 0, thickness: 18 }  ✓

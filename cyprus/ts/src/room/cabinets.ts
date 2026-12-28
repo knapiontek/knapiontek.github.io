@@ -62,9 +62,10 @@ const FRONT_TYPES: readonly ComponentType[] = ['cabinet', 'drawer'];
 const BOX_TYPES: readonly ComponentType[] = [...FRONT_TYPES, 'oven', 'microwave'];
 const BOARD_TYPES: readonly Use[] =
   ['worktop', 'endPanel', 'wallPanel', 'plinth', 'frontPanel', 'strip', 'cabinet', 'drawer'];
+/** the uses in their order: the order the files gave them in (the prototype's), shown so */
 const USES: readonly Use[] = [
-  ...BOARD_TYPES, 'islandWorktop', 'islandEndPanel', 'carcass', 'backPanel', 'drawerBox',
-  'hobPanel'
+  'carcass', 'drawerBox', 'hobPanel', 'backPanel', 'cabinet', 'drawer', 'frontPanel', 'strip',
+  'plinth', 'wallPanel', 'worktop', 'islandWorktop', 'endPanel', 'islandEndPanel'
 ];
 const DEPTH_USES: readonly Use[] = ['worktop', 'islandWorktop', 'endPanel', 'islandEndPanel'];
 const HARDWARE_ROLES: readonly HardwareRole[] = [
@@ -125,8 +126,8 @@ const FACING: { readonly [side in FinishedSide]: Vec3 } = {
   top: [0, 0, 1]
 };
 
-const vocabulary: Vocabulary =
-  { types: TYPES, tags: TAGS, fronts: FRONT_TYPES, handleSides: SIDES, hingeSides: HANDS };
+const vocabulary: Vocabulary = { types: TYPES, tags: TAGS, fronts: FRONT_TYPES,
+  handleSides: SIDES, hingeSides: HANDS, uses: USES };
 
 /* ================= SMALL HELPERS ================= */
 

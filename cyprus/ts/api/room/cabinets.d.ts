@@ -66,13 +66,15 @@ export type ApplianceRole =
 export type TagTypes = { readonly [tag in Tag]: readonly ComponentType[] };
 
 /** what a component may be, for a page that edits a design: its types, the types each tag is
-    for, the types with a front, a handle's sides, a door's hinges' sides */
+    for, the types with a front, a handle's sides, a door's hinges' sides; the boards' uses, in
+    the order they are shown (a file's keys in any order) */
 export interface Vocabulary {
   readonly types: readonly ComponentType[];
   readonly tags: TagTypes;
   readonly fronts: readonly ComponentType[];
   readonly handleSides: readonly Side[];
   readonly hingeSides: readonly Hand[];
+  readonly uses: readonly Use[];
 }
 
 /* ================= THE DESIGN ================= */

@@ -59,7 +59,7 @@ const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
 const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
   catalog);
-const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model.house)));
+const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model)));
 const ours = views2d.plan(model, model3d, catalog, settings);
 
 /** an SVG's elements, each its text */

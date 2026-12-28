@@ -32,7 +32,7 @@ const model = await houses.read(new URL('../../../data/house/model.json', import
 
 /* ================= WHAT IS DRAWN ================= */
 
-const drawn = shapes.shapes(model.house);
+const drawn = shapes.shapes(model);
 const { solid } = geometry;
 
 /** every node of the house, its zero in the house's axes */
@@ -149,6 +149,26 @@ const known = new Set(Object.keys(typeof materials === 'object' && materials !==
   && 'materials' in materials && typeof materials.materials === 'object'
   && materials.materials !== null ? materials.materials : {}));
 
+story('The site: its lawn round the house\'s footprint, its surfaces on the lawn', () => {
+  // prototype: house/assembly.js:131 (siteParts), :45 (root.parts)
+  const site = drawn[model.id]?.parts ?? [];
+  const rect = (part: HousePart): string => {
+    const box = solid.bounds(part.solid);
+    return box ? `${part.material} ${[...box.x, ...box.y, ...box.h].join()}` : '';
+  };
+  show('the lawn: four strips round the footprint (x 14800 to 30000, y 14900 to 24000)',
+    site.filter(part => part.material === 'lawn').map(rect), [
+      'lawn 0,44000,0,14900,0,200', 'lawn 0,44000,24000,39000,0,200',
+      'lawn 0,14800,14900,24000,0,200', 'lawn 30000,44000,14900,24000,0,200']);
+  show('the surfaces: from the lawn\'s top up to their own, no edges',
+    site.filter(part => part.material !== 'lawn').map(part => [rect(part), part.edges]), [
+      ['woodHorizontal 30000,31500,15200,23700,200,500', false],
+      ['woodHorizontal 29000,30000,15540,23360,200,500', false],
+      ['paving 14800,16700,15540,19450,200,500', false],
+      ['paving 11800,15800,19500,23360,200,400', false],
+      ['paving 11800,14800,18020,19220,200,400', false]]);
+});
+
 story('Every look the library\'s', () => {
   // prototype: house/shapes.js:265 (each node its parts); test/house/assembly.js:124 (materials)
   const looks = Object.values(drawn).flatMap(node => node.parts.flatMap(part =>
@@ -181,7 +201,7 @@ story('The house\'s own check: no solid of the house in another, nor in what sta
       ['House: no solid in another', []]);
     show('what it looked at: the house\'s own solids, those in its rooms',
       check.about.slice(0, check.about.indexOf(') against') + 1),
-      'Every solid of the house (330 of its own, 1808 in its rooms)');
+      'Every solid of the house (339 of its own, 1808 in its rooms)');
   });
 
 story('The house in 3D: each node with what is drawn of it, its layer and floor as it lies', () => {

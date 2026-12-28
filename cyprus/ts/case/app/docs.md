@@ -18,6 +18,17 @@ is the app's (its port).
 
 - `app/docs.js:68` `export async function saveXlsx(book, file) {`
 
+## The screen
+
+The pieces docs and sheet and the part sheetView run in the browser only: here their lines.
+
+- `app/docs.js:143` `part('docs', ...)`: the same piece: the book of what is shown, when there is one.
+- `app/docs.js:144` `part('sheet', ...)`: the same piece: the title, the tabs (a sheet each), the table.
+- `app/docs.js:154` `component('sheetView', sheetView);`
+- `app/docs.js:40` `({ name: 'Test', tree: 'open', ...`: a tree's rows open at first (Sheet.tree), else closed.
+- `app/docs.js:176` `if (d.ready) d.ready({ set: ..., restore: ..., xlsx: ... })`: the screen given to the page
+  (DocsScreen: set, xlsx).
+
 ## Not as in the prototype, on purpose
 
 - The sheets from the modules' data (house/docs, room/docs): no formula, no number to change;
@@ -34,3 +45,5 @@ is the app's (its port).
 - Marks ✓ and ✗ (green, red), the prototype's 'ok' and 'fail'.
 - The XLSX: numbers, no formula; SheetJS by import ('xlsx', the import map's CDN), the
   prototype's by a script tag (app/docs.js:60).
+- The screen read only: no cell to type into, no formula; no Restore data (app/docs.js:235,
+  app/app.js:200): nothing to restore.

@@ -1,12 +1,47 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!-- index.html: the page in use: the prototype (proto/) until the engine of ts/ (js/) takes over -->
+<!-- @diagram index.html: the page: a shell the app (js/app/app.js, compiled of ts/) fills -->
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=proto/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">
+{
+ "imports": {
+  "valibot": "https://cdn.jsdelivr.net/npm/valibot@1.6.0/+esm",
+  "xlsx": "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+ }
+}
+</script>
 </head>
 <body>
-<p><a href="proto/">Home</a></p>
+<div class="app" id="app" x-data="sketch" :data-ready="ready && ''">
+  <template x-part="nav"></template>
+  <div class="stage" id="stage">
+    <template x-part="view"></template><template x-part="loading"></template><template x-part="modes"></template>
+    <template x-part="plan"></template>
+    <template x-part="docs"></template>
+    <template x-part="cabinet"></template>
+    <template x-part="dock"></template><template x-part="sun"></template>
+    <template x-part="help">
+      <p>Turn: left button · move: right · zoom: the wheel.</p>
+      <p><b>House</b>, or a room from a floor's list (top left; • a room with files of its own): what is shown. 2D: the whole house.</p>
+      <p><b>View</b> (the panel): the floors and the layers; a branch's name opens it. <b>Finish</b>: the room's metal, boards and floor tiles, shown at once (a reload: the repo's files); <b>Export</b> downloads the files changed (put them in data/room/ with git).</p>
+      <p><b>Cabinet</b>: the room's cabinets file in tables, its fronts drawn; <b>Export</b> downloads it (put it in data/room/ with git), <b>Show in 3D</b> shows it in place of the file until the page is loaded again.</p>
+    </template>
+    <template x-part="corner"></template>
+  </div>
+  <template x-part="panel"><template x-part="layers"></template>
+    <template x-part="finish"></template>
+  </template>
+</div>
+<script type="module" src="js/app/app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </body>
 </html>

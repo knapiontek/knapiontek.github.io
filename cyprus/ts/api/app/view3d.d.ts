@@ -35,9 +35,7 @@ export interface Light {
     readonly gradient?: readonly (readonly [number, string])[];
   };
   readonly fog: { readonly color: string; readonly near: number; readonly far: number };
-  readonly clouds: {
-    readonly value: number; readonly sun: number; readonly sky: number; readonly blur: number;
-  };
+  readonly clouds: { readonly sun: number; readonly sky: number; readonly blur: number };
 }
 /** how edges are drawn */
 export interface Edges {

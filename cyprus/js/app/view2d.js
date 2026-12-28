@@ -1,9 +1,10 @@
 // ts/src/app/view2d.ts: app/view2d, implemented. Its contract: api/app/view2d.d.ts.
 //
 // In sections: the plan's points; what is drawn of the house; the furniture seen from above; a
-// detail's footprint; the sheets.
+// detail's footprint; the sheets; the screen.
 import { geometry } from '../core/geometry.js';
 import { plans } from '../core/plan.js';
+import { ui } from '../core/ui.js';
 import { shapes } from '../library/shapes.js';
 const { axes, solid, vector } = geometry;
 const MM = 1;
@@ -508,4 +509,53 @@ function furnitureOf(model, room) {
     }
     return out;
 }
+/* ================= THE SCREEN ================= */
+ui.part('plan', '<div id="plan2d" aria-label="2D plan" x-show="mode === \'2d\'" x-cloak'
+    + ' x-data="planView"><p class="sheetnote" x-text="plan?.note || \'\'"></p>'
+    + '<div id="sheet" x-html="plan?.svg || \'\'" :style="\'--zoom: \' + zoom"'
+    + ' @wheel.prevent="wheel($event)" @pointerdown="down($event)" @pointermove="move($event)"'
+    + ' @pointerup="up()" @pointercancel="up()"></div></div>');
+function planView() {
+    let drag;
+    return {
+        zoom: 1,
+        wheel(event) {
+            const sheet = event.currentTarget;
+            if (!(sheet instanceof HTMLElement))
+                return;
+            const was = this.zoom;
+            const now = Math.min(8, Math.max(1, was * (event.deltaY < 0 ? 1.15 : 1 / 1.15)));
+            if (now === was)
+                return;
+            const box = sheet.getBoundingClientRect();
+            const cx = event.clientX - box.left;
+            const cy = event.clientY - box.top;
+            const px = (sheet.scrollLeft + cx) / sheet.scrollWidth;
+            const py = (sheet.scrollTop + cy) / sheet.scrollHeight;
+            this.zoom = now;
+            sheet.style.setProperty('--zoom', String(now)); // now, so the scroll below is right
+            sheet.scrollLeft = px * sheet.scrollWidth - cx;
+            sheet.scrollTop = py * sheet.scrollHeight - cy;
+        },
+        down(event) {
+            const sheet = event.currentTarget;
+            if (event.button !== 0 || !(sheet instanceof HTMLElement))
+                return;
+            drag = { x: event.clientX, y: event.clientY, left: sheet.scrollLeft, top: sheet.scrollTop };
+            sheet.setPointerCapture(event.pointerId);
+        },
+        move(event) {
+            const sheet = event.currentTarget;
+            if (!drag || !(sheet instanceof HTMLElement))
+                return;
+            sheet.scrollLeft = drag.left - (event.clientX - drag.x);
+            sheet.scrollTop = drag.top - (event.clientY - drag.y);
+        },
+        up() {
+            drag = undefined;
+        },
+    };
+}
+ui.component('planView', planView);
+/* ================= THE MODULE ================= */
 export const views2d = { plan };

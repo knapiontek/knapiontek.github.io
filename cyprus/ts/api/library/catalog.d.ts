@@ -43,10 +43,12 @@ export interface BoardCore {
   readonly surface: 'chipboard' | 'fibre';
 }
 
-/** how a board or a tile looks: its decor's or its face's image (a texture's key), or its
-    colour; a board's core, as its bare edge shows it */
+/** how a board or a tile looks: its decor's or its face's image (a texture's key; a decor's
+    colour, as a drawing of the fronts shows it: none, none given), or its colour; a board's
+    core, as its bare edge shows it */
 export type Look =
-  | { readonly finish: 'decor'; readonly texture: string; readonly core?: BoardCore }
+  | { readonly finish: 'decor'; readonly texture: string; readonly color?: string;
+    readonly core?: BoardCore }
   | { readonly finish: 'lacquer' | 'matt'; readonly color: string; readonly core?: BoardCore }
   | { readonly finish: 'tile'; readonly texture: string };
 

@@ -2,7 +2,7 @@
 //
 // In sections: the sides of the house; the house placed; the prisms of the model; the elements;
 // the roof; the windows and the outer doors; the roof windows; the inner doors; the stair; what
-// is drawn; the house in 3D; its check: no solid in another.
+// is drawn; the site; the house in 3D; its check: no solid in another.
 import { geometry } from '../core/geometry.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 const { region, slope, solid } = geometry;
@@ -96,7 +96,7 @@ const middleOf = (of) => {
     const heights = solid.heights(of);
     return heights === undefined ? 0 : (heights[0] + heights[1]) / 2;
 };
-function shapes(house) {
+function houseShapesOf(house) {
     const given = [];
     const movers = new Map();
     const give = (id, zero, part) => {
@@ -387,6 +387,34 @@ function shapes(house) {
     }
     return Object.fromEntries([...drawn].map(([id, shape]) => [id, shape]));
 }
+/* ================= THE SITE ================= */
+/** the site's parts, in its axes: the lawn round the house's footprint (the box round its
+    elements; none round: the whole rect), the surfaces on the lawn; drawn without edges */
+function siteShape(file) {
+    const { lawn, house } = file;
+    const boxes = placed(house).elements.map(each => each.box);
+    const [x0, y0] = house.offset;
+    const foot = {
+        x: [x0 + Math.min(...boxes.map(box => box.x[0])), x0 + Math.max(...boxes.map(box => box.x[1]))],
+        y: [y0 + Math.min(...boxes.map(box => box.y[0])), y0 + Math.max(...boxes.map(box => box.y[1]))]
+    };
+    const { x, y } = lawn.rect;
+    const strips = lawn.aroundHouse ? [
+        { x, y: [y[0], foot.y[0]] }, { x, y: [foot.y[1], y[1]] },
+        { x: [x[0], foot.x[0]], y: foot.y }, { x: [foot.x[1], x[1]], y: foot.y }
+    ] : [lawn.rect];
+    const top = lawn.h;
+    const part = (rect, h, material) => ({
+        solid: solid.of({ ...rect, h }), material, cap: material, floor: file.floor, edges: false
+    });
+    return { movers: [], parts: [
+            ...strips.filter(rect => rect.x[0] < rect.x[1] && rect.y[0] < rect.y[1])
+                .map(rect => part(rect, [top - lawn.depth, top], lawn.material)),
+            ...file.surfaces.map(surface => part(surface.rect, [top, surface.h], surface.material))
+        ] };
+}
+/** the shapes of the site and its house */
+const shapes = (file) => ({ ...houseShapesOf(file.house), [file.id]: siteShape(file) });
 /* ================= THE HOUSE IN 3D ================= */
 /** a room's lamps' layers (room/assembly): what lights a room is none of its furniture */
 const LAMPS = ['downlights', 'pendants'];

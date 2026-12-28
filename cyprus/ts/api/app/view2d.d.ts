@@ -8,6 +8,9 @@
 //
 // Rules:
 //   - mm, the house's axes.
+//   - its screen: the piece 'plan' and the part planView, added on import: the plan's note over
+//     the sheet; the wheel zooms about the cursor (the point under it stays, 1 to 8), a drag
+//     moves the sheet. The page gives plan: a Plan, or none.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Hierarchy } from '../core/hierarchy';

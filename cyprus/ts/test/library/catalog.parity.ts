@@ -4,7 +4,8 @@
 // prototype is only read: its products (cyprus/library/products) and its library/shapes.js.
 // A product with options is made with the first value of each, in both. Each shape is drawn in
 // three places: what the prototype gives by default, then a room on each hand. Apart by design:
-// a hood stands on its zero (the prototype's 2 mm over it): its size and lights compared.
+// a hood stands on its zero (the prototype's 2 mm over it): its size and lights compared; a
+// decor's look carries its colour (the prototype's page reads it off the product).
 // Run: npx tsx ts/test/library/catalog.parity.ts > ts/test/library/catalog.parity.out
 
 /// <reference types="node" />
@@ -104,7 +105,7 @@ function prototypePart(part: Part): unknown {
 }
 
 /** a shape as the prototype writes it: its size as three numbers, a hole's purpose its kind, a
-    light a spot casting no shadow (the prototype's shape with no anchor: its zero; with no
+    light casting no shadow (the prototype's shape with no anchor: its zero; with no
     holes: none) */
 function prototypeShape(shape: Shape): unknown {
   const { width, depth, height } = shape.size;
@@ -112,7 +113,7 @@ function prototypeShape(shape: Shape): unknown {
     size: [width, depth, height],
     parts: shape.parts.map(prototypePart),
     movers: shape.movers,
-    lights: shape.lights.map(light => ({ kind: 'spot', ...light, shadow: false })),
+    lights: shape.lights.map(light => ({ ...light, shadow: false })),
     holes: shape.holes.map(({ purpose, ...hole }) => ({ kind: purpose, ...hole })),
     anchor: shape.anchor
   };
@@ -371,7 +372,8 @@ function compareShape(key: string, ours: Product, theirs: PrototypeProduct): voi
       show(`${key} size ${i}: theirs less its 2 mm, or to the ceiling`,
         [ourSize.width, ourSize.depth, ourSize.height],
         [width, depth, place.toCeiling || (height ?? 0) - 2]);
-      show(`${key} lights ${i}`, plain(drawn.ours.lights.map(light => light.target)),
+      show(`${key} lights ${i}`, plain(drawn.ours.lights.map(light =>
+        light.kind === 'spot' ? light.target : undefined)),
         lights.map(light => (isRecord(light) ? light.target : undefined)));
       return;
     }
@@ -380,6 +382,14 @@ function compareShape(key: string, ours: Product, theirs: PrototypeProduct): voi
     showSame(`${key} holes ${i}`, plain(fromAnchor(drawn.ours)),
       plain(shapes.holesOf(theirs, options)));
   });
+}
+
+/** the prototype's look of a product, a decor's with its colour: ours carries it (the
+    prototype's page reads it off the product) */
+function lookWithColour(look: unknown, product: PrototypeRecord): unknown {
+  const { color } = product;
+  return isRecord(look) && look['finish'] === 'decor' && typeof color === 'string'
+    ? { color, ...look } : look;
 }
 
 function compare(key: string, product: PrototypeProduct): void {
@@ -394,7 +404,7 @@ function compare(key: string, product: PrototypeProduct): void {
     show(`${key} board`, plain(ourBoard), plain(shapes.boardOf(theirs)));
   }
   if (group === 'boards' || group === 'tiles') {
-    show(`${key} look`, plain(ours.look), plain(shapes.lookOf(theirs)));
+    show(`${key} look`, plain(ours.look), plain(lookWithColour(shapes.lookOf(theirs), theirs)));
   }
   if (group === 'tiles') {
     const tile = ours.kind('tile');

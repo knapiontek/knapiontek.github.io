@@ -26,6 +26,10 @@ An inner door: its frame and its leaf, the leaf on its hinge
   its leaf and handles: on the leaf            [doorWhite, doorWhite, steel, steel, steel, steel]  ✓
   the leaf's hinge: an upright axis, 90°       [[leaf, [0, 0, 1], 90]]  ✓
 
+The site: its lawn round the house's footprint, its surfaces on the lawn
+  the lawn: four strips round the footprint (x 14800 to 30000, y 14900 to 24000) [lawn 0,44000,0,14900,0,200, lawn 0,44000,24000,39000,0,200, lawn 0,14800,14900,24000,0,200, lawn 30000,44000,14900,24000,0,200]  ✓
+  the surfaces: from the lawn's top up to their own, no edges [[woodHorizontal 30000,31500,15200,23700,200,500, false], [woodHorizontal 29000,30000,15540,23360,200,500, false], [paving 14800,16700,15540,19450,200,500, false], [paving 11800,15800,19500,23360,200,400, false], [paving 11800,14800,18020,19220,200,400, false]]  ✓
+
 Every look the library's
   every material, every cap, every raw, the roof's faces: in materials.json []  ✓
 
@@ -35,7 +39,7 @@ A node's shape by its id: the roof's two slopes, an inner door on its hinge
 
 The house's own check: no solid of the house in another, nor in what stands in a room
   its name, what it found: nothing             [House: no solid in another, []]  ✓
-  what it looked at: the house's own solids, those in its rooms Every solid of the house (330 of its own, 1808 in its rooms)  ✓
+  what it looked at: the house's own solids, those in its rooms Every solid of the house (339 of its own, 1808 in its rooms)  ✓
 
 The house in 3D: each node with what is drawn of it, its layer and floor as it lies
   the roof: its two slopes, solids with their faces by side, on the attic [2, true, attic]  ✓

@@ -1,0 +1,16 @@
+app/finish
+
+The kitchen's rows: its metal, its boards, its floor's tiles
+  its metal, the metals                        [brass, [black, brass, nickel]]  ✓
+  its boards with another to take their place, in the uses' order [Carcass, Drawer box, hob panel, Back panel, Wall panel]  ✓
+  its floor's tiles: tile, pattern, direction, joint, grout [floor, paradyz-authority-graphite, grid, x, 2, #ffffff]  ✓
+  its floor as laid: the point, the least piece at each edge [[4300, 4310], { low: [20, 708], high: [670, 310] }]  ✓
+
+Another metal chosen: the fittings not in it said
+  the metal chosen                             black  ✓
+  what is sold in brass only                   [IKEA ENERYDA handle (ikea-eneryda-shell-brass): Gold (brass), the room Black, Deante Silia tap (deante-silia-bqs-z73m): Gold (brass), the room Black]  ✓
+
+A room with nothing but its floor's tiles
+  no metal, no board; its floor                [undefined, 0, [floor]]  ✓
+
+every operation of the contract in a story  ✓

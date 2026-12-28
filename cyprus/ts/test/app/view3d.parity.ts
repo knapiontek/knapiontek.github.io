@@ -1,4 +1,4 @@
-// ts/test/app/view3d.parity.ts: app/view3d against the prototype: the house drawn in 3D, the
+// ts/test/app/view3d.parity.ts: app/view3d against the prototype: the site drawn in 3D, the
 // prototype's (proto/app/view3d.js, its house assembled by its own modules) and the module's
 // (the house's model in 3D, house/shapes), both without a canvas. Their faces are cut into
 // pieces differently, so compared: what is drawn of each group (its layer, floor, group of
@@ -91,7 +91,7 @@ const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
 const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
   catalog);
-const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model.house)));
+const model3d = hierarchy.create(houseShapes.model3d(house, houseShapes.shapes(model)));
 const ours: View3d = views3d.create({ catalog, edges: EDGES, sight: app.view.sight,
   walk: app.view.walk });
 
@@ -208,8 +208,9 @@ const sameTotal = (first: { meshes: number; area: number } | undefined,
   second: { meshes: number; area: number } | undefined): boolean =>
   first !== undefined && second !== undefined && near(first.area, second.area);
 
-for (const path of ['house', 'house/ground/room_356', 'house/upper/bathroom_5']) {
-  story(`${path}: what is drawn, by group and look; the edges, by group`, () => {
+/* the site as the page shows it (its root: the lawn, the surfaces, the house), two rooms */
+for (const path of ['', 'house/ground/room_356', 'house/upper/bathroom_5']) {
+  story(`${path || 'the site'}: what is drawn, by group and look; the edges, by group`, () => {
     const { meshes, lines, theirMeshes, theirLines } = drawn(path);
     show('groups and looks drawn', compared(meshes).size, compared(theirMeshes).size);
     show('their area (m²): each the prototype\'s',

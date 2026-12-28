@@ -475,7 +475,8 @@ function create(options) {
         }
         for (const { light: lamp } of LIGHTS) {
             scene.remove(lamp);
-            scene.remove(lamp.target);
+            if (lamp instanceof THREE.SpotLight)
+                scene.remove(lamp.target);
             lamp.dispose();
         }
         MESHES = [];
@@ -1010,16 +1011,23 @@ function create(options) {
         MESHES.push({ mesh, group: groupAt(group), look: LOOKS.get(look) ?? {}, finish: undefined,
             base: mesh.material });
     }
-    /** a lamp's light, in its group: a spot to its target, in the node's axes; lit at night */
+    /** a lamp's light, in its group: a spot to its target or a point, in the node's axes; lit at
+        night */
     function lamp(given, placedAt, group) {
         const color = new THREE.Color(given.color);
         const p = axes.place(placedAt, given.at);
-        const made = new THREE.SpotLight(color, given.intensity, given.distance, given.angle, given.penumbra, given.decay);
+        let made;
+        if (given.kind === 'spot') {
+            const spot = new THREE.SpotLight(color, given.intensity, given.distance, given.angle, given.penumbra, given.decay);
+            const target = axes.place(placedAt, given.target);
+            spot.target.position.set(target[0] * MM_IN_M, target[1] * MM_IN_M, target[2] * MM_IN_M);
+            scene.add(spot.target);
+            made = spot;
+        }
+        else
+            made = new THREE.PointLight(color, given.intensity, given.distance, given.decay);
         /* the world is in mm, scaled to m */
         made.position.set(p[0] * MM_IN_M, p[1] * MM_IN_M, p[2] * MM_IN_M);
-        const target = axes.place(placedAt, given.target);
-        made.target.position.set(target[0] * MM_IN_M, target[1] * MM_IN_M, target[2] * MM_IN_M);
-        scene.add(made.target);
         made.castShadow = false;
         scene.add(made);
         LIGHTS.push({ light: made, group: groupAt(group) });

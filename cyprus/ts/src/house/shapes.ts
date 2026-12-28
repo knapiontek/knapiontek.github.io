@@ -2,15 +2,15 @@
 //
 // In sections: the sides of the house; the house placed; the prisms of the model; the elements;
 // the roof; the windows and the outer doors; the roof windows; the inner doors; the stair; what
-// is drawn; the house in 3D; its check: no solid in another.
+// is drawn; the site; the house in 3D; its check: no solid in another.
 
 import type {
-  Box, LocalAxes, HalfPlane, HalfSpace, Plane, Range, Region, Slope, Solid, Vec2, Vec3
+  Box, LocalAxes, HalfPlane, HalfSpace, Plane, Range, Rect, Region, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry.js';
 import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type {
-  Element, ElementType, Finish, House, HouseLine, HouseModel, HouseNode, Opening, OuterDoor,
-  Side, Window
+  Element, ElementType, Finish, House, HouseLine, HouseModel, HouseNode, ModelFile, Opening,
+  OuterDoor, Side, Window
 } from '../../api/house/assembly.js';
 import type {
   HousePart, HouseShape, HouseShapes, ShapesById
@@ -181,7 +181,7 @@ const middleOf = (of: Solid): number => {
   return heights === undefined ? 0 : (heights[0] + heights[1]) / 2;
 };
 
-function shapes(house: HouseModel): ShapesById {
+function houseShapesOf(house: HouseModel): ShapesById {
   const given: Given[] = [];
   const movers = new Map<string, Mover[]>();
   const give = (id: string, zero: Vec3, part: HousePart): void => {
@@ -498,6 +498,38 @@ function shapes(house: HouseModel): ShapesById {
   }
   return Object.fromEntries([...drawn].map(([id, shape]): [string, HouseShape] => [id, shape]));
 }
+
+/* ================= THE SITE ================= */
+
+/** the site's parts, in its axes: the lawn round the house's footprint (the box round its
+    elements; none round: the whole rect), the surfaces on the lawn; drawn without edges */
+function siteShape(file: ModelFile): HouseShape {
+  const { lawn, house } = file;
+  const boxes = placed(house).elements.map(each => each.box);
+  const [x0, y0] = house.offset;
+  const foot: Rect = {
+    x: [x0 + Math.min(...boxes.map(box => box.x[0])), x0 + Math.max(...boxes.map(box => box.x[1]))],
+    y: [y0 + Math.min(...boxes.map(box => box.y[0])), y0 + Math.max(...boxes.map(box => box.y[1]))]
+  };
+  const { x, y } = lawn.rect;
+  const strips: readonly Rect[] = lawn.aroundHouse ? [
+    { x, y: [y[0], foot.y[0]] }, { x, y: [foot.y[1], y[1]] },
+    { x: [x[0], foot.x[0]], y: foot.y }, { x: [foot.x[1], x[1]], y: foot.y }
+  ] : [lawn.rect];
+  const top = lawn.h;
+  const part = (rect: Rect, h: Range, material: string): HousePart => ({
+    solid: solid.of({ ...rect, h }), material, cap: material, floor: file.floor, edges: false
+  });
+  return { movers: [], parts: [
+    ...strips.filter(rect => rect.x[0] < rect.x[1] && rect.y[0] < rect.y[1])
+      .map(rect => part(rect, [top - lawn.depth, top], lawn.material)),
+    ...file.surfaces.map(surface => part(surface.rect, [top, surface.h], surface.material))
+  ] };
+}
+
+/** the shapes of the site and its house */
+const shapes = (file: ModelFile): ShapesById =>
+  ({ ...houseShapesOf(file.house), [file.id]: siteShape(file) });
 
 /* ================= THE HOUSE IN 3D ================= */
 

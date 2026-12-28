@@ -35,7 +35,7 @@ const house = houses.assemble(model, await houses.readRooms(model, new URL('room
   catalog);
 const files = await houseDocs.readDocs(model, new URL('room/', DATA));
 const houseBook = docs.bookOf({ kind: 'house', model, house, docs: files,
-  checks: [houseShapes.check(house, houseShapes.shapes(model.house))] }, catalog);
+  checks: [houseShapes.check(house, houseShapes.shapes(model))] }, catalog);
 const kitchen = house.rooms.find(each => each.id === 'room_356')?.room;
 const kitchenDocs = files.room_356;
 const roomBook = kitchen === undefined || kitchenDocs === undefined ? undefined

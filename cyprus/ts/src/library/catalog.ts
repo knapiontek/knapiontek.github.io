@@ -635,7 +635,10 @@ function boardLook(board: BoardEntry): Look {
   const core = board.core === undefined ? undefined
     : { color: board.core, surface: board.coreSurface ?? 'fibre' };
   const withCore = core === undefined ? {} : { core };
-  if (board.texture !== undefined) return { finish: 'decor', texture: board.texture, ...withCore };
+  if (board.texture !== undefined) {
+    return { finish: 'decor', texture: board.texture,
+      ...(board.color === undefined ? {} : { color: board.color }), ...withCore };
+  }
   const color = found(board.color, 'colour nor decor of a board');
   return { finish: board.lacquered ? 'lacquer' : 'matt', color, ...withCore };
 }

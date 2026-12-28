@@ -372,8 +372,9 @@ story('The lamps: under the room\'s ceiling, the pendant\'s shade where the room
   const downlight = product('downlight').kind('downlight').shape(2500);
   show('a downlight: up to the ceiling', downlight.size.height, 2500);
   const pendant = product('pendant').kind('pendant').shape(2500, 1600);
-  show('a pendant: its shade\'s light, toward the floor',
-    pendant.lights.map(light => light.target[2]), [0]);
+  show('a pendant: a soft light round its bulb, its shade\'s spot toward the floor',
+    pendant.lights.map(light => light.kind === 'spot' ? light.target[2] : light.kind),
+    ['point', 0]);
 });
 
 told();

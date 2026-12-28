@@ -406,7 +406,7 @@ function downlightShape(downlight: DownlightDimensions, ceilingHeight: number): 
   tapered(drawn, axisAt(bottom + downlight.depth / 2), UP, downlight.depth, 40, 'tube', radius);
   add(drawn, { form: 'ring', at: axisAt(bottom), axis: [0, 0, -1], radius: [0, radius * 0.8],
     segments: 32, material: 'bulb' });
-  drawn.lights.push({
+  drawn.lights.push({ kind: 'spot',
     color: '#fff0dc', intensity: 11, distance: 0, angle: 1, penumbra: 1, decay: 2,
     at: axisAt(bottom - 5), target: axisAt(0)
   });
@@ -430,7 +430,8 @@ function pendantShape(pendant: PendantDimensions, ceilingHeight: number, shadeHe
   add(drawn, { form: 'ring', at: axisAt(shadeHeight), axis: [0, 0, -1],
     radius: [radius - 4, radius], segments: 48, material: 'metal' });
   tapered(drawn, axisAt(shadeHeight + shade * 0.4), UP, 50, 20, 'bulb', 30);
-  drawn.lights.push({
+  drawn.lights.push({ kind: 'point', color: '#ffd9a8', intensity: 1.2, distance: 0.9, decay: 2,
+    at: axisAt(shadeHeight + shade * 0.4) }, { kind: 'spot',
     color: '#ffd9a8', intensity: 7, distance: 5, angle: 1.2, penumbra: 0.8, decay: 2,
     at: axisAt(shadeHeight + shade * 0.4), target: axisAt(0)
   });
@@ -673,7 +674,7 @@ function hoodShape(hood: HoodDimensions, worktopBelow: number, toCeiling: number
       40 + (body.height - 40) * 0.18 + Math.cos(slope) * 1.2],
     axis: [0, -Math.sin(slope), Math.cos(slope)] });
   for (const x of [middle - 150, middle + 150]) {
-    drawn.lights.push({
+    drawn.lights.push({ kind: 'spot',
       color: '#fff0dc', intensity: 4.5, distance: 0, angle: 1.05, penumbra: 0.8, decay: 2,
       at: [x, 90 - depth, -5], target: [x, 170 - depth, -worktopBelow]
     });

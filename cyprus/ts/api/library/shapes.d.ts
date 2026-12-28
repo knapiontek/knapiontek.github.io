@@ -117,8 +117,13 @@ export interface Slide {
   readonly after?: string;
 }
 
-/** a spot a product carries (a hood's), lit at night: at, toward target */
-export interface Light {
+/** a light a product carries (a hood's, a lamp's), lit at night: a spot, at, toward target, its
+    cone's angle and soft edge; a point, at, all round; its colour, strength, reach (0: no
+    end), fall with distance */
+export type Light = SpotLight | PointLight;
+
+export interface SpotLight {
+  readonly kind: 'spot';
   readonly at: Vec3;
   readonly target: Vec3;
   readonly color: string;
@@ -126,6 +131,15 @@ export interface Light {
   readonly distance: number;
   readonly angle: number;
   readonly penumbra: number;
+  readonly decay: number;
+}
+
+export interface PointLight {
+  readonly kind: 'point';
+  readonly at: Vec3;
+  readonly color: string;
+  readonly intensity: number;
+  readonly distance: number;
   readonly decay: number;
 }
 

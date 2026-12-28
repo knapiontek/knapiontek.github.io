@@ -1,15 +1,17 @@
 // ts/src/app/docs.ts: app/docs, implemented. Its contract: api/app/docs.d.ts.
 //
 // In sections: the pieces; the house's sheets; the cut list; the estimate; the products; the
-// notes; the elements; the test; the book; the XLSX; the module.
+// notes; the elements; the test; the book; the XLSX; the screen; the module.
 
 import type { TreeNode, Check } from '../../api/core/hierarchy.js';
 import type {
-  AppDocs, Book, Cell, Column, MarkCell, Row, Sheet, Scope
+  AppDocs, Book, Cell, Column, Docs, MarkCell, Row, Sheet, SheetLink, Scope
 } from '../../api/app/docs.js';
 import type { House, ModelFile, RoomPlace } from '../../api/house/assembly.js';
 import type { Catalog, Product } from '../../api/library/catalog.js';
 import type { CutBlock, DocsFile, Estimate, NoteGroup, EstimateRoom } from '../../api/room/docs.js';
+import type { AlpineComponent } from 'alpinejs';
+import { ui } from '../core/ui.js';
 import { houseDocs } from '../house/docs.js';
 import { cabinets } from '../room/cabinets.js';
 import { roomDocs } from '../room/docs.js';
@@ -225,7 +227,7 @@ function testSheet(title: string, checks: readonly Check[]): Sheet {
   const columns: readonly Column[] = [{ width: 44, share: 2 }, { width: 70, share: 4 },
     { width: 10, fix: 8 }];
   const rows: Row[] = [{ kind: 'title', cells: [`Test of ${title}`] },
-    { kind: 'head', cells: ['Test', 'What it checks', 'Result'] }];
+    { kind: 'head', cells: ['Test', 'Details: what it checks', 'Result'] }];
   for (const check of checks) {
     rows.push({ level: 0, cells: [check.name, check.about, check.items.length
       ? mark(false, `✗ ${check.items.length}`) : mark(true, '✓')] },
@@ -233,7 +235,7 @@ function testSheet(title: string, checks: readonly Check[]): Sheet {
   }
   rows.push({ cells: ['Result: ✓ nothing to correct; ✗ and how many to correct (listed under'
     + ' it).'] });
-  return { name: 'Test', columns, rows };
+  return { name: 'Test', columns, rows, tree: 'open' };
 }
 
 /* ================= THE BOOK ================= */
@@ -306,6 +308,237 @@ async function saveXlsx(book: Book, file: string): Promise<void> {
   }
   xlsx.writeFile(workbook, file);
 }
+
+/* ================= THE SCREEN ================= */
+
+const escaped = (value: string): string => value.replace(/[&<>"]/g, character =>
+  (character === '&' ? '&amp;' : character === '<' ? '&lt;' : character === '>' ? '&gt;'
+    : '&quot;'));
+/** what a link shows: its name, or for a bare address its site */
+const linkText = (link: SheetLink): string => (link.text && link.text !== link.href ? link.text
+  : /^\w+:\/\/(?:www\.)?([^/?#]+)/.exec(link.href)?.[1] ?? link.href);
+const anchor = (link: SheetLink): string => `<a href="${escaped(link.href)}"`
+  + ` title="${escaped(link.href)}" target="_blank" rel="noopener">`
+  + `${escaped(linkText(link))}</a>`;
+/** a text as HTML, an address in it a link with its site's name */
+const linked = (text: string): string => text.split(/(https?:\/\/[^\s)]+)/)
+  .map((part, k) => (k % 2 ? anchor({ text: '', href: part }) : escaped(part))).join('');
+/** a number as shown: its column's digits (none: up to three), en-GB */
+const shown = (value: number, digits: number | undefined): string =>
+  (!Number.isFinite(value) ? '–' : value.toLocaleString('en-GB', digits === undefined
+    ? { maximumFractionDigits: 3 } : { minimumFractionDigits: digits,
+      maximumFractionDigits: digits }));
+const foldHtml = (row: number, open: boolean): string => `<button class="fold"`
+  + ` data-fold="${row}" title="${open ? 'Close' : 'Open'}">${open ? '−' : '+'}</button>`;
+
+/** a cell as the table shows it: its class, its span, its HTML */
+interface GridCell {
+  cls: string;
+  span: number | false;
+  style: string;
+  html: string;
+  gone?: true;
+}
+/** a row as the table shows it: its number, its kind, hidden (a closed parent), its parents,
+    the row it opens and closes, its cells */
+interface GridRow {
+  readonly i: number;
+  readonly kind: string;
+  hidden: boolean;
+  readonly parents: readonly number[];
+  readonly fold?: number;
+  readonly cells: GridCell[];
+}
+
+/** the cells of a sheet as the table shows them, a tree's open rows open */
+function grid(sheet: Sheet, open: ReadonlySet<number>): GridRow[] {
+  const parent: number[] = [];
+  return sheet.rows.map((row, ri) => {
+    let parents: readonly number[] = [];
+    let hidden = false;
+    let fold: number | undefined;
+    const { level } = row;
+    if (level !== undefined) {
+      parent.length = level;
+      hidden = parent.some(each => !open.has(each));
+      parents = parent.slice(0, level);
+      parent[level] = ri;
+      const next = sheet.rows[ri + 1]?.level;
+      if (next !== undefined && next > level) fold = ri;
+    }
+    const cells: GridCell[] = row.cells.map((cell, ci) => {
+      const td: GridCell = { cls: '', span: false, style: '', html: '' };
+      if (typeof cell === 'number') {
+        td.cls = 'n';
+        td.html = escaped(shown(cell, sheet.columns[ci]?.digits));
+      } else if (typeof cell === 'string') td.html = linked(cell);
+      else if (cell && 'mark' in cell) {
+        td.cls = `mark ${cell.mark === '✓' ? 'ok' : 'fail'}`;
+        td.html = escaped(cell.text);
+      } else if (cell) {
+        td.html = (cell.text ? linked(`${cell.text}\n`) : '') + cell.links.map(anchor).join(' · ');
+      }
+      if (ci === 0 && level !== undefined) {
+        td.cls = `${td.cls} node`.trim();
+        td.style = `padding-left: ${0.5 + level * 1.1}em;`;
+        td.html = (fold !== undefined ? foldHtml(ri, open.has(ri)) : '<span class="fold"></span>')
+          + td.html;
+      }
+      return td;
+    });
+    /* a title or a category runs across */
+    const [only] = cells;
+    if (cells.length === 1 && only) only.span = sheet.columns.length;
+    else spanText(row.cells, cells, sheet.columns.length);
+    return { i: ri, kind: row.kind ?? '', hidden, parents,
+      ...(fold === undefined ? {} : { fold }), cells: cells.filter(td => !td.gone) };
+  });
+}
+/** as in a spreadsheet, a text runs on over the empty cells after it to the end of the row */
+function spanText(cells: readonly Cell[], tds: GridCell[], count: number): void {
+  for (let i = cells.length - 1; i >= 0; i--) {
+    const cell = cells[i];
+    if (typeof cell !== 'string' || !cell) continue;
+    let j = i + 1;
+    while (j < cells.length && (cells[j] === undefined || cells[j] === '')) j++;
+    if (j < cells.length || count - i < 2) continue;
+    for (let k = i + 1; k < cells.length; k++) {
+      const td = tds[k];
+      if (td) td.gone = true;
+    }
+    const td = tds[i];
+    if (td) td.span = count - i;
+  }
+}
+
+ui.part('docs', '<div id="documents" aria-label="Documents" x-show="mode === \'documents\'"'
+  + ' x-cloak><template x-if="docs"><div class="docview" x-data="sheetView(docs)"><template'
+  + ' x-part="sheet"></template></div></template></div>');
+ui.part('sheet', '<h1 x-text="title"></h1><p class="sub" x-show="subtitle" x-text="subtitle">'
+  + '</p>\n'
+  + '  <div class="docsheets">\n'
+  + '    <div class="toggle sheettabs" role="tablist" x-show="names.length > 1"><template'
+  + ' x-for="(name, i) in names" :key="i">\n'
+  + '      <button role="tab" :aria-selected="String(i === current)"'
+  + ' :data-on="i === current && \'\'" @click="pick(i)" x-text="name"></button></template>'
+  + '</div>\n'
+  + '    <div class="sheetbody" x-ref="body"><div class="sheetwrap" x-ref="wrap"'
+  + ' x-show="rows.length">\n'
+  + '      <table class="sheet" x-ref="table" @click="click($event)"><template'
+  + ' x-for="row in rows" :key="row.i">\n'
+  + '        <tr :class="row.kind" :hidden="row.hidden"><template x-for="(c, ci) in row.cells"'
+  + ' :key="ci">\n'
+  + '          <td :class="c.cls" :colspan="c.span" :style="c.style" x-html="c.html"></td>'
+  + '</template></tr></template></table></div></div>\n'
+  + '  </div>');
+
+/** a tree sheet: its open rows */
+const OPEN = new WeakMap<Sheet, Set<number>>();
+
+/** the Documents screen: tabs (a sheet each) over the table of the current one */
+function sheetView(docs: Docs): AlpineComponent<{
+  title: string;
+  subtitle: string;
+  names: readonly string[];
+  current: number;
+  rows: GridRow[];
+  init(): void;
+  start(): void;
+  draw(): void;
+  pick(i: number): void;
+  click(event: MouseEvent): void;
+  set(book: Book, title: string, subtitle: string): void;
+}> {
+  let book = docs.book;
+  let fit = (): void => undefined;
+  return {
+    title: docs.title,
+    subtitle: docs.subtitle,
+    names: [],
+    current: 0,
+    rows: [],
+    /* after the piece is in */
+    init() {
+      void this.$nextTick(() => this.start());
+    },
+    start() {
+      this.names = book.sheets.map(sheet => sheet.name);
+      const { wrap, table } = this.$refs;
+      fit = () => {
+        const sheet = book.sheets[this.current];
+        const room = (wrap?.clientWidth ?? 0) - 2;
+        if (sheet && room > 0 && table instanceof HTMLTableElement) {
+          ui.setColumns(table, sheet.columns.map(column => (column.fix || column.share ? column
+            : { share: column.width })), room);
+        }
+      };
+      if (wrap) new ResizeObserver(() => requestAnimationFrame(fit)).observe(wrap);
+      void document.fonts.ready.then(fit);
+      this.draw();
+      docs.ready({ set: (next, title, subtitle) => this.set(next, title, subtitle),
+        xlsx: file => saveXlsx(book, file) });
+    },
+    /** the current sheet: its rows, its widths */
+    draw() {
+      const sheet = book.sheets[this.current];
+      if (!sheet) {
+        this.rows = [];
+        return;
+      }
+      let open = OPEN.get(sheet);
+      if (!open) {
+        open = new Set(sheet.tree === 'open' ? sheet.rows.map((_, ri) => ri) : []);
+        OPEN.set(sheet, open);
+      }
+      this.rows = grid(sheet, open);
+      const { body, table } = this.$refs;
+      if (body) body.scrollTop = 0;
+      /* a new sheet measured in its own layout, not in the last one's widths */
+      if (table instanceof HTMLTableElement) {
+        table.querySelector(':scope > colgroup')?.remove();
+        table.style.tableLayout = '';
+        table.style.width = '';
+      }
+      void this.$nextTick(fit);
+    },
+    pick(i) {
+      if (i === this.current) return;
+      this.current = i;
+      this.draw();
+    },
+    /** a row opens or closes its children; the view stays where it is */
+    click(event) {
+      const { target } = event;
+      const button = target instanceof Element ? target.closest('[data-fold]') : null;
+      const sheet = book.sheets[this.current];
+      if (!(button instanceof HTMLElement) || !sheet) return;
+      const ri = Number(button.dataset.fold);
+      const open = OPEN.get(sheet);
+      if (!open) return;
+      if (open.has(ri)) open.delete(ri);
+      else open.add(ri);
+      for (const row of this.rows) {
+        row.hidden = row.parents.some(each => !open.has(each));
+        const first = row.cells[0];
+        if (row.fold === ri && first) {
+          first.html = first.html.replace(/^<button[^>]*>[^<]*<\/button>/,
+            foldHtml(ri, open.has(ri)));
+        }
+      }
+    },
+    /** a new book (what is shown changed), its title: the same tab stays open */
+    set(next, title, subtitle) {
+      this.title = title;
+      this.subtitle = subtitle;
+      const name = book.sheets[this.current]?.name;
+      book = next;
+      this.names = book.sheets.map(sheet => sheet.name);
+      this.current = Math.max(0, book.sheets.findIndex(sheet => sheet.name === name));
+      this.draw();
+    }
+  };
+}
+ui.component('sheetView', sheetView);
 
 /* ================= THE MODULE ================= */
 

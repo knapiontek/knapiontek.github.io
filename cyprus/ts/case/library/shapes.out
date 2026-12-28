@@ -93,7 +93,7 @@ The sink in the worktop, the hob beside it
 The hood on the wall, its chimney up to the ceiling
   its size: up to the ceiling                  { width: 598, depth: 390, height: 1100 }  ✓
   its anchor: its middle, at the wall, its bottom: its zero [299, 0, 0]  ✓
-  its two spots, toward the worktop            [[[149, -300, -5], [149, -220, -650]], [[449, -300, -5], [449, -220, -650]]]  ✓
+  its two spots, toward the worktop            [[spot, [149, -300, -5], [149, -220, -650]], [spot, [449, -300, -5], [449, -220, -650]]]  ✓
   its parts: its body, its chimney, its strip light 3  ✓
 
 The fridge-freezer in its tall cabinet, its doors on either hand
@@ -168,9 +168,10 @@ The bath and its tap standing on the floor
 The lamps: one in the ceiling, one hanging over a table
   a downlight: its size, up to the ceiling     { width: 70, depth: 70, height: 2600 }  ✓
   its anchor: under it, on the floor           [35, -35, 0]  ✓
-  its light: from its bulb, down               [[[35, -35, 2495], [35, -35, 0]]]  ✓
+  its light: from its bulb, down               [[spot, [35, -35, 2495], [35, -35, 0]]]  ✓
   a pendant: its cable, its shade, its rim, its bulb [cylinder, cylinder, ring, cylinder]  ✓
   its shade's rim at 1750                      [150, -150, 1750]  ✓
+  its lights: a soft one round its bulb, a spot down from it [[point, [150, -150, 1786]], [spot, [150, -150, 1786], [150, -150, 0]]]  ✓
 
 The building: a hatch, a pipe, a riser
   the hatch: a box its size                    [1, [metal]]  ✓
