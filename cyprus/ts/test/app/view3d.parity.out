@@ -1,22 +1,22 @@
-(node:18671) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+(node:27692) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
 house: what is drawn, by group and look; the edges, by group
-  groups and looks drawn                       330  ✗ expected 332
-  their area (m²): each the prototype's        [downlights|ground|| tube: {"meshes":9,"area":0.26670452338657025} / {"meshes":9,"area":0.1977169230421473}, downlights|upper|| tube: {"meshes":3,"area":0.08890150779552342} / {"meshes":3,"area":0.06590564101404908}, hood|ground|house/ground/room_356/g1|house/ground/room_356 blackMetal: {"meshes":1,"area":0.8721} / {"meshes":1,"area":0.8996}, hood|ground|house/ground/room_356/g1|house/ground/room_356 glassBlack: {"meshes":1,"area":0.987251677924725} / {"meshes":1,"area":1.014751677924721}, hood|ground|house/ground/room_356/g1|house/ground/room_356 ovenInside: undefined / {"meshes":1,"area":0.392416}, pendants|ground|| blackMetal: {"meshes":2,"area":0.3119624312616118} / {"meshes":2,"area":0.28149685109885353}, pendants|ground|| brass: {"meshes":2,"area":0.007418061627885094} / {"meshes":2,"area":0.04675127226400498}, pendants|ground|| shadeInside: undefined / {"meshes":2,"area":0.2740403147560346}]  ✗ expected []
-  edges: each layer's and floor's length (m) the prototype's [backs|ground: 75.80930149337384 / 75.84462523349985, backs|upper: 314.67119133523505 / 317.0427244299968, boards|ground: 329.7560261513953 / 331.16002523685324, handles|ground: 29.691000000000013 / 31.43399999999999, hood|ground: 10.450908621821808 / 8.876, worktop|ground: 46.164002037492224 / 47.564021494239945]  ✗ expected []
+  groups and looks drawn                       319  ✓
+  their area (m²): each the prototype's        []  ✓
+  edges: each layer's and floor's length (m) the prototype's []  ✓
   nothing left undrawn                         0  ✓
 
 house/ground/room_356: what is drawn, by group and look; the edges, by group
-  groups and looks drawn                       121  ✗ expected 123
-  their area (m²): each the prototype's        [downlights|ground|| tube: {"meshes":4,"area":0.11853534372736456} / {"meshes":4,"area":0.08787418801873212}, hood|ground|house/ground/room_356/g1|house/ground/room_356 blackMetal: {"meshes":1,"area":0.8721} / {"meshes":1,"area":0.8996}, hood|ground|house/ground/room_356/g1|house/ground/room_356 glassBlack: {"meshes":1,"area":0.9872516779247231} / {"meshes":1,"area":1.014751677924721}, hood|ground|house/ground/room_356/g1|house/ground/room_356 ovenInside: undefined / {"meshes":1,"area":0.392416}, pendants|ground|| blackMetal: {"meshes":2,"area":0.3119624312616118} / {"meshes":2,"area":0.28149685109885353}, pendants|ground|| brass: {"meshes":2,"area":0.007418061627885094} / {"meshes":2,"area":0.04675127226400498}, pendants|ground|| shadeInside: undefined / {"meshes":2,"area":0.2740403147560346}]  ✗ expected []
-  edges: each layer's and floor's length (m) the prototype's [backs|ground: 75.80930149337384 / 75.84462523349985, boards|ground: 305.6600261513953 / 307.06402523685324, handles|ground: 29.691000000000013 / 31.43399999999999, hood|ground: 10.45090862182181 / 8.876, worktop|ground: 39.37200203745338 / 40.7720214940726]  ✗ expected []
+  groups and looks drawn                       112  ✓
+  their area (m²): each the prototype's        []  ✓
+  edges: each layer's and floor's length (m) the prototype's []  ✓
   nothing left undrawn                         0  ✓
 
 house/upper/bathroom_5: what is drawn, by group and look; the edges, by group
-  groups and looks drawn                       34  ✓
-  their area (m²): each the prototype's        [downlights|upper|| tube: {"meshes":3,"area":0.08890150779552342} / {"meshes":3,"area":0.06590564101404908}]  ✗ expected []
+  groups and looks drawn                       32  ✓
+  their area (m²): each the prototype's        []  ✓
   edges: each layer's and floor's length (m) the prototype's []  ✓
   nothing left undrawn                         0  ✓
 

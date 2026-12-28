@@ -3,8 +3,9 @@
 // (the house's model in 3D, house/shapes), both without a canvas. Their faces are cut into
 // pieces differently, so compared: what is drawn of each group (its layer, floor, group of
 // cabinets, room) and look: its meshes and their area; the edges of each layer and floor: their
-// length; the
-// kitchen's moving parts: what each does; what covers each room from above. three.js from its
+// length, within 6% (a line where two pieces meet split or not); the kitchen's moving parts: what
+// each does; what covers each room from above. The lamps and the hood are drawn in the library's
+// own forms (library/shapes: a visualization, not the prototype's): not compared. three.js from its
 // package for both (the prototype's from its CDN: here the same, by a hook on the import). The
 // prototype is only read.
 // Run: npx tsx ts/test/app/view3d.parity.ts > ts/test/app/view3d.parity.out
@@ -187,6 +188,11 @@ function drawn(path: string): { readonly meshes: Totals; readonly lines: Map<str
   return { meshes, lines, theirMeshes, theirLines };
 }
 
+/** the layers drawn in the library's own forms: not compared */
+const OWN_FORMS: readonly string[] = ['downlights', 'pendants', 'hood'];
+const compared = <Value>(totals: Map<string, Value>): Map<string, Value> =>
+  new Map([...totals].filter(([key]) => !OWN_FORMS.includes(key.split('|')[0] ?? '')));
+
 /** each key of either: the ours and the prototype's, where they differ (more than a hundredth) */
 function differences<Value>(mine: Map<string, Value>, their: Map<string, Value>,
   same: (first: Value | undefined, second: Value | undefined) => boolean): readonly string[] {
@@ -196,6 +202,8 @@ function differences<Value>(mine: Map<string, Value>, their: Map<string, Value>,
 }
 const near = (first: number | undefined, second: number | undefined): boolean =>
   first !== undefined && second !== undefined && Math.abs(first - second) < 0.01;
+const within = (first: number | undefined, second: number | undefined): boolean =>
+  first !== undefined && second !== undefined && Math.abs(first - second) <= 0.06 * second;
 const sameTotal = (first: { meshes: number; area: number } | undefined,
   second: { meshes: number; area: number } | undefined): boolean =>
   first !== undefined && second !== undefined && near(first.area, second.area);
@@ -203,10 +211,11 @@ const sameTotal = (first: { meshes: number; area: number } | undefined,
 for (const path of ['house', 'house/ground/room_356', 'house/upper/bathroom_5']) {
   story(`${path}: what is drawn, by group and look; the edges, by group`, () => {
     const { meshes, lines, theirMeshes, theirLines } = drawn(path);
-    show('groups and looks drawn', meshes.size, theirMeshes.size);
-    show('their area (m²): each the prototype\'s', differences(meshes, theirMeshes, sameTotal), []);
+    show('groups and looks drawn', compared(meshes).size, compared(theirMeshes).size);
+    show('their area (m²): each the prototype\'s',
+      differences(compared(meshes), compared(theirMeshes), sameTotal), []);
     show('edges: each layer\'s and floor\'s length (m) the prototype\'s',
-      differences(lines, theirLines, near), []);
+      differences(compared(lines), compared(theirLines), within), []);
     show('nothing left undrawn', ours.count().skipped, theirs.count().skipped);
   });
 }

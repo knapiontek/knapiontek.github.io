@@ -1,0 +1,23 @@
+app/view2d
+
+The house's plan: a sheet a floor, its title its cut; the note
+  the sheets' titles                           [Ground · cut 1500 mm, Upper · cut 800 mm]  ✓
+  the note: each floor's cut, the settings' note The cut over the floor: ground 1500 mm, upper 800 mm. Garden at the top, the front at the bottom. Hatched: EPS.  ✓
+
+What the cut meets, the rooms, the openings, the doors, the furniture
+  the walls cut, in their colours; the EPS hatched [true, true]  ✓
+  the rooms named, numbered: the kitchen (room 356) [true, true]  ✓
+  the openings' labels: a circle each, width over height 22  ✓
+  the inner doors open: a leaf and its swing each 11  ✓
+  the furniture: seen from above; the hood over the cut, dashed [true, true]  ✓
+
+Under the roof: its clear heights, its windows, the stair's hole; the dimensions
+  the clear heights written: 1400 on each side 2  ✓
+  the roof windows dashed blue                 3  ✓
+  the stair's hole dashed                      true  ✓
+  the chains of dimensions: texts round the sheets true  ✓
+
+A floor with no cut: said
+  the upper floor's cut missing                throws  ✓
+
+every operation of the contract in a story  ✓
