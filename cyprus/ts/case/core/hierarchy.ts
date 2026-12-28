@@ -4,7 +4,7 @@
 // Run: npx tsx ts/case/core/hierarchy.ts > ts/case/core/hierarchy.out
 // The house's unit: 1 = 1 mm.
 
-import type { Box, Frame, Vec3 } from '../../api/core/geometry';
+import type { Box, LocalAxes, Vec3 } from '../../api/core/geometry';
 import type { Node, TreeNode } from '../../api/core/hierarchy';
 import { geometry } from '../../src/core/geometry';
 import { hierarchy } from '../../src/core/hierarchy';
@@ -94,7 +94,7 @@ story('The house\'s floors: its children', () => {
 story('Where the kitchen is in the site', () => {
   // prototype: app/view2d.js:51 (place, turnOf); house/assembly.js:77; house/shapes.js:37, 46
   const kitchen = at('house/ground/room_356');
-  show('its frame: the site, the house, the floor, its own', tree.frame(kitchen), {
+  show('its axes: the site, the house, the floor, its own', tree.axes(kitchen), {
     offset: [6000, 10000, 200], turn: 0
   });
   const box: Box = { x: [6000, 10000], y: [10000, 13000], h: [200, 2800] };
@@ -104,7 +104,7 @@ story('Where the kitchen is in the site', () => {
 story('The kitchen cabinets, turned, in the site', () => {
   // prototype: app/view2d.js:48, 70, 196, 206 (H.box); app/view3d.js:89, 95
   const group = at('house/ground/room_356/cabinets');
-  show('their frame: turned a quarter', tree.frame(group), { offset: [9200, 11500, 200], turn: 1 });
+  show('their axes: turned a quarter', tree.axes(group), { offset: [9200, 11500, 200], turn: 1 });
   show('their box: 560 along x now', tree.box(group), {
     x: [9200, 9760], y: [11500, 13300], h: [200, 1100]
   });
@@ -112,15 +112,15 @@ story('The kitchen cabinets, turned, in the site', () => {
 
 story('A point of the cabinets in the site, and the cabinets in the room\'s axes', () => {
   // prototype: app/view2d.js:56 (toRoot); room/assembly.js:204 (fromRoot);
-  //   app/view3d.js:382, 410 (a node's frame in another's)
+  //   app/view3d.js:382, 410 (a node's axes in another's)
   const group = at('house/ground/room_356/cabinets'), kitchen = at('house/ground/room_356');
   /* the first carcass's front-left corner, in the group's axes */
   const corner: Vec3 = [0, -560, 0];
 
-  const inSite = geometry.frame.place(tree.frame(group), corner);
+  const inSite = geometry.axes.place(tree.axes(group), corner);
   show('the corner in the site', inSite, [9760, 11500, 200]);
-  const roomAxes = geometry.frame.inverse(tree.frame(kitchen));
-  const inRoom: Frame = geometry.frame.compose(roomAxes, tree.frame(group));
+  const roomAxes = geometry.axes.inverse(tree.axes(kitchen));
+  const inRoom: LocalAxes = geometry.axes.compose(roomAxes, tree.axes(group));
   show('the cabinets in the room\'s axes: as the scene has them', inRoom, {
     offset: [3200, 1500, 0], turn: 1
   });
@@ -176,7 +176,7 @@ story('What is wrong throws', () => {
   const stranger = other.find('house');
   show('an id with a space', thrown(() => hierarchies.create(bad)), 'throws');
   show('two children of one id', thrown(() => hierarchies.create(twice)), 'throws');
-  show('a node of another tree', thrown(() => stranger && tree.frame(stranger)), 'throws');
+  show('a node of another tree', thrown(() => stranger && tree.axes(stranger)), 'throws');
 });
 
 told();

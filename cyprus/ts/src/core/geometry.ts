@@ -5,7 +5,7 @@
 // are worked out when it is made and kept beside it, unseen: a piece is opaque outside this file.
 
 import type {
-  Box, Face, Frame, Geometry, HalfPlane, HalfSpace, Plane, Polygon, Range, Rect, Region,
+  Box, Face, LocalAxes, Geometry, HalfPlane, HalfSpace, Plane, Polygon, Range, Rect, Region,
   Slope, Solid, Turn, Vec2, Vec3
 } from '../../api/core/geometry.js';
 
@@ -83,27 +83,27 @@ function turnOf(quarters: number): Turn {
   return turns === 1 ? 1 : turns === 2 ? 2 : turns === 3 ? 3 : 0;
 }
 
-/** frame.place */
-const place = (frame: Frame, point: Vec3): Vec3 => add(turned(point, frame.turn), frame.offset);
-/** frame.rotate */
-const rotate = (frame: Frame, direction: Vec3): Vec3 => turned(direction, frame.turn);
+/** axes.place */
+const place = (axes: LocalAxes, point: Vec3): Vec3 => add(turned(point, axes.turn), axes.offset);
+/** axes.rotate */
+const rotate = (axes: LocalAxes, direction: Vec3): Vec3 => turned(direction, axes.turn);
 
-/** frame.inverse: turned back, and its zero where the parent's zero lies in its axes */
-function inverse(frame: Frame): Frame {
-  const turn = turnOf(4 - frame.turn);
-  const offset = scale(turned(frame.offset, turn), -1);
+/** axes.inverse: turned back, and its zero where the parent's zero lies in its axes */
+function inverse(axes: LocalAxes): LocalAxes {
+  const turn = turnOf(4 - axes.turn);
+  const offset = scale(turned(axes.offset, turn), -1);
   return { offset, turn };
 }
 
-/** frame.compose */
-function compose(parent: Frame, child: Frame): Frame {
+/** axes.compose */
+function compose(parent: LocalAxes, child: LocalAxes): LocalAxes {
   const offset = place(parent, child.offset);
   const turn = turnOf(parent.turn + child.turn);
   return { offset, turn };
 }
 
-/** frame.anchorAt: the zero is the point less the anchor, turned */
-function anchorAt(point: Vec3, anchor: Vec3, turn: Turn): Frame {
+/** axes.anchorAt: the zero is the point less the anchor, turned */
+function anchorAt(point: Vec3, anchor: Vec3, turn: Turn): LocalAxes {
   const offset = subtract(point, turned(anchor, turn));
   return { offset, turn };
 }
@@ -124,9 +124,9 @@ function boxCorners(box: Box): Vec3[] {
   return out;
 }
 
-/** frame.placeBox: the box round the placed corners */
-const placeBox = (frame: Frame, box: Box): Box =>
-  boxAround(boxCorners(box).map(corner => place(frame, corner)));
+/** axes.placeBox: the box round the placed corners */
+const placeBox = (axes: LocalAxes, box: Box): Box =>
+  boxAround(boxCorners(box).map(corner => place(axes, corner)));
 
 /* ================= POLYGONS ================= */
 
@@ -504,11 +504,11 @@ function cutPieces(pieces: Pieces, cuts: readonly HalfSpace[]): Pieces {
 }
 
 /** solid.place: each plane turned and moved */
-function placePieces(frame: Frame, pieces: Pieces): Pieces {
+function placePieces(axes: LocalAxes, pieces: Pieces): Pieces {
   return pieces.flatMap(piece => {
     const planes = planesOf(piece).map((plane): HalfSpace => {
-      const normal = turned(plane.normal, frame.turn);
-      return { normal, offset: plane.offset + dot(normal, frame.offset) };
+      const normal = turned(plane.normal, axes.turn);
+      return { normal, offset: plane.offset + dot(normal, axes.offset) };
     });
     const made = pieceOf(planes);
     return made ? [made] : [];
@@ -745,7 +745,7 @@ const unionRegions = (first: Polygons, second: Polygons): Polygons =>
 /* ================= THE MODULE ================= */
 
 export const geometry: Geometry = {
-  frame: { place, rotate, inverse, compose, anchorAt, placeBox },
+  axes: { place, rotate, inverse, compose, anchorAt, placeBox },
   number: { near: nearNumbers },
   rect: { minus: rectsMinus },
   region: {
@@ -768,7 +768,7 @@ export const geometry: Geometry = {
     isEmpty: solid => piecesOf(solid).length === 0,
     sweep: (plane, region, depth) => toSolid(sweepPieces(plane, polygonsOf(region), depth)),
     cut: (solid, cuts) => toSolid(cutPieces(piecesOf(solid), cuts)),
-    place: (frame, solid) => toSolid(placePieces(frame, piecesOf(solid))),
+    place: (axes, solid) => toSolid(placePieces(axes, piecesOf(solid))),
     intersect: (first, second) => toSolid(intersectPieces(piecesOf(first), piecesOf(second))),
     overlaps: (things, solidOf, counts) => overlapsOf(things, thing => piecesOf(solidOf(thing)),
       counts),

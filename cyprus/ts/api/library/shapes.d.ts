@@ -8,12 +8,18 @@
 // gap, the room it fits in); the catalog gives the product's dimensions. A view draws the parts;
 // a room places the shape by its anchor.
 //
+// A model in 3D: what a view shows (app/view3d, app/view2d), whatever it is of (a house, its
+// rooms): a tree of nodes, each with its parts (a form of a shape, a solid already made, tiles
+// on a face), its lights and its moving parts. Its layer and floor, and what it shows and hides
+// with (a group of cabinets, a room's furniture), are given; a view reads nothing else.
+//
 // Rules:
 //   - a shape is drawn from its maker's dimensions and the room's own, each a parameter named
 //     and typed; nothing is guessed for the room.
 //   - every type is a type a caller reads: a part's form not drawn here is not here.
 
 import type { Box, Range, Solid, Vec2, Vec3 } from '../core/geometry';
+import type { TreeNode } from '../core/hierarchy';
 
 /* ================= PARTS ================= */
 
@@ -102,6 +108,15 @@ export interface Mover {
   readonly travel: number;
 }
 
+/** a part that slides: toward direction, distance mm; after the mover it opens after (a
+    drawer behind a door: its door) */
+export interface Slide {
+  readonly id: string;
+  readonly direction: Vec3;
+  readonly distance: number;
+  readonly after?: string;
+}
+
 /** a spot a product carries (a hood's), lit at night: at, toward target */
 export interface Light {
   readonly at: Vec3;
@@ -137,6 +152,98 @@ export interface Shape {
   readonly holes: readonly Hole[];
   readonly anchor: Vec3;
 }
+
+/* ================= A MODEL IN 3D ================= */
+
+/** how tiles look where they lie: their product, their size across a face (along its x, y),
+    their joint, a row's shift (a part of a tile's length), the axis their length runs along,
+    the grout's colour; the point they are laid from, in their node's axes */
+export interface TileLook {
+  readonly product: string;
+  readonly size: Vec2;
+  readonly joint: number;
+  readonly shift: number;
+  readonly lengthAlong: 'x' | 'y';
+  readonly grout: string;
+  readonly from: Vec3;
+}
+
+/** a board's faces: its board (a product of the library), the faces finished (banded,
+    lacquered: the directions they face, the part's axes; its edges not among them its bare
+    core where the board has one; none: no bare edge), its decor's grain (along x or up; none:
+    along the longer side of a face) */
+export interface BoardLook {
+  readonly board: string;
+  readonly finished?: readonly Vec3[];
+  readonly grain?: 'x' | 'h';
+}
+/** faces by the side they face: up, down, along x (its ends), and across y those at its eaves
+    (y in its node's axes: within a millimetre of either end of the range) or else its
+    reveals; each a material's key (a roof's) */
+export interface SideLook {
+  readonly top: string;
+  readonly bottom: string;
+  readonly ends: string;
+  readonly eaves: string;
+  readonly reveals: string;
+  readonly eavesAt: Range;
+}
+
+/** a solid already made, in its node's axes, and how it looks: a material's key, a board's, by
+    side; the material of its cut faces (a plan's); its own layer and floor (none: its node's);
+    under a finish, its raw material and the layer of the finish (the raw shows with that layer
+    off); drawn without its edges (glass); the moving part it moves with; where its texture
+    starts (none: its axes' zero) */
+export interface SolidPart {
+  readonly form: 'solid';
+  readonly solid: Solid;
+  readonly look: string | BoardLook | SideLook;
+  readonly cap?: string;
+  readonly layer?: string;
+  readonly floor?: string;
+  readonly raw?: string;
+  readonly finish?: string;
+  readonly edges?: false;
+  readonly mover?: string;
+  readonly uvAt?: Vec3;
+}
+
+/** tiles on a face (they have no thickness): its outline and the way it faces, in its node's
+    axes; how they look; their layer (with it off, what they lie on shows its own) */
+export interface TilesPart {
+  readonly form: 'tiles';
+  readonly points: readonly Vec3[];
+  readonly normal: Vec3;
+  readonly look: TileLook;
+  readonly layer: string;
+}
+
+/** a part of a model: a form of a shape (its material never 'metal': the metal given), a solid,
+    tiles */
+export type Model3dPart = Part | SolidPart | TilesPart;
+
+/** a node of a model: its name; its layer and its floor (none: on none); a group of cabinets
+    (what is under it shows and hides with it); a room's furniture (shown with that room picked,
+    or none picked: its parent the room); seen from above as one box round it and what is under
+    it, but what is past its front or under it (a carcass, its fronts); the product it is (none:
+    none); its parts, its lights, its moving parts; the moving part it moves with (a mover's id:
+    the nearest of that id round it) */
+export interface Model3dNode {
+  readonly name: string;
+  readonly layer?: string;
+  readonly floor?: string;
+  readonly cabinets?: true;
+  readonly furniture?: true;
+  readonly wholeFromAbove?: true;
+  readonly product?: string;
+  readonly parts: readonly Model3dPart[];
+  readonly lights: readonly Light[];
+  readonly movers: readonly (Mover | Slide)[];
+  readonly mover?: string;
+}
+
+/** a model in 3D: a tree of its nodes, each in its parent's axes */
+export type Model3d = TreeNode<Model3dNode>;
 
 /* ================= SIZES ================= */
 

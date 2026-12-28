@@ -57,23 +57,23 @@ function turnOf(quarters) {
     const turns = ((quarters % 4) + 4) % 4;
     return turns === 1 ? 1 : turns === 2 ? 2 : turns === 3 ? 3 : 0;
 }
-/** frame.place */
-const place = (frame, point) => add(turned(point, frame.turn), frame.offset);
-/** frame.rotate */
-const rotate = (frame, direction) => turned(direction, frame.turn);
-/** frame.inverse: turned back, and its zero where the parent's zero lies in its axes */
-function inverse(frame) {
-    const turn = turnOf(4 - frame.turn);
-    const offset = scale(turned(frame.offset, turn), -1);
+/** axes.place */
+const place = (axes, point) => add(turned(point, axes.turn), axes.offset);
+/** axes.rotate */
+const rotate = (axes, direction) => turned(direction, axes.turn);
+/** axes.inverse: turned back, and its zero where the parent's zero lies in its axes */
+function inverse(axes) {
+    const turn = turnOf(4 - axes.turn);
+    const offset = scale(turned(axes.offset, turn), -1);
     return { offset, turn };
 }
-/** frame.compose */
+/** axes.compose */
 function compose(parent, child) {
     const offset = place(parent, child.offset);
     const turn = turnOf(parent.turn + child.turn);
     return { offset, turn };
 }
-/** frame.anchorAt: the zero is the point less the anchor, turned */
+/** axes.anchorAt: the zero is the point less the anchor, turned */
 function anchorAt(point, anchor, turn) {
     const offset = subtract(point, turned(anchor, turn));
     return { offset, turn };
@@ -95,8 +95,8 @@ function boxCorners(box) {
                 out.push([x, y, h]);
     return out;
 }
-/** frame.placeBox: the box round the placed corners */
-const placeBox = (frame, box) => boxAround(boxCorners(box).map(corner => place(frame, corner)));
+/** axes.placeBox: the box round the placed corners */
+const placeBox = (axes, box) => boxAround(boxCorners(box).map(corner => place(axes, corner)));
 /* ================= POLYGONS ================= */
 /** a polygon's area, signed: > 0 counter-clockwise */
 const signedArea = (polygon) => {
@@ -435,11 +435,11 @@ function cutPieces(pieces, cuts) {
     });
 }
 /** solid.place: each plane turned and moved */
-function placePieces(frame, pieces) {
+function placePieces(axes, pieces) {
     return pieces.flatMap(piece => {
         const planes = planesOf(piece).map((plane) => {
-            const normal = turned(plane.normal, frame.turn);
-            return { normal, offset: plane.offset + dot(normal, frame.offset) };
+            const normal = turned(plane.normal, axes.turn);
+            return { normal, offset: plane.offset + dot(normal, axes.offset) };
         });
         const made = pieceOf(planes);
         return made ? [made] : [];
@@ -651,7 +651,7 @@ function insetPolygon(polygon, width) {
 const unionRegions = (first, second) => [...first, ...minusRegions(second, first)];
 /* ================= THE MODULE ================= */
 export const geometry = {
-    frame: { place, rotate, inverse, compose, anchorAt, placeBox },
+    axes: { place, rotate, inverse, compose, anchorAt, placeBox },
     number: { near: nearNumbers },
     rect: { minus: rectsMinus },
     region: {
@@ -673,7 +673,7 @@ export const geometry = {
         isEmpty: solid => piecesOf(solid).length === 0,
         sweep: (plane, region, depth) => toSolid(sweepPieces(plane, polygonsOf(region), depth)),
         cut: (solid, cuts) => toSolid(cutPieces(piecesOf(solid), cuts)),
-        place: (frame, solid) => toSolid(placePieces(frame, piecesOf(solid))),
+        place: (axes, solid) => toSolid(placePieces(axes, piecesOf(solid))),
         intersect: (first, second) => toSolid(intersectPieces(piecesOf(first), piecesOf(second))),
         overlaps: (things, solidOf, counts) => overlapsOf(things, thing => piecesOf(solidOf(thing)), counts),
         minus: (solid, cut) => toSolid(minusPieces(piecesOf(solid), piecesOf(cut))),

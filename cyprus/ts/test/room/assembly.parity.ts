@@ -13,7 +13,7 @@
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
-import type { Box, Frame, Geometry, Rect, Turn } from '../../api/core/geometry';
+import type { Box, LocalAxes, Geometry, Rect, Turn } from '../../api/core/geometry';
 import type { TreeNode } from '../../api/core/hierarchy';
 import type { Catalogs } from '../../api/library/catalog';
 import type { ExtrudePart } from '../../api/library/shapes';
@@ -121,7 +121,7 @@ function shellOf(room: PrototypeNode): RoomShell {
 
 /* ================= WHAT IS COMPARED ================= */
 
-const frameOf = (node: TreeNode<RoomNode>): Frame => ({ offset: node.offset, turn: node.turn });
+const axesOf = (node: TreeNode<RoomNode>): LocalAxes => ({ offset: node.offset, turn: node.turn });
 
 /** a fixture: its zero, its turn, its size (its depth before its zero: negative) */
 function fixtureOf(node: TreeNode<RoomNode>): unknown {
@@ -142,7 +142,7 @@ function lampOf(node: TreeNode<RoomNode>): unknown {
   const data = node.data;
   if (data.kind !== 'fixture') return [];
   return once(data.shape.lights.map(light =>
-    point(geometry.frame.place(frameOf(node), light.at).slice(0, 2))));
+    point(geometry.axes.place(axesOf(node), light.at).slice(0, 2))));
 }
 const theirLamp = (node: PrototypeNode): unknown => {
   const offset = numbers(node.offset);

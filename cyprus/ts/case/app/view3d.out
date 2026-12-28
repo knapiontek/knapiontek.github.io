@@ -1,0 +1,65 @@
+app/view3d
+
+Two blocks side by side: of one layer welded; of two, each against the other raw
+  one layer: the faces between them gone (10 of 12) 10  ✓
+  two layers: the faces between them kept, each a piece 12  ✓
+  the finished block: its look, and where it lies against the other its raw [concrete, graphite, insulation]  ✓
+  the facade off: the finished block raw all over [#dcc35e, #dcc35e]  ✓
+  the facade on: its finish again              [#45494d, #dcc35e]  ✓
+  the edges: none on the seam of one layer, its outline true  ✓
+
+A turned node: a side of a carcass by the East wall, its zero at the wall
+  in the room's axes: x 3422 – 3972 from the East wall, y 2882 – 2900 [3422, 3972, 2882, 2900, 0, 720]  ✓
+
+The house drawn from its model in 3D; three's axes ours, in metres
+  every part drawn: pieces, meshes, lines; none left [true, true, true, 0]  ✓
+  the ground's blocks: plastered, the tiles' look on them where tiled [true, true]  ✓
+  the roof's faces by their side: its tiles, its underside, its eaves true  ✓
+  the windows: their frames and glass          true  ✓
+  a point of the house in three: x East, y North, h up, in metres [12760, 440, 0]  ✓
+
+The panel switches layers, floors, the attic, the facade, the edges
+  blocks off: the walls hidden, not the EPS    [true, true]  ✓
+  the ground off: its walls, its EPS hidden, not the upper's [true, true, true]  ✓
+  the attic off: the roof, its windows hidden; the upper's walls shown [true, true, true]  ✓
+  the facade off: the EPS raw                  true  ✓
+  the facade on: the EPS finished              true  ✓
+  the edges off: no line shown                 false  ✓
+  the edges on: lines shown                    true  ✓
+
+The menu's cameras: from the front, the garden, above; on a room
+  the front from the West, the garden from the East, above from over it [true, true, true]  ✓
+  on the kitchen: nearer, from higher up       true  ✓
+
+The kitchen's moving parts: a door turns, a drawer slides, the door before the drawer
+  the fronts' doors, the drawers, the appliances' doors [true, true, true, true]  ✓
+  a door: about h by its hinge's angle; a drawer: out by its runners' length [110, 500]  ✓
+  a drawer opened: out by 500                  [1, 500]  ✓
+  a drawer behind a closed door: the door opens first, the drawer waits [1, 0]  ✓
+  then it slides out                           1  ✓
+  the door closed: what is behind it closes with it [0, 0]  ✓
+  all opened                                   true  ✓
+  all closed: back where they were drawn       [true, 0]  ✓
+  no canvas: no moving part under a point      undefined  ✓
+
+A group of cabinets switched, a room picked: its furniture only
+  the kitchen's groups of cabinets             [, house/ground/room_356/g1, house/ground/room_356/g2, house/ground/room_356/g3]  ✓
+  the island off: its meshes hidden, the others shown [true, true]  ✓
+  another room picked: the kitchen's furniture hidden, the rest shown [true, true]  ✓
+  the kitchen picked: its furniture; none picked: all [true, true]  ✓
+
+The walk: on the slab, not through a wall; a layer off lets one through
+  the walk begun: walking, on the slab         [true, true, 0]  ✓
+  a long move through the wall: not made       false  ✓
+  a move short of it: made                     true  ✓
+  the blocks off: through the wall             true  ✓
+  the walk ended                               [false, false, undefined]  ✓
+
+A room picked in 3D: what covers it from above is switched off
+  the kitchen (ground): the upper floor, the attic [attic, upper]  ✓
+  the bathroom (upper): the attic              [attic]  ✓
+
+Without a canvas: resize and the sun do nothing; closed, nothing left
+  no meshes, no lines                          [0, 0]  ✓
+
+every operation of the contract in a story  ✓

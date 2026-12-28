@@ -1,7 +1,7 @@
 // ts/api/core/geometry.d.ts: the contract of core/geometry. Types only: no code, nothing to run.
 //
 // Exact geometry, of three kinds of thing:
-//   - frames: a thing's own axes in its parent's, moved and turned by quarter turns;
+//   - axes: a thing's own axes in its parent's, moved and turned by quarter turns;
 //   - regions: figures in a plane, of convex polygons (and rectangles, where a result must stay
 //     rectangles);
 //   - solids: of convex pieces with flat faces, cut by any plane, subtracted, sectioned.
@@ -33,7 +33,7 @@ export type Range = readonly [low: number, high: number];
 /** quarter turns about h, counter-clockwise seen from above: 0, 90°, 180°, 270° */
 export type Turn = 0 | 1 | 2 | 3;
 /** a thing's axes in its parent's: its zero's offset from its parent's, how far it is turned */
-export interface Frame { readonly offset: Vec3; readonly turn: Turn }
+export interface LocalAxes { readonly offset: Vec3; readonly turn: Turn }
 
 /** an axis-aligned box: an interval on each axis */
 export interface Box { readonly x: Range; readonly y: Range; readonly h: Range }
@@ -73,21 +73,21 @@ export interface Face { readonly points: readonly Vec3[]; readonly normal: Vec3 
 
 /* ================= OPERATIONS ================= */
 
-/** frames: points, directions and boxes between a thing's axes and its parent's */
-export interface Frames {
+/** axes: points, directions and boxes between a thing's axes and its parent's */
+export interface Axes {
   /** a point given in the thing's axes, in its parent's */
-  place(frame: Frame, point: Vec3): Vec3;
+  place(axes: LocalAxes, point: Vec3): Vec3;
   /** a direction given in the thing's axes, in its parent's: turned, not moved */
-  rotate(frame: Frame, direction: Vec3): Vec3;
-  /** the parent's axes in the thing's: place(inverse(frame), place(frame, point)) = point */
-  inverse(frame: Frame): Frame;
-  /** the child's frame in the grandparent's:
+  rotate(axes: LocalAxes, direction: Vec3): Vec3;
+  /** the parent's axes in the thing's: place(inverse(axes), place(axes, point)) = point */
+  inverse(axes: LocalAxes): LocalAxes;
+  /** the child's axes in the grandparent's:
       place(compose(parent, child), point) = place(parent, place(child, point)) */
-  compose(parent: Frame, child: Frame): Frame;
-  /** the frame that puts the thing's own point anchor at point, turned so */
-  anchorAt(point: Vec3, anchor: Vec3, turn: Turn): Frame;
+  compose(parent: LocalAxes, child: LocalAxes): LocalAxes;
+  /** the axes that put the thing's own point anchor at point, turned so */
+  anchorAt(point: Vec3, anchor: Vec3, turn: Turn): LocalAxes;
   /** a box given in the thing's axes, in its parent's */
-  placeBox(frame: Frame, box: Box): Box;
+  placeBox(axes: LocalAxes, box: Box): Box;
 }
 
 /** numbers */
@@ -150,7 +150,7 @@ export interface Solids {
   /** what lies on the inner side of every cut */
   cut(solid: Solid, cuts: readonly HalfSpace[]): Solid;
   /** a solid given in a thing's axes, in its parent's */
-  place(frame: Frame, solid: Solid): Solid;
+  place(axes: LocalAxes, solid: Solid): Solid;
   /** what lies in both */
   intersect(first: Solid, second: Solid): Solid;
   /** the pairs of things whose solids overlap, 1 or more each way, in their order; solidOf: a
@@ -204,7 +204,7 @@ export interface Vectors {
 
 /** the module: what the implementation gives */
 export interface Geometry {
-  readonly frame: Frames;
+  readonly axes: Axes;
   readonly number: Numbers;
   readonly rect: Rects;
   readonly region: Regions;

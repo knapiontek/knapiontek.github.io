@@ -11,7 +11,7 @@ Which way a cabinet's front faces in the room
   in the room: east, and not moved             [1, 0, 0]  ✓
 
 The same corner in the house, in one step
-  the group's frame in the house               { offset: [9200, 11500, 200], turn: 1 }  ✓
+  the group's axes in the house                { offset: [9200, 11500, 200], turn: 1 }  ✓
   the corner in the house                      [9760, 11500, 200]  ✓
 
 The group's box (1800 along the wall, 560 deep) in the room

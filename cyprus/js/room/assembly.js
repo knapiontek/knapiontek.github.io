@@ -82,9 +82,9 @@ function inScene(where, make) {
 }
 /** a product's own box, from its zero: its left, its back, its bottom */
 const ownBox = (size) => ({ x: [0, size.width], y: [-size.depth, 0], h: [0, size.height] });
-/** a product as a node: its frame (its anchor at the scene's point), its box, its look */
-function productNode(id, frame, data) {
-    return { id, offset: frame.offset, turn: frame.turn, extent: ownBox(data.shape.size), data };
+/** a product as a node: its axes (its anchor at the scene's point), its box, its look */
+function productNode(id, axes, data) {
+    return { id, offset: axes.offset, turn: axes.turn, extent: ownBox(data.shape.size), data };
 }
 /** a fixture's shape, by what the scene gives it: a hand, a glass door's; else a fixture's in its
     size */
@@ -244,10 +244,10 @@ function assemble(shell, scene, design, catalog) {
     const setInFloor = [];
     for (const fixture of scene.fixtures ?? []) {
         const data = inScene(`${file}: fixtures.${fixture.id}`, () => fixtureShape(fixture, catalog));
-        const frame = geometry.frame.anchorAt(fixture.offset, data.shape.anchor, TURN[fixture.front]);
-        const node = productNode(fixture.id, frame, data);
+        const axes = geometry.axes.anchorAt(fixture.offset, data.shape.anchor, TURN[fixture.front]);
+        const node = productNode(fixture.id, axes, data);
         if (fixture.inFloor)
-            setInFloor.push(geometry.frame.placeBox(frame, ownBox(data.shape.size)));
+            setInFloor.push(geometry.axes.placeBox(axes, ownBox(data.shape.size)));
         nodes.push(node);
     }
     /* tiles, round what is built and what is set into the floor */
@@ -272,7 +272,7 @@ function assemble(shell, scene, design, catalog) {
     for (const lamp of scene.lamps ?? []) {
         const data = inScene(`${file}: lamps.${lamp.id}`, () => lampShape(lamp, catalog, shell.ceilingHeight));
         const point = [lamp.offset[0], lamp.offset[1], 0];
-        nodes.push(productNode(lamp.id, geometry.frame.anchorAt(point, data.shape.anchor, 0), data));
+        nodes.push(productNode(lamp.id, geometry.axes.anchorAt(point, data.shape.anchor, 0), data));
     }
     /* the cabinets, assembled once, each group the scene places */
     const placements = scene.cabinets ?? [];
@@ -302,10 +302,10 @@ function partsOf(data) {
     return [...data.parts, ...data.shape?.parts ?? []];
 }
 /** what stands in a room, each node's solids where the room is */
-function solids(room, frame, path) {
+function solids(room, axes, path) {
     const found = [];
     const walk = (node, parent, above, layer) => {
-        const own = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+        const own = geometry.axes.compose(parent, { offset: node.offset, turn: node.turn });
         const at = above ? `${above}/${node.id}` : node.id;
         const { data } = node;
         const its = ('layer' in data ? data.layer : undefined) ?? layer;
@@ -322,7 +322,7 @@ function solids(room, frame, path) {
             walk(child, own, at, its);
     };
     for (const node of room.nodes)
-        walk(node, frame, path, '');
+        walk(node, axes, path, '');
     return found;
 }
 /** what a casing hides: no overlap of its */

@@ -55,7 +55,7 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `room/assembly.js:235` `H.walk(n => { if (n.ceiling && n.size && H.chain(n).includes(group)) n.size[2] = /** @type {number[]} */ (room`
 - `room/assembly.js:251` `if (n === node || !H.chain(n).includes(node)) return;`
 
-## frame
+## axes
 
 - `app/view2d.js:51` `const frame = (/** @type {Node} */ n) => ({ at: H.place(n), turn: H.turnOf(n) });`
 - `app/view2d.js:187` `const frame = (/** @type {Node} */ n) => ({ at: H.place(n), turn: H.turnOf(n) });`

@@ -1,6 +1,6 @@
 // ts/src/core/hierarchy.ts: core/hierarchy, implemented. Its contract: api/core/hierarchy.d.ts.
 //
-// The tree is read once into nodes, each with its parent, children and frame in the root's axes
+// The tree is read once into nodes, each with its parent, children and axes in the root's axes
 // kept beside it; every question after is a lookup.
 import { geometry } from './geometry.js';
 /** letters, digits, - and _ */
@@ -9,7 +9,7 @@ const ID = /^[A-Za-z0-9_-]+$/;
 function create(rootIn) {
     const PARENT = new Map();
     const CHILDREN = new Map();
-    const FRAME = new Map();
+    const AXES = new Map();
     const BY_PATH = new Map();
     const ORDER = [];
     /** a node read, under its parent at its path, and all under it */
@@ -19,9 +19,9 @@ function create(rootIn) {
             id: given.id, path, offset: given.offset, turn: given.turn, data: given.data, ...extent
         });
         const own = { offset: given.offset, turn: given.turn };
-        const frame = parent ? geometry.frame.compose(frameOf(parent), own) : own;
+        const axes = parent ? geometry.axes.compose(axesOf(parent), own) : own;
         PARENT.set(node, parent);
-        FRAME.set(node, frame);
+        AXES.set(node, axes);
         BY_PATH.set(path, node);
         ORDER.push(node);
         const ids = new Set();
@@ -41,15 +41,15 @@ function create(rootIn) {
     /** a node of this tree, or it throws */
     function known(node) {
         const named = node.path || node.id;
-        if (!FRAME.has(node))
+        if (!AXES.has(node))
             throw new Error(`hierarchy: ${named}: a node not of this tree`);
         return node;
     }
-    function frameOf(node) {
-        const frame = FRAME.get(known(node));
-        if (!frame)
-            throw new Error(`hierarchy: ${node.path}: no frame`);
-        return frame;
+    function axesOf(node) {
+        const axes = AXES.get(known(node));
+        if (!axes)
+            throw new Error(`hierarchy: ${node.path}: no axes`);
+        return axes;
     }
     function chain(node) {
         const out = [];
@@ -60,7 +60,7 @@ function create(rootIn) {
     }
     function box(node) {
         const extent = known(node).extent;
-        return extent ? geometry.frame.placeBox(frameOf(node), extent) : undefined;
+        return extent ? geometry.axes.placeBox(axesOf(node), extent) : undefined;
     }
     function inherit(node, pick) {
         for (let above = known(node); above; above = PARENT.get(above)) {
@@ -79,7 +79,7 @@ function create(rootIn) {
         parent: node => PARENT.get(known(node)),
         children: node => CHILDREN.get(known(node)) ?? [],
         chain,
-        frame: frameOf,
+        axes: axesOf,
         box,
         inherit,
         nodes: () => ORDER

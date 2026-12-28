@@ -17,12 +17,25 @@ for the house's check of its solids.
 - `house/shapes.js:251` `const base = level(FLOORS[0]), rise = (level(TOP_FLOOR) - base) / ST.risers;`
 - `house/shapes.js:265` `n.parts = cells.map(({ S, ...c }) => /** @type {Part} */ ({ form: 'prism', x: [S.x1 - p[0], S.x2 - p[0]], poly`
 
+## houseShapes.model3d
+
+- `app/view3d.js:372` `(function collect(n) {`
+- `app/view3d.js:378` `const parts = n.parts || shape?.parts || null;`
+- `app/view3d.js:646` `function metalOf(n) {`
+- `app/view2d.js:53` `H.walk(n => { if (n.area && H.chain(n).includes(house)) ROOMS.push(n); });`
+
 ## houseShapes.check
 
 - `app/app.js:144` `const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k `
 - `house/assembly.js:162` `export function houseChecks(H, site, catalog) {`
 
 ## Not as in the prototype, on purpose
+
+- The house in 3D (model3d): the views' model, each node with its parts, lights, moving parts,
+  its layer and floor (its own: a floor's level, an element's or its type's; else the floor all
+  its parts are on; else its parent's); the prototype's views read its hierarchy's nodes, the
+  fittings' metal by the setting metal. A room's lamps (their layers: downlights, pendants)
+  none of its furniture, as the prototype's lamp type.
 
 - The door line is the model's (house/assembly, its host): a gate is no passage (the
   prototype's type has no passage), nor a window.

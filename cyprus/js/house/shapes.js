@@ -2,7 +2,7 @@
 //
 // In sections: the sides of the house; the house placed; the prisms of the model; the elements;
 // the roof; the windows and the outer doors; the roof windows; the inner doors; the stair; what
-// is drawn; its check: no solid in another.
+// is drawn; the house in 3D; its check: no solid in another.
 import { geometry } from '../core/geometry.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 const { region, slope, solid } = geometry;
@@ -387,15 +387,119 @@ function shapes(house) {
     }
     return Object.fromEntries([...drawn].map(([id, shape]) => [id, shape]));
 }
+/* ================= THE HOUSE IN 3D ================= */
+/** a room's lamps' layers (room/assembly): what lights a room is none of its furniture */
+const LAMPS = ['downlights', 'pendants'];
+const NOTHING = { parts: [], lights: [], movers: [] };
+/** a part of the house as a model's: its look a material's or, a roof's, by side; under a
+    finish of the facade, its raw material, the facade's layer the finish's */
+const housePart = (part) => ({
+    form: 'solid', solid: part.solid, cap: part.cap, floor: part.floor,
+    look: part.faces && part.eaves ? { ...part.faces, eavesAt: part.eaves } : part.material,
+    ...(part.layer === undefined ? {} : { layer: part.layer }),
+    ...(part.raw === undefined ? {} : { raw: part.raw, finish: 'facade' }),
+    ...(part.edges === false ? { edges: false } : {}),
+    ...(part.mover === undefined ? {} : { mover: part.mover })
+});
+/** a room's parts, the fittings in its metal */
+function roomParts(parts, metal, where) {
+    return parts.map((part) => {
+        if (part.form === 'board') {
+            return { form: 'solid', solid: solid.of(part.box), layer: part.layer,
+                look: { board: part.board, ...(part.finished ? { finished: part.finished } : {}),
+                    ...(part.grain ? { grain: part.grain } : {}) } };
+        }
+        if (part.material !== 'metal')
+            return part;
+        if (metal === undefined)
+            throw new Error(`${where}: a part in the fittings' metal, no metal`);
+        return { ...part, material: metal };
+    });
+}
+/** what a room's node is drawn with */
+function roomDrawn(data, metal, where) {
+    switch (data.kind) {
+        case 'fixture':
+            return { parts: roomParts(data.shape.parts, metal, where), lights: data.shape.lights,
+                movers: data.shape.movers };
+        case 'casing':
+            return { ...NOTHING, parts: roomParts(data.parts, metal, where) };
+        case 'tiles':
+            return { ...NOTHING, parts: data.faces.map((face) => ({ form: 'tiles',
+                    points: face.points, normal: face.normal, look: face.look, layer: data.layer })) };
+        default: {
+            const cabinet = data;
+            return { parts: roomParts([...cabinet.parts, ...cabinet.shape?.parts ?? []], metal, where),
+                lights: cabinet.shape?.lights ?? [], movers: [...cabinet.movers,
+                    ...cabinet.shape?.movers ?? []] };
+        }
+    }
+}
+/** a node of a room's, of the house's tree's (a room's nodes have their parts, a shape, faces;
+    the house's are drawn by their shapes) */
+const roomNodeOf = (data) => ('parts' in data || 'shape' in data || 'faces' in data ? data : undefined);
+/** a node's own layer (none: its parent's) */
+const layerOf = (data) => ('layer' in data ? data.layer : undefined);
+/** a node's own floor: a floor's level, an element's or its type's (none: its parent's) */
+function floorOf(data) {
+    if (data.kind === 'floor')
+        return data.level;
+    if (data.kind === 'site')
+        return data.floor;
+    if (data.kind === 'element')
+        return data.element.floor ?? data.type.floor;
+    return undefined;
+}
+function model3d(house, shapes) {
+    const metals = new Map(house.rooms.map(({ id, room }) => [id, room.metal]));
+    const walk = (node, above) => {
+        const { data } = node;
+        const path = above.path ? `${above.path}/${node.id}` : node.id;
+        const inRoom = roomNodeOf(data);
+        const shape = inRoom ? undefined : shapes[node.id];
+        const drawn = inRoom ? roomDrawn(inRoom, metals.get(above.room ?? ''), path)
+            : shape ? { ...NOTHING, parts: shape.parts.map(housePart), movers: shape.movers }
+                : NOTHING;
+        const parts = new Set(shape?.parts.map(part => part.floor));
+        const [only] = parts;
+        const floor = floorOf(data) ?? (parts.size === 1 ? only : undefined) ?? above.floor;
+        const layer = layerOf(data) ?? above.layer;
+        const own = { path, ...(layer === undefined ? {} : { layer }),
+            ...(floor === undefined ? {} : { floor }),
+            ...(data.kind === 'room' ? { room: node.id } : above.room ? { room: above.room } : {}) };
+        const cabinet = inRoom && inRoom.kind !== 'fixture' && inRoom.kind !== 'casing'
+            && inRoom.kind !== 'tiles' ? inRoom : undefined;
+        const fixture = inRoom?.kind === 'fixture' ? inRoom : undefined;
+        const furniture = above.room !== undefined && above.path.endsWith(`/${above.room}`)
+            && (cabinet?.kind === 'group' || (fixture !== undefined && !LAMPS.includes(fixture.layer)));
+        const product = fixture?.product.key ?? cabinet?.product?.key;
+        const modelled = {
+            name: data.name, ...(layer === undefined ? {} : { layer }),
+            ...(floor === undefined ? {} : { floor }),
+            ...(cabinet?.kind === 'group' ? { cabinets: true } : {}),
+            ...(furniture ? { furniture: true } : {}),
+            ...(cabinet?.kind === 'carcass' ? { wholeFromAbove: true } : {}),
+            ...(product === undefined ? {} : { product }),
+            parts: drawn.parts, lights: drawn.lights, movers: drawn.movers,
+            ...(cabinet?.moves === undefined ? {} : { mover: cabinet.moves })
+        };
+        return { id: node.id, offset: node.offset, turn: node.turn,
+            ...(node.extent === undefined ? {} : { extent: node.extent }), data: modelled,
+            ...(node.children === undefined ? {} : {
+                children: node.children.map(child => walk(child, own))
+            }) };
+    };
+    return walk(house.tree, { path: '' });
+}
 function check(house, shapes) {
     const found = [];
     const at = new Map();
     const walk = (node, parent, above) => {
-        const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+        const axes = geometry.axes.compose(parent, { offset: node.offset, turn: node.turn });
         const path = above ? `${above}/${node.id}` : node.id;
         const { data } = node;
         if (data.kind === 'room') {
-            at.set(node.id, { frame, path });
+            at.set(node.id, { axes, path });
             return;
         }
         const shape = shapes[node.id];
@@ -403,11 +507,11 @@ function check(house, shapes) {
             for (const part of shape.parts) {
                 const layer = part.layer ?? ('layer' in data ? data.layer : '');
                 found.push({ what: `${path} ${layer}`, layer, inRoom: false,
-                    solid: geometry.solid.place(frame, part.solid) });
+                    solid: geometry.solid.place(axes, part.solid) });
             }
         }
         for (const child of node.children ?? [])
-            walk(child, frame, path);
+            walk(child, axes, path);
     };
     walk(house.tree, { offset: [0, 0, 0], turn: 0 }, '');
     const houseSolids = found.length;
@@ -415,7 +519,7 @@ function check(house, shapes) {
         const place = at.get(id);
         if (place === undefined)
             throw new Error(`house: ${id}: no room in the tree`);
-        for (const solid of roomAssembly.solids(room, place.frame, place.path)) {
+        for (const solid of roomAssembly.solids(room, place.axes, place.path)) {
             found.push({ ...solid, inRoom: true });
         }
     }
@@ -428,4 +532,4 @@ function check(house, shapes) {
         items: [...new Set(geometry.solid.overlaps(found, each => each.solid, (first, second) => !first.inRoom || !second.inRoom)
                 .map(([first, second]) => `${first.what} × ${second.what}`))] };
 }
-export const houseShapes = { shapes, check };
+export const houseShapes = { shapes, model3d, check };

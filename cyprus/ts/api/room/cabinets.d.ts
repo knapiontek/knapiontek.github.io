@@ -26,7 +26,7 @@ import type { Check, TreeNode } from '../core/hierarchy';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product
 } from '../library/catalog';
-import type { Hand, HolePurpose, Mover, Part, Shape } from '../library/shapes';
+import type { Hand, HolePurpose, Mover, Part, Shape, Slide } from '../library/shapes';
 
 /* ================= THE VOCABULARY ================= */
 
@@ -341,23 +341,14 @@ export type NodeKind =
 
 /** a board as drawn: its box in its node's axes, its board (a product of the library), its
     decor's grain (along x or up), its faces finished (banded, lacquered, the maker's), each
-    the way it faces */
+    the way it faces (none: not cut as a piece, no bare edge) */
 export interface BoardPart {
   readonly form: 'board';
   readonly box: Box;
   readonly board: string;
   readonly layer: string;
   readonly grain?: 'x' | 'h';
-  readonly finished: readonly Vec3[];
-}
-
-/** a part that slides: toward direction, distance mm; after the mover it opens after (a
-    drawer behind a door: its door) */
-export interface Slide {
-  readonly id: string;
-  readonly direction: Vec3;
-  readonly distance: number;
-  readonly after?: string;
+  readonly finished?: readonly Vec3[];
 }
 
 /** a node's data: what it is, its name, its layer; its boards and other parts, in its own axes;

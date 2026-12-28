@@ -17,12 +17,12 @@ import type { Fields } from '../../api/core/json.js';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product, ProductKinds, ShelfPinHole
 } from '../../api/library/catalog.js';
-import type { Hand, Hole, Mover, Part, Shape } from '../../api/library/shapes.js';
+import type { Hand, Hole, Mover, Part, Shape, Slide } from '../../api/library/shapes.js';
 import type {
   ApplianceRole, BoardPart, CabinetNode, Cabinets, CabinetsFile, CabinetsModule, Carcass,
   CarcassFlag, ApplianceRef, ClearHeight, ComponentEntry, ComponentType, Counts, Cutout,
   DoorDrawers, Edge, Front, FrontDrawer, Gaps, GroupDepths, GroupEntry, GroupLayout, HardwareRole,
-  NodeKind, Opening, Piece, PieceHole, PieceKind, Placement, Problem, Settings, Side, Slide, Tag,
+  NodeKind, Opening, Piece, PieceHole, PieceKind, Placement, Problem, Settings, Side, Tag,
   TagTypes, Use, Vocabulary, WorktopRun
 } from '../../api/room/cabinets.js';
 import * as v from 'valibot';
@@ -2185,7 +2185,7 @@ function nodeOf(each: Draft, parent: Vec3): TreeNode<CabinetNode> {
     return {
       form: 'board', box: own(body.box), board: body.board, layer: body.layer,
       ...(body.grain ? { grain: body.grain } : {}),
-      finished: body.piece ? finishedOf(body.box, body.piece) : []
+      ...(body.piece ? { finished: finishedOf(body.box, body.piece) } : {})
     };
   });
   const data: CabinetNode = {

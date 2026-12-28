@@ -23,10 +23,10 @@
 //     A group of the design the scene does not place is not drawn.
 //   - every operation has a caller: an operation the project does not call is not here.
 
-import type { Box, Frame, Solid, Vec2, Vec3 } from '../core/geometry';
+import type { Box, LocalAxes, Solid, Vec2, Vec3 } from '../core/geometry';
 import type { Check, TreeNode } from '../core/hierarchy';
 import type { Catalog, ProductRef, Product } from '../library/catalog';
-import type { Hand, Part, Shape, Size } from '../library/shapes';
+import type { Hand, Part, Shape, Size, TileLook } from '../library/shapes';
 import type { CabinetNode, Cabinets, CabinetsFile, Problem } from './cabinets';
 import type { EdgeCuts, Pattern, TileCount, TileRoom } from './tiles';
 
@@ -147,19 +147,6 @@ export interface CasingNode {
   readonly parts: readonly Part[];
 }
 
-/** how tiles look where they lie: their product, their size across a face (along its x, y),
-    their joint, a row's shift (a part of a tile's length), the axis their length runs along,
-    the grout's colour; the point they are laid from, in the room */
-export interface TileLook {
-  readonly product: string;
-  readonly size: Vec2;
-  readonly joint: number;
-  readonly shift: number;
-  readonly lengthAlong: 'x' | 'y';
-  readonly grout: string;
-  readonly from: Vec3;
-}
-
 /** a face tiled: its outline in the room, the way it faces, how its tiles look (tiles have no
     thickness: a face where they lie) */
 export interface TileFace {
@@ -230,11 +217,11 @@ export interface Rooms {
       the scene places none), the products of the catalog */
   assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | undefined,
     catalog: Catalog): Room;
-  /** what stands in a room as solids, where the room is (its frame) and named from where the
+  /** what stands in a room as solids, where the room is (its axes) and named from where the
       check looks (its path there, '' at the room): what is a box or an extrusion along x
       (boards, fronts, worktops, casings, the bodies of products); not what is round or flat
       (library/shapes: solid), nor tiles (they have no thickness) */
-  solids(room: Room, frame: Frame, path: string): readonly RoomSolid[];
+  solids(room: Room, axes: LocalAxes, path: string): readonly RoomSolid[];
   /** a room's own check: no solid in another of what stands in it, each overlap listed, the
       accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post) */
   check(room: Room): Check;

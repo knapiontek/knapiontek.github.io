@@ -1867,7 +1867,7 @@ function nodeOf(each, parent) {
         return {
             form: 'board', box: own(body.box), board: body.board, layer: body.layer,
             ...(body.grain ? { grain: body.grain } : {}),
-            finished: body.piece ? finishedOf(body.box, body.piece) : []
+            ...(body.piece ? { finished: finishedOf(body.box, body.piece) } : {})
         };
     });
     const data = {

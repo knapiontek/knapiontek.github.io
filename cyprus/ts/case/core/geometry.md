@@ -3,34 +3,34 @@
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
 
-## frame.place
+## axes.place
 
 - `core/hierarchy.js:82` `const toRoot = (n, v) => chain(n).slice(1).reduceRight((p, m) => turned(p, m.turn || 0).map((c, i) => c + m.of`
 - `app/view2d.js:133` `const m = /** @type {import('../types.js').Mover} */ (n.movers?.[0]), f = frame(n), pivot = put(f, m.pivot), a`
 - `app/view2d.js:247` `const root = pts.map(q => put(f, q)), plan = root.map(q => uv(q[0], q[1]));`
 - `app/view3d.js:636` `const color = new THREE.Color(l.color), p = put(at, l.at);`
 
-## frame.rotate
+## axes.rotate
 
 - `app/view3d.js:385` `if (part.form === 'face') { TILED.push({ pts: /** @type {Vec3[]} */ (part.points).map(p => put(at, p)), n: tur`
 - `app/view3d.js:411` `Object.assign(v, { m, pivot: new THREE.Group(), inner: new THREE.Group(), axis: turned(m.axis, f.turn), progre`
 
-## frame.inverse
+## axes.inverse
 
 - `core/hierarchy.js:84` `const fromRoot = (n, v) => chain(n).slice(1).reduce((p, m) => turned(p.map((c, i) => c - m.offset[i]), 4 - (m.`
 - `app/view3d.js:445` `const v = turned(n, -turn), k = [0, 1, 2].reduce((a, i) => (Math.abs(v[i]) > Math.abs(v[a]) ? i : a), 0);`
 
-## frame.compose
+## axes.compose
 
 - `core/hierarchy.js:82` `const toRoot = (n, v) => chain(n).slice(1).reduceRight((p, m) => turned(p, m.turn || 0).map((c, i) => c + m.of`
 - `core/hierarchy.js:84` `const fromRoot = (n, v) => chain(n).slice(1).reduce((p, m) => turned(p.map((c, i) => c - m.offset[i]), 4 - (m.`
 
-## frame.anchorAt
+## axes.anchorAt
 
 - `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
 - `room/cabinets.js:499` `const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] =`
 
-## frame.placeBox
+## axes.placeBox
 
 - `core/hierarchy.js:94` `const box = n => {`
 
@@ -272,3 +272,5 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 - solid.overlaps: whether solids overlap is the geometry's, of any things with solids; the
   prototype's meetings, in room/assembly (room/assembly.js:247), the house's check borrowing it.
+- LocalAxes (axes.*): a thing's own axes in its parent's; the prototype's Frame, a word the
+  house uses for its windows' and doors' frames.

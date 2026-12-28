@@ -5,7 +5,7 @@
 // The house's unit: 1 = 1 mm; areas shown in m².
 
 import type {
-  Box, Frame, HalfPlane, Plane, Polygon, Rect, Slope, Solid, Vec2, Vec3
+  Box, LocalAxes, HalfPlane, Plane, Polygon, Rect, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry';
 import { geometry } from '../../src/core/geometry';
 import { covered, show, story, thrown, told } from '../../show';
@@ -23,51 +23,51 @@ console.log('core/geometry');
 story('A cabinet group at the west wall, facing east', () => {
   // prototype: core/hierarchy.js:82 toRoot; app/view2d.js:133, 247; app/view3d.js:636 (put)
   /* its axes a quarter turned; its zero at the wall, 3200 along x, 1500 along y */
-  const group: Frame = { offset: [3200, 1500, 0], turn: 1 };
+  const group: LocalAxes = { offset: [3200, 1500, 0], turn: 1 };
   /* its first carcass's front-left corner, in the group's own axes: 560 before the wall */
   const corner: Vec3 = [0, -560, 0];
 
-  const inRoom = geometryModule.frame.place(group, corner);
+  const inRoom = geometryModule.axes.place(group, corner);
   show('the corner in the room: 560 east of the wall', inRoom, [3760, 1500, 0]);
 });
 
 story('Back from the room into the group', () => {
   // prototype: core/hierarchy.js:84 fromRoot; app/view3d.js:445 (turned back)
-  const group: Frame = { offset: [3200, 1500, 0], turn: 1 };
+  const group: LocalAxes = { offset: [3200, 1500, 0], turn: 1 };
 
-  const back = geometryModule.frame.inverse(group);
+  const back = geometryModule.axes.inverse(group);
   show('the room\'s axes in the group\'s', back, { offset: [-1500, 3200, 0], turn: 3 });
-  const corner = geometryModule.frame.place(back, [3760, 1500, 0]);
+  const corner = geometryModule.axes.place(back, [3760, 1500, 0]);
   show('the corner back in the group', corner, [0, -560, 0]);
 });
 
 story('Which way a cabinet\'s front faces in the room', () => {
   // prototype: app/view3d.js:385 (a face's normal), 411 (a mover's axis) (turned)
-  const group: Frame = { offset: [3200, 1500, 0], turn: 1 };
+  const group: LocalAxes = { offset: [3200, 1500, 0], turn: 1 };
   /* in the group's axes its fronts face −y */
   const front: Vec3 = [0, -1, 0];
 
-  show('in the room: east, and not moved', geometryModule.frame.rotate(group, front), [1, 0, 0]);
+  show('in the room: east, and not moved', geometryModule.axes.rotate(group, front), [1, 0, 0]);
 });
 
 story('The same corner in the house, in one step', () => {
   // prototype: core/hierarchy.js:82, 84 (the chain walked offset by offset)
-  const room: Frame = { offset: [6000, 10000, 200], turn: 0 };
-  const group: Frame = { offset: [3200, 1500, 0], turn: 1 };
+  const room: LocalAxes = { offset: [6000, 10000, 200], turn: 0 };
+  const group: LocalAxes = { offset: [3200, 1500, 0], turn: 1 };
   const corner: Vec3 = [0, -560, 0];
 
-  const groupInHouse = geometryModule.frame.compose(room, group);
-  show('the group\'s frame in the house', groupInHouse, { offset: [9200, 11500, 200], turn: 1 });
-  const inHouse = geometryModule.frame.place(groupInHouse, corner);
+  const groupInHouse = geometryModule.axes.compose(room, group);
+  show('the group\'s axes in the house', groupInHouse, { offset: [9200, 11500, 200], turn: 1 });
+  const inHouse = geometryModule.axes.place(groupInHouse, corner);
   show('the corner in the house', inHouse, [9760, 11500, 200]);
 });
 
 story('The group\'s box (1800 along the wall, 560 deep) in the room', () => {
   // prototype: core/hierarchy.js:94 box
-  const group: Frame = { offset: [3200, 1500, 0], turn: 1 };
+  const group: LocalAxes = { offset: [3200, 1500, 0], turn: 1 };
   const own: Box = { x: [0, 1800], y: [-560, 0], h: [0, 900] };
 
-  const inRoom = geometryModule.frame.placeBox(group, own);
+  const inRoom = geometryModule.axes.placeBox(group, own);
   show('along x: 560 now', inRoom.x, [3200, 3760]);
   show('along y: 1800 now', inRoom.y, [1500, 3300]);
 });
@@ -77,12 +77,12 @@ story('A sink placed by its anchor, the middle of its rim', () => {
   const anchor: Vec3 = [430, -255, 0];
   const point: Vec3 = [1200, -300, 900];
 
-  const straight = geometryModule.frame.anchorAt(point, anchor, 0);
+  const straight = geometryModule.axes.anchorAt(point, anchor, 0);
   show('its zero, not turned', straight.offset, [770, -45, 900]);
-  show('its anchor stands at the point', geometryModule.frame.place(straight, anchor), point);
+  show('its anchor stands at the point', geometryModule.axes.place(straight, anchor), point);
 
-  const quarter = geometryModule.frame.anchorAt(point, anchor, 1);
-  show('turned a quarter: still there', geometryModule.frame.place(quarter, anchor), point);
+  const quarter = geometryModule.axes.anchorAt(point, anchor, 1);
+  show('turned a quarter: still there', geometryModule.axes.place(quarter, anchor), point);
 });
 
 story('Two heights the same, or not', () => {

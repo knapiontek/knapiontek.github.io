@@ -8,6 +8,10 @@
 // handles, the leaf on its hinge); the stair's treads. Each part given to its node, in the node's
 // own axes: the node's shape, by the node's id.
 //
+// The house's model in 3D: the house's tree, each node with what is drawn of it (the house's
+// shapes, its rooms' cabinets, products, casings, tiles), its layer and floor as it lies, the
+// rooms' fittings in the room's metal: what the views show.
+//
 // The house's own check: no solid of the house in another, nor in what stands in a room.
 //
 // The model (model.json) is house/assembly's: its types, the house assembled from it (its tree,
@@ -19,7 +23,7 @@
 
 import type { Range, Solid } from '../core/geometry';
 import type { Check } from '../core/hierarchy';
-import type { Mover } from '../library/shapes';
+import type { Model3d, Mover } from '../library/shapes';
 import type { House, HouseModel, RoofFaces } from './assembly';
 
 /** a part of the house drawn: its solid, in its node's axes; its look (a material's key), its
@@ -54,6 +58,12 @@ export type ShapesById = { readonly [node: string]: HouseShape };
 export interface HouseShapes {
   /** the shape of every node of the house drawn */
   shapes(house: HouseModel): ShapesById;
+  /** the house in 3D: its tree (house/assembly), each node with what is drawn of it: the house's
+      shapes; a room's cabinets (their boards as boards, their hardware, their products), its
+      products, its casings, its tiles, the parts in the fittings' metal in the room's; each
+      node's layer and floor (its own, else the nearest above it); a room's groups of cabinets,
+      its furniture (its groups, its products) */
+  model3d(house: House, shapes: ShapesById): Model3d;
   /** the house's own check: no solid of the house (its elements, the roof, the openings, the
       stair: its shapes) in another, nor in what stands in a room (a door in a fixture); what
       stands in a room against itself is the room's own check (room/assembly) */

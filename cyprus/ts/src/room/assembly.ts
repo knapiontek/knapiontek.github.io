@@ -6,7 +6,9 @@
 // counted and drawn as faces); the cabinets (room/cabinets assembles them, here each group is
 // placed); the room assembled from them, in that order.
 
-import type { Box, Frame, Range, Rect, Slope, Turn, Vec2, Vec3 } from '../../api/core/geometry.js';
+import type {
+  Box, LocalAxes, Range, Rect, Slope, Turn, Vec2, Vec3
+} from '../../api/core/geometry.js';
 import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type { Catalog } from '../../api/library/catalog.js';
@@ -111,9 +113,9 @@ function inScene<Value>(where: string, make: () => Value): Value {
 const ownBox = (size: Size): Box =>
   ({ x: [0, size.width], y: [-size.depth, 0], h: [0, size.height] });
 
-/** a product as a node: its frame (its anchor at the scene's point), its box, its look */
-function productNode(id: string, frame: Frame, data: FixtureNode): TreeNode<RoomNode> {
-  return { id, offset: frame.offset, turn: frame.turn, extent: ownBox(data.shape.size), data };
+/** a product as a node: its axes (its anchor at the scene's point), its box, its look */
+function productNode(id: string, axes: LocalAxes, data: FixtureNode): TreeNode<RoomNode> {
+  return { id, offset: axes.offset, turn: axes.turn, extent: ownBox(data.shape.size), data };
 }
 
 /** a fixture's shape, by what the scene gives it: a hand, a glass door's; else a fixture's in its
@@ -293,9 +295,9 @@ function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | und
   const setInFloor: Box[] = [];
   for (const fixture of scene.fixtures ?? []) {
     const data = inScene(`${file}: fixtures.${fixture.id}`, () => fixtureShape(fixture, catalog));
-    const frame = geometry.frame.anchorAt(fixture.offset, data.shape.anchor, TURN[fixture.front]);
-    const node = productNode(fixture.id, frame, data);
-    if (fixture.inFloor) setInFloor.push(geometry.frame.placeBox(frame, ownBox(data.shape.size)));
+    const axes = geometry.axes.anchorAt(fixture.offset, data.shape.anchor, TURN[fixture.front]);
+    const node = productNode(fixture.id, axes, data);
+    if (fixture.inFloor) setInFloor.push(geometry.axes.placeBox(axes, ownBox(data.shape.size)));
     nodes.push(node);
   }
 
@@ -323,7 +325,7 @@ function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | und
     const data = inScene(`${file}: lamps.${lamp.id}`,
       () => lampShape(lamp, catalog, shell.ceilingHeight));
     const point: Vec3 = [lamp.offset[0], lamp.offset[1], 0];
-    nodes.push(productNode(lamp.id, geometry.frame.anchorAt(point, data.shape.anchor, 0), data));
+    nodes.push(productNode(lamp.id, geometry.axes.anchorAt(point, data.shape.anchor, 0), data));
   }
 
   /* the cabinets, assembled once, each group the scene places */
@@ -354,10 +356,11 @@ function partsOf(data: RoomNode): readonly (BoardPart | Part)[] {
 }
 
 /** what stands in a room, each node's solids where the room is */
-function solids(room: Room, frame: Frame, path: string): readonly RoomSolid[] {
+function solids(room: Room, axes: LocalAxes, path: string): readonly RoomSolid[] {
   const found: RoomSolid[] = [];
-  const walk = (node: TreeNode<RoomNode>, parent: Frame, above: string, layer: string): void => {
-    const own = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+  const walk = (node: TreeNode<RoomNode>, parent: LocalAxes, above: string, layer: string):
+    void => {
+    const own = geometry.axes.compose(parent, { offset: node.offset, turn: node.turn });
     const at = above ? `${above}/${node.id}` : node.id;
     const { data } = node;
     const its = ('layer' in data ? data.layer : undefined) ?? layer;
@@ -371,7 +374,7 @@ function solids(room: Room, frame: Frame, path: string): readonly RoomSolid[] {
     }
     for (const child of node.children ?? []) walk(child, own, at, its);
   };
-  for (const node of room.nodes) walk(node, frame, path, '');
+  for (const node of room.nodes) walk(node, axes, path, '');
   return found;
 }
 
@@ -385,7 +388,7 @@ const counts = (first: RoomSolid, second: RoomSolid): boolean =>
   (first.product === undefined || first.product !== second.product)
   && !hides(first, second) && !hides(second, first);
 
-const AT_ROOM: Frame = { offset: [0, 0, 0], turn: 0 };
+const AT_ROOM: LocalAxes = { offset: [0, 0, 0], turn: 0 };
 
 function check(room: Room): Check {
   const found = solids(room, AT_ROOM, '');
