@@ -46,6 +46,7 @@ A price not known: no value, out of the sums; the total of the sums
 The notes: plain text, each thing it refers to found in the room or not
   the vanity: its topic, its carcasses found   [The vanity, [{ id: V1, found: true }, { id: V2, found: true }]]  ✓
   a carcass not in the room: not found (the note marked), a product found [{ id: K25, found: false }, { id: catalano-green-lux-60x40, found: true }]  ✓
+  their check: what is not found, with its room and note [Notes: what they refer to, [bath: The tall unit: K25]]  ✓
 
 No cabinets, no docs file: no cut list; the products in it still counted
   no blocks; the lamps and the mirror          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓

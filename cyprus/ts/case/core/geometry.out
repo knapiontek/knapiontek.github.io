@@ -122,6 +122,11 @@ Two things apart have nothing in common
   its bounds                                   undefined  ✓
   a thing is not nothing                       false  ✓
 
+Things whose solids overlap: 1 or more each way, the pairs that count
+  overlapping by 1, touching: the first pair only [a × b]  ✓
+  each pair in their order                     [a × b, a × d, b × d]  ✓
+  a pair that does not count: not measured     [b × d]  ✓
+
 What is wrong throws
   a concave polygon                            throws  ✓
   a range upside down                          throws  ✓

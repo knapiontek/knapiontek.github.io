@@ -106,7 +106,7 @@ story('The test: each check ✓, or ✗ and how many, what to correct under it',
     `${text(row.cells[0])}: ${text(row.cells[2])}`), [
     'Room: no solid in another: ✗ 2', 'Cabinets: what is wrong in their files: ✓',
     'Notes: what they refer to: ✓']);
-  show('its two meetings, under it', test?.rows.filter(row => row.level === 1).length, 2);
+  show('its two overlaps, under it', test?.rows.filter(row => row.level === 1).length, 2);
   show('the house\'s: every check', sheetOf('Test', houseBook)?.rows.filter(row =>
     row.level === 0).map(row => `${text(row.cells[0])}: ${text(row.cells[2])}`), [
     'House: no solid in another: ✓', 'Cabinets: what is wrong in their files: ✓',

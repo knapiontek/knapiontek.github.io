@@ -374,7 +374,7 @@ story('The shower: a screen, a corner shower, its set, its drain', () => {
 });
 
 story('A part as a solid: a box, an extrusion along x; a round part none', () => {
-  // prototype: core/geometry.js:147 (solidOf: a box, a prism); room/assembly.js:255 (meetings)
+  // prototype: core/geometry.js:147 (solidOf: a box, a prism); room/assembly.js:255
   const hood = shapes.hood({
     body: { width: 598, height: 380, depth: 390 }, chimney: { width: 250, depth: 220 }
   }, 650, 1100);

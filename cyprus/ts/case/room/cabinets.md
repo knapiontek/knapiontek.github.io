@@ -25,6 +25,15 @@ assemble stands for cabinetsOf; its views for what the callers read of its resul
 - `room/assembly.js:227` `const built = cabinetsOf(files.cabinets, catalog);`
 - `app/cabinet.js:132` `const built = cabinetsOf(t.file, catalog);`
 
+## cabinets.check
+
+- `app/docs.js:57` `{ name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of a cabinets file: built without it (skipped) or as it could be.', items: problems.map(p => `${p.room}: ${p.text}${p.skipped ? ' (skipped)' : ''}`) }])] });`
+
 ## cabinets.placeLabel
 
 - `app/cabinet.js:214` `const parts = [placeLabel(Number(d.g), Number(d.c), Number(d.s)), d.k, [d.type || '', ...(d.tags ? d.tags.spli`
+
+## Not as in the prototype, on purpose
+
+- The check of the cabinets' files: here, beside what finds the problems (assemble); the
+  prototype writes it in the view (app/docs.js:57).

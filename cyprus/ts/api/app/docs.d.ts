@@ -80,7 +80,9 @@ export interface Book {
 /* ================= WHAT IS SHOWN ================= */
 
 /** what the book is of: the house (its model, as assembled, its rooms' docs files, its checks),
-    or a room (its id and name, as assembled, its docs file (none: no cabinets), its check) */
+    or a room (its id and name, as assembled, its docs file (none: no cabinets), its checks);
+    checks: of what the caller made (the room, the house's solids, the finish); the book adds
+    those of what it asks for (the cabinets', the notes'), each by its module */
 export type Scope =
   | { readonly kind: 'house'; readonly model: ModelFile; readonly house: House;
     readonly docs: DocsById; readonly checks: readonly Check[] }

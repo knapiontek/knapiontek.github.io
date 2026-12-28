@@ -5,7 +5,7 @@
 
 import * as v from 'valibot';
 import type { Vec2 } from '../../api/core/geometry.js';
-import type { TreeNode } from '../../api/core/hierarchy.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields } from '../../api/core/json.js';
 import type { Catalog, Product } from '../../api/library/catalog.js';
 import type { Room, RoomNode } from '../../api/room/assembly.js';
@@ -394,10 +394,22 @@ function notes(room: Room, docs: DocsFile, estimate: Estimate): readonly NoteGro
 
 /* ================= THE MODULE ================= */
 
+/* ================= THE CHECK ================= */
+
+function check(rooms: readonly { readonly id: string; readonly notes: readonly NoteGroup[] }[]):
+  Check {
+  return { name: 'Notes: what they refer to', about: 'Each note\'s carcass, place, node or'
+    + ' product: in the room as assembled, in its estimate.',
+  items: rooms.flatMap(({ id, notes }) => notes.flatMap(group => group.notes.flatMap(note =>
+    note.references.filter(reference => !reference.found)
+      .map(reference => `${id}: ${note.topic}: ${reference.id}`)))) };
+}
+
 export const roomDocs: RoomDocs = {
   read,
   cutList: room => (room.cabinets ? cutList(room.cabinets.making.pieces,
     room.cabinets.making.fronts) : []),
   estimate,
-  notes
+  notes,
+  check
 };

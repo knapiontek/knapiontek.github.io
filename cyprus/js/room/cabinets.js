@@ -1996,4 +1996,12 @@ function assemble(design, catalog, ceilingHeight) {
         problems
     };
 }
-export const cabinets = { vocabulary, read, stringify, assemble, placeLabel };
+/* ================= THE CHECK ================= */
+function check(rooms) {
+    return { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of'
+            + ' a cabinets file: built without it (skipped) or as it could be.',
+        items: rooms.flatMap(({ id, problems }) => problems.map(problem => `${id}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`)) };
+}
+export const cabinets = {
+    vocabulary, read, stringify, assemble, placeLabel, check
+};

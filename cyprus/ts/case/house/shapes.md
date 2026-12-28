@@ -30,7 +30,7 @@ for the house's check of its solids.
   rooms' (room/assembly: solids, where each room is); the site's lawn and surfaces not yet
   (house/assembly.js:131, siteParts). One check, not a list of one (house/assembly.js:165).
 - A glazed door's plane: on its own wall (the element it is an opening of), not the host found
-  by meeting (house/shapes.js:139).
+  by intersecting (house/shapes.js:139).
 - What is drawn: given back, by node id; the tree (house/assembly) knows no shape. The
   prototype writes it onto the nodes it is given (house/shapes.js:265, 246).
 - A part: a solid of convex pieces (core/geometry), one for each look of a cut; the prototype

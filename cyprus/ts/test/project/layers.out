@@ -2,7 +2,7 @@ project layers
 
 No module uses one of a layer above it
   the modules, each in a layer                 []  ✓
-  123 imports, those up a layer                []  ✓
+  125 imports, those up a layer                []  ✓
 
 No circle of modules
   the circles                                  []  ✓

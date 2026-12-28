@@ -28,7 +28,7 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 ## frame.anchorAt
 
 - `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
-- `room/cabinets.js:497` `const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] =`
+- `room/cabinets.js:499` `const A = /** @type {any} */ (C.catalog.product(key, chosen)), S = shapeOf(A, undefined, options), [x, y, h] =`
 
 ## frame.placeBox
 
@@ -162,6 +162,11 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `house/shapes.js:139` `const host = ELEMENTS.find(e => TYPES[e.kind].host && prismIntersect(elementPrism(e), openingPrism(o)));`
 - `room/assembly.js:267` `const common = prismIntersect(a.S, b.S);`
 
+## solid.overlaps
+
+- `room/assembly.js:247` `export function meetings(H, node, catalog, keep) {`
+- `room/assembly.js:267` `const common = prismIntersect(a.S, b.S);`
+
 ## solid.minus
 
 - `house/shapes.js:113` `return pieces.flatMap(t => { const inner = prismIntersect(t.S, R); return inner ? [{ S: inner, material: r.mat`
@@ -262,3 +267,8 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 - `core/surfaces.js:53` `if (list) for (const p of list) if (Math.abs(p[0] - v[0]) < MM && Math.abs(p[1] - v[1]) < MM && Math.abs(p[2] `
 - `core/surfaces.js:132` `if (dot3(off, off) < MM * MM) on.push([t, v]);`
 
+
+## Not as in the prototype, on purpose
+
+- solid.overlaps: whether solids overlap is the geometry's, of any things with solids; the
+  prototype's meetings, in room/assembly (room/assembly.js:247), the house's check borrowing it.

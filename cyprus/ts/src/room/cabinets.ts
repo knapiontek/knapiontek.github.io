@@ -12,7 +12,7 @@
 // bottom corner.
 
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
-import type { TreeNode } from '../../api/core/hierarchy.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields } from '../../api/core/json.js';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product, ProductKinds, ShelfPinHole
@@ -2319,4 +2319,16 @@ function assemble(design: CabinetsFile, catalog: Catalog, ceilingHeight: number)
   };
 }
 
-export const cabinets: CabinetsModule = { vocabulary, read, stringify, assemble, placeLabel };
+/* ================= THE CHECK ================= */
+
+function check(rooms: readonly { readonly id: string; readonly problems: readonly Problem[] }[]):
+  Check {
+  return { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of'
+    + ' a cabinets file: built without it (skipped) or as it could be.',
+  items: rooms.flatMap(({ id, problems }) => problems.map(problem =>
+    `${id}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`)) };
+}
+
+export const cabinets: CabinetsModule = {
+  vocabulary, read, stringify, assemble, placeLabel, check
+};

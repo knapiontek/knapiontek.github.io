@@ -421,10 +421,11 @@ function check(house, shapes) {
     }
     return { name: 'House: no solid in another', about: `Every solid of the house (${houseSolids}`
             + ` of its own, ${found.length - houseSolids} in its rooms) against every other, but what`
-            + ' stands in a room against itself (the room\'s own Test): each meeting of 1 mm or more each'
+            + ' stands in a room against itself (the room\'s own Test): each overlap of 1 mm or more each'
             + ' way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows,'
             + ' doors, the rooms\' boards). Not checked: what is round or bent (pipes, legs, hinge cups,'
             + ' taps, lamps, a basin\'s bowl), seen in the 3D view; the tiles (they have no thickness).',
-        items: roomAssembly.meetings(found, (first, second) => !first.inRoom || !second.inRoom) };
+        items: [...new Set(geometry.solid.overlaps(found, each => each.solid, (first, second) => !first.inRoom || !second.inRoom)
+                .map(([first, second]) => `${first.what} × ${second.what}`))] };
 }
 export const houseShapes = { shapes, check };

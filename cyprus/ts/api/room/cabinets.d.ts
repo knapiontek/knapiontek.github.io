@@ -22,7 +22,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
-import type { TreeNode } from '../core/hierarchy';
+import type { Check, TreeNode } from '../core/hierarchy';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product
 } from '../library/catalog';
@@ -559,4 +559,7 @@ export interface CabinetsModule {
   assemble(file: CabinetsFile, catalog: Catalog, ceilingHeight: number): Cabinets;
   /** a place as written: G1[4] group 1, column 4; G1[1-3] over columns 1 to 3 */
   placeLabel(group: number, column: number, span: number): string;
+  /** the check of rooms' cabinets (one room, or the house's): each problem in their files,
+      'room: text', '(skipped)' when built without it */
+  check(rooms: readonly { readonly id: string; readonly problems: readonly Problem[] }[]): Check;
 }

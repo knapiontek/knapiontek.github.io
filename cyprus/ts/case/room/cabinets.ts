@@ -217,6 +217,12 @@ story('What is wrong in a component: told; it is skipped, or assembled and told'
       + 'wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped.',
     'G1[2]: unknown tag glass.'
   ]);
+  const check = cabinets.check([{ id: 'kitchen', problems }, { id: 'bath', problems: [] }]);
+  show('their check: each said with its room, skipped marked', [check.name, check.items], [
+    'Cabinets: what is wrong in their files', ['kitchen: G2[1]: no group 2 - skipped. (skipped)',
+      'kitchen: G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, '
+        + 'endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped.'
+        + ' (skipped)', 'kitchen: G1[2]: unknown tag glass.']]);
 });
 
 story('What is wrong in the design: it throws', () => {

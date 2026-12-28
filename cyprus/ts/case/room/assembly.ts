@@ -14,9 +14,8 @@ import { tmpdir } from 'node:os';
 import type { Box, Rect } from '../../api/core/geometry';
 import type { TreeNode } from '../../api/core/hierarchy';
 import type {
-  RoomSolid, RoomNode, RoomShell, SceneFile, SceneFixture, SurfaceStart, Tiling
+  Room, RoomNode, RoomShell, SceneFile, SceneFixture, SurfaceStart, Tiling
 } from '../../api/room/assembly';
-import { geometry } from '../../src/core/geometry';
 import { catalogs } from '../../src/library/catalog';
 import { rooms as implemented } from '../../src/room/assembly';
 import { cabinets } from '../../src/room/cabinets';
@@ -221,7 +220,7 @@ story('Wrong scenes: each fault throws, saying where', () => {
     'room: attic_1.scene.json: cabinets: no design');
 });
 
-story('No solid in another: what stands in the room as solids, the meetings, its check', () => {
+story('No solid in another: what stands in the room as solids, its check', () => {
   // prototype: room/assembly.js:247 (meetings), 278 (roomChecks)
   const all = rooms.solids(room, { offset: [0, 0, 0], turn: 0 }, '');
   show('the casing, under the slope, less its niche: its solids\' layer', [...new Set(all
@@ -230,27 +229,13 @@ story('No solid in another: what stands in the room as solids, the meetings, its
   show('where the room is and named from where the check looks: the mirror',
     moved.find(each => each.what.startsWith('upper/attic_1/mirror'))?.product,
     'upper/attic_1/mirror');
-  const solid = (x0: number, x1: number): ReturnType<typeof geometry.solid.of> =>
-    geometry.solid.of(box(x0, x1, 0, 100, 0, 100));
-  const a: RoomSolid = { what: 'a plinth', layer: 'plinth', solid: solid(0, 100) };
-  const b: RoomSolid = { what: 'b plinth', layer: 'plinth', solid: solid(99, 200) };
-  const c: RoomSolid = { what: 'c plinth', layer: 'plinth', solid: solid(200, 300) };
-  const casing: RoomSolid = { what: 'casing1 casings', layer: 'casings', solid: solid(0, 300) };
-  const riser: RoomSolid = { what: 'riser riser', layer: 'riser', solid: solid(100, 150) };
-  const tap: RoomSolid = { what: 'tap body', layer: 'tap', solid: solid(0, 50), product: 'tap' };
-  const spout: RoomSolid = { what: 'tap spout', layer: 'tap', solid: solid(40, 90),
-    product: 'tap' };
-  show('two meeting by 1, two touching: the first pair only',
-    rooms.meetings([a, b, c], () => true), ['a plinth × b plinth']);
-  show('a casing and what it hides; two parts of one product: no meeting',
-    rooms.meetings([casing, riser, tap, spout], () => true), ['casing1 casings × tap body',
-      'casing1 casings × tap spout']);
-  show('the pairs kept only', rooms.meetings([a, b, casing], (first, second) =>
-    first.layer === 'casings' || second.layer === 'casings'),
-  ['a plinth × casing1 casings', 'b plinth × casing1 casings']);
   const check = rooms.check(room);
   show('the room\'s own check: its name, what it found', [check.name, check.items],
     ['Room: no solid in another', []]);
+  const bench: Room = { ...room, nodes: [...room.nodes, ...room.nodes.filter(node =>
+    node.data.kind === 'casing')] };
+  show('a casing twice: each of its solids in the other, listed once',
+    rooms.check(bench).items, ['casing1 casings × casing1 casings']);
 });
 
 told();

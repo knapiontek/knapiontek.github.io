@@ -196,6 +196,9 @@ story('The notes: plain text, each thing it refers to found in the room or not',
   show('a carcass not in the room: not found (the note marked), a product found',
     docs.notes(room, gone, priced)[0]?.notes[0]?.references,
     [{ id: 'K25', found: false }, { id: 'catalano-green-lux-60x40', found: true }]);
+  const check = docs.check([{ id: 'bath', notes: docs.notes(room, gone, priced) }]);
+  show('their check: what is not found, with its room and note', [check.name, check.items],
+    ['Notes: what they refer to', ['bath: The tall unit: K25']]);
 });
 
 story('No cabinets, no docs file: no cut list; the products in it still counted', () => {

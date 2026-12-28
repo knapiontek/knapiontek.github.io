@@ -235,12 +235,7 @@ export interface Rooms {
       (boards, fronts, worktops, casings, the bodies of products); not what is round or flat
       (library/shapes: solid), nor tiles (they have no thickness) */
   solids(room: Room, frame: Frame, path: string): readonly RoomSolid[];
-  /** the solids that meet, 1 or more each way: each pair, 'what layer × what layer', in their
-      order; not two of one product, nor a casing and what it hides (a WC's frame, the riser);
-      keep: which pairs count */
-  meetings<Placement extends RoomSolid>(solids: readonly Placement[],
-    keep: (first: Placement, second: Placement) => boolean): readonly string[];
-  /** a room's own check: no solid in another of what stands in it, each meeting listed, the
+  /** a room's own check: no solid in another of what stands in it, each overlap listed, the
       accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post) */
   check(room: Room): Check;
 }

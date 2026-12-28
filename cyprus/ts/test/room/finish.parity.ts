@@ -5,8 +5,8 @@
 // of 3. What is compared: the metals, the stand-ins, and of the files finished: the scene's
 // metal, every product named (its key and its options: the prototype's chosen; a lamp's not:
 // the prototype's lamps name none), the tiles' product, pattern, joint and size, the cabinets'
-// materials and the components' heights; the check's items. Each as a set: the module's library and files in their keys' order, the
-// prototype's in its files'. The prototype is only read.
+// materials and the components' heights; the check's items. Each as a set: the module's
+// library and files in their keys' order, the prototype's in its files'. The prototype is only read.
 // Run: npx tsx ts/test/room/finish.parity.ts > ts/test/room/finish.parity.out
 
 /// <reference types="node" />

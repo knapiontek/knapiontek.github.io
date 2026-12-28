@@ -5,7 +5,7 @@
 // the roof's slopes over it, its walls and their openings, its doorways: the prototype's
 // roomFacts); the rooms assembled (each node under a room: its path; what stands in a room as
 // room/assembly's parity has it, in the same shells) and the problems; the menu's places; the
-// checks, no solid in another: each room's own (room/assembly), the house's, each meeting. The
+// checks, no solid in another: each room's own (room/assembly), the house's, each overlap. The
 // prototype is only read.
 // Run: npx tsx ts/test/house/assembly.parity.ts > ts/test/house/assembly.parity.out
 
@@ -200,7 +200,7 @@ story('The menu\'s places: each floor, its rooms', () => {
   })));
 });
 
-story('The checks: no solid in another, each meeting as the prototype\'s', () => {
+story('The checks: no solid in another, each overlap as the prototype\'s', () => {
   const items = (checks: readonly PrototypeRecord[]): readonly string[] => {
     const found = checks[0]?.items;
     return Array.isArray(found) ? found.map(String) : [];

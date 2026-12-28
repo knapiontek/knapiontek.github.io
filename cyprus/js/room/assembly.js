@@ -325,44 +325,23 @@ function solids(room, frame, path) {
         walk(node, frame, path, '');
     return found;
 }
-const AXES = ['x', 'y', 'h'];
-/** what a casing hides: no meeting of its */
+/** what a casing hides: no overlap of its */
 const HIDDEN = ['wcFrame', 'riser'];
 const hides = (first, second) => first.layer === 'casings' && HIDDEN.includes(second.layer);
-function meetings(found, keep) {
-    const boxes = found.map(each => geometry.solid.bounds(each.solid));
-    const items = new Set();
-    found.forEach((first, i) => {
-        const a = boxes[i];
-        for (let j = i + 1; j < found.length; j++) {
-            const second = found[j];
-            const b = boxes[j];
-            if (second === undefined || a === undefined || b === undefined)
-                continue;
-            if (first.product !== undefined && first.product === second.product)
-                continue;
-            if (hides(first, second) || hides(second, first) || !keep(first, second))
-                continue;
-            const apart = AXES.some(axis => Math.min(a[axis][1], b[axis][1]) - Math.max(a[axis][0], b[axis][0]) < 1);
-            if (apart)
-                continue;
-            if (!geometry.solid.isEmpty(geometry.solid.intersect(first.solid, second.solid))) {
-                items.add(`${first.what} × ${second.what}`);
-            }
-        }
-    });
-    return [...items];
-}
+/** whether two solids are measured: not two of one product, nor a casing and what it hides */
+const counts = (first, second) => (first.product === undefined || first.product !== second.product)
+    && !hides(first, second) && !hides(second, first);
 const AT_ROOM = { offset: [0, 0, 0], turn: 0 };
 function check(room) {
     const found = solids(room, AT_ROOM, '');
     return { name: 'Room: no solid in another', about: `Every solid in the room (${found.length})`
-            + ' against every other: each meeting of 1 mm or more each way listed, the accepted ones too'
+            + ' against every other: each overlap of 1 mm or more each way listed, the accepted ones too'
             + ' (two plinths crossing in a corner, a loose shelf at a hinge post). Checked: what is a box'
             + ' or an extrusion (boards, fronts, worktops, casings, the bodies of appliances and'
             + ' fixtures). Not checked: what is round or bent (pipes, legs, hinge cups, taps, lamps, a'
             + ' basin\'s bowl), seen in the 3D view; the tiles (they have no thickness); nor the parts of'
             + ' one product, nor what a casing hides (the WC\'s frame, the riser).',
-        items: meetings(found, () => true) };
+        items: [...new Set(geometry.solid.overlaps(found, each => each.solid, counts)
+                .map(([first, second]) => `${first.what} × ${second.what}`))] };
 }
-export const rooms = { read, stringify, assemble, solids, meetings, check };
+export const rooms = { read, stringify, assemble, solids, check };

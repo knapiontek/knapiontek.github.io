@@ -19,6 +19,7 @@
 //     waste, no reserve. A price not known: no value, out of the sums.
 //   - every operation has a caller: an operation the project does not call is not here.
 
+import type { Check } from '../core/hierarchy';
 import type { Vec2 } from '../core/geometry';
 import type { Catalog, Product } from '../library/catalog';
 import type { Room } from './assembly';
@@ -170,4 +171,7 @@ export interface RoomDocs {
   /** a room's notes, each thing they refer to checked: a carcass, a place, a node of the room,
       a product of its estimate */
   notes(room: Room, docs: DocsFile, estimate: Estimate): readonly NoteGroup[];
+  /** the check of rooms' notes (one room, or the house's): each thing referred to and not
+      found, 'room: topic: id' */
+  check(rooms: readonly { readonly id: string; readonly notes: readonly NoteGroup[] }[]): Check;
 }

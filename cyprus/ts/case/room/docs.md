@@ -30,6 +30,10 @@ gives them as data, counted, for the views' sheets (app/docs), the room's and th
 - `room/docs.js:143` `const NOTES = COST.notes.flatMap(section => section.notes);`
 - `room/docs.js:301` `COST.notes.forEach((section, i) => {`
 
+## roomDocs.check
+
+- none: the prototype's notes are text with placeholders, nothing to check
+
 ## Not as in the prototype, on purpose
 
 - Every piece in a block: the blocks by the pieces' kinds and boards, their codes and order the

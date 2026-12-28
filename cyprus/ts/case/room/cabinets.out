@@ -55,6 +55,7 @@ What the cabinets hold, counted
 What is wrong in a component: told; it is skipped, or assembled and told
   each, by its row                             [[4, true], [5, true], [6, false]]  ✓
   what is said                                 [G2[1]: no group 2 - skipped., G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped., G1[2]: unknown tag glass.]  ✓
+  their check: each said with its room, skipped marked [Cabinets: what is wrong in their files, [kitchen: G2[1]: no group 2 - skipped. (skipped), kitchen: G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped. (skipped), kitchen: G1[2]: unknown tag glass.]]  ✓
 
 What is wrong in the design: it throws
   no board for the carcasses                   throws  ✓

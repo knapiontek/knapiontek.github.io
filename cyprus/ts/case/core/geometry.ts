@@ -5,10 +5,13 @@
 // The house's unit: 1 = 1 mm; areas shown in m².
 
 import type {
-  Box, Frame, HalfPlane, Plane, Polygon, Rect, Slope, Vec2, Vec3
+  Box, Frame, HalfPlane, Plane, Polygon, Rect, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry';
 import { geometry } from '../../src/core/geometry';
 import { covered, show, story, thrown, told } from '../../show';
+
+/** a thing with a solid, named */
+interface Thing { readonly name: string; readonly solid: Solid }
 
 /* the module, each call noted: the last line says whether every operation has a story */
 const geometryModule = covered(geometry);
@@ -402,6 +405,24 @@ story('Two things apart have nothing in common', () => {
   show('its plan cut: nothing', geometryModule.region.isEmpty(cut), true);
   show('its bounds', geometryModule.solid.bounds(nothing), undefined);
   show('a thing is not nothing', geometryModule.solid.isEmpty(one), false);
+});
+
+story('Things whose solids overlap: 1 or more each way, the pairs that count', () => {
+  // prototype: room/assembly.js:247 (meetings: boxes first, then the solids)
+  const thing = (name: string, x0: number, x1: number): Thing => ({ name,
+    solid: geometryModule.solid.of({ x: [x0, x1], y: [0, 100], h: [0, 100] }) });
+  const a = thing('a', 0, 100);
+  const b = thing('b', 99, 200);
+  const c = thing('c', 200, 300);
+  const d = thing('d', 0, 300);
+  const named = (pairs: readonly (readonly [Thing, Thing])[]): readonly string[] =>
+    pairs.map(([first, second]) => `${first.name} × ${second.name}`);
+  show('overlapping by 1, touching: the first pair only',
+    named(geometryModule.solid.overlaps([a, b, c], each => each.solid, () => true)), ['a × b']);
+  show('each pair in their order', named(geometryModule.solid.overlaps([a, b, d],
+    each => each.solid, () => true)), ['a × b', 'a × d', 'b × d']);
+  show('a pair that does not count: not measured', named(geometryModule.solid.overlaps([a, b, d],
+    each => each.solid, (first, second) => first !== a && second !== a)), ['b × d']);
 });
 
 story('What is wrong throws', () => {

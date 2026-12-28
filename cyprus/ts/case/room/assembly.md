@@ -23,11 +23,6 @@ house/assembly.js tells a room (roomFacts) and its result for what the house rea
 - `room/assembly.js:253` `for (const p of N.parts || shapeOfNode(N, catalog)?.parts || []) {`
 - `room/assembly.js:254` `const S = solidOf(p, frame), layer = p.layer ?? H.layer(n) ?? '';`
 
-## rooms.meetings
-
-- `room/assembly.js:247` `export function meetings(H, node, catalog, keep) {`
-- `house/assembly.js:164` `const { items, solids } = meetings(/** @type {any} */ (H), site, catalog, (a, b) => !inRoom(a) || !inRoom(b));`
-
 ## rooms.check
 
 - `app/app.js:144` `const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k `
@@ -51,8 +46,11 @@ house/assembly.js tells a room (roomFacts) and its result for what the house rea
   a tiling's starts a list of { surface, from }, dir as lengthAlong, builtIns as casings and
   their cuts as niches, a fixture's length, depth and height as its size.
 - The solids of a room: given by the room (solids, where the room is and named from where the
-  check looks) and paired by meetings over any list of them; the prototype walks the tree under
-  a node (room/assembly.js:247). A room's own check: of the room assembled, in its axes.
+  check looks); the prototype walks the tree under a node (room/assembly.js:247). Whether two
+  overlap: core/geometry (solid.overlaps), asked by the room's check and the house's alike; the
+  prototype's meetings, in room/assembly, the house's check borrowing it (house/assembly.js:164).
+  The room's rule (not two of one product, nor a casing and what it hides) stays the room's. A
+  room's own check: of the room assembled, in its axes.
 - A part as a solid: a box, an extrusion along x (library/shapes: solid), in a node turned any
   quarter; the prototype's prisms only turned by none or a half (core/geometry.js:152).
 - Two solids meet when their common part is no nothing (core/geometry: thinner than 1 is

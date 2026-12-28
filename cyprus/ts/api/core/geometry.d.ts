@@ -153,6 +153,10 @@ export interface Solids {
   place(frame: Frame, solid: Solid): Solid;
   /** what lies in both */
   intersect(first: Solid, second: Solid): Solid;
+  /** the pairs of things whose solids overlap, 1 or more each way, in their order; solidOf: a
+      thing's solid; counts: whether a pair is measured at all (asked before measuring) */
+  overlaps<Thing>(things: readonly Thing[], solidOf: (thing: Thing) => Solid,
+    counts: (first: Thing, second: Thing) => boolean): readonly (readonly [Thing, Thing])[];
   /** what lies in the solid and not in the cut */
   minus(solid: Solid, cut: Solid): Solid;
   /** its parts under and over the height */

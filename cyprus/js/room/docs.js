@@ -352,9 +352,17 @@ function notes(room, docs, estimate) {
         })) }));
 }
 /* ================= THE MODULE ================= */
+/* ================= THE CHECK ================= */
+function check(rooms) {
+    return { name: 'Notes: what they refer to', about: 'Each note\'s carcass, place, node or'
+            + ' product: in the room as assembled, in its estimate.',
+        items: rooms.flatMap(({ id, notes }) => notes.flatMap(group => group.notes.flatMap(note => note.references.filter(reference => !reference.found)
+            .map(reference => `${id}: ${note.topic}: ${reference.id}`)))) };
+}
 export const roomDocs = {
     read,
     cutList: room => (room.cabinets ? cutList(room.cabinets.making.pieces, room.cabinets.making.fronts) : []),
     estimate,
-    notes
+    notes,
+    check
 };

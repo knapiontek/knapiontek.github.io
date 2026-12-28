@@ -535,6 +535,29 @@ function boundsOf(pieces) {
     const points = pieces.flatMap(piece => insideOf(piece).corners);
     return points.length ? boxAround(points) : undefined;
 }
+/** solid.overlaps: boxes first (apart by less than 1 on an axis: no overlap), then the solids */
+function overlapsOf(things, piecesOfThing, counts) {
+    const pieces = things.map(piecesOfThing);
+    const boxes = pieces.map(boundsOf);
+    const pairs = [];
+    things.forEach((first, i) => {
+        const a = boxes[i];
+        const own = pieces[i];
+        for (let j = i + 1; j < things.length; j++) {
+            const second = things[j];
+            const b = boxes[j];
+            const other = pieces[j];
+            if (second === undefined || a === undefined || b === undefined || own === undefined
+                || other === undefined || !counts(first, second))
+                continue;
+            const apart = OVERLAP_AXES.some(axis => Math.min(a[axis][1], b[axis][1]) - Math.max(a[axis][0], b[axis][0]) < 1);
+            if (!apart && intersectPieces(own, other).length > 0)
+                pairs.push([first, second]);
+        }
+    });
+    return pairs;
+}
+const OVERLAP_AXES = ['x', 'y', 'h'];
 /** solid.heights */
 function heightsOf(pieces) {
     const bounds = boundsOf(pieces);
@@ -652,6 +675,7 @@ export const geometry = {
         cut: (solid, cuts) => toSolid(cutPieces(piecesOf(solid), cuts)),
         place: (frame, solid) => toSolid(placePieces(frame, piecesOf(solid))),
         intersect: (first, second) => toSolid(intersectPieces(piecesOf(first), piecesOf(second))),
+        overlaps: (things, solidOf, counts) => overlapsOf(things, thing => piecesOf(solidOf(thing)), counts),
         minus: (solid, cut) => toSolid(minusPieces(piecesOf(solid), piecesOf(cut))),
         split(solid, height) {
             const { below, above } = splitPieces(piecesOf(solid), height);

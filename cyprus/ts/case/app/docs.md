@@ -26,6 +26,9 @@ is the app's (its port).
   rooms' Notes; the prototype's house has none.
 - Products: every product of the estimate with its maker's data (code, decor, maker, spec,
   where its sizes were read, its note, its price, its shop, when checked).
+- The Test: the checks it is given and the checks of what it asks for (the cabinets', the
+  notes'), each by its module; it checks nothing itself (the prototype's writes the cabinets'
+  check, app/docs.js:57).
 - Notes: each note's references marked ✓ found, ✗ not, and in the Test: the prototype's notes
   are text with placeholders.
 - Marks ✓ and ✗ (green, red), the prototype's 'ok' and 'fail'.
