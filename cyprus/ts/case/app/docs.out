@@ -1,0 +1,37 @@
+app/docs
+
+The books: the house's, a room's, their sheets
+  the house's                                  [Rooms, Tiles, Doors, Estimate, Products, Notes, Elements, Test]  ✓
+  the kitchen's                                [Estimate, Cut list, Products, Notes, Elements, Test]  ✓
+
+The estimate as shown: a group a block, an item a row, its sum; the total
+  the heads                                    [Item, What for, Qty, Unit, Price [zł], Value [zł], Counted, Where]  ✓
+  the hinges: 31, their price, their value, counted, where [31, 16.73, 518.63, room_356: the model: 31 placed]  ✓
+  a price not known: its price and its value empty, never 0 [undefined, undefined]  ✓
+  a product's cell: its name and spec, its links true  ✓
+
+The products: each as its maker gives it
+  the heads                                    [Product, Code, Decor, Maker, Spec, Sizes read from, Note, Price [zł], Unit, Shop, Checked]  ✓
+  an appliance: its maker's data in its row    true  ✓
+
+The notes: each its references marked, ✓ found, ✗ not
+  the oven's: K25 and the oven found           { text: K25, bosch-hba534bb3, mark: ✓ }  ✓
+  a carcass not in the room: ✗, said which     { text: K99 (not found: K99), mark: ✗ }  ✓
+  and in the test: ✗ 1, which                  [room_356: Gone: K99]  ✓
+
+The test: each check ✓, or ✗ and how many, what to correct under it
+  the kitchen's checks                         [Room: no solid in another: ✗ 2, Cabinets: what is wrong in their files: ✓, Notes: what they refer to: ✓]  ✓
+  its two meetings, under it                   2  ✓
+  the house's: every check                     [House: no solid in another: ✓, Cabinets: what is wrong in their files: ✓, Notes: what they refer to: ✓]  ✓
+
+The elements: the tree of what is shown, a node a row
+  the site first, its level 0                  [Site, 0]  ✓
+  every node of the house                      true  ✓
+
+The book as an XLSX file: the same cells, numbers as numbers, a link its first
+  its sheets                                   [Estimate, Cut list, Products, Notes, Elements, Test]  ✓
+  the title, the first head                    [Estimate – 356. Kitchen, Item]  ✓
+  the hinges' row: a number a number, its value [31, 518.63]  ✓
+  a product's cell: its first link             string  ✓
+
+every operation of the contract in a story  ✓

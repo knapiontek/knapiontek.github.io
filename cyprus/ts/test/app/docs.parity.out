@@ -1,0 +1,13 @@
+app/docs parity
+
+Rooms: row by row, cell by cell, as the prototype's
+  20 rows, each as the prototype's             []  ✓
+  its columns as the prototype's               [[["max",40],["share",2],["width",34]],[["digits",2],["fix",9],["width",14]],[["digits",2],["fix",9],["width",14]]]  ✓
+
+Tiles: row by row, cell by cell, as the prototype's
+  19 rows, each as the prototype's             []  ✓
+  its columns as the prototype's               [[["share",3],["width",40]],[["share",2],["width",24]],[["share",1],["width",10]],[["share",2],["width",34]],[["digits",2],["fix",9],["format","#,##0.00"],["width",12]],[["digits",2],["fix",10],["format","#,##0.00"],["width",14]],[["digits",2],["fix",10],["format","#,##0.00"],["width",14]]]  ✓
+
+Doors: row by row, cell by cell, as the prototype's
+  16 rows, each as the prototype's             []  ✓
+  its columns as the prototype's               [[["share",2],["width",34]],[["share",1],["width",14]],[["share",4],["width",50]],[["digits",2],["fix",10],["format","#,##0.00"],["width",12]]]  ✓

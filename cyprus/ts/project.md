@@ -34,7 +34,7 @@ js/                              the app in JavaScript: ts/src compiled, the sam
 ```
 
 A module is a path (core/geometry, library/catalog), the same in `api/`, `src/` and `case/`: the
-three are one to one; a contract of types only (core/sheet) is its `api/` alone. `test/` holds
+three are one to one (a contract of types only would be its `api/` alone). `test/` holds
 checks at the path of the module they check, only where there is something to check beyond the
 use cases. Checks need nothing of `src/` beyond what the project has: no helper is put in the
 code for a check.
@@ -88,9 +88,11 @@ as `json.stringify` writes them: keys in natural order, an object a field a line
 the data goes; a list with no object in it on its line.
 
 Libraries, as Alpine and Three are, at a pinned version: Valibot 1.6.0 (the schemas a file is
-checked by). `src/` imports it by name (`import * as v from 'valibot'`); the page that runs
-`js/` maps the name to the CDN (jsDelivr) in its import map:
-`{"imports": {"valibot": "https://cdn.jsdelivr.net/npm/valibot@1.6.0/+esm"}}`.
+checked by), SheetJS 0.18.5 (the Documents as an XLSX file, read on the first export). `src/`
+imports them by name (`import * as v from 'valibot'`, `import('xlsx')`); the page that runs
+`js/` maps the names to the CDN (jsDelivr) in its import map:
+`{"imports": {"valibot": "https://cdn.jsdelivr.net/npm/valibot@1.6.0/+esm",
+"xlsx": "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm"}}`.
 tsc and the use cases find it in a `node_modules/` beside the project, never committed.
 
 Diagrams: `doc/project.svg` (the folders, the modules, what each reads and imports),
