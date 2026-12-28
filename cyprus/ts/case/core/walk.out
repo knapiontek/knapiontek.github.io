@@ -1,0 +1,15 @@
+core/walk
+
+Where one stands: the highest top within a step over the feet
+  on the floor                                 0  ✓
+  on the step (150, within a step)             150  ✓
+  the roof over the head is no floor           0  ✓
+  nothing under the point: none                undefined  ✓
+
+Whether one is blocked: a wall, a closed door, a roof lower than the head
+  in the room: free                            false  ✓
+  by the wall, within reach: blocked           true  ✓
+  at the door closed: blocked; open: free      [true, false]  ✓
+  under the low roof: blocked; stooping under it: free [true, false]  ✓
+
+every operation of the contract in a story  ✓

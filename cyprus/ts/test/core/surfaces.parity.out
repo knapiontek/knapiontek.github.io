@@ -1,0 +1,8 @@
+core/surfaces parity
+
+The visible pieces: each plane's area by its group, material, cover
+  35 planes, those not the prototype's         []  ✓
+  the prototype's planes, those not the module's []  ✓
+
+A piece's texture: along x and up its slope
+  the roof's top at a point                    [1000, 1754]  ✓

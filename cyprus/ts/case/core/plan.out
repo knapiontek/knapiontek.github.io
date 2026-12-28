@@ -1,0 +1,24 @@
+core/plan
+
+What the cut meets: each in its material's plan colour, a hatch by its pattern
+  concrete: its plan colour                    true  ✓
+  insulation: hatched                          true  ✓
+
+Seen from above: under the cut, the higher over the lower; over the cut dashed
+  the worktop drawn, the wall cabinet over the cut dashed [2, true]  ✓
+
+A door open, its label, the room named with its area
+  the leaf, its swing an arc                   [1, true]  ✓
+  the label: pushed out of its wall, the width over the height [true, true, true]  ✓
+  in its largest rectangle: its number, its name, its area (its rectangles') [true, true, true]  ✓
+  its floor, where it meets another with no wall [2, 1]  ✓
+
+A chain of dimensions: each span's size, a slash at each point
+  the spans 900 and 3300; three points         [true, true, 7]  ✓
+  the pieces a view draws itself: a rectangle, a line, a text [<rect x="0" y="0" width="4200" height="3600" />, <line x1="0" y1="0" x2="1" y2="1" />, <text x="0" y="0" >a</text>]  ✓
+  its sizes: the chain's first row 900 off the drawing 900  ✓
+
+The sheets side by side, each its title over it: one SVG
+  one svg, two sheets, the hatch defined once  [1, 2, 1]  ✓
+
+every operation of the contract in a story  ✓
