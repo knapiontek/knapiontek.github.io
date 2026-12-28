@@ -21,6 +21,7 @@ The floor's tiles, laid from a point outside the room
   along y: counted                             { area: 3.05, tiles: 28, whole: 8, cut: 20 }  ✓
   its edges                                    { low: [148, 58], high: [50, 440] }  ✓
   a third bond moves a row a third             0.333  ✓
+  the patterns to choose                       [grid, half, third, quarter]  ✓
 
 An attic's walls, under the roof
   the low wall: up to the roof over it, 1000   [[[0, 0], [3000, 0], [3000, 1000], [0, 1000]]]  ✓

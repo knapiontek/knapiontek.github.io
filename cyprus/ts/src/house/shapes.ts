@@ -1,22 +1,24 @@
 // ts/src/house/shapes.ts: house/shapes, implemented. Its contract: api/house/shapes.d.ts.
 //
-// In sections: the sides of the house; a passage's door line; the house placed; the prisms of
-// the model; the elements; the roof; the windows and the outer doors; the roof windows; the
-// inner doors; the stair; what is drawn.
+// In sections: the sides of the house; the house placed; the prisms of the model; the elements;
+// the roof; the windows and the outer doors; the roof windows; the inner doors; the stair; what
+// is drawn; its check: no solid in another.
 
 import type {
-  Box, HalfPlane, HalfSpace, Plane, Range, Region, Slope, Solid, Vec2, Vec3
+  Box, Frame, HalfPlane, HalfSpace, Plane, Range, Region, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type {
-  Element, ElementType, Finish, Frames, Window, HouseLine, HouseModel, Opening,
-  OuterDoor, Side
+  Element, ElementType, Finish, House, HouseLine, HouseModel, HouseNode, Opening, OuterDoor,
+  Side, Window
 } from '../../api/house/assembly.js';
 import type {
   HousePart, HouseShape, HouseShapes, ShapesById
 } from '../../api/house/shapes.js';
 import type { Mover } from '../../api/library/shapes.js';
-import type { Facing } from '../../api/room/assembly.js';
+import type { Facing, RoomNode, RoomSolid } from '../../api/room/assembly.js';
 import { geometry } from '../core/geometry.js';
+import { rooms as roomAssembly } from '../room/assembly.js';
 
 const { region, slope, solid } = geometry;
 /* ================= THE SIDES ================= */
@@ -27,38 +29,6 @@ const SIDE: { readonly [side in Side]: Way } = {
   E: { axis: 'x', sign: 1 }, W: { axis: 'x', sign: -1 },
   N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, down: { axis: 'h', sign: -1 }
 };
-
-/* ================= A PASSAGE'S DOOR LINE ================= */
-
-/** where a plane stands across a wall, so deep from the wall's face on a side */
-function inFrom(wall: Box, side: Facing, depth: number): number {
-  const { axis, sign } = SIDE[side];
-  const face = sign > 0 ? wall[axis][1] : wall[axis][0];
-  return face - sign * depth;
-}
-
-function doorLine(opening: Opening, box: Box, wall: Box, frames: Frames): number | undefined {
-  switch (opening.kind) {
-    case 'window':
-    case 'gate':
-      return undefined;
-    case 'glassDoor':
-      /* its frame's middle, in from the wall's outer face */
-      return inFrom(wall, opening.outer, frames.depth / 2);
-    case 'entrance': {
-      /* its leaf's middle, in from the wall's outer face */
-      const depth = frames.leaves.entrance.depth;
-      return inFrom(wall, opening.outer, (depth[0] + depth[1]) / 2);
-    }
-    case 'door': {
-      /* its leaf's middle: the leaf flush with the wall on its flush side */
-      const across = box.x[1] - box.x[0] > box.y[1] - box.y[0] ? box.y : box.x;
-      const flushSign = SIDE[opening.flush].sign;
-      const flush = flushSign > 0 ? across[1] : across[0];
-      return flush - flushSign * frames.innerDoor.depth / 2;
-    }
-  }
-}
 
 /* ================= THE HOUSE PLACED ================= */
 
@@ -526,4 +496,50 @@ function shapes(house: HouseModel): ShapesById {
   return Object.fromEntries([...drawn].map(([id, shape]): [string, HouseShape] => [id, shape]));
 }
 
-export const houseShapes: HouseShapes = { doorLine, shapes };
+/* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
+
+/** a solid of the house's check: the house's own or a room's */
+interface HouseSolid extends RoomSolid {
+  readonly inRoom: boolean;
+}
+
+function check(house: House, shapes: ShapesById): Check {
+  const found: HouseSolid[] = [];
+  const at = new Map<string, { readonly frame: Frame; readonly path: string }>();
+  const walk = (node: TreeNode<HouseNode | RoomNode>, parent: Frame, above: string): void => {
+    const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
+    const path = above ? `${above}/${node.id}` : node.id;
+    const { data } = node;
+    if (data.kind === 'room') {
+      at.set(node.id, { frame, path });
+      return;
+    }
+    const shape = shapes[node.id];
+    if (shape !== undefined) {
+      for (const part of shape.parts) {
+        const layer = part.layer ?? ('layer' in data ? data.layer : '');
+        found.push({ what: `${path} ${layer}`, layer, inRoom: false,
+          solid: geometry.solid.place(frame, part.solid) });
+      }
+    }
+    for (const child of node.children ?? []) walk(child, frame, path);
+  };
+  walk(house.tree, { offset: [0, 0, 0], turn: 0 }, '');
+  const houseSolids = found.length;
+  for (const { id, room } of house.rooms) {
+    const place = at.get(id);
+    if (place === undefined) throw new Error(`house: ${id}: no room in the tree`);
+    for (const solid of roomAssembly.solids(room, place.frame, place.path)) {
+      found.push({ ...solid, inRoom: true });
+    }
+  }
+  return { name: 'House: no solid in another', about: `Every solid of the house (${houseSolids}`
+    + ` of its own, ${found.length - houseSolids} in its rooms) against every other, but what`
+    + ' stands in a room against itself (the room\'s own Test): each meeting of 1 mm or more each'
+    + ' way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows,'
+    + ' doors, the rooms\' boards). Not checked: what is round or bent (pipes, legs, hinge cups,'
+    + ' taps, lamps, a basin\'s bowl), seen in the 3D view; the tiles (they have no thickness).',
+  items: roomAssembly.meetings(found, (first, second) => !first.inRoom || !second.inRoom) };
+}
+
+export const houseShapes: HouseShapes = { shapes, check };

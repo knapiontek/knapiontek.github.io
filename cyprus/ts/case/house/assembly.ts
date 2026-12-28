@@ -1,6 +1,7 @@
 // ts/case/house/assembly.ts: the use cases of house/assembly, as the app and the documents ask
 // it: the model read (data/house/model.json), the menu's places, a room's shell as the house
-// tells it (a bathroom under the roof, one with an L-shaped floor), the house assembled with its
+// tells it (a bathroom under the roof, one with an L-shaped floor), where a passage's floor ends
+// (its door line), the house assembled with its
 // rooms, an editor's draft of a room in place of the repo's, what is wrong in a model. The
 // whole house against the prototype: ts/test/house/assembly.parity.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
@@ -9,6 +10,7 @@
 /// <reference types="node" />
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import type { Rect } from '../../api/core/geometry';
 import type { TreeNode } from '../../api/core/hierarchy';
 import type { HouseNode, RoomFilesById } from '../../api/house/assembly';
 import type { RoomNode, RoomShell } from '../../api/room/assembly';
@@ -93,6 +95,26 @@ story('An L-shaped room: a wall each side of its floor, none where its rects mee
     .filter(wall => wall.openings.some(opening => opening.kind === 'window')).length, 2);
 });
 
+story('A passage\'s door line: a room\'s floor ends where the leaf stands', () => {
+  // prototype: house/shapes.js:190 (a glazed door's frame), 161 (a leaf), 226 (an inner door);
+  //   house/assembly.js:94 (a door's line, its rooms' doorways)
+  const doorways = (id: string): readonly Rect[] => {
+    const node = find(house.tree, id);
+    if (node?.data.kind !== 'room') return [];
+    const [dx, dy] = node.offset;
+    return node.data.shell.doorways.map(rect =>
+      ({ x: [rect.x[0] + dx, rect.x[1] + dx], y: [rect.y[0] + dy, rect.y[1] + dy] }));
+  };
+  /* the entrance wall: x 1100 – 1340, its outer face West at 1100 */
+  show('the boiler room\'s glass door: to its frame\'s middle, 40 in from the outer face',
+    doorways('boiler_8').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
+  show('the vestibule\'s entrance door: to its leaf\'s middle, 10 – 70 in from the outer face',
+    doorways('vestibule_1').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
+  /* the bathroom's door: in a wall y 3450 – 3570, flush with its North face, 40 deep */
+  show('the bathroom\'s door: to its leaf\'s middle, flush with the wall on its flush side',
+    doorways('bathroom_5')[0]?.y, [3450, 3550]);
+});
+
 story('The house assembled: its tree, its rooms, their problems', () => {
   // prototype: house/assembly.js:30 (assembleHouse), 44 (houseShapes), 58 (assembleRoom)
   show('the site at the root, the house on it', [house.tree.id, house.tree.children
@@ -106,15 +128,6 @@ story('The house assembled: its tree, its rooms, their problems', () => {
   show('no problems', house.problems, []);
   const window = find(house.tree, 'window_bathroom_7')?.data;
   show('an opening: on its layer', window?.kind === 'opening' && window.layer, 'windows');
-  /* what is drawn of a node, on it (house/shapes) */
-  const drawnOf = (id: string): readonly [number, number] | undefined => {
-    const data = find(house.tree, id)?.data;
-    return data && 'shape' in data ? [data.shape.parts.length, data.shape.movers.length]
-      : undefined;
-  };
-  show('a node drawn: its parts, its moving parts (the roof: two slopes; an inner door: its'
-    + ' frame, its leaf on its hinge)', [drawnOf('roof'), drawnOf('door_vestibule_1_garage_2')],
-  [[2, 0], [12, 1]]);
 });
 
 story('An editor\'s draft: a room\'s files in place of the repo\'s', () => {
@@ -173,17 +186,6 @@ story('Wrong models: each fault throws, saying where', () => {
   })(), 'house: door_hall_3_bathroom_7: library: no product porta-hide-x');
   show('a file of another version', faults[3],
     'house: model.json: house 1, the code reads house 2');
-});
-
-story('The house\'s own check: no solid of the house in another, nor in what stands in a room',
-  () => {
-  // prototype: house/assembly.js:162 (houseChecks)
-  const check = houses.check(house);
-  show('its name, what it found: nothing', [check.name, check.items],
-    ['House: no solid in another', []]);
-  show('what it looked at: the house\'s own solids, those in its rooms',
-    check.about.slice(0, check.about.indexOf(') against') + 1),
-    'Every solid of the house (330 of its own, 1808 in its rooms)');
 });
 
 told();

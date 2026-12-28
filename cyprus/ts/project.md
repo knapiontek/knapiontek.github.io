@@ -95,6 +95,12 @@ imports them by name (`import * as v from 'valibot'`, `import('xlsx')`); the pag
 "xlsx": "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm"}}`.
 tsc and the use cases find it in a `node_modules/` beside the project, never committed.
 
+Layers: the modules stand in layers, the lowest first: core, library, room, house, app. A module
+uses only one of a lower layer or of its own, never one above it (a room knows no house, the
+library no room, core no project), and no modules use each other round a circle.
+`test/project/layers.ts` checks both on every import of `api/` and `src/` (a type imported is a
+dependency too) and says each import against the rule, each circle, where it is.
+
 Diagrams: `doc/project.svg` (the folders, the modules, what each reads and imports),
 `doc/flow.svg` (the data from the files through the operations to their ends) and
 `doc/types.svg` (the house's tree as assembled, the contracts' types), made again by `npx tsx

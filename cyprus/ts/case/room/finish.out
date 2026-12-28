@@ -1,0 +1,25 @@
+room/finish
+
+What a finish may take: the metals, a board's stand-ins
+  the metals                                   [black, brass, nickel]  ✓
+  the oak's: the sheets of its kind and thickness, itself among them [true, true, false]  ✓
+  not a board: itself only                     [mexen-hades-1200x400]  ✓
+
+The files finished: the metal, a board in a board's place, the floor's tiles
+  the scene's metal; the radiator and the bath's tap in it [brass, { metal: brass }, { metal: brass }]  ✓
+  the carcass, the fronts, the top: the other decor [egger-h1199-st12, egger-h1199-st12]  ✓
+  the floor: the other tile, half bond; the walls as they were [paradyz-authority-graphite, half, paradyz-authority-grey]  ✓
+  the files given unchanged                    [nickel, egger-h1180-st37]  ✓
+  a metal not of the library: left out         nickel  ✓
+
+The check: every product sold in a colour of metal in the room's
+  as the files are: nothing                    []  ✓
+  the room black, the taps nickel: each said   true  ✓
+
+What Export gives: each file the finish changes, as the repo writes it
+  nothing chosen: nothing                      []  ✓
+  the metal: the scene (its taps) and the cabinets (the basin's tap) [bathroom_5.scene.json, bathroom_5.cabinets.json]  ✓
+  a board swapped: the cabinets alone          [bathroom_5.cabinets.json]  ✓
+  its text: the scene as written               true  ✓
+
+every operation of the contract in a story  ✓

@@ -107,6 +107,8 @@ story('The floor\'s tiles, laid from a point outside the room', () => {
   show('along y: counted', along.count, { area: 3.05, tiles: 28, whole: 8, cut: 20 });
   show('its edges', tiles.edgeCuts(along.pieces), { low: [148, 58], high: [50, 440] });
   show('a third bond moves a row a third', tiles.rowShift('third'), 1 / 3);
+  // prototype: room/tiles.js:24 (PATTERNS); app/finish.js:32 (the patterns to choose)
+  show('the patterns to choose', tiles.patterns(), ['grid', 'half', 'third', 'quarter']);
 });
 
 /** an attic 3000 × 3000 under a ceiling 2600 high, its roof rising from 1000 at y 0 */

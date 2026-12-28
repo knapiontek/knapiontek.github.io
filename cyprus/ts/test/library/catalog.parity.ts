@@ -437,10 +437,11 @@ story('Every product with a shape, drawn', () => {
   show('products whose shape is not drawn here', notYet, []);
 });
 
-story('Every product: what it is (its name, spec, maker, source, note, code, decor, unit), as the'
-  + ' prototype\'s (with options: the first of each chosen, in both)', () => {
+story('Every product: what it is (its name, spec, maker, source, note, code, decor, metal, unit),'
+  + ' as the prototype\'s (with options: the first of each chosen, in both)', () => {
   const FIELDS: readonly ('name' | 'spec' | 'maker' | 'source' | 'note' | 'code' | 'decor'
-    | 'unit')[] = ['name', 'spec', 'maker', 'source', 'note', 'code', 'decor', 'unit'];
+    | 'metal' | 'unit')[] = ['name', 'spec', 'maker', 'source', 'note', 'code', 'decor', 'metal',
+    'unit'];
   const differ = products.flatMap(([key, product]) => {
     const ours = catalog.product(key, firstChosen(product, key));
     const theirs = firstOptionOver(product, key);

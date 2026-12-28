@@ -109,6 +109,12 @@ export interface SceneTiles {
   readonly walls?: Tiling;
 }
 
+/** a room's own files: its scene, its cabinets (none: it has none) */
+export interface RoomFiles {
+  readonly scene: SceneFile;
+  readonly cabinets?: CabinetsFile;
+}
+
 /** a room's scene file (data/room/<room>.scene.json): its metal (a material of the library: its
     fittings' and taps'), its tiles, its cabinets' groups placed, its fixtures, its casings, its
     lamps (none: none of them) */

@@ -2,14 +2,8 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
-doorLine stands for the door line the prototype's drawing leaves on an opening's node; shapes for
-the parts and movers it leaves on each node drawn.
-
-## houseShapes.doorLine
-
-- `house/shapes.js:161` `o.node.doorLine = plane.at((D.depth[0] + D.depth[1]) / 2);   // its door line: where its leaf stands (its midd`
-- `house/shapes.js:190` `n.doorLine = plane.at(F.depth / 2);   // its door line: where its frame stands (its middle), across the wall`
-- `house/shapes.js:226` `o.node.doorLine = middle;   // its door line: where its leaf stands (its middle), across the wall; the rooms o`
+shapes stands for the parts and movers the prototype's drawing leaves on each node drawn; check
+for the house's check of its solids.
 
 ## houseShapes.shapes
 
@@ -23,14 +17,22 @@ the parts and movers it leaves on each node drawn.
 - `house/shapes.js:251` `const base = level(FLOORS[0]), rise = (level(TOP_FLOOR) - base) / ST.risers;`
 - `house/shapes.js:265` `n.parts = cells.map(({ S, ...c }) => /** @type {Part} */ ({ form: 'prism', x: [S.x1 - p[0], S.x2 - p[0]], poly`
 
+## houseShapes.check
+
+- `app/app.js:144` `const checks = !CATALOG ? [] : this.scope === 'house' ? [...SITE.checks({ layers: Object.keys(ABOVE).filter(k `
+- `house/assembly.js:162` `export function houseChecks(H, site, catalog) {`
+
 ## Not as in the prototype, on purpose
 
-- One rule, asked: not a field the drawing leaves on the node for the room to read. A gate is no
-  passage (the prototype's type has no passage), nor a window.
+- The door line is the model's (house/assembly, its host): a gate is no passage (the
+  prototype's type has no passage), nor a window.
+- The house's check here: it needs the shapes; the house's solids (its nodes' shapes) and its
+  rooms' (room/assembly: solids, where each room is); the site's lawn and surfaces not yet
+  (house/assembly.js:131, siteParts). One check, not a list of one (house/assembly.js:165).
 - A glazed door's plane: on its own wall (the element it is an opening of), not the host found
   by meeting (house/shapes.js:139).
-- What is drawn: given back, by node id, for house/assembly to put on its nodes; the prototype
-  writes it onto the nodes it is given (house/shapes.js:265, 246).
+- What is drawn: given back, by node id; the tree (house/assembly) knows no shape. The
+  prototype writes it onto the nodes it is given (house/shapes.js:265, 246).
 - A part: a solid of convex pieces (core/geometry), one for each look of a cut; the prototype
   gives each convex prism a part of its own (house/shapes.js:265). The same volumes (the parity).
 - A glazed frame's inner outline: the outline inset by the frame's width all round

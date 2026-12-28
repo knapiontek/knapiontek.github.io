@@ -14,6 +14,7 @@ import { readFile } from 'node:fs/promises';
 import type { Box } from '../../api/core/geometry';
 import type { Hierarchies, Node } from '../../api/core/hierarchy';
 import type { Houses, HouseNode } from '../../api/house/assembly';
+import type { HouseShapes } from '../../api/house/shapes';
 import type { Catalogs } from '../../api/library/catalog';
 import type { RoomNode, Rooms } from '../../api/room/assembly';
 import { show, story } from '../../show';
@@ -24,6 +25,8 @@ type PrototypeRecord = { readonly [field: string]: unknown };
 /** the modules as the browser runs them: js/, compiled from src/, seen through their contracts */
 const JS = new URL('../../../js/', import.meta.url);
 const { houses }: { readonly houses: Houses } = await import(new URL('house/assembly.js', JS).href);
+const { houseShapes }: { readonly houseShapes: HouseShapes } =
+  await import(new URL('house/shapes.js', JS).href);
 const { catalogs }: { readonly catalogs: Catalogs } =
   await import(new URL('library/catalog.js', JS).href);
 const { rooms }: { readonly rooms: Rooms } = await import(new URL('room/assembly.js', JS).href);
@@ -208,6 +211,6 @@ story('The checks: no solid in another, each meeting as the prototype\'s', () =>
     show(`${id}: the room's own`, rooms.check(room).items,
       node ? items(prototypeRoom.roomChecks(theirs.hierarchy, node, theirCatalog)) : ['none']);
   }
-  show('the house\'s', houses.check(ours).items,
+  show('the house\'s', houseShapes.check(ours, houseShapes.shapes(model.house)).items,
     items(prototypeHouse.houseChecks(theirs.hierarchy, theirs.hierarchy.root, theirCatalog)));
 });

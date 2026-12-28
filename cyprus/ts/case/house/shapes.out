@@ -1,12 +1,5 @@
 house/shapes
 
-A passage's door line: where its leaf stands across its wall
-  a glass door: its frame's middle, 80 deep, 40 in from the outer face 1140  ✓
-  an entrance door: its leaf's middle, 10 – 70 in from the outer face 1140  ✓
-  an inner door: its leaf's middle, flush with the wall on its flush side 3550  ✓
-  a window: no passage                         undefined  ✓
-  a gate: no passage (the garage ends at its wall) undefined  ✓
-
 The elements: cut by the roof and the openings, split between the floors
   the roof's ridge, its top: about 8822        8822  ✓
   the knee wall cut by the roof: from 3060 up to its underside, under 4300 true  ✓
@@ -35,5 +28,13 @@ An inner door: its frame and its leaf, the leaf on its hinge
 
 Every look the library's
   every material, every cap, every raw, the roof's faces: in materials.json []  ✓
+
+A node's shape by its id: the roof's two slopes, an inner door on its hinge
+  its parts, its moving parts                  [[2, 0], [12, 1]]  ✓
+  a node not drawn (a gate, an entrance: their leaves are): none [0, 0]  ✓
+
+The house's own check: no solid of the house in another, nor in what stands in a room
+  its name, what it found: nothing             [House: no solid in another, []]  ✓
+  what it looked at: the house's own solids, those in its rooms Every solid of the house (330 of its own, 1808 in its rooms)  ✓
 
 every operation of the contract in a story  ✓

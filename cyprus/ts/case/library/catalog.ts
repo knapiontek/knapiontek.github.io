@@ -33,7 +33,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/boards.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: {
       'board-16-drawer-parts': { name: '16 mm board, drawer parts', color: '#efefec',
         core: '#d9cfb4', coreSurface: 'chipboard', thickness: 16 },
@@ -54,7 +54,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/tiles.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: {
       'graphite': { name: 'Graphite', length: 898, width: 898, joint: 2,
         formats: [[598, 598], [598, 1198], [898, 898]], texture: 'graphite', unit: 'm²' },
@@ -63,7 +63,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/hardware.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: {
       'drawer-m': { name: 'Drawer M', shape: 'drawerSystem', length: 500,
         sideFromCarcass: 22, sideThickness: 15.5, fromBack: 36, fromFront: 16,
@@ -95,7 +95,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/sanitary.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: {
       'basin': { name: 'Basin 60 × 40', shape: 'basin',
         body: { width: 600, depth: 400, height: 140 }, wallThickness: 12, shelfDepth: 110,
@@ -113,7 +113,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/appliances.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: {
       'dishwasher': { name: 'Dishwasher', shape: 'dishwasher',
         body: { width: 598, depth: 550, height: 815 }, door: { height: 719, angle: 90 } },
@@ -133,7 +133,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/fasteners.json': {
-    format: 'products', version: 6,
+    format: 'products', version: 7,
     products: { 'screws': { name: 'Drywall screws 3.5 × 35', unit: 'box', pack: 1000 } }
   },
   'textures/egger-h1180.json': {

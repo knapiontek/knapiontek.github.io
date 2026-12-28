@@ -130,4 +130,6 @@ export interface Tiles {
   pointOf(surface: Surface, point: Vec2): Vec3;
   /** a pattern's row shift, as a part of a tile: the tiles' look */
   rowShift(pattern: Pattern): number;
+  /** the patterns tiles are laid in: a finish's choice */
+  patterns(): readonly Pattern[];
 }

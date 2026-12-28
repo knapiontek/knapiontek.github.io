@@ -1,23 +1,26 @@
-// ts/api/house/shapes.d.ts: the contract of house/shapes: what is drawn of the house, and where
-// a door's leaf stands.
+// ts/api/house/shapes.d.ts: the contract of house/shapes: what is drawn of the house, and the
+// house's check of its solids.
 //
 // What is drawn: every element a solid cut by the roof, by what it names in its cuts and by the
 // openings, split between the floors at the house's split, the facade's finishes over its EPS;
 // the roof's two slopes less what cuts it and the roof windows; the windows and the outer doors
 // (frames, bars, glass, leaves with their grooves and handles), the inner doors (frame, leaf,
 // handles, the leaf on its hinge); the stair's treads. Each part given to its node, in the node's
-// own axes: the node's shape; house/assembly puts it on the node.
+// own axes: the node's shape, by the node's id.
 //
-// A passage's door line: across its wall, where its leaf (a glass door: its frame) stands; the
-// rooms on its two sides end there (room/tiles: a doorway).
+// The house's own check: no solid of the house in another, nor in what stands in a room.
+//
+// The model (model.json) is house/assembly's: its types, the house assembled from it (its tree,
+// its rooms); the shapes are drawn of it, a node's by its id (the tree knows no shape).
 //
 // Rules:
 //   - mm, in the house's axes (house/assembly), but a part: in its node's.
 //   - every operation has a caller: an operation the project does not call is not here.
 
-import type { Box, Range, Solid } from '../core/geometry';
+import type { Range, Solid } from '../core/geometry';
+import type { Check } from '../core/hierarchy';
 import type { Mover } from '../library/shapes';
-import type { Frames, HouseModel, Opening, RoofFaces } from './assembly';
+import type { House, HouseModel, RoofFaces } from './assembly';
 
 /** a part of the house drawn: its solid, in its node's axes; its look (a material's key), its
     cut faces' look, the floor it is drawn with; its layer (none: its node's); under a finish of
@@ -49,9 +52,10 @@ export interface HouseShape {
 export type ShapesById = { readonly [node: string]: HouseShape };
 
 export interface HouseShapes {
-  /** a passage's door line, across its wall (y on a wall along x, x on one along y): its box
-      and its wall's in the house; none: not a passage (a window, a gate) */
-  doorLine(opening: Opening, box: Box, wall: Box, frames: Frames): number | undefined;
   /** the shape of every node of the house drawn */
   shapes(house: HouseModel): ShapesById;
+  /** the house's own check: no solid of the house (its elements, the roof, the openings, the
+      stair: its shapes) in another, nor in what stands in a room (a door in a fixture); what
+      stands in a room against itself is the room's own check (room/assembly) */
+  check(house: House, shapes: ShapesById): Check;
 }

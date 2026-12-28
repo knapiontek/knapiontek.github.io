@@ -9,6 +9,8 @@ import { geometry } from '../core/geometry.js';
 const LEAST = 1;
 /** a row's shift along the length, as a part of a tile */
 const SHIFT = { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4 };
+/** the patterns, in the prototype's order */
+const PATTERNS = ['grid', 'half', 'third', 'quarter'];
 /* ================= A SURFACE IN THE ROOM ================= */
 /** a point of a surface, in the room's axes: its x, y where they are the room's, its place
     across */
@@ -247,5 +249,6 @@ export const tiles = {
     lay,
     edgeCuts,
     pointOf,
-    rowShift: pattern => SHIFT[pattern]
+    rowShift: pattern => SHIFT[pattern],
+    patterns: () => PATTERNS
 };

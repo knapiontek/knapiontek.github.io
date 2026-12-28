@@ -69,6 +69,8 @@ export interface Product {
   /** a board's code and decor */
   readonly code?: string;
   readonly decor?: string;
+  /** the colour of metal it is sold in (a material of the library's: a tap's brass) */
+  readonly metal?: string;
   /** how it is sold (sheet, m², piece) and its price per unit; none: not known */
   readonly unit?: string;
   readonly price?: Price;

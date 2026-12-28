@@ -20,6 +20,8 @@ const LEAST = 1;
 /** a row's shift along the length, as a part of a tile */
 const SHIFT: { readonly [pattern in Pattern]: number } =
   { grid: 0, half: 1 / 2, third: 1 / 3, quarter: 1 / 4 };
+/** the patterns, in the prototype's order */
+const PATTERNS: readonly Pattern[] = ['grid', 'half', 'third', 'quarter'];
 
 /* ================= A SURFACE IN THE ROOM ================= */
 
@@ -292,5 +294,6 @@ export const tiles: Tiles = {
   lay,
   edgeCuts,
   pointOf,
-  rowShift: pattern => SHIFT[pattern]
+  rowShift: pattern => SHIFT[pattern],
+  patterns: () => PATTERNS
 };

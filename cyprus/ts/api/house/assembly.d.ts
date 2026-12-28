@@ -24,11 +24,10 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Range, Rect, Vec2, Vec3 } from '../core/geometry';
-import type { Check, TreeNode } from '../core/hierarchy';
+import type { TreeNode } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
-import type { Room, RoomNode, RoomShell, SceneFile, Facing } from '../room/assembly';
-import type { CabinetsFile, Problem } from '../room/cabinets';
-import type { HouseShape } from './shapes';
+import type { Facing, Room, RoomFiles, RoomNode, RoomShell } from '../room/assembly';
+import type { Problem } from '../room/cabinets';
 
 /* ================= THE MODEL ================= */
 
@@ -349,7 +348,7 @@ export interface ModelFile extends ModelNode {
 /* ================= THE HOUSE ASSEMBLED ================= */
 
 /** a node of the house: its kind, its name, its layer and floor (an element's: its type's;
-    none: drawn on none); a node drawn, its shape (house/shapes) */
+    none: drawn on none); a node drawn is drawn by house/shapes, by its id */
 export type HouseNode =
   | { readonly kind: 'site'; readonly name: string; readonly layer: string;
       readonly floor: string }
@@ -357,26 +356,17 @@ export type HouseNode =
   | { readonly kind: 'group'; readonly name: string }
   | { readonly kind: 'floor'; readonly name: string; readonly level: string }
   | { readonly kind: 'element'; readonly name: string; readonly element: Element;
-      readonly type: ElementType; readonly layer: string; readonly shape: HouseShape }
+      readonly type: ElementType; readonly layer: string }
   | { readonly kind: 'opening'; readonly name: string; readonly opening: Opening;
-      readonly layer: string; readonly shape: HouseShape }
-  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string;
-      readonly shape: HouseShape }
-  | { readonly kind: 'roof'; readonly name: string; readonly layer: string;
-      readonly shape: HouseShape }
+      readonly layer: string }
+  | { readonly kind: 'leaf'; readonly name: string; readonly layer: string }
+  | { readonly kind: 'roof'; readonly name: string; readonly layer: string }
   | { readonly kind: 'roofWindow'; readonly name: string; readonly window: RoofWindow;
-      readonly layer: string; readonly shape: HouseShape }
-  | { readonly kind: 'stair'; readonly name: string; readonly layer: string;
-      readonly shape: HouseShape }
+      readonly layer: string }
+  | { readonly kind: 'stair'; readonly name: string; readonly layer: string }
   | { readonly kind: 'void'; readonly name: string }
   | { readonly kind: 'room'; readonly name: string; readonly place: RoomPlace;
       readonly shell: RoomShell };
-
-/** a room's own files: its scene, its cabinets (none: it has none) */
-export interface RoomFiles {
-  readonly scene: SceneFile;
-  readonly cabinets?: CabinetsFile;
-}
 
 /** a room's files, by its id */
 export type RoomFilesById = { readonly [room: string]: RoomFiles };
@@ -418,8 +408,4 @@ export interface Houses {
   assemble(model: ModelFile, rooms: RoomFilesById, catalog: Catalog): House;
   /** the menu's places: each floor and its rooms, as the model has them */
   places(model: ModelFile): readonly FloorPlaces[];
-  /** the house's own check: no solid of the house (its elements, the roof, the openings, the
-      stair) in another, nor in what stands in a room (a door in a fixture); what stands in a
-      room against itself is the room's own check (room/assembly) */
-  check(house: House): Check;
 }

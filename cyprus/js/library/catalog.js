@@ -54,7 +54,7 @@ const TEXTURE_FILE = v.strictObject({
 const COMMON_FIELDS = {
     name: text, spec: optional(text), maker: optional(text), source: optional(text),
     note: optional(text), pack: optional(number), code: optional(text), decor: optional(text),
-    unit: optional(text),
+    metal: optional(text), unit: optional(text),
     price: optional(v.strictObject({
         amount: number, shop: optional(text), checked: optional(text)
     })),
@@ -347,7 +347,7 @@ const PRODUCTS_FILE = v.strictObject({
 const CATALOG_VERSION = 1;
 const SHOPS_VERSION = 1;
 const MATERIALS_VERSION = 2;
-const PRODUCTS_VERSION = 6;
+const PRODUCTS_VERSION = 7;
 const TEXTURE_VERSION = 1;
 /** a value or, when none, what it says throws */
 function found(value, what) {
@@ -735,6 +735,7 @@ function productOf(key, group, entry, shops) {
         ...(common.pack === undefined ? {} : { pack: common.pack }),
         ...(common.code === undefined ? {} : { code: common.code }),
         ...(common.decor === undefined ? {} : { decor: common.decor }),
+        ...(common.metal === undefined ? {} : { metal: common.metal }),
         ...(common.unit === undefined ? {} : { unit: common.unit }),
         ...(price === undefined ? {} : { price }),
         links: common.links ?? [],

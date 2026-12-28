@@ -1,28 +1,25 @@
 // ts/src/house/assembly.ts: house/assembly, implemented. Its contract: api/house/assembly.d.ts.
 //
 // In sections: the model file read and checked; the model placed (each node's box in the
-// house); what the house tells a room (its shell); the tree; the rooms' files; the house
-// assembled; the menu's places.
+// house); a passage's door line; what the house tells a room (its shell); the tree; the rooms'
+// files; the house assembled; the menu's places.
 
-import type { Box, Frame, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
-import type { Check, TreeNode } from '../../api/core/hierarchy.js';
+import type { Box, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
+import type { TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type {
   HouseRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
   Window, House, HouseLine, HouseModel, HouseNode, Houses, InnerDoor, Lawn, Leaf, LeafLook,
-  ModelFile, ModelNode, OpenRange, Opening, OuterDoor, Roof, RoofWindow, RoomFiles,
+  ModelFile, ModelNode, OpenRange, Opening, OuterDoor, Roof, RoofWindow,
   RoomFilesById, RoomPlace, RoomProblem, Side, SiteSurface, Stair, Void
 } from '../../api/house/assembly.js';
-import type { HouseShape, ShapesById } from '../../api/house/shapes.js';
 import type { Catalog } from '../../api/library/catalog.js';
-import type { RoomSolid, RoomNode, RoomShell } from '../../api/room/assembly.js';
+import type { Facing, RoomFiles, RoomNode, RoomShell } from '../../api/room/assembly.js';
 import type { RoomWall } from '../../api/room/tiles.js';
 import * as v from 'valibot';
-import { geometry } from '../core/geometry.js';
 import { json } from '../core/json.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
-import { houseShapes } from './shapes.js';
 
 /* ================= THE MODEL FILE ================= */
 
@@ -251,6 +248,49 @@ function placed(house: HouseModel): {
   return { elements, rooms };
 }
 
+/* ================= A PASSAGE'S DOOR LINE ================= */
+
+/** a compass side: the axis it faces along (x East, y North), the way */
+interface Way { readonly axis: 'x' | 'y' | 'h'; readonly sign: 1 | -1 }
+const WAYS: { readonly [side in Side]: Way } = {
+  E: { axis: 'x', sign: 1 }, W: { axis: 'x', sign: -1 },
+  N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, down: { axis: 'h', sign: -1 }
+};
+
+/* a passage's door line, across its wall (y on a wall along x, x on one along y): where its
+   leaf (a glass door: its frame) stands; the rooms on its two sides end there (room/tiles: a
+   doorway); none: not a passage (a window, a gate) */
+
+/** where a plane stands across a wall, so deep from the wall's face on a side */
+function inFrom(wall: Box, side: Facing, depth: number): number {
+  const { axis, sign } = WAYS[side];
+  const face = sign > 0 ? wall[axis][1] : wall[axis][0];
+  return face - sign * depth;
+}
+
+function doorLine(opening: Opening, box: Box, wall: Box, frames: Frames): number | undefined {
+  switch (opening.kind) {
+    case 'window':
+    case 'gate':
+      return undefined;
+    case 'glassDoor':
+      /* its frame's middle, in from the wall's outer face */
+      return inFrom(wall, opening.outer, frames.depth / 2);
+    case 'entrance': {
+      /* its leaf's middle, in from the wall's outer face */
+      const depth = frames.leaves.entrance.depth;
+      return inFrom(wall, opening.outer, (depth[0] + depth[1]) / 2);
+    }
+    case 'door': {
+      /* its leaf's middle: the leaf flush with the wall on its flush side */
+      const across = box.x[1] - box.x[0] > box.y[1] - box.y[0] ? box.y : box.x;
+      const flushSign = WAYS[opening.flush].sign;
+      const flush = flushSign > 0 ? across[1] : across[0];
+      return flush - flushSign * frames.innerDoor.depth / 2;
+    }
+  }
+}
+
 /* ================= WHAT THE HOUSE TELLS A ROOM ================= */
 
 /** less than this is nothing */
@@ -332,7 +372,7 @@ function shellOf(room: PlacedRoom, elements: readonly PlacedElement[], house: Ho
       box: inAxes(box, room.zero),
       openings: (each.element.openings ?? []).map(opening => {
         const own = boxAt(plus(openingsZero(each), opening.offset), opening.size);
-        const line = houseShapes.doorLine(opening, own, box, house.frames);
+        const line = doorLine(opening, own, box, house.frames);
         return {
           box: inAxes(own, room.zero), kind: opening.kind,
           ...(line === undefined ? {} : { doorLine: line - room.zero[across] })
@@ -399,32 +439,22 @@ function nodeOf(node: ModelNode, data: HouseNode, children: readonly HouseTreeNo
   };
 }
 
-/** a node's shape: house/shapes gives every node drawn one */
-function shapeOf(shapes: ShapesById, id: string): HouseShape {
-  const shape = shapes[id];
-  if (shape === undefined) throw new Error(`house: ${id}: no shape`);
-  return shape;
-}
-
-function openingNode(opening: Opening, shapes: ShapesById): HouseTreeNode {
+function openingNode(opening: Opening): HouseTreeNode {
   const layer = OPENING_LAYER[opening.kind];
   const name = opening.name ?? opening.id;
   const children = opening.kind === 'gate' || opening.kind === 'entrance'
     ? [...opening.leaves.map(leaf => nodeOf(leaf, { kind: 'leaf', name: leaf.name ?? leaf.id,
-      layer, shape: shapeOf(shapes, leaf.id) })),
-    ...(opening.windows ?? []).map(window => openingNode(window, shapes))] : [];
-  return nodeOf(opening, { kind: 'opening', name, opening, layer,
-    shape: shapeOf(shapes, opening.id) }, children);
+      layer })),
+    ...(opening.windows ?? []).map(window => openingNode(window))] : [];
+  return nodeOf(opening, { kind: 'opening', name, opening, layer }, children);
 }
 
-function elementNode(element: Element, types: HouseModel['types'], shapes: ShapesById):
-  HouseTreeNode {
+function elementNode(element: Element, types: HouseModel['types']): HouseTreeNode {
   const type = types[element.type];
   if (type === undefined) throw new Error(`house: ${element.id}: type ${element.type}`);
   return nodeOf(element, {
-    kind: 'element', name: element.name ?? type.name, element, type, layer: type.layer,
-    shape: shapeOf(shapes, element.id)
-  }, (element.openings ?? []).map(opening => openingNode(opening, shapes)));
+    kind: 'element', name: element.name ?? type.name, element, type, layer: type.layer
+  }, (element.openings ?? []).map(opening => openingNode(opening)));
 }
 
 /* ================= THE ROOMS' FILES ================= */
@@ -458,9 +488,8 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
     }
   }
   const { elements, rooms: placedRooms } = placed(house);
-  const shapes = houseShapes.shapes(house);
   const elementNodes = (list: readonly Element[]): readonly HouseTreeNode[] =>
-    list.map(element => elementNode(element, house.types, shapes));
+    list.map(element => elementNode(element, house.types));
   const assembled: HouseRoom[] = [];
   const problems: RoomProblem[] = [];
   const roomNode = (place: RoomPlace): HouseTreeNode => {
@@ -487,16 +516,14 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
         ...floor.rooms.map(roomNode)
       ])),
     elementsGroup(house.facade),
-    nodeOf(roof, { kind: 'roof', name: roof.name ?? roof.id, layer: roof.layer,
-      shape: shapeOf(shapes, roof.id) }, [
+    nodeOf(roof, { kind: 'roof', name: roof.name ?? roof.id, layer: roof.layer }, [
       ...elementNodes(roof.elements),
       ...roof.windows.map(window => nodeOf(window, {
         kind: 'roofWindow', name: window.name ?? window.id, window,
-        layer: roof.windowFrame.layer, shape: shapeOf(shapes, window.id)
+        layer: roof.windowFrame.layer
       }))
     ]),
-    nodeOf(stair, { kind: 'stair', name: stair.name ?? stair.id, layer: stair.layer,
-      shape: shapeOf(shapes, stair.id) },
+    nodeOf(stair, { kind: 'stair', name: stair.name ?? stair.id, layer: stair.layer },
       stair.voids.map(each => nodeOf(each, { kind: 'void', name: each.name ?? each.id },
         each.boxes.map(box => nodeOf(box, { kind: 'void', name: box.name ?? box.id })))))
   ]);
@@ -513,50 +540,4 @@ function places(model: ModelFile): readonly FloorPlaces[] {
     ({ id: floor.id, name: floor.name ?? floor.id, rooms: floor.rooms }));
 }
 
-/* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
-
-/** a solid of the house's check: the house's own or a room's */
-interface HouseSolid extends RoomSolid {
-  readonly inRoom: boolean;
-}
-
-function check(house: House): Check {
-  const found: HouseSolid[] = [];
-  const at = new Map<string, { readonly frame: Frame; readonly path: string }>();
-  const walk = (node: TreeNode<HouseNode | RoomNode>, parent: Frame, above: string): void => {
-    const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
-    const path = above ? `${above}/${node.id}` : node.id;
-    const { data } = node;
-    if (data.kind === 'room') {
-      at.set(node.id, { frame, path });
-      return;
-    }
-    if (data.kind === 'element' || data.kind === 'opening' || data.kind === 'leaf'
-      || data.kind === 'roof' || data.kind === 'roofWindow' || data.kind === 'stair') {
-      for (const part of data.shape.parts) {
-        const layer = part.layer ?? data.layer;
-        found.push({ what: `${path} ${layer}`, layer, inRoom: false,
-          solid: geometry.solid.place(frame, part.solid) });
-      }
-    }
-    for (const child of node.children ?? []) walk(child, frame, path);
-  };
-  walk(house.tree, { offset: [0, 0, 0], turn: 0 }, '');
-  const houseSolids = found.length;
-  for (const { id, room } of house.rooms) {
-    const place = at.get(id);
-    if (place === undefined) throw new Error(`house: ${id}: no room in the tree`);
-    for (const solid of roomAssembly.solids(room, place.frame, place.path)) {
-      found.push({ ...solid, inRoom: true });
-    }
-  }
-  return { name: 'House: no solid in another', about: `Every solid of the house (${houseSolids}`
-    + ` of its own, ${found.length - houseSolids} in its rooms) against every other, but what`
-    + ' stands in a room against itself (the room\'s own Test): each meeting of 1 mm or more each'
-    + ' way listed. Checked: what is a box or a prism (walls, slabs, the roof, EPS, windows,'
-    + ' doors, the rooms\' boards). Not checked: what is round or bent (pipes, legs, hinge cups,'
-    + ' taps, lamps, a basin\'s bowl), seen in the 3D view; the tiles (they have no thickness).',
-  items: roomAssembly.meetings(found, (first, second) => !first.inRoom || !second.inRoom) };
-}
-
-export const houses: Houses = { read, readRooms, assemble, places, check };
+export const houses: Houses = { read, readRooms, assemble, places };

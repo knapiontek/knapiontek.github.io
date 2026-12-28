@@ -13,6 +13,7 @@ import type { Cell, Row, Sheet } from '../../api/app/docs';
 import { appDocs as implemented } from '../../src/app/docs';
 import { houses } from '../../src/house/assembly';
 import { houseDocs } from '../../src/house/docs';
+import { houseShapes } from '../../src/house/shapes';
 import { catalogs } from '../../src/library/catalog';
 import { rooms } from '../../src/room/assembly';
 import { covered, show, story, told } from '../../show';
@@ -34,7 +35,7 @@ const house = houses.assemble(model, await houses.readRooms(model, new URL('room
   catalog);
 const files = await houseDocs.readDocs(model, new URL('room/', DATA));
 const houseBook = docs.bookOf({ kind: 'house', model, house, docs: files,
-  checks: [houses.check(house)] }, catalog);
+  checks: [houseShapes.check(house, houseShapes.shapes(model.house))] }, catalog);
 const kitchen = house.rooms.find(each => each.id === 'room_356')?.room;
 const kitchenDocs = files.room_356;
 const roomBook = kitchen === undefined || kitchenDocs === undefined ? undefined

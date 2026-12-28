@@ -1,0 +1,44 @@
+room/finish parity
+
+The metals, each board's stand-ins
+  the metals                                   [black Black, brass Gold (brass), nickel Silver (chrome, nickel)]  ✓
+  the stand-ins of each of the 20 boards       []  ✓
+
+vestibule_1: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+garage_2: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+room_356: each of 36 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+bathroom_7: each of 32 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+boiler_8: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+hall_1: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+bedroom_2: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+wardrobe_3: each of 18 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+wardrobe_4: each of 18 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+bathroom_5: each of 32 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+bedroom_6: each of 34 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+bedroom_7: each of 5 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓
+
+wardrobe_8: each of 18 choices finished as the prototype finishes it
+  those not as the prototype's                 []  ✓

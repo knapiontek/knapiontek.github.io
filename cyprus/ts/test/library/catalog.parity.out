@@ -383,5 +383,5 @@ Every product, each rule, its shape: the catalog, then the prototype
 Every product with a shape, drawn
   products whose shape is not drawn here       []  ✓
 
-Every product: what it is (its name, spec, maker, source, note, code, decor, unit), as the prototype's (with options: the first of each chosen, in both)
+Every product: what it is (its name, spec, maker, source, note, code, decor, metal, unit), as the prototype's (with options: the first of each chosen, in both)
   each field as the prototype's                []  ✓
