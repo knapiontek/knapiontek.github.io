@@ -3,7 +3,8 @@
 // prototype's (its sheet Cut list, proto/room/docs.js, from its rooms and its docs files), a
 // block by its code (FR, KO …). Each row: its name (a front's: the module names it by what it
 // does, the prototype by its docs file's words, so left out), its sizes, its finished edges along
-// each (banded or lacquered), how many, where. The prototype is only read.
+// each (banded or lacquered), how many, where. Then each room's docs file: its estimate counted,
+// every note's reference found in the room. The prototype is only read.
 // Run: npx tsx ts/test/room/docs.parity.ts > ts/test/room/docs.parity.out
 
 /// <reference types="node" />
@@ -115,5 +116,18 @@ for (const { id, room } of house.rooms) {
       show(`${block.code} (${block.id}): ${block.rows.length} rows, ${block.count} pieces`,
         sorted(block.rows.map(row => ourRow(block.code, row))), sorted(theirRows));
     }
+  });
+}
+
+for (const { id, room } of house.rooms) {
+  if (room.cabinets === undefined) continue;
+  const docs = await roomDocs.read(new URL(`room/${id}.docs.json`, DATA));
+  story(`${id}: its docs file: its estimate counted, its notes' references in the room`, () => {
+    const estimate = roomDocs.estimate(room, docs, catalog);
+    show('every item counted: a quantity over 0', estimate.categories.flatMap(category =>
+      category.items.filter(item => !(item.quantity > 0)).map(item => item.product.key)), []);
+    show('every reference found', roomDocs.notes(room, docs, catalog).flatMap(group =>
+      group.notes.flatMap(note => note.refers.filter(refer => !refer.found)
+        .map(refer => `${note.topic}: ${refer.id}`))), []);
   });
 }

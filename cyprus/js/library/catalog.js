@@ -53,7 +53,8 @@ const TEXTURE_FILE = v.strictObject({
 });
 const COMMON_FIELDS = {
     name: text, spec: optional(text), maker: optional(text), source: optional(text),
-    note: optional(text), code: optional(text), decor: optional(text), unit: optional(text),
+    note: optional(text), pack: optional(number), code: optional(text), decor: optional(text),
+    unit: optional(text),
     price: optional(v.strictObject({
         amount: number, shop: optional(text), checked: optional(text)
     })),
@@ -260,7 +261,8 @@ const KINDS = {
     }), entry => ({ kind: 'riser', entry }))
 };
 const BOARD_KIND = kindSpec(v.strictObject({
-    thickness: number, depth: optional(number), frameWidth: optional(number),
+    thickness: number, depth: optional(number), length: optional(number),
+    frameWidth: optional(number),
     lacquered: optional(flag), factoryEdges: optional(texts), texture: optional(text),
     color: optional(text), core: optional(text),
     coreSurface: optional(v.picklist(['chipboard', 'fibre']))
@@ -345,7 +347,7 @@ const PRODUCTS_FILE = v.strictObject({
 const CATALOG_VERSION = 1;
 const SHOPS_VERSION = 1;
 const MATERIALS_VERSION = 2;
-const PRODUCTS_VERSION = 5;
+const PRODUCTS_VERSION = 6;
 const TEXTURE_VERSION = 1;
 /** a value or, when none, what it says throws */
 function found(value, what) {
@@ -377,6 +379,7 @@ function lookOf(kind) {
 const boardOf = (board) => ({
     thickness: board.thickness,
     ...(board.depth === undefined ? {} : { depth: board.depth }),
+    ...(board.length === undefined ? {} : { length: board.length }),
     frameWidth: board.frameWidth ?? 0,
     lacquered: board.lacquered ?? false,
     factoryEdges: board.factoryEdges ?? []
@@ -716,18 +719,20 @@ function priceOf(common, shops) {
         ...(price.checked === undefined ? {} : { checked: price.checked })
     };
 }
-function productOf(key, entry, shops) {
+function productOf(key, group, entry, shops) {
     const { common, kind } = entry;
     const kinds = kindsOf(key, kind);
     const look = lookOf(kind);
     const price = priceOf(common, shops);
     return Object.freeze({
         key,
+        group,
         name: common.name,
         ...(common.spec === undefined ? {} : { spec: common.spec }),
         ...(common.maker === undefined ? {} : { maker: common.maker }),
         ...(common.source === undefined ? {} : { source: common.source }),
         ...(common.note === undefined ? {} : { note: common.note }),
+        ...(common.pack === undefined ? {} : { pack: common.pack }),
         ...(common.code === undefined ? {} : { code: common.code }),
         ...(common.decor === undefined ? {} : { decor: common.decor }),
         ...(common.unit === undefined ? {} : { unit: common.unit }),
@@ -775,7 +780,7 @@ async function open(folder) {
         const known = made.get(id);
         if (known !== undefined)
             return known;
-        const result = productOf(key, readProduct(entry.group, key, entry.data, pairs), shops);
+        const result = productOf(key, entry.group, readProduct(entry.group, key, entry.data, pairs), shops);
         made.set(id, result);
         return result;
     };
@@ -801,6 +806,7 @@ async function open(folder) {
     };
     return Object.freeze({
         product,
+        groups: () => index.groups,
         productKeys: (group) => found(keysOf.get(group), `group ${group}`),
         materialKeys: () => [...materials.keys()],
         material: (key) => found(materials.get(key), `material ${key}`),

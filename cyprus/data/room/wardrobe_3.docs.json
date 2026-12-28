@@ -1,0 +1,71 @@
+{
+ "format": "docs",
+ "version": 2,
+ "banding": {
+  "white-melamine-16": "edge-banding-white-22",
+  "white-melamine-18": "edge-banding-white-22"
+ },
+ "counted": {
+  "carcassBrackets": {
+   "per": 2,
+   "product": "domax-bracket-40x40x17"
+  },
+  "confirmats": {
+   "per": 16,
+   "product": "confirmat-6-4x50"
+  },
+  "drawerScrews": {
+   "per": 12,
+   "product": "standers-screw-4x16"
+  }
+ },
+ "cutting": "m-hm-board-cutting",
+ "extras": [],
+ "notes": [
+  {
+   "name": "Construction",
+   "notes": [
+    {
+     "description": "Every shelf of the room on one grid: 686 above the floor, then every 340; fixed on every 2nd line (they stiffen the carcass), adjustable on pins on the others; the tops of the carcasses on the grid too. The shelves of neighbouring carcasses are level.",
+     "topic": "The shelf grid"
+    },
+    {
+     "decide": "steps or a sloping top",
+     "description": "Each carcass is lower under the slope: its top stays clear of the lowest point of the ceiling over it; the run steps down.",
+     "topic": "Under the slope"
+    },
+    {
+     "description": "Two at the bottom of every carcass, one over the other: boxes of 16 board on full-extension ball runners, push to open; the runners as long as the carcass allows.",
+     "refers": ["gtv-pk-pro-h45"],
+     "topic": "Drawers"
+    },
+    {
+     "assumed": "4 screws 4 × 30 per pair",
+     "description": "Where a run goes higher than one carcass, a second stands on the lower one on the fixed shelf's line, screwed through its bottom from inside, the backs in one plane.",
+     "topic": "Carcasses one on another"
+    },
+    {
+     "decide": "a gap, an end panel or a filler",
+     "description": "Where a run meets a short wall it ends with a gap.",
+     "topic": "The end of a run"
+    },
+    {
+     "decide": "rails: where and how high",
+     "description": "No rails for hanging clothes yet.",
+     "topic": "Hanging rails"
+    }
+   ]
+  },
+  {
+   "name": "Prices and scope",
+   "notes": [
+    {
+     "decide": "16 or 18 mm for the carcasses",
+     "description": "The cheapest plain white melamine, 18 for the carcasses, 16 for the drawers.",
+     "refers": ["white-melamine-18", "white-melamine-16"],
+     "topic": "The board"
+    }
+   ]
+  }
+ ]
+}

@@ -127,6 +127,7 @@ interface CommonEntry {
   readonly maker?: string;
   readonly source?: string;
   readonly note?: string;
+  readonly pack?: number;
   readonly code?: string;
   readonly decor?: string;
   readonly unit?: string;
@@ -136,7 +137,8 @@ interface CommonEntry {
 }
 const COMMON_FIELDS: Fields<CommonEntry> = {
   name: text, spec: optional(text), maker: optional(text), source: optional(text),
-  note: optional(text), code: optional(text), decor: optional(text), unit: optional(text),
+  note: optional(text), pack: optional(number), code: optional(text), decor: optional(text),
+  unit: optional(text),
   price: optional(v.strictObject({
     amount: number, shop: optional(text), checked: optional(text)
   })),
@@ -157,6 +159,7 @@ const OPTIONS: Schema<Options> = v.record(
 interface BoardEntry {
   readonly thickness: number;
   readonly depth?: number;
+  readonly length?: number;
   readonly frameWidth?: number;
   readonly lacquered?: boolean;
   readonly factoryEdges?: readonly string[];
@@ -515,7 +518,8 @@ const KINDS: { readonly [shape: string]: KindSpec } = {
   } satisfies Fields<RiserDimensions>), entry => ({ kind: 'riser', entry }))
 };
 const BOARD_KIND = kindSpec<BoardEntry>(v.strictObject({
-  thickness: number, depth: optional(number), frameWidth: optional(number),
+  thickness: number, depth: optional(number), length: optional(number),
+  frameWidth: optional(number),
   lacquered: optional(flag), factoryEdges: optional(texts), texture: optional(text),
   color: optional(text), core: optional(text),
   coreSurface: optional(v.picklist(['chipboard', 'fibre']))
@@ -613,7 +617,7 @@ const PRODUCTS_FILE = v.strictObject({
 const CATALOG_VERSION = 1;
 const SHOPS_VERSION = 1;
 const MATERIALS_VERSION = 2;
-const PRODUCTS_VERSION = 5;
+const PRODUCTS_VERSION = 6;
 const TEXTURE_VERSION = 1;
 
 /** a value or, when none, what it says throws */
@@ -647,6 +651,7 @@ function lookOf(kind: KindEntry): Look | undefined {
 const boardOf = (board: BoardEntry): Board => ({
   thickness: board.thickness,
   ...(board.depth === undefined ? {} : { depth: board.depth }),
+  ...(board.length === undefined ? {} : { length: board.length }),
   frameWidth: board.frameWidth ?? 0,
   lacquered: board.lacquered ?? false,
   factoryEdges: board.factoryEdges ?? []
@@ -1000,18 +1005,21 @@ function priceOf(common: CommonEntry, shops: ReadonlyMap<string, Shop>): Price |
   };
 }
 
-function productOf(key: string, entry: ProductEntry, shops: ReadonlyMap<string, Shop>): Product {
+function productOf(key: string, group: string, entry: ProductEntry,
+  shops: ReadonlyMap<string, Shop>): Product {
   const { common, kind } = entry;
   const kinds = kindsOf(key, kind);
   const look = lookOf(kind);
   const price = priceOf(common, shops);
   return Object.freeze({
     key,
+    group,
     name: common.name,
     ...(common.spec === undefined ? {} : { spec: common.spec }),
     ...(common.maker === undefined ? {} : { maker: common.maker }),
     ...(common.source === undefined ? {} : { source: common.source }),
     ...(common.note === undefined ? {} : { note: common.note }),
+    ...(common.pack === undefined ? {} : { pack: common.pack }),
     ...(common.code === undefined ? {} : { code: common.code }),
     ...(common.decor === undefined ? {} : { decor: common.decor }),
     ...(common.unit === undefined ? {} : { unit: common.unit }),
@@ -1064,7 +1072,8 @@ async function open(folder: URL): Promise<Catalog> {
     const id = `${key} ${JSON.stringify(pairs)}`;
     const known = made.get(id);
     if (known !== undefined) return known;
-    const result = productOf(key, readProduct(entry.group, key, entry.data, pairs), shops);
+    const result = productOf(key, entry.group, readProduct(entry.group, key, entry.data, pairs),
+      shops);
     made.set(id, result);
     return result;
   };
@@ -1090,6 +1099,7 @@ async function open(folder: URL): Promise<Catalog> {
 
   return Object.freeze({
     product,
+    groups: () => index.groups,
     productKeys: (group: string) => found(keysOf.get(group), `group ${group}`),
     materialKeys: () => [...materials.keys()],
     material: (key: string) => found(materials.get(key), `material ${key}`),

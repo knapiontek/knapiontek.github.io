@@ -1,0 +1,90 @@
+{
+ "format": "docs",
+ "version": 2,
+ "banding": {
+  "board-16-drawer-parts": "edge-banding-22-pur",
+  "egger-h1199-st12": "edge-banding-22-pur"
+ },
+ "counted": {
+  "confirmats": {
+   "per": 12,
+   "product": "confirmat-6-4x50"
+  },
+  "drawerOpeners": {
+   "per": 1,
+   "product": "blum-tip-on-blumotion-l1"
+  },
+  "drawerScrews": {
+   "per": 12,
+   "product": "standers-screw-4x16"
+  },
+  "hangers": {
+   "per": 1,
+   "product": "camar-807-hangers"
+  }
+ },
+ "cutting": "m-hm-board-cutting",
+ "extras": [
+  {
+   "product": "catalano-plug-5poslns-nero",
+   "quantity": 1,
+   "use": "the basin's drain"
+  },
+  {
+   "product": "geberit-siphon-space-saving",
+   "quantity": 1,
+   "use": "flat, under the top, into the wall"
+  },
+  {
+   "product": "epdm-gasket-3-black",
+   "quantity": 1,
+   "use": "under the basin's foot, no silicone"
+  },
+  {
+   "product": "ikea-utrusta-hinge-110",
+   "quantity": 1,
+   "use": "the wall cabinet's glass door, its two hinges"
+  },
+  {
+   "product": "radiator-valves-pair-bottom",
+   "quantity": 1,
+   "use": "the radiator's connections"
+  },
+  {
+   "product": "norgips-gkbi-12-5",
+   "quantity": 3,
+   "use": "the WC casing and its niche (by the owner)"
+  },
+  {
+   "product": "budmat-cd60",
+   "quantity": 4,
+   "use": "the casing's frame"
+  },
+  {
+   "product": "budmat-ud27",
+   "quantity": 3,
+   "use": "the casing's frame"
+  }
+ ],
+ "notes": [
+  {
+   "name": "Design",
+   "notes": [
+    {
+     "description": "Hung on hidden hangers, drawers push to open; carcasses, fronts and the top of one decor board.",
+     "topic": "The vanity"
+    },
+    {
+     "description": "One layer of the same board, banded all round (a wet room); the basin's hole from its template once it is bought.",
+     "refers": ["catalano-green-lux-60x40"],
+     "topic": "The top"
+    },
+    {
+     "description": "Plasterboard on a frame, by the owner: over the WC frame and the riser, with a niche for the wall cabinet; tiled like the walls.",
+     "refers": ["wc-frame-geberit-duofix", "ikea-hejsta-40x80-anthracite"],
+     "topic": "The WC casing"
+    }
+   ]
+  }
+ ]
+}

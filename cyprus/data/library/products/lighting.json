@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 5,
+ "version": 6,
  "products": {
   "downlight-gu10-70": {
    "depth": 100,

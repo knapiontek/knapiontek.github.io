@@ -63,3 +63,31 @@ wardrobe_8: the cut list, a block by its code, each row as the prototype's
   KO (carcass): 20 rows, 46 pieces             [["Adjustable shelf",762,277,1,0,1,"P1"], ["Adjustable shelf",762,377,1,0,6,"L3, L2, L2U, L1, L1U ×2"], ["Bottom board",414,397,1,0,1,"L4"], ["Bottom board",454,297,1,0,1,"P2"], ["Bottom board",764,297,1,0,1,"P1"], ["Bottom board",764,397,1,0,5,"L3, L2, L2U, L1, L1U"], ["Fixed shelf",414,397,1,0,1,"L4"], ["Fixed shelf",454,297,1,0,1,"P2"], ["Fixed shelf",764,297,1,0,1,"P1"], ["Fixed shelf",764,397,1,0,4,"L3, L2, L1, L1U"], ["Side",1316,297,1,0,2,"P1 ×2"], ["Side",1316,397,1,0,6,"L3 ×2, L2 ×2, L1 ×2"], ["Side",1360,397,1,0,2,"L1U ×2"], ["Side",680,397,1,0,2,"L2U ×2"], ["Side",976,297,1,0,2,"P2 ×2"], ["Side",976,397,1,0,2,"L4 ×2"], ["Top board",414,397,1,0,1,"L4"], ["Top board",454,297,1,0,1,"P2"], ["Top board",764,297,1,0,1,"P1"], ["Top board",764,397,1,0,5,"L3, L2, L2U, L1, L1U"]]  ✓
   SZ (drawerBox): 9 rows, 60 pieces            [["Drawer bottom",388.6,350,1,0,2,"L4 ×2"], ["Drawer bottom",428.6,250,1,0,2,"P2 ×2"], ["Drawer bottom",738.6,250,1,0,2,"P1 ×2"], ["Drawer bottom",738.6,350,1,0,6,"L3 ×2, L2 ×2, L1 ×2"], ["Drawer front and back",356.6,264,1,0,4,"L4 ×4"], ["Drawer front and back",396.6,264,1,0,4,"P2 ×4"], ["Drawer front and back",706.6,264,1,0,16,"L3 ×4, L2 ×4, L1 ×4, P1 ×4"], ["Drawer side",264,250,1,1,8,"P1 ×4, P2 ×4"], ["Drawer side",350,264,1,1,16,"L4 ×4, L3 ×4, L2 ×4, L1 ×4"]]  ✓
   PL (backPanel): 5 rows, 8 pieces             [["Back panel",1314,798,0,0,4,"L3, L2, L1, P1"], ["Back panel",1358,798,0,0,1,"L1U"], ["Back panel",798,678,0,0,1,"L2U"], ["Back panel",974,448,0,0,1,"L4"], ["Back panel",974,488,0,0,1,"P2"]]  ✓
+
+room_356: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+bathroom_7: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+wardrobe_3: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+wardrobe_4: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+bathroom_5: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+bedroom_6: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓
+
+wardrobe_8: its docs file: its estimate counted, its notes' references in the room
+  every item counted: a quantity over 0        []  ✓
+  every reference found                        []  ✓

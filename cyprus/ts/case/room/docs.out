@@ -18,6 +18,28 @@ A carcass more: its pieces, its front, its drawer follow
   the carcasses' pieces: 10, then 14           [10, 14]  ✓
   the fronts: 2, then 3                        [2, 3]  ✓
   the drawers: 2, then 3                       3  ✓
+  the drawers' screws: 12 a drawer, of 2 then of 3 [assumed: 12 a thing × 2 drawers; 35 a pack, assumed: 12 a thing × 3 drawers; 35 a pack]  ✓
+
+The estimate: each thing bought, how many, counted from what, its price
+  its groups, as the library's                 [boards, building, fasteners, hardware, lighting, sanitary, services]  ✓
+  the decor board: the fronts', the carcasses', the top's m², a sheet's cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet  ✓
+  bought whole: a sheet, its value             [1, sheet, 667.18]  ✓
+  the banding: every board's banded edges, in m [15.08, cut list FR, KO, SZ, BL: 15.08 m banded]  ✓
+  the cutting: the sheets' cuts                cut list FR, KO, BL: 13.85 m cut  ✓
+  the plasterboard: as bought, 2 boards        [2, pc]  ✓
+  the basins: placed in the model              [2, the model: 2 placed]  ✓
+  the hangers: one a carcass, assumed          assumed: 1 a thing × 2 carcasses hung  ✓
+  the plugs: not in the model, from the docs file, what for [2, the basins' drains, the docs file]  ✓
+
+A price not known: no value, out of the sums; the total of the sums
+  no price: no value, counted                  [1, 1, true]  ✓
+  a sum: its items' values                     true  ✓
+  the total: the sums'                         true  ✓
+  the total                                    8993.93  ✓
+
+The notes: plain text, each thing it refers to found in the room or not
+  the vanity: its topic, its carcasses found   [The vanity, [{ id: V1, found: true }, { id: V2, found: true }]]  ✓
+  a carcass not in the room: not found (the note marked), a product found [{ id: K25, found: false }, { id: catalano-green-lux-60x40, found: true }]  ✓
 
 No cabinets: no cut list; the products in it still counted
   no blocks; the mirror and the lamps          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓

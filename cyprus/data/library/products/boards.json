@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 5,
+ "version": 6,
  "products": {
   "board-16-drawer-parts": {
    "color": "#efefec",
@@ -56,6 +56,7 @@
    "coreSurface": "chipboard",
    "decor": "White Halifax Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -79,6 +80,7 @@
    "coreSurface": "chipboard",
    "decor": "Natural Halifax Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "Egger: decor H1180 ST37",
@@ -110,6 +112,7 @@
    "coreSurface": "chipboard",
    "decor": "Tobacco Halifax Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -133,6 +136,7 @@
    "coreSurface": "chipboard",
    "decor": "Black-Brown Thermo Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -156,6 +160,7 @@
    "coreSurface": "chipboard",
    "decor": "Anthracite Sherman Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -179,6 +184,7 @@
    "coreSurface": "chipboard",
    "decor": "Truffle Brown Denver Oak",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -202,6 +208,7 @@
    "coreSurface": "chipboard",
    "decor": "Light Grey",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "Egger: decor U708 ST9",
@@ -227,6 +234,7 @@
    "coreSurface": "chipboard",
    "decor": "Light Grey",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "Egger: decor U708 ST9",
@@ -253,6 +261,7 @@
    "decor": "Natural Halifax Oak",
    "depth": 650,
    "factoryEdges": ["front"],
+   "length": 4100,
    "links": [
     {
      "name": "Egger: decor H1180 ST37",
@@ -280,6 +289,7 @@
    "decor": "Natural Halifax Oak",
    "depth": 920,
    "factoryEdges": ["front"],
+   "length": 4100,
    "links": [
     {
      "name": "Egger: decor H1180 ST37",
@@ -302,6 +312,7 @@
   "hdf-grey-3": {
    "color": "#a2a4a6",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "m-hm.pl",
@@ -318,6 +329,7 @@
   "hdf-white-3": {
    "color": "#efefec",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "kb.pl",
@@ -414,6 +426,7 @@
    "core": "#cdbb94",
    "coreSurface": "chipboard",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "kb.pl",
@@ -435,6 +448,7 @@
    "core": "#cdbb94",
    "coreSurface": "chipboard",
    "depth": 2070,
+   "length": 2800,
    "links": [
     {
      "name": "castorama.pl",

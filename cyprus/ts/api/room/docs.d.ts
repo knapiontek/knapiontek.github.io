@@ -1,14 +1,25 @@
 // ts/api/room/docs.d.ts: the contract of room/docs: a room's Documents, counted from the room
 // as assembled (room/assembly), never written down: its cut list (the pieces of board its
-// cabinets are cut from, the same pieces together, a block for each kind or board) and every
-// product standing in it (house/docs counts the house's from them). Its cabinets or its scene
-// changed, its Documents follow: a carcass more, its pieces and its hinges more.
+// cabinets are cut from, the same pieces together, a block for each kind or board), every
+// product standing in it, its estimate (each thing bought: how many, from where counted, its
+// price; house/docs counts the house's from them), its notes. Its cabinets or its scene
+// changed, its Documents follow: a carcass more, its pieces, its hinges, its screws more.
+//
+// What the room does not know is its docs file's (room/<id>.docs.json): which edge banding goes
+// with which board, who cuts the sheets, which product each counted rule buys and how many a
+// thing (18 confirmats a carcass), what is bought beyond the model (a plug, a duct), the notes.
+// Plain data: no formula, no placeholder; a note's text is plain text, its refers the things it
+// is about (a carcass, a place, a product), checked: one not in the room, the note marked.
 //
 // Rules:
 //   - mm; an area in m², a length of banding or cutting in m (all of a row's pieces).
+//   - an estimate's quantity as counted, in the product's unit; a pack (1000 screws) bought
+//     whole: the things counted up to whole packs; a measure (m², m) as counted, to 0.01: no
+//     waste, no reserve. A price not known: no value, out of the sums.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Vec2 } from '../core/geometry';
+import type { Catalog, Product } from '../library/catalog';
 import type { Room } from './assembly';
 import type { Cutout, Edge, Piece } from './cabinets';
 
@@ -48,18 +59,115 @@ export interface CutBlock {
   readonly cutting: number;
 }
 
-/** a product in the room: its key, how many, where each stands (its node's path in the room) */
+/** a product in the room (as chosen: a runner's length), how many, where each stands (its
+    node's path in the room) */
 export interface Used {
-  readonly product: string;
+  readonly product: Product;
   readonly count: number;
   readonly where: readonly string[];
 }
 
+/* ================= THE DOCS FILE ================= */
+
+/** a rule of counting: what it counts from (each the room's, its cabinets', its cut list's) */
+export type Rule =
+  | 'confirmats' | 'carcassBrackets'         // the carcasses
+  | 'drawerScrews' | 'drawerOpeners'         // the drawers, every kind
+  | 'hangers'                                // the carcasses hung on the wall
+  | 'wallBrackets' | 'wallAnchors' | 'bracketScrews'   // the wall brackets of the back strips
+  | 'backScrews'                             // the backs' m²
+  | 'jointScrews' | 'insideScrews'           // the joints' m: screwed, from inside
+  | 'dummyBrackets'                          // the dummy fronts
+  | 'plinthClips'                            // the legs placed
+  | 'cutleryTrays'                           // the inner drawers
+  | 'worktopJoints'                          // the end panels
+  | 'udProfiles' | 'cdProfiles'              // the plasterboard casing's profiles' m
+  | 'cornerBead' | 'seal'                    // the casing's outer edges' m
+  | 'plasterboard';                          // the casing's m² (its cut list's)
+/** a rule's product, how many of it a thing it counts (assumed: shown so) */
+export interface Counted {
+  readonly product: string;
+  readonly per: number;
+}
+/** a thing bought the model does not hold: its product, how many, what for */
+export interface Extra {
+  readonly product: string;
+  readonly quantity: number;
+  readonly use: string;
+}
+/** a note: its topic, what to know, what is assumed, what is to decide (each plain text), the
+    things it is about (a carcass K25, a place G1[7], a product's key) */
+export interface DocsNote {
+  readonly topic: string;
+  readonly description?: string;
+  readonly assumed?: string;
+  readonly decide?: string;
+  readonly refers?: readonly string[];
+}
+/** room/<id>.docs.json: the edge banding of each board, the service cutting the sheets, the
+    rules' products, the extras, the notes by group */
+export interface DocsFile {
+  readonly banding: { readonly [board: string]: string };
+  readonly cutting?: string;
+  readonly counted: { readonly [rule in Rule]?: Counted };
+  readonly extras: readonly Extra[];
+  readonly notes: readonly { readonly name: string; readonly notes: readonly DocsNote[] }[];
+}
+
+/* ================= THE ESTIMATE, THE NOTES ================= */
+
+/** a thing bought: its product (its name and spec, its group), what for, how many in its unit,
+    its price, its value (none: no price known); how its quantity was counted ('the model: 31
+    placed', 'cut list KO: 35.98 m²', 'assumed: 18 a carcass × 17', 'the docs file') */
+export interface EstimateItem {
+  readonly product: Product;
+  readonly use?: string;
+  readonly quantity: number;
+  readonly unit: string;
+  readonly price?: number;
+  readonly value?: number;
+  readonly counted: string;
+}
+/** a group of the library's (boards, hardware …): its items, the sum of their values */
+export interface EstimateCategory {
+  readonly name: string;
+  readonly items: readonly EstimateItem[];
+  readonly sum: number;
+}
+/** an estimate: its categories in the library's order, its total; the items with no price */
+export interface Estimate {
+  readonly categories: readonly EstimateCategory[];
+  readonly total: number;
+  readonly unpriced: number;
+}
+/** a note as the room has it: each thing it refers to, found in the room or not */
+export interface Note {
+  readonly topic: string;
+  readonly description?: string;
+  readonly assumed?: string;
+  readonly decide?: string;
+  readonly refers: readonly { readonly id: string; readonly found: boolean }[];
+}
+/** a group of notes */
+export interface NoteGroup {
+  readonly name: string;
+  readonly notes: readonly Note[];
+}
+
 export interface RoomDocs {
+  /** a room's docs file */
+  read(url: URL): Promise<DocsFile>;
   /** a room's cut list: its cabinets' pieces, a block for each kind or board (none: no
       cabinets) */
   cutList(room: Room): readonly CutBlock[];
   /** every product standing in a room counted (fixtures, lamps, the cabinets' hardware and
       appliances), by their keys */
   products(room: Room): readonly Used[];
+  /** a room's estimate: its boards (by the cut list: m², a sheet's share, metres), their
+      banding and cutting, every product standing in it, the rules counted, its tiles as laid,
+      its extras */
+  estimate(room: Room, docs: DocsFile, catalog: Catalog): Estimate;
+  /** a room's notes, each thing they refer to checked: a carcass, a place, a node of the room,
+      a product of its estimate */
+  notes(room: Room, docs: DocsFile, catalog: Catalog): readonly NoteGroup[];
 }

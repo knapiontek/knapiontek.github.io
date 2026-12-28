@@ -53,6 +53,8 @@ export type Look =
 /** a product as bought, with what was chosen of it */
 export interface Product {
   readonly key: string;
+  /** its group: the file it is in (products/<group>.json: hardware, boards …) */
+  readonly group: string;
   readonly name: string;
   /** what it is, as its maker and its shop give it (its model, its finish, what comes with it) */
   readonly spec?: string;
@@ -61,6 +63,9 @@ export interface Product {
   readonly source?: string;
   /** what to know of it (a price meanwhile, a choice open) */
   readonly note?: string;
+  /** how many of its own come as one sold (1000 screws in a box, 3 m of a profile in a bar;
+      in its unit's thing: pieces, metres); none: one */
+  readonly pack?: number;
   /** a board's code and decor */
   readonly code?: string;
   readonly decor?: string;
@@ -82,6 +87,9 @@ export interface Board {
   readonly thickness: number;
   /** none: its maker gives neither a depth nor a sheet's width */
   readonly depth?: number;
+  /** a sheet's or a piece's length, as it is sold (with its depth: its area); none: sold by
+      the m² or the metre */
+  readonly length?: number;
   readonly frameWidth: number;
   readonly lacquered: boolean;
   readonly factoryEdges: readonly string[];
@@ -387,6 +395,8 @@ export interface ChosenProduct {
 export interface Catalog {
   /** a product, each option chosen of it over its own */
   product(key: string, chosen?: Chosen): Product;
+  /** the groups of products, in catalog.json's order (appliances, boards …) */
+  groups(): readonly string[];
   /** the keys of a group's products, in its file's order (boards, tiles) */
   productKeys(group: string): readonly string[];
   /** the materials' keys */

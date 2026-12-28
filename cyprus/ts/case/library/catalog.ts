@@ -33,7 +33,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/boards.json': {
-    format: 'products', version: 5,
+    format: 'products', version: 6,
     products: {
       'board-16-drawer-parts': { name: '16 mm board, drawer parts', color: '#efefec',
         core: '#d9cfb4', coreSurface: 'chipboard', thickness: 16 },
@@ -41,10 +41,12 @@ const FILES: { readonly [path: string]: object } = {
         maker: 'Egger', spec: 'Worktop 4100 × 650 × 38, the front edge finished',
         source: 'Egger\'s worktop range, its sizes', note: 'its offcut for the end panels',
         decor: 'Natural Halifax Oak', texture: 'egger-h1180', core: '#cdbb94',
-        coreSurface: 'chipboard', thickness: 38, depth: 650, factoryEdges: ['front'], unit: 'pc',
+        coreSurface: 'chipboard', thickness: 38, length: 4100, depth: 650, factoryEdges: ['front'],
+        unit: 'pc',
         price: { amount: 1201.01 } },
       'egger-u708-st9-18': { name: 'Light grey chipboard', code: 'U708 ST9', decor: 'Light Grey',
-        color: '#9a9d9c', core: '#cdbb94', coreSurface: 'chipboard', thickness: 18, depth: 2070,
+        color: '#9a9d9c', core: '#cdbb94', coreSurface: 'chipboard', thickness: 18, length: 2800,
+        depth: 2070,
         unit: 'sheet', price: { amount: 268.18 } },
       'shaker-english-navy-18': { name: 'Shaker front, English Navy', color: '#3a4868',
         core: '#b89d76', thickness: 18, frameWidth: 50, lacquered: true, unit: 'm²',
@@ -52,7 +54,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/tiles.json': {
-    format: 'products', version: 5,
+    format: 'products', version: 6,
     products: {
       'graphite': { name: 'Graphite', length: 898, width: 898, joint: 2,
         formats: [[598, 598], [598, 1198], [898, 898]], texture: 'graphite', unit: 'm²' },
@@ -61,7 +63,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/hardware.json': {
-    format: 'products', version: 5,
+    format: 'products', version: 6,
     products: {
       'drawer-m': { name: 'Drawer M', shape: 'drawerSystem', length: 500,
         sideFromCarcass: 22, sideThickness: 15.5, fromBack: 36, fromFront: 16,
@@ -93,7 +95,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/sanitary.json': {
-    format: 'products', version: 5,
+    format: 'products', version: 6,
     products: {
       'basin': { name: 'Basin 60 × 40', shape: 'basin',
         body: { width: 600, depth: 400, height: 140 }, wallThickness: 12, shelfDepth: 110,
@@ -111,7 +113,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/appliances.json': {
-    format: 'products', version: 5,
+    format: 'products', version: 6,
     products: {
       'dishwasher': { name: 'Dishwasher', shape: 'dishwasher',
         body: { width: 598, depth: 550, height: 815 }, door: { height: 719, angle: 90 } },
@@ -131,8 +133,8 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/fasteners.json': {
-    format: 'products', version: 5,
-    products: { 'screws': { name: 'Drywall screws 3.5 × 35', unit: 'box' } }
+    format: 'products', version: 6,
+    products: { 'screws': { name: 'Drywall screws 3.5 × 35', unit: 'box', pack: 1000 } }
   },
   'textures/egger-h1180.json': {
     format: 'texture', version: 1, kind: 'wood', size: [1250, 897], faces: ['data:image/jpeg,']
@@ -174,7 +176,8 @@ story('The kitchen\'s boards: as the cabinets cut them, as the views show them',
   //   app/view3d.js:250, 438 (lookOf)
   const carcass = product('egger-u708-st9-18');
   show('the carcass board: 18 thick, a sheet 2070 wide', carcass.kind('board'),
-    { thickness: 18, depth: 2070, frameWidth: 0, lacquered: false, factoryEdges: [] });
+    { thickness: 18, depth: 2070, length: 2800, frameWidth: 0, lacquered: false,
+      factoryEdges: [] });
   show('it looks: grey, its core chipboard', carcass.look,
     { finish: 'matt', color: '#9a9d9c', core: { color: '#cdbb94', surface: 'chipboard' } });
   const worktop = product('egger-h1180-st37-38x650');
@@ -197,6 +200,21 @@ story('What a product is: its spec, its maker, where its sizes were read, what t
     'Egger\'s worktop range, its sizes', 'its offcut for the end panels']);
   show('none given: none', [product('board-16-drawer-parts').spec,
     product('board-16-drawer-parts').maker], [undefined, undefined]);
+});
+
+story('Bought as it is sold: a sheet\'s size, a box\'s screws, its group', () => {
+  // prototype: room/docs.js:138 (an estimate's quantity: sheets, boxes); library/catalog.json
+  show('the groups, as catalog.json has them', catalog.groups(), ['appliances', 'boards',
+    'fasteners', 'hardware', 'sanitary', 'tiles']);
+  const sheet = product('egger-u708-st9-18');
+  show('a sheet 2800 × 2070, its group', [sheet.kind('board').length, sheet.kind('board').depth,
+    sheet.group], [2800, 2070, 'boards']);
+  const screws = product('screws');
+  show('screws: a box of 1000, its group', [screws.unit, screws.pack, screws.group],
+    ['box', 1000, 'fasteners']);
+  show('drawer parts: no size of a sheet, sold by no pack',
+    [product('board-16-drawer-parts').kind('board').length, product('board-16-drawer-parts').pack],
+    [undefined, undefined]);
 });
 
 story('A price as checked: in a shop, in a month', () => {

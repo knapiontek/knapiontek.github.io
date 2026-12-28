@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 5,
+ "version": 6,
  "products": {
   "amix-rubio-80-3x15": {
    "count": 3,
@@ -891,6 +891,7 @@
     }
    ],
    "name": "IKEA ENERYDA handle",
+   "pack": 2,
    "price": {
     "amount": 20
    },
@@ -950,6 +951,7 @@
     }
    ],
    "name": "Shelf pins",
+   "pack": 100,
    "price": {
     "amount": 8.4
    },

@@ -6,7 +6,7 @@ The library opened: its groups, its materials
   a group not in it                            throws  ✓
 
 The kitchen's boards: as the cabinets cut them, as the views show them
-  the carcass board: 18 thick, a sheet 2070 wide { thickness: 18, depth: 2070, frameWidth: 0, lacquered: false, factoryEdges: [] }  ✓
+  the carcass board: 18 thick, a sheet 2070 wide { thickness: 18, depth: 2070, length: 2800, frameWidth: 0, lacquered: false, factoryEdges: [] }  ✓
   it looks: grey, its core chipboard           { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
   the worktop: 650 deep, its front edge finished [650, [front]]  ✓
   it looks: the oak decor                      decor  ✓
@@ -17,6 +17,12 @@ The kitchen's boards: as the cabinets cut them, as the views show them
 What a product is: its spec, its maker, where its sizes were read, what to know
   as its library has it                        [Egger, Worktop 4100 × 650 × 38, the front edge finished, Egger's worktop range, its sizes, its offcut for the end panels]  ✓
   none given: none                             [undefined, undefined]  ✓
+
+Bought as it is sold: a sheet's size, a box's screws, its group
+  the groups, as catalog.json has them         [appliances, boards, fasteners, hardware, sanitary, tiles]  ✓
+  a sheet 2800 × 2070, its group               [2800, 2070, boards]  ✓
+  screws: a box of 1000, its group             [box, 1000, fasteners]  ✓
+  drawer parts: no size of a sheet, sold by no pack [undefined, undefined]  ✓
 
 A price as checked: in a shop, in a month
   the runners 400 long                         28.54  ✓
