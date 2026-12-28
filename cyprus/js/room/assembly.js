@@ -13,7 +13,7 @@ import { cabinets } from './cabinets.js';
 import { tiles } from './tiles.js';
 /* ================= THE SCENE FILE ================= */
 const FORMAT = 'scene';
-const VERSION = 2;
+const VERSION = 3;
 /** the way a thing faces: its turn */
 const TURN = { S: 0, E: 1, N: 2, W: 3 };
 const number = v.number();
@@ -27,13 +27,13 @@ const BOX = v.strictObject({ x: range, y: range, h: range });
 const SIZE = v.strictObject({
     width: optional(number), depth: optional(number), height: optional(number)
 });
-const CHOSEN = optional(v.record(v.string(), text));
+const OPTIONS = optional(v.record(v.string(), text));
 /** a list whose items' ids are each once */
 function identified(item, idOf) {
     return v.pipe(v.array(item), v.check(items => new Set(items.map(idOf)).size === items.length, 'each id once'));
 }
 const TILING = v.strictObject({
-    product: text, chosen: CHOSEN, size: optional(vec2), lengthAlong: v.picklist(['x', 'y']),
+    product: text, options: OPTIONS, size: optional(vec2), lengthAlong: v.picklist(['x', 'y']),
     pattern: v.picklist(['grid', 'half', 'third', 'quarter']),
     joint: optional(v.pipe(number, v.check(joint => joint > 0, 'mm over 0'))),
     starts: identified(v.strictObject({ surface: text, from: vec2 }), start => start.surface),
@@ -46,7 +46,7 @@ const PLACEMENT = v.strictObject({
     group: number, offset: vec2, front: FACING
 });
 const FIXTURE = v.strictObject({
-    id: text, product: text, chosen: CHOSEN, offset: vec3, front: FACING, layer: text,
+    id: text, product: text, options: OPTIONS, offset: vec3, front: FACING, layer: text,
     size: optional(SIZE), inFloor: optional(v.boolean()),
     hand: optional(v.picklist(['left', 'right']))
 });
@@ -54,7 +54,7 @@ const CASING = v.strictObject({
     id: text, name: text, box: BOX, niches: v.array(BOX), material: text
 });
 const LAMP = v.strictObject({
-    id: text, product: text, chosen: CHOSEN, offset: vec2, shadeHeight: optional(number)
+    id: text, product: text, options: OPTIONS, offset: vec2, shadeHeight: optional(number)
 });
 const SCENE_FILE = v.strictObject({
     metal: optional(text), tiles: optional(TILES),
@@ -89,7 +89,7 @@ function productNode(id, frame, data) {
 /** a fixture's shape, by what the scene gives it: a hand, a glass door's; else a fixture's in its
     size */
 function fixtureShape(fixture, catalog) {
-    const product = catalog.product(fixture.product, fixture.chosen);
+    const product = catalog.product(fixture.product, fixture.options);
     if (fixture.hand !== undefined && fixture.size !== undefined) {
         throw new Error('size: a glass door is its maker\'s size');
     }
@@ -100,7 +100,7 @@ function fixtureShape(fixture, catalog) {
 /** a lamp's shape, by what the scene gives it: a shade's height, a pendant's; else a downlight's,
     under the ceiling */
 function lampShape(lamp, catalog, ceilingHeight) {
-    const product = catalog.product(lamp.product, lamp.chosen);
+    const product = catalog.product(lamp.product, lamp.options);
     if (lamp.shadeHeight === undefined) {
         const shape = product.kind('downlight').shape(ceilingHeight);
         return { kind: 'fixture', name: product.name, layer: 'downlights', product, shape };
@@ -190,7 +190,7 @@ function startsOf(tiling, mine) {
 }
 /** a room's tiles on the floor or the walls laid: what was laid, its node */
 function laidTiles(where, tiling, surfaces, catalog) {
-    const own = catalog.product(tiling.product, tiling.chosen).kind('tile').module(tiling.size);
+    const own = catalog.product(tiling.product, tiling.options).kind('tile').module(tiling.size);
     const module = { ...own, joint: tiling.joint ?? own.joint };
     const laying = { lengthAlong: tiling.lengthAlong, pattern: tiling.pattern };
     const size = tiling.lengthAlong === 'x' ? [module.length, module.width]

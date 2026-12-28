@@ -123,7 +123,7 @@ for (const { id, room } of house.rooms) {
   if (room.cabinets === undefined) continue;
   const docs = await roomDocs.read(new URL(`room/${id}.docs.json`, DATA));
   story(`${id}: its docs file: its estimate counted, its notes' references in the room`, () => {
-    const estimate = roomDocs.estimate(room, docs, catalog);
+    const estimate = roomDocs.estimate([{ id, room, docs }], [], catalog);
     show('every item counted: a quantity over 0', estimate.categories.flatMap(category =>
       category.items.filter(item => !(item.quantity > 0)).map(item => item.product.key)), []);
     show('every reference found', roomDocs.notes(room, docs, catalog).flatMap(group =>

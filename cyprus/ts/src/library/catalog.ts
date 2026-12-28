@@ -10,7 +10,7 @@
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type {
-  Appliance, ApplianceHeights, BallRunners, Basin, Board, Catalog, Catalogs, Chosen, Cutout,
+  Appliance, ApplianceHeights, BallRunners, Basin, Board, Catalog, Catalogs, Options, Cutout,
   DrawerBox, DrawerSystem, Fixture, Hinge, Look, Material, Price, Product, ProductKinds,
   PullOutRunners, ShelfPinHole, Shop, Sink, Speckle, Texture, Tile, TileModule, Trap, TrapLayout
 } from '../../api/library/catalog.js';
@@ -147,10 +147,10 @@ const COMMON_FIELDS: Fields<CommonEntry> = {
 const COMMON = v.strictObject(COMMON_FIELDS satisfies Fields<CommonEntry>);
 
 /** what a product offers to choose, by field, by value: the fields each choice changes */
-type Options = { readonly [field: string]: { readonly [value: string]: {
+type OptionSets = { readonly [field: string]: { readonly [value: string]: {
   readonly [key: string]: unknown;
 } } };
-const OPTIONS: Schema<Options> = v.record(
+const OPTION_SETS: Schema<OptionSets> = v.record(
   v.string(), v.record(v.string(), v.record(v.string(), v.unknown()))
 );
 
@@ -540,7 +540,7 @@ function kindOf(group: string, shape: unknown): KindSpec {
   return kind;
 }
 
-/* ================= PRODUCTS: AS CHOSEN ================= */
+/* ================= PRODUCTS: AS PRODUCT_REF ================= */
 
 /** a product as read, with what was chosen of it */
 interface ProductEntry {
@@ -567,13 +567,13 @@ const COMMON_KEYS: readonly string[] = Object.keys(COMMON_FIELDS);
  * gives it, once), throws; so does a field of neither the product's kind nor every product's
  */
 function readProduct(group: string, key: string, base: unknown,
-  chosen: readonly (readonly [string, string])[]): ProductEntry {
+  selected: readonly (readonly [string, string])[]): ProductEntry {
   const at = `library: products/${group}.json: products.${key}`;
   const fields = fieldsOf(base);
   const kind = kindOf(group, fields.get('shape'));
-  const options = json.check(OPTIONS, fields.get('options') ?? {}, `${at}.options`);
+  const options = json.check(OPTION_SETS, fields.get('options') ?? {}, `${at}.options`);
   fields.delete('options');
-  for (const [field, value] of chosen) {
+  for (const [field, value] of selected) {
     const data = options[field]?.[value];
     if (data === undefined) throw new Error(`${at}: no option ${field} ${value}`);
     const where = `${at}.options.${field}.${value}`;
@@ -603,7 +603,7 @@ function readProduct(group: string, key: string, base: unknown,
 function optionsOf(group: string, key: string,
   base: unknown): ReadonlyMap<string, readonly string[]> {
   const at = `library: products/${group}.json: products.${key}.options`;
-  const options = json.check(OPTIONS, fieldsOf(base).get('options') ?? {}, at);
+  const options = json.check(OPTION_SETS, fieldsOf(base).get('options') ?? {}, at);
   return new Map(Object.entries(options).map(([field, values]) => [field, Object.keys(values)]));
 }
 
@@ -1065,9 +1065,9 @@ async function open(folder: URL): Promise<Catalog> {
   });
 
   const made = new Map<string, Product>();
-  const product = (key: string, chosen?: Chosen): Product => {
+  const product = (key: string, options?: Options): Product => {
     const entry = found(entries.get(key), `product ${key}`);
-    const pairs = Object.entries(chosen ?? {}).sort(([first], [second]) =>
+    const pairs = Object.entries(options ?? {}).sort(([first], [second]) =>
       first < second ? -1 : first > second ? 1 : 0);
     const id = `${key} ${JSON.stringify(pairs)}`;
     const known = made.get(id);

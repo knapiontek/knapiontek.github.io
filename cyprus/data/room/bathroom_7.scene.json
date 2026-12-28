@@ -1,6 +1,6 @@
 {
  "format": "scene",
- "version": 2,
+ "version": 3,
  "cabinets": [
   {
    "front": "W",
@@ -85,13 +85,13 @@
    "product": "mirror-led-600x800"
   },
   {
-   "chosen": {
-    "metal": "brass"
-   },
    "front": "S",
    "id": "radiator",
    "layer": "radiator",
    "offset": [2100, 2390, 820],
+   "options": {
+    "metal": "brass"
+   },
    "product": "mexen-hades-1200x400"
   },
   {

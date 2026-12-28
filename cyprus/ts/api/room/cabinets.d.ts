@@ -24,7 +24,7 @@
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
 import type { NodeIn } from '../core/hierarchy';
 import type {
-  ApplianceHeights, Catalog, ChosenProduct, Product
+  ApplianceHeights, Catalog, ProductRef, Product
 } from '../library/catalog';
 import type { Hand, HolePurpose, Mover, Part, Shape } from '../library/shapes';
 
@@ -78,7 +78,7 @@ export interface Vocabulary {
 /* ================= THE DESIGN ================= */
 
 /** an appliance chosen; the height of the feet it stands on (an oven's, a dishwasher's) */
-export interface ChosenAppliance extends ChosenProduct {
+export interface ApplianceRef extends ProductRef {
   readonly feetHeight?: number;
 }
 
@@ -91,9 +91,9 @@ export interface Gaps {
 }
 
 /** each piece of hardware's product, by its role */
-export type Hardware = { readonly [role in HardwareRole]?: ChosenProduct };
+export type Hardware = { readonly [role in HardwareRole]?: ProductRef };
 /** each appliance's product, by its role */
-export type Appliances = { readonly [role in ApplianceRole]?: ChosenAppliance };
+export type Appliances = { readonly [role in ApplianceRole]?: ApplianceRef };
 /** each cut-out's back from the worktop's back, by what it is for */
 export type Cutouts = { readonly [purpose in CutoutPurpose]?: { readonly fromBack: number } };
 
@@ -198,7 +198,7 @@ export interface GroupEntry {
   readonly carcass?: {
     readonly backFromWall?: number;
     readonly depth?: number;
-    readonly runner?: ChosenProduct;
+    readonly runner?: ProductRef;
   };
 }
 

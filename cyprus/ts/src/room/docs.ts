@@ -12,7 +12,7 @@ import type { Room, RoomNode } from '../../api/room/assembly.js';
 import type { Edge, Front, Piece, PieceKind, Use } from '../../api/room/cabinets.js';
 import type {
   Counted, CutBlock, CutRow, DocsFile, DocsNote, Estimate, EstimateCategory, EstimateItem,
-  Extra, NoteGroup, RoomDocs, Rule, Used
+  Extra, NoteGroup, RoomDocs, RoomIn, Rule
 } from '../../api/room/docs.js';
 import { json } from '../core/json.js';
 
@@ -135,8 +135,10 @@ function cutList(pieces: readonly Piece[], fronts: readonly Front[]): readonly C
 
 /* ================= THE PRODUCTS ================= */
 
-function productsOf(nodes: readonly NodeIn<RoomNode>[]): readonly Used[] {
-  /* a product as chosen: the catalog's own, one for each choice */
+/** every product standing in a room (fixtures, lamps, the cabinets' hardware and appliances),
+    where each stands (its node's path); a product with its options as the catalog makes it once:
+    the same, one */
+function placedOf(nodes: readonly NodeIn<RoomNode>[]): ReadonlyMap<Product, readonly string[]> {
   const found = new Map<Product, string[]>();
   const walk = (node: NodeIn<RoomNode>, above: string): void => {
     const path = above ? `${above}/${node.id}` : node.id;
@@ -147,9 +149,7 @@ function productsOf(nodes: readonly NodeIn<RoomNode>[]): readonly Used[] {
     for (const child of node.children ?? []) walk(child, path);
   };
   for (const node of nodes) walk(node, '');
-  return [...found].sort(([first], [second]) => first.key.localeCompare(second.key)
-    || (first.spec ?? '').localeCompare(second.spec ?? ''))
-    .map(([product, where]) => ({ product, count: where.length, where }));
+  return found;
 }
 
 /* ================= THE DOCS FILE ================= */
@@ -181,7 +181,7 @@ const read = (url: URL): Promise<DocsFile> =>
 /** to 0.01 */
 const cents = (value: number): number => Math.round(value * 100) / 100;
 /** a thing bought: how many of its product, as counted (bought: as it is bought, a pack a
-    pack), the unit it is counted in */
+    pack), the unit it is counted in, what for, how counted, where it stands */
 interface Bought {
   readonly product: Product;
   readonly amount: number;
@@ -189,6 +189,7 @@ interface Bought {
   readonly unit: string;
   readonly use?: string;
   readonly counted: string;
+  readonly where?: readonly string[];
 }
 
 /** what a rule counts from in a room, the things counted, as said */
@@ -226,7 +227,9 @@ const MEASURES: readonly string[] = ['m', 'm²'];
 /** a number as said in a counted line */
 const said = (value: number): string => String(cents(value));
 
-function boughtOf(room: Room, docs: DocsFile, catalog: Catalog): readonly Bought[] {
+/** what a room buys: its boards by its cut list, every product standing in it, its tiles; with
+    its docs file: the banding, the cutting, the rules, the extras */
+function roomBought({ room, docs }: RoomIn, catalog: Catalog): readonly Bought[] {
   const blocks = room.cabinets ? cutList(room.cabinets.making.pieces, room.cabinets.making.fronts)
     : [];
   const bought: Bought[] = [];
@@ -257,7 +260,7 @@ function boughtOf(room: Room, docs: DocsFile, catalog: Catalog): readonly Bought
   let cutting = 0;
   const cutCodes = new Set<string>();
   for (const { block, row } of rows) {
-    const band = row.board === undefined ? undefined : docs.banding[row.board];
+    const band = row.board === undefined ? undefined : docs?.banding[row.board];
     if (band !== undefined && row.banding > 0) {
       const sum = banding.get(band) ?? { metres: 0, codes: new Set<string>() };
       sum.metres += row.banding;
@@ -274,20 +277,19 @@ function boughtOf(room: Room, docs: DocsFile, catalog: Catalog): readonly Bought
     bought.push({ product: catalog.product(key), amount: metres, unit: 'm',
       counted: `cut list ${[...codes].join(', ')}: ${said(metres)} m banded` });
   }
-  if (docs.cutting !== undefined && cutting > 0) {
+  if (docs?.cutting !== undefined && cutting > 0) {
     bought.push({ product: catalog.product(docs.cutting), amount: cutting,
       unit: 'm',
       counted: `cut list ${[...cutCodes].join(', ')}: ${said(cutting)} m cut` });
   }
   /* every product standing in the room */
-  for (const used of productsOf(room.nodes)) {
-    bought.push({ product: used.product, amount: used.count,
-      unit: used.product.unit ?? 'pc',
-      counted: `the model: ${used.count} placed` });
+  for (const [product, where] of placedOf(room.nodes)) {
+    bought.push({ product, amount: where.length, unit: product.unit ?? 'pc',
+      counted: `the model: ${where.length} placed`, where });
   }
   /* the rules */
   for (const rule of RULES) {
-    const counted = docs.counted[rule];
+    const counted = docs?.counted[rule];
     if (counted === undefined) continue;
     const base = ruleBase(rule, room, blocks);
     const amount = base.amount * counted.per;
@@ -298,12 +300,12 @@ function boughtOf(room: Room, docs: DocsFile, catalog: Catalog): readonly Bought
   }
   /* the tiles as laid */
   for (const laid of room.laid) {
-    bought.push({ product: catalog.product(laid.tiling.product, laid.tiling.chosen),
+    bought.push({ product: catalog.product(laid.tiling.product, laid.tiling.options),
       amount: laid.count.area, unit: 'm²',
       counted: `laid on the ${laid.where}: ${said(laid.count.area)} m²` });
   }
   /* what the model does not hold */
-  for (const extra of docs.extras) {
+  for (const extra of docs?.extras ?? []) {
     const product = catalog.product(extra.product);
     bought.push({ product, amount: extra.quantity, bought: true,
       unit: product.unit ?? 'pc', use: extra.use, counted: 'the docs file' });
@@ -330,15 +332,27 @@ function itemOf(bought: readonly Bought[]): EstimateItem {
     unit, ...(price === undefined ? {} : { price,
       value: cents(quantity * price) }),
     counted: [...bought.map(each => each.counted),
-      ...(product.pack === undefined ? [] : [`${product.pack} a ${product.unit ?? 'pc'}`])]
-      .join('; ')
+      ...(product.pack === undefined ? [] : [`${product.pack} a ${product.unit ?? 'pc'}`])],
+    where: bought.flatMap(each => each.where ?? [])
   };
 }
 
-function estimate(room: Room, docs: DocsFile, catalog: Catalog): Estimate {
-  /* the same product, chosen the same, one item */
+function estimate(rooms: readonly RoomIn[], extras: readonly Extra[], catalog: Catalog):
+  Estimate {
+  /* each room's, its id before each line and each place; the extras as listed */
+  const all = rooms.flatMap(entry => roomBought(entry, catalog).map((each): Bought => ({
+    ...each, counted: `${entry.id}: ${each.counted}`,
+    ...(each.where ? { where: each.where.map(path => `${entry.id}/${path}`) } : {})
+  })));
+  for (const extra of extras) {
+    const product = catalog.product(extra.product);
+    all.push({ product, amount: extra.quantity, bought: true, unit: product.unit ?? 'pc',
+      use: extra.use, counted: `as listed: ${extra.quantity}` });
+  }
+  /* the same product with the same options (the catalog's one), one item: the rooms' boards
+     together, then whole */
   const byProduct = new Map<Product, Bought[]>();
-  for (const each of boughtOf(room, docs, catalog)) {
+  for (const each of all) {
     byProduct.set(each.product, [...byProduct.get(each.product) ?? [], each]);
   }
   const items = [...byProduct.values()].map(itemOf);
@@ -366,7 +380,7 @@ function notes(room: Room, docs: DocsFile, catalog: Catalog): readonly NoteGroup
     for (const child of node.children ?? []) walk(child);
   };
   for (const node of room.nodes) walk(node);
-  for (const category of estimate(room, docs, catalog).categories) {
+  for (const category of estimate([{ id: '', room, docs }], [], catalog).categories) {
     for (const item of category.items) known.add(item.product.key);
   }
   return docs.notes.map(group => ({ name: group.name, notes: group.notes.map(note => ({
@@ -384,7 +398,6 @@ export const roomDocs: RoomDocs = {
   read,
   cutList: room => (room.cabinets ? cutList(room.cabinets.making.pieces,
     room.cabinets.making.fronts) : []),
-  products: room => productsOf(room.nodes),
   estimate,
   notes
 };

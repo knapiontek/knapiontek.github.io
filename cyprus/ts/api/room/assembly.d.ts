@@ -25,7 +25,7 @@
 
 import type { Box, Frame, Solid, Vec2, Vec3 } from '../core/geometry';
 import type { Check, NodeIn } from '../core/hierarchy';
-import type { Catalog, ChosenProduct, Product } from '../library/catalog';
+import type { Catalog, ProductRef, Product } from '../library/catalog';
 import type { Hand, Part, Shape, Size } from '../library/shapes';
 import type { CabinetNode, Cabinets, CabinetsFile, Problem } from './cabinets';
 import type { EdgeCuts, Pattern, TileCount, TiledRoom } from './tiles';
@@ -56,7 +56,7 @@ export interface GroupPlacement {
     the room's zero, the way it faces, its layer; its size over its maker's (a casing's frame as
     deep as built, a pipe as long as laid); set into the floor (the floor's tiles end round it);
     a glass door's hand (none: not a glass door) */
-export interface SceneFixture extends ChosenProduct {
+export interface SceneFixture extends ProductRef {
   readonly id: string;
   readonly offset: Vec3;
   readonly front: Facing;
@@ -68,7 +68,7 @@ export interface SceneFixture extends ChosenProduct {
 
 /** a lamp: its id in the room, its product; its place on the plan (under the ceiling, or
     hanging), a pendant's shade's height from the floor (none: a downlight) */
-export interface SceneLamp extends ChosenProduct {
+export interface SceneLamp extends ProductRef {
   readonly id: string;
   readonly offset: Vec2;
   readonly shadeHeight?: number;
@@ -94,7 +94,7 @@ export interface SurfaceStart {
     none: its own), the axis their length runs along, their pattern, their joint (none: the
     product's), each surface's point they are laid from (every surface tiled, none other), the
     grout's colour (#rrggbb) */
-export interface Tiling extends ChosenProduct {
+export interface Tiling extends ProductRef {
   readonly size?: Vec2;
   readonly lengthAlong: 'x' | 'y';
   readonly pattern: Pattern;

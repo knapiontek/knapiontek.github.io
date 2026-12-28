@@ -15,12 +15,12 @@ import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
 import type { NodeIn } from '../../api/core/hierarchy.js';
 import type { Fields } from '../../api/core/json.js';
 import type {
-  ApplianceHeights, Catalog, ChosenProduct, Product, ProductKinds, ShelfPinHole
+  ApplianceHeights, Catalog, ProductRef, Product, ProductKinds, ShelfPinHole
 } from '../../api/library/catalog.js';
 import type { Hand, Hole, Mover, Part, Shape } from '../../api/library/shapes.js';
 import type {
   ApplianceRole, BoardPart, CabinetNode, Cabinets, CabinetsFile, CabinetsModule, Carcass,
-  CarcassFlag, ChosenAppliance, ClearHeight, ComponentEntry, ComponentType, Counts, Cutout,
+  CarcassFlag, ApplianceRef, ClearHeight, ComponentEntry, ComponentType, Counts, Cutout,
   DoorDrawers, Edge, Front, FrontDrawer, Gaps, GroupDepths, GroupEntry, GroupLayout, HardwareRole,
   NodeKind, Opening, Piece, PieceHole, PieceKind, Placed, Problem, Settings, Side, Slide, Tag,
   TagTypes, Use, Vocabulary, WorktopRun
@@ -31,7 +31,7 @@ import { json } from '../core/json.js';
 /* ================= THE VOCABULARY ================= */
 
 const FORMAT = 'cabinets';
-const VERSION = 2;
+const VERSION = 3;
 
 const TYPES: readonly ComponentType[] = [
   'space', 'plasterboard', 'plinth', 'worktop', 'endPanel', 'wallPanel', 'frontPanel', 'strip',
@@ -191,18 +191,18 @@ const isWhole = (value: number): boolean => Number.isInteger(value);
 
 /* ================= THE FILE: ITS SCHEMA, READ, AS TEXT ================= */
 
-const CHOSEN = v.strictObject({
-    product: v.string(), chosen: v.exactOptional(v.record(v.string(), v.string()))
-  } satisfies Fields<ChosenProduct>);
-const CHOSEN_APPLIANCE = v.strictObject({
-  product: v.string(), chosen: v.exactOptional(v.record(v.string(), v.string())),
+const PRODUCT_REF = v.strictObject({
+    product: v.string(), options: v.exactOptional(v.record(v.string(), v.string()))
+  } satisfies Fields<ProductRef>);
+const APPLIANCE_REF = v.strictObject({
+  product: v.string(), options: v.exactOptional(v.record(v.string(), v.string())),
   feetHeight: v.exactOptional(v.number())
-} satisfies Fields<ChosenAppliance>);
+} satisfies Fields<ApplianceRef>);
 const number = v.number();
 const optional = v.exactOptional;
 const SETTINGS = v.strictObject({
-  hardware: v.record(v.picklist(HARDWARE_ROLES), CHOSEN),
-  appliances: v.record(v.picklist(APPLIANCE_ROLES), CHOSEN_APPLIANCE),
+  hardware: v.record(v.picklist(HARDWARE_ROLES), PRODUCT_REF),
+  appliances: v.record(v.picklist(APPLIANCE_ROLES), APPLIANCE_REF),
   carcass: v.strictObject({
     depth: number, frontGap: number, legHeight: number, backFromWall: optional(number)
   }),
@@ -243,7 +243,7 @@ const SETTINGS = v.strictObject({
 const GROUP = v.strictObject({
   group: number, name: v.string(), columns: v.array(number),
   carcass: optional(v.strictObject({
-    backFromWall: optional(number), depth: optional(number), runner: optional(CHOSEN)
+    backFromWall: optional(number), depth: optional(number), runner: optional(PRODUCT_REF)
   }))
 } satisfies Fields<GroupEntry>);
 const COMPONENT = v.strictObject({
@@ -369,19 +369,19 @@ const REQUIRED_PRODUCTS: readonly (readonly [(has: Features) => boolean,
 ];
 
 /** what is wrong in a product chosen for a role: not in the library, not of its kind */
-function productFaults(at: string, chosen: ChosenProduct, kind: KindName, catalog: Catalog):
+function productFaults(at: string, ref: ProductRef, kind: KindName, catalog: Catalog):
   readonly string[] {
-  const options = chosen.chosen ? ` ${JSON.stringify(chosen.chosen)}` : '';
+  const selected = ref.options ? ` ${JSON.stringify(ref.options)}` : '';
   let product: Product;
   try {
-    product = catalog.product(chosen.product, chosen.chosen);
+    product = catalog.product(ref.product, ref.options);
   } catch {
-    return [`${at}: no product ${chosen.product}${options} in the library.`];
+    return [`${at}: no product ${ref.product}${selected} in the library.`];
   }
   try {
     product.kind(kind);
   } catch {
-    return [`${at}: ${chosen.product} is no ${kind}.`];
+    return [`${at}: ${ref.product} is no ${kind}.`];
   }
   return [];
 }
@@ -430,11 +430,11 @@ function stops(design: CabinetsFile, catalog: Catalog): readonly string[] {
   }
   for (const [need, where, role, kind] of REQUIRED_PRODUCTS) {
     if (!need(has)) continue;
-    const chosen = where === 'hardware' ? chosenHardware(settings, role)
-      : chosenAppliance(settings, role);
+    const ref = where === 'hardware' ? hardwareRef(settings, role)
+      : applianceRef(settings, role);
     const at = `settings.${where}.${role}`;
-    if (chosen === undefined) { problems.push(`${at}: none.`); continue; }
-    problems.push(...productFaults(at, chosen, kind, catalog));
+    if (ref === undefined) { problems.push(`${at}: none.`); continue; }
+    problems.push(...productFaults(at, ref, kind, catalog));
   }
   for (const group of design.groups) {
     const runner = group.carcass?.runner;
@@ -472,14 +472,14 @@ function stops(design: CabinetsFile, catalog: Catalog): readonly string[] {
   return problems;
 }
 
-function chosenHardware(settings: Settings, role: HardwareRole | ApplianceRole):
-  ChosenProduct | undefined {
+function hardwareRef(settings: Settings, role: HardwareRole | ApplianceRole):
+  ProductRef | undefined {
   const hardware = wordOf(HARDWARE_ROLES, role);
   return hardware === undefined ? undefined : settings.hardware[hardware];
 }
 
-function chosenAppliance(settings: Settings, role: HardwareRole | ApplianceRole):
-  ChosenAppliance | undefined {
+function applianceRef(settings: Settings, role: HardwareRole | ApplianceRole):
+  ApplianceRef | undefined {
   const appliance = wordOf(APPLIANCE_ROLES, role);
   return appliance === undefined ? undefined : settings.appliances[appliance];
 }
@@ -1024,8 +1024,8 @@ interface GroupAssembled {
 
 /** the product of a role, as the design chose it */
 function productOfRole(context: Context, role: HardwareRole | ApplianceRole): Product | undefined {
-  const chosen = chosenHardware(context.settings, role) ?? chosenAppliance(context.settings, role);
-  return chosen ? context.catalog.product(chosen.product, chosen.chosen) : undefined;
+  const ref = hardwareRef(context.settings, role) ?? applianceRef(context.settings, role);
+  return ref ? context.catalog.product(ref.product, ref.options) : undefined;
 }
 
 function requiredProduct(context: Context, role: HardwareRole | ApplianceRole): Product {
@@ -1035,11 +1035,11 @@ function requiredProduct(context: Context, role: HardwareRole | ApplianceRole): 
 }
 
 /** the group's runner: its carcasses' own, or hardware.runner */
-function runnerOf(context: Context, group: number): ChosenProduct {
+function runnerOf(context: Context, group: number): ProductRef {
   const own = context.design.groups.find(each => each.group === group)?.carcass?.runner;
-  const chosen = own ?? context.settings.hardware.runner;
-  if (chosen === undefined) throw new Error('cabinets: settings.hardware.runner: none');
-  return chosen;
+  const ref = own ?? context.settings.hardware.runner;
+  if (ref === undefined) throw new Error('cabinets: settings.hardware.runner: none');
+  return ref;
 }
 
 function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembled {
@@ -1114,9 +1114,9 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
 
   /** a product, a node of its own, placed by its shape's anchor; its holes (in its own axes)
       in the group's */
-  const product = (id: string, role: HardwareRole | ApplianceRole, chosen: ChosenProduct,
+  const product = (id: string, role: HardwareRole | ApplianceRole, ref: ProductRef,
     point: Vec3, layer: string, shapeOf: (of: Product) => Shape): Draft => {
-    const of = context.catalog.product(chosen.product, chosen.chosen);
+    const of = context.catalog.product(ref.product, ref.options);
     const shape = shapeOf(of);
     const x = point[0] - shape.anchor[0];
     const y = point[1] - shape.anchor[1];
@@ -1137,17 +1137,17 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
   /** a piece of hardware placed (settings.hardware: its product) */
   const fit = (to: Draft, role: HardwareRole, point: Vec3, layer: string,
     shapeOf: (of: Product) => Shape): void => {
-    const chosen = settings.hardware[role];
-    if (chosen === undefined) throw new Error(`cabinets: settings.hardware.${role}: none`);
-    to.children.push(product(role, role, chosen, point, layer, shapeOf));
+    const ref = settings.hardware[role];
+    if (ref === undefined) throw new Error(`cabinets: settings.hardware.${role}: none`);
+    to.children.push(product(role, role, ref, point, layer, shapeOf));
   };
 
   /** an appliance placed (settings.appliances: its product) */
   const appliance = (role: ApplianceRole, point: Vec3, layer: string,
     shapeOf: (of: Product) => Shape): Draft => {
-    const chosen = settings.appliances[role];
-    if (chosen === undefined) throw new Error(`cabinets: settings.appliances.${role}: none`);
-    return product(role, role, chosen, point, layer, shapeOf);
+    const ref = settings.appliances[role];
+    if (ref === undefined) throw new Error(`cabinets: settings.appliances.${role}: none`);
+    return product(role, role, ref, point, layer, shapeOf);
   };
 
   /** all of it slides out toward the front so far; after: what opens first */
@@ -1457,11 +1457,11 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
         item.index);
       return;
     }
-    const chosen = runnerOf(context, G.group);
-    const runners = context.catalog.product(chosen.product, chosen.chosen).kind('ballRunners');
+    const ref = runnerOf(context, G.group);
+    const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
     const y1 = carcassFront - requiredProduct(context, 'hinge').kind('hinge').post;
     if (runners.length > y1 - carcassBack) {
-      warn(`${placeOf(item)}: the runner ${chosen.product} ${runners.length} does not fit in `
+      warn(`${placeOf(item)}: the runner ${ref.product} ${runners.length} does not fit in `
         + `${y1 - carcassBack}.`,
         item.index);
       return;
@@ -1507,7 +1507,7 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
       board(box, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(y0, y0 + tb), [h + tb, top]),
         'drawers',
         cut('doorDrawerBack', 'Back'));
-      box.children.push(product('runner', 'runner', chosen, [x0, -y0, h], 'hardware',
+      box.children.push(product('runner', 'runner', ref, [x0, -y0, h], 'hardware',
         of => of.kind('ballRunners').shape(x1 - x0)));
       to.children.push(box);
     }
@@ -1519,10 +1519,10 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
     if (B === undefined) throw new Error('cabinets: settings.drawers.board: none');
     const tb = boards.thickness('drawerBox');
     const depth = carcassFront - carcassBack;
-    const chosen = runnerOf(context, G.group);
-    const runners = context.catalog.product(chosen.product, chosen.chosen).kind('ballRunners');
+    const ref = runnerOf(context, G.group);
+    const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
     if (runners.length > depth - B.setback - B.backClearance) {
-      warn(`${placeOf(item)}: the runner ${chosen.product} ${runners.length} does not fit in `
+      warn(`${placeOf(item)}: the runner ${ref.product} ${runners.length} does not fit in `
         + `${depth - B.setback - B.backClearance}.`,
         item.index);
       return;
@@ -1554,7 +1554,7 @@ function assembleGroup(G: GroupWork, context: Context, warn: Warn): GroupAssembl
       board(to, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(b0, b1), [h + tb, top]), 'drawers',
         { kind: 'drawerEnd', name: 'Drawer front and back', carcass });
     }
-    to.children.push(product('runner', 'runner', chosen, [x0, -y0, h], 'hardware',
+    to.children.push(product('runner', 'runner', ref, [x0, -y0, h], 'hardware',
       of => of.kind('ballRunners').shape(x1 - x0)));
   };
 

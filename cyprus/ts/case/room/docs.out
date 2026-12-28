@@ -10,26 +10,32 @@ A row: the same pieces together, the longer side first, where each stands
   a front: by what it does, width × height     [drawer, [796, 414], 2]  ✓
   the top: each basin's two holes, its drain's Ø60 and its tap's Ø35 [[[400, 300], 60], [[400, 95], 35], [[1200, 300], 60], [[1200, 95], 35]]  ✓
 
-Every product in the room counted, where each stands
-  by their keys: the drawers, the basins, the lamps, the taps, the mirror [blum-tandembox-antaro-d-400 2, catalano-green-lux-60x40 2, downlight-gu10-70 2, hansgrohe-tecturis-e-110 2, mirror-led-600x800 1]  ✓
-  where: their nodes                           [downlight1, downlight2]  ✓
+Every product standing in the room counted, where each stands
+  the drawers, the basins, the taps, the lamps, the mirror [blum-tandembox-antaro-d-400 2, catalano-green-lux-60x40 2, downlight-gu10-70 2, hansgrohe-tecturis-e-110 2, mirror-led-600x800 1]  ✓
+  where: the room, its nodes                   [bath_1/downlight1, bath_1/downlight2]  ✓
+  counted, not placed: nowhere                 []  ✓
 
 A carcass more: its pieces, its front, its drawer follow
   the carcasses' pieces: 10, then 14           [10, 14]  ✓
   the fronts: 2, then 3                        [2, 3]  ✓
-  the drawers: 2, then 3                       3  ✓
-  the drawers' screws: 12 a drawer, of 2 then of 3 [assumed: 12 a thing × 2 drawers; 35 a pack, assumed: 12 a thing × 3 drawers; 35 a pack]  ✓
+  the drawers: 2, then 3                       [2, 3]  ✓
+  the drawers' screws: 12 a drawer, of 2 then of 3 [[bath_1: assumed: 12 a thing × 2 drawers, 35 a pack], [bath_1: assumed: 12 a thing × 3 drawers, 35 a pack]]  ✓
 
 The estimate: each thing bought, how many, counted from what, its price
   its groups, as the library's                 [boards, building, fasteners, hardware, lighting, sanitary, services]  ✓
-  the decor board: the fronts', the carcasses', the top's m², a sheet's cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet  ✓
+  the decor board: the fronts', the carcasses', the top's m², a sheet's [bath_1: cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet]  ✓
   bought whole: a sheet, its value             [1, sheet, 667.18]  ✓
-  the banding: every board's banded edges, in m [15.08, cut list FR, KO, SZ, BL: 15.08 m banded]  ✓
-  the cutting: the sheets' cuts                cut list FR, KO, BL: 13.85 m cut  ✓
+  the banding: every board's banded edges, in m [15.08, [bath_1: cut list FR, KO, SZ, BL: 15.08 m banded]]  ✓
+  the cutting: the sheets' cuts                [bath_1: cut list FR, KO, BL: 13.85 m cut]  ✓
   the plasterboard: as bought, 2 boards        [2, pc]  ✓
-  the basins: placed in the model              [2, the model: 2 placed]  ✓
-  the hangers: one a carcass, assumed          assumed: 1 a thing × 2 carcasses hung  ✓
-  the plugs: not in the model, from the docs file, what for [2, the basins' drains, the docs file]  ✓
+  the basins: placed in the model              [2, [bath_1: the model: 2 placed]]  ✓
+  the hangers: one a carcass, assumed          [bath_1: assumed: 1 a thing × 2 carcasses hung]  ✓
+  the plugs: not in the model, from the docs file, what for [2, the basins' drains, [bath_1: the docs file]]  ✓
+
+Two rooms in one estimate: the boards together, then whole; what else is bought
+  the decor board: 3.17 m² twice, 1.09 sheets, 2 bought; not 1 + 1 counted apart [2, 2]  ✓
+  the lamps: in both rooms, where              [bath_1/downlight1, bath_1/downlight2, bath_2/downlight1, bath_2/downlight2]  ✓
+  the plugs: each room's two and one as listed [5, as listed: 1]  ✓
 
 A price not known: no value, out of the sums; the total of the sums
   no price: no value, counted                  [1, 1, true]  ✓
@@ -41,7 +47,7 @@ The notes: plain text, each thing it refers to found in the room or not
   the vanity: its topic, its carcasses found   [The vanity, [{ id: V1, found: true }, { id: V2, found: true }]]  ✓
   a carcass not in the room: not found (the note marked), a product found [{ id: K25, found: false }, { id: catalano-green-lux-60x40, found: true }]  ✓
 
-No cabinets: no cut list; the products in it still counted
-  no blocks; the mirror and the lamps          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓
+No cabinets, no docs file: no cut list; the products in it still counted
+  no blocks; the lamps and the mirror          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓
 
 every operation of the contract in a story  ✓

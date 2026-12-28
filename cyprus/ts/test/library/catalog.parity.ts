@@ -133,12 +133,12 @@ function firstOptionOver(product: PrototypeProduct, key: string): PrototypeProdu
 function firstChosen(product: PrototypeProduct, key: string): { [key: string]: string } {
   if (product.options === undefined) return {};
   const options = recordOf(product.options, `${key}.options`);
-  const chosen = Object.entries(options).map(([field, values]) => {
+  const selected = Object.entries(options).map(([field, values]) => {
     const first = Object.keys(recordOf(values, `${key}.options.${field}`))[0] ?? '';
     const pair: [string, string] = [field, first];
     return pair;
   });
-  return Object.fromEntries(chosen);
+  return Object.fromEntries(selected);
 }
 
 /* ================= EVERY PRODUCT OF THE PROTOTYPE ================= */

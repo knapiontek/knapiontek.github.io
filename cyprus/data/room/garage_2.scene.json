@@ -1,6 +1,6 @@
 {
  "format": "scene",
- "version": 2,
+ "version": 3,
  "tiles": {
   "floor": {
    "grout": "#ffffff",

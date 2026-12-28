@@ -1,6 +1,6 @@
 {
  "format": "cabinets",
- "version": 2,
+ "version": 3,
  "components": [
   {
    "column": 1,
@@ -85,13 +85,13 @@
  "settings": {
   "appliances": {
    "basin": {
-    "chosen": {
+    "options": {
      "material": "ceramicWhite"
     },
     "product": "catalano-green-lux-60x40"
    },
    "basinTap": {
-    "chosen": {
+    "options": {
      "metal": "nickel"
     },
     "product": "hansgrohe-tecturis-e-110"

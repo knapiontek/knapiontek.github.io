@@ -1,6 +1,6 @@
 {
  "format": "cabinets",
- "version": 2,
+ "version": 3,
  "components": [
   {
    "column": 1,
@@ -936,7 +936,7 @@
     "product": "blum-movento-760h5000s"
    },
    "runner": {
-    "chosen": {
+    "options": {
      "length": "450"
     },
     "product": "hafele-ball-runners-494-02"

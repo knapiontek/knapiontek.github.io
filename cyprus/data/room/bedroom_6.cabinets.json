@@ -1,6 +1,6 @@
 {
  "format": "cabinets",
- "version": 2,
+ "version": 3,
  "components": [
   {
    "column": 1,
@@ -382,7 +382,7 @@
     "product": "leveling-feet-50"
    },
    "runner": {
-    "chosen": {
+    "options": {
      "length": "750"
     },
     "product": "gtv-pk-pro-h45"

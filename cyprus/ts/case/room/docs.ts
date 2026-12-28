@@ -2,8 +2,9 @@
 // small room written here: a bathroom 2400 × 2000, the vanity of bathroom 5 (its cabinets file:
 // two drawers under two basins and their taps, a top) against its right wall, a mirror over it,
 // two downlights; its cut list (a block for each kind or board, the same pieces together, where
-// each stands), every product in it counted, its estimate (from its docs file, as bathroom 5's),
-// its notes checked; a carcass more, its pieces, its drawer, its screws more.
+// each stands), its estimate (from its docs file, as bathroom 5's: every product standing in it,
+// where; each thing counted, how), two rooms in one estimate, its notes checked; a carcass more,
+// its pieces, its drawer, its screws more.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/docs.ts > ts/case/room/docs.out
 
@@ -59,11 +60,12 @@ const SCENE: SceneFile = {
 };
 const room = rooms.assemble(SHELL, SCENE, vanity, catalog);
 const blocks = docs.cutList(room);
-const products = docs.products(room);
 const DOCS: DocsFile = await docs.read(new URL('room/bathroom_5.docs.json', DATA));
-const priced = docs.estimate(room, DOCS, catalog);
+const priced = docs.estimate([{ id: 'bath_1', room, docs: DOCS }], [], catalog);
+const itemsOf = (from: Estimate): readonly EstimateItem[] =>
+  from.categories.flatMap(category => category.items);
 const item = (key: string, from: Estimate = priced): EstimateItem | undefined =>
-  from.categories.flatMap(category => category.items).find(each => each.product.key === key);
+  itemsOf(from).find(each => each.product.key === key);
 const block = (id: string, from: readonly CutBlock[] = blocks): CutBlock | undefined =>
   from.find(each => each.id === id);
 
@@ -94,15 +96,17 @@ story('A row: the same pieces together, the longer side first, where each stands
     [[[400, 300], 60], [[400, 95], 35], [[1200, 300], 60], [[1200, 95], 35]]);
 });
 
-story('Every product in the room counted, where each stands', () => {
-  // prototype: room/docs.js:245 (placeholder: {nodes:…}, {n:…})
-  show('by their keys: the drawers, the basins, the lamps, the taps, the mirror',
-    products.map(used => `${used.product.key} ${used.count}`), [
+story('Every product standing in the room counted, where each stands', () => {
+  // prototype: room/docs.js:245 (placeholder: {nodes:…}, {n:…}); the estimate's "where it goes"
+  const placed = itemsOf(priced).filter(each => each.where.length > 0);
+  show('the drawers, the basins, the taps, the lamps, the mirror',
+    placed.map(each => `${each.product.key} ${each.quantity}`).sort(), [
       'blum-tandembox-antaro-d-400 2', 'catalano-green-lux-60x40 2', 'downlight-gu10-70 2',
       'hansgrohe-tecturis-e-110 2', 'mirror-led-600x800 1'
     ]);
-  show('where: their nodes', products.find(used => used.product.key === 'downlight-gu10-70')
-    ?.where, ['downlight1', 'downlight2']);
+  show('where: the room, its nodes', item('downlight-gu10-70')?.where,
+    ['bath_1/downlight1', 'bath_1/downlight2']);
+  show('counted, not placed: nowhere', item('confirmat-6-4x50')?.where, []);
 });
 
 story('A carcass more: its pieces, its front, its drawer follow', () => {
@@ -119,12 +123,13 @@ story('A carcass more: its pieces, its front, its drawer follow', () => {
   show('the carcasses\' pieces: 10, then 14', [block('carcass')?.count,
     block('carcass', cut)?.count], [10, 14]);
   show('the fronts: 2, then 3', [block('fronts')?.count, block('fronts', cut)?.count], [2, 3]);
-  show('the drawers: 2, then 3', docs.products(after).find(used =>
-    used.product.key === 'blum-tandembox-antaro-d-400')?.count, 3);
-  const before = item('standers-screw-4x16')?.counted;
-  const then = item('standers-screw-4x16', docs.estimate(after, DOCS, catalog))?.counted;
-  show('the drawers\' screws: 12 a drawer, of 2 then of 3', [before, then], [
-    'assumed: 12 a thing × 2 drawers; 35 a pack', 'assumed: 12 a thing × 3 drawers; 35 a pack']);
+  const then = docs.estimate([{ id: 'bath_1', room: after, docs: DOCS }], [], catalog);
+  show('the drawers: 2, then 3', [item('blum-tandembox-antaro-d-400')?.quantity,
+    item('blum-tandembox-antaro-d-400', then)?.quantity], [2, 3]);
+  show('the drawers\' screws: 12 a drawer, of 2 then of 3', [item('standers-screw-4x16')
+    ?.counted, item('standers-screw-4x16', then)?.counted], [
+    ['bath_1: assumed: 12 a thing × 2 drawers', '35 a pack'],
+    ['bath_1: assumed: 12 a thing × 3 drawers', '35 a pack']]);
 });
 
 story('The estimate: each thing bought, how many, counted from what, its price', () => {
@@ -134,22 +139,37 @@ story('The estimate: each thing bought, how many, counted from what, its price',
     ['boards', 'building', 'fasteners', 'hardware', 'lighting', 'sanitary', 'services']);
   const board = item('egger-h1180-st37');
   show('the decor board: the fronts\', the carcasses\', the top\'s m², a sheet\'s', board?.counted,
-    'cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet');
+    ['bath_1: cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet']);
   show('bought whole: a sheet, its value', [board?.quantity, board?.unit, board?.value],
     [1, 'sheet', 667.18]);
   show('the banding: every board\'s banded edges, in m', [item('edge-banding-22-pur')?.quantity,
-    item('edge-banding-22-pur')?.counted], [15.08, 'cut list FR, KO, SZ, BL: 15.08 m banded']);
+    item('edge-banding-22-pur')?.counted], [15.08,
+      ['bath_1: cut list FR, KO, SZ, BL: 15.08 m banded']]);
   show('the cutting: the sheets\' cuts', item('m-hm-board-cutting')?.counted,
-    'cut list FR, KO, BL: 13.85 m cut');
+    ['bath_1: cut list FR, KO, BL: 13.85 m cut']);
   show('the plasterboard: as bought, 2 boards', [item('norgips-gkbi-12-5')?.quantity,
     item('norgips-gkbi-12-5')?.unit], [2, 'pc']);
   show('the basins: placed in the model', [item('catalano-green-lux-60x40')?.quantity,
-    item('catalano-green-lux-60x40')?.counted], [2, 'the model: 2 placed']);
+    item('catalano-green-lux-60x40')?.counted], [2, ['bath_1: the model: 2 placed']]);
   show('the hangers: one a carcass, assumed', item('camar-807-hangers')?.counted,
-    'assumed: 1 a thing × 2 carcasses hung');
+    ['bath_1: assumed: 1 a thing × 2 carcasses hung']);
   show('the plugs: not in the model, from the docs file, what for', [item(
     'catalano-plug-white')?.quantity, item('catalano-plug-white')?.use,
-  item('catalano-plug-white')?.counted], [2, 'the basins\' drains', 'the docs file']);
+  item('catalano-plug-white')?.counted], [2, 'the basins\' drains', ['bath_1: the docs file']]);
+});
+
+story('Two rooms in one estimate: the boards together, then whole; what else is bought', () => {
+  // prototype: house/docs.js:54 (the house's estimate: its rooms', its doors)
+  const two = docs.estimate([{ id: 'bath_1', room, docs: DOCS },
+    { id: 'bath_2', room, docs: DOCS }], [{ product: 'catalano-plug-white', quantity: 1,
+    use: 'a spare' }], catalog);
+  show('the decor board: 3.17 m² twice, 1.09 sheets, 2 bought; not 1 + 1 counted apart',
+    [item('egger-h1180-st37', two)?.quantity, item('egger-h1180-st37', two)?.counted.length],
+    [2, 2]);
+  show('the lamps: in both rooms, where', item('downlight-gu10-70', two)?.where, [
+    'bath_1/downlight1', 'bath_1/downlight2', 'bath_2/downlight1', 'bath_2/downlight2']);
+  show('the plugs: each room\'s two and one as listed', [item('catalano-plug-white', two)
+    ?.quantity, item('catalano-plug-white', two)?.counted.at(-1)], [5, 'as listed: 1']);
 });
 
 story('A price not known: no value, out of the sums; the total of the sums', () => {
@@ -178,12 +198,12 @@ story('The notes: plain text, each thing it refers to found in the room or not',
     [{ id: 'K25', found: false }, { id: 'catalano-green-lux-60x40', found: true }]);
 });
 
-story('No cabinets: no cut list; the products in it still counted', () => {
+story('No cabinets, no docs file: no cut list; the products in it still counted', () => {
   // prototype: room/docs.js:106 (roomSheets: no cabinets, none)
   const bare = rooms.assemble(SHELL, { ...SCENE, cabinets: [] }, undefined, catalog);
-  show('no blocks; the mirror and the lamps', [docs.cutList(bare).length,
-    docs.products(bare).map(used => used.product.key)],
-  [0, ['downlight-gu10-70', 'mirror-led-600x800']]);
+  show('no blocks; the lamps and the mirror', [docs.cutList(bare).length,
+    itemsOf(docs.estimate([{ id: 'bath_1', room: bare }], [], catalog))
+      .map(each => each.product.key)], [0, ['downlight-gu10-70', 'mirror-led-600x800']]);
 });
 
 told();

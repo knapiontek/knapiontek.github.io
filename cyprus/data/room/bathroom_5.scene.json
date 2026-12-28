@@ -1,6 +1,6 @@
 {
  "format": "scene",
- "version": 2,
+ "version": 3,
  "cabinets": [
   {
    "front": "W",
@@ -37,13 +37,13 @@
    "product": "mirror-led-600x800"
   },
   {
-   "chosen": {
-    "metal": "nickel"
-   },
    "front": "S",
    "id": "radiator",
    "layer": "radiator",
    "offset": [2320, 3010, 820],
+   "options": {
+    "metal": "nickel"
+   },
    "product": "mexen-hades-1200x400"
   },
   {
@@ -76,13 +76,13 @@
    "product": "castorama-bath-freestanding-170x75"
   },
   {
-   "chosen": {
-    "metal": "nickel"
-   },
    "front": "N",
    "id": "bathTap",
    "layer": "bath",
    "offset": [2480, 330, 0],
+   "options": {
+    "metal": "nickel"
+   },
    "product": "hansgrohe-tecturis-e-73445"
   },
   {

@@ -4,7 +4,7 @@
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/library/catalog.ts > ts/case/library/catalog.out
 
-import type { Chosen } from '../../api/library/catalog';
+import type { Options } from '../../api/library/catalog';
 import { catalogs } from '../../src/library/catalog';
 import { covered, show, story, thrown, told } from '../../show';
 
@@ -155,8 +155,8 @@ globalThis.fetch = fromFiles;
 const library = covered(catalogs);
 const catalog = covered(await library.open(LIBRARY), 'catalog');
 /** a product, its operations noted for told() */
-const product = (key: string, chosen?: Chosen) =>
-  covered(catalog.product(key, chosen), 'product');
+const product = (key: string, options?: Options) =>
+  covered(catalog.product(key, options), 'product');
 const oak = await catalog.texture('egger-h1180');
 
 /* ================= STORIES ================= */
@@ -228,7 +228,7 @@ story('A price as checked: in a shop, in a month', () => {
   show('drawer parts: no price known', product('board-16-drawer-parts').price, undefined);
 });
 
-story('Runners in the length chosen: the drawer\'s box as long as they', () => {
+story('Runners in the length options: the drawer\'s box as long as they', () => {
   // prototype: room/cabinets.js:579, 586, 594 (runnerFit, travelOf); 1098 (pullOutFit)
   const runners = product('runners', { length: '400' }).kind('ballRunners');
   show('400 long, 13 each side, out all the way',

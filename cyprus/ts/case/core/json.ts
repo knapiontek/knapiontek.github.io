@@ -145,7 +145,7 @@ story('Data as its file\'s text: an object a field a line; a list of values on i
     ? parsed : {}));
   fields.delete('format');
   fields.delete('version');
-  const written = jsons.stringify('scene', 2, Object.fromEntries(fields));
+  const written = jsons.stringify('scene', 3, Object.fromEntries(fields));
   show('a room\'s scene written again: its file, to the letter', written === sceneText, true);
   const deep = jsons.stringify('house', 2, {
     floors: [{ id: 'ground', rooms: [{ id: 'hall_3', area: [[0, 1000], [0, 2000]],

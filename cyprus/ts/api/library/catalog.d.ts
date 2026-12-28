@@ -1,8 +1,8 @@
 // ts/api/library/catalog.d.ts: the contract of library/catalog. Types only: nothing to run.
 //
-// The catalog: what the house is built of, as bought. Its products (each with what may be
-// chosen of it), its materials (how a surface looks), the images of its decors. A product
-// knows itself: what its maker says and, in its kind, what a room asks of it (where a hinge
+// The catalog: what the house is built of, as bought. Its products (each with its options, a
+// value of each selected), its materials (how a surface looks), the images of its decors. A
+// product knows itself: what its maker says and, in its kind, what a room asks of it (where a hinge
 // goes on a door, how a trap fits) and its shape, drawn by library/shapes from its maker's
 // dimensions and what the room gives of where it stands (the side, the door's gap, the room it fits
 // in). A room knows what a product does, never how its maker made it: the library's files and
@@ -50,7 +50,7 @@ export type Look =
   | { readonly finish: 'lacquer' | 'matt'; readonly color: string; readonly core?: BoardCore }
   | { readonly finish: 'tile'; readonly texture: string };
 
-/** a product as bought, with what was chosen of it */
+/** a product as bought, with the options selected of it */
 export interface Product {
   readonly key: string;
   /** its group: the file it is in (products/<group>.json: hardware, boards …) */
@@ -383,18 +383,19 @@ export interface Texture {
 
 /* ================= THE CATALOG ================= */
 
-/** the options chosen of a product: each option's value (metal: 'brass', length: '400') */
-export type Chosen = { readonly [option: string]: string };
+/** a product's options as selected: each option's value of its set (metal: 'brass' of nickel,
+    brass, black; length: '400' of 250, 300, 400) */
+export type Options = { readonly [option: string]: string };
 
-/** a product of the library as a file names it: its key, the options chosen of it */
-export interface ChosenProduct {
+/** a product of the library as a file names it: its key, its options as selected */
+export interface ProductRef {
   readonly product: string;
-  readonly chosen?: Chosen;
+  readonly options?: Options;
 }
 
 export interface Catalog {
-  /** a product, each option chosen of it over its own */
-  product(key: string, chosen?: Chosen): Product;
+  /** a product, each option selected of it over its own */
+  product(key: string, options?: Options): Product;
   /** the groups of products, in catalog.json's order (appliances, boards …) */
   groups(): readonly string[];
   /** the keys of a group's products, in its file's order (boards, tiles) */

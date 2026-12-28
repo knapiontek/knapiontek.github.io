@@ -31,7 +31,7 @@ A price as checked: in a shop, in a month
   the worktop: a price, no shop, no month      { amount: 1201.01 }  ✓
   drawer parts: no price known                 undefined  ✓
 
-Runners in the length chosen: the drawer's box as long as they
+Runners in the length options: the drawer's box as long as they
   400 long, 13 each side, out all the way      { length: 400, clearance: 13, extension: 400 }  ✓
   300 long                                     300  ✓
   a length not made                            throws  ✓

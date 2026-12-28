@@ -1,9 +1,10 @@
 // ts/api/room/docs.d.ts: the contract of room/docs: a room's Documents, counted from the room
 // as assembled (room/assembly), never written down: its cut list (the pieces of board its
-// cabinets are cut from, the same pieces together, a block for each kind or board), every
-// product standing in it, its estimate (each thing bought: how many, from where counted, its
-// price; house/docs counts the house's from them), its notes. Its cabinets or its scene
-// changed, its Documents follow: a carcass more, its pieces, its hinges, its screws more.
+// cabinets are cut from, the same pieces together, a block for each kind or board), its
+// estimate (each thing bought: how many, counted from what, where it stands, its price), its
+// notes. One estimate for a room or for many: the house's is its rooms' together (house/docs),
+// each board bought whole once for them all. Its cabinets or its scene changed, its Documents
+// follow: a carcass more, its pieces, its hinges, its screws more.
 //
 // What the room does not know is its docs file's (room/<id>.docs.json): which edge banding goes
 // with which board, who cuts the sheets, which product each counted rule buys and how many a
@@ -59,14 +60,6 @@ export interface CutBlock {
   readonly cutting: number;
 }
 
-/** a product in the room (as chosen: a runner's length), how many, where each stands (its
-    node's path in the room) */
-export interface Used {
-  readonly product: Product;
-  readonly count: number;
-  readonly where: readonly string[];
-}
-
 /* ================= THE DOCS FILE ================= */
 
 /** a rule of counting: what it counts from (each the room's, its cabinets', its cut list's) */
@@ -116,9 +109,17 @@ export interface DocsFile {
 
 /* ================= THE ESTIMATE, THE NOTES ================= */
 
+/** a room and its docs file (none: a room with no cabinets: its products, its tiles counted) */
+export interface RoomIn {
+  readonly id: string;
+  readonly room: Room;
+  readonly docs?: DocsFile;
+}
 /** a thing bought: its product (its name and spec, its group), what for, how many in its unit,
-    its price, its value (none: no price known); how its quantity was counted ('the model: 31
-    placed', 'cut list KO: 35.98 m²', 'assumed: 18 a carcass × 17', 'the docs file') */
+    its price, its value (none: no price known); how its quantity was counted, a line a source
+    ('room_356: the model: 31 placed', 'room_356: cut list KO: 35.98 m²', 'bathroom_5: assumed:
+    12 a thing × 2 drawers', 'the house: the docs file'); where each placed stands (its room,
+    its node's path: 'bathroom_5/downlight1'; none: counted, not placed) */
 export interface EstimateItem {
   readonly product: Product;
   readonly use?: string;
@@ -126,7 +127,8 @@ export interface EstimateItem {
   readonly unit: string;
   readonly price?: number;
   readonly value?: number;
-  readonly counted: string;
+  readonly counted: readonly string[];
+  readonly where: readonly string[];
 }
 /** a group of the library's (boards, hardware …): its items, the sum of their values */
 export interface EstimateCategory {
@@ -160,13 +162,11 @@ export interface RoomDocs {
   /** a room's cut list: its cabinets' pieces, a block for each kind or board (none: no
       cabinets) */
   cutList(room: Room): readonly CutBlock[];
-  /** every product standing in a room counted (fixtures, lamps, the cabinets' hardware and
-      appliances), by their keys */
-  products(room: Room): readonly Used[];
-  /** a room's estimate: its boards (by the cut list: m², a sheet's share, metres), their
-      banding and cutting, every product standing in it, the rules counted, its tiles as laid,
-      its extras */
-  estimate(room: Room, docs: DocsFile, catalog: Catalog): Estimate;
+  /** the estimate of rooms (one, or the house's), and what else is bought (the house's doors):
+      their boards (by the cut lists: m², a sheet's share, metres; all the rooms' together,
+      then whole), their banding and cutting, every product standing in them, the rules
+      counted, their tiles as laid, their extras */
+  estimate(rooms: readonly RoomIn[], extras: readonly Extra[], catalog: Catalog): Estimate;
   /** a room's notes, each thing they refer to checked: a carcass, a place, a node of the room,
       a product of its estimate */
   notes(room: Room, docs: DocsFile, catalog: Catalog): readonly NoteGroup[];

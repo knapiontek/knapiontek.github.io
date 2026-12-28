@@ -61,7 +61,7 @@ const COMMON_FIELDS = {
     links: optional(v.array(LINK)), shape: optional(text)
 };
 const COMMON = v.strictObject(COMMON_FIELDS);
-const OPTIONS = v.record(v.string(), v.record(v.string(), v.record(v.string(), v.unknown())));
+const OPTION_SETS = v.record(v.string(), v.record(v.string(), v.record(v.string(), v.unknown())));
 const BODY = v.strictObject({
     width: number, depth: number, height: number
 });
@@ -298,13 +298,13 @@ const COMMON_KEYS = Object.keys(COMMON_FIELDS);
  * options (a tap's metal). An option not of it, or one giving its own value again (its key
  * gives it, once), throws; so does a field of neither the product's kind nor every product's
  */
-function readProduct(group, key, base, chosen) {
+function readProduct(group, key, base, selected) {
     const at = `library: products/${group}.json: products.${key}`;
     const fields = fieldsOf(base);
     const kind = kindOf(group, fields.get('shape'));
-    const options = json.check(OPTIONS, fields.get('options') ?? {}, `${at}.options`);
+    const options = json.check(OPTION_SETS, fields.get('options') ?? {}, `${at}.options`);
     fields.delete('options');
-    for (const [field, value] of chosen) {
+    for (const [field, value] of selected) {
         const data = options[field]?.[value];
         if (data === undefined)
             throw new Error(`${at}: no option ${field} ${value}`);
@@ -336,7 +336,7 @@ function readProduct(group, key, base, chosen) {
 /** the choices a product offers: by field, the values */
 function optionsOf(group, key, base) {
     const at = `library: products/${group}.json: products.${key}.options`;
-    const options = json.check(OPTIONS, fieldsOf(base).get('options') ?? {}, at);
+    const options = json.check(OPTION_SETS, fieldsOf(base).get('options') ?? {}, at);
     return new Map(Object.entries(options).map(([field, values]) => [field, Object.keys(values)]));
 }
 /** a products/<group>.json: its products by key, each read when chosen */
@@ -773,9 +773,9 @@ async function open(folder) {
         }
     });
     const made = new Map();
-    const product = (key, chosen) => {
+    const product = (key, options) => {
         const entry = found(entries.get(key), `product ${key}`);
-        const pairs = Object.entries(chosen ?? {}).sort(([first], [second]) => first < second ? -1 : first > second ? 1 : 0);
+        const pairs = Object.entries(options ?? {}).sort(([first], [second]) => first < second ? -1 : first > second ? 1 : 0);
         const id = `${key} ${JSON.stringify(pairs)}`;
         const known = made.get(id);
         if (known !== undefined)

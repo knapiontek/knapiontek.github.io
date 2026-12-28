@@ -1,28 +1,29 @@
 house/docs
 
-The house's sheets
-  Rooms, Tiles, Doors, Notes                   [Rooms, Tiles, Doors, Notes]  ✓
-
 The rooms: a floor a block, the model's area against archon's, summed
   the floors                                   [Ground, Upper]  ✓
-  a room: its number and name, the model's area (its rectangles), archon's 356. Room | 50.74 | 50.55  ✓
-  a floor's sum: its rooms' areas, counted here [Total | 91.57 | 91.22, Total | 90.43 | 88]  ✓
+  a room: its number and name, the model's area (its rectangles), archon's { id: room_356, number: 356, name: Room, model: 50.74, archon: 50.55 }  ✓
+  a floor's sums: its rooms' areas, counted here [[91.57, 91.22], [90.43, 88]]  ✓
 
 The tiles as laid: each room's floor and walls, the area, its price, the value
   every floor and wall tiled (15): graphite, grey (the bathrooms), oak (Upper's rooms) [5, 3, 7]  ✓
-  the kitchen's floor                          Paradyż My Way Authority Graphite | 356. Room | floor | 76 tiles: 43 whole, 33 cut | 50.77 | 119.92 | 6088.34  ✓
-  each: its product with its shop's link, how many tiles (whole, cut), its area, its price, its value: the area × the price, to 0.01 true  ✓
-  a price not known (the oak's): its price and its value empty, never 0 Atlas Concorde Log Icon Oak Forest 300×1200 mm | 2. Bedroom | floor | 110 tiles: 48 whole, 62 cut | 28.91 |  |   ✓
-  the sums: the area, the value (the oak's out: no price) Total |  |  |  | 230.49 |  | 18283.9  ✓
+  the kitchen's floor: how many tiles, the area, the value [floor, { area: 50.77, tiles: 76, whole: 43, cut: 33 }, 6088.34]  ✓
+  each value: the area × the price, to 0.01    true  ✓
+  a price not known (the oak's): no value, never 0 undefined  ✓
 
-The inner doors as bought: each its product and its extras, its floor, its price
-  a WC door: its set (its price), its handle (no price known), on Ground [900/2070 hall 3 bathroom 7 | Ground | Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock | 1745, 900/2070 hall 3 bathroom 7 | Ground | WC handle with rosette, in the fittings' colour | ]  ✓
-  every door its product: eleven doors, two with a WC handle [13, 2]  ✓
-  a door's price: every set's                  true  ✓
-  their sum (the handles out: no price)        Total |  |  | 17413.84  ✓
+The inner doors as bought: each its product and its extras, its floor
+  a WC door: its label, its floor, its set and its handle [900/2070, Ground, [Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock, WC handle with rosette, in the fittings' colour]]  ✓
+  eleven doors, two with a WC handle           [11, 2]  ✓
+
+The house's estimate: every room's together, its doors; the boards bought whole once
+  the rooms' docs files: the seven rooms with cabinets [bathroom_5, bathroom_7, bedroom_6, room_356, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
+  the white carcass board: four rooms' 76.46 m², 13.18 sheets, and 1 for bathroom 5's casing: 15 (room by room, whole: 16) [15, 5]  ✓
+  a door's set: as listed, what for            the door 900/2070, Ground  ✓
+  the oak floor: rooms with no docs file, their tiles still counted 7  ✓
+  the total: its sums                          true  ✓
 
 The notes under their source
-  the source the title                         true  ✓
-  a note a row                                 9  ✓
+  the source                                   true  ✓
+  every note                                   7  ✓
 
 every operation of the contract in a story  ✓
