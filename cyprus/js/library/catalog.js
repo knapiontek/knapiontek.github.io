@@ -52,7 +52,8 @@ const TEXTURE_FILE = v.strictObject({
     kind: v.picklist(['wood', 'stone']), size: vec2, faces: texts
 });
 const COMMON_FIELDS = {
-    name: text, code: optional(text), decor: optional(text), unit: optional(text),
+    name: text, spec: optional(text), maker: optional(text), source: optional(text),
+    note: optional(text), code: optional(text), decor: optional(text), unit: optional(text),
     price: optional(v.strictObject({
         amount: number, shop: optional(text), checked: optional(text)
     })),
@@ -344,7 +345,7 @@ const PRODUCTS_FILE = v.strictObject({
 const CATALOG_VERSION = 1;
 const SHOPS_VERSION = 1;
 const MATERIALS_VERSION = 2;
-const PRODUCTS_VERSION = 4;
+const PRODUCTS_VERSION = 5;
 const TEXTURE_VERSION = 1;
 /** a value or, when none, what it says throws */
 function found(value, what) {
@@ -723,6 +724,10 @@ function productOf(key, entry, shops) {
     return Object.freeze({
         key,
         name: common.name,
+        ...(common.spec === undefined ? {} : { spec: common.spec }),
+        ...(common.maker === undefined ? {} : { maker: common.maker }),
+        ...(common.source === undefined ? {} : { source: common.source }),
+        ...(common.note === undefined ? {} : { note: common.note }),
         ...(common.code === undefined ? {} : { code: common.code }),
         ...(common.decor === undefined ? {} : { decor: common.decor }),
         ...(common.unit === undefined ? {} : { unit: common.unit }),

@@ -54,6 +54,13 @@ export type Look =
 export interface Product {
   readonly key: string;
   readonly name: string;
+  /** what it is, as its maker and its shop give it (its model, its finish, what comes with it) */
+  readonly spec?: string;
+  readonly maker?: string;
+  /** where its sizes were read (a maker's drawing, a catalogue's page) */
+  readonly source?: string;
+  /** what to know of it (a price meanwhile, a choice open) */
+  readonly note?: string;
   /** a board's code and decor */
   readonly code?: string;
   readonly decor?: string;

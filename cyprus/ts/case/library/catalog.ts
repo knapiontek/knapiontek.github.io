@@ -33,11 +33,13 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/boards.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: {
       'board-16-drawer-parts': { name: '16 mm board, drawer parts', color: '#efefec',
         core: '#d9cfb4', coreSurface: 'chipboard', thickness: 16 },
       'egger-h1180-st37-38x650': { name: 'Oak worktop', code: 'H1180 ST37',
+        maker: 'Egger', spec: 'Worktop 4100 × 650 × 38, the front edge finished',
+        source: 'Egger\'s worktop range, its sizes', note: 'its offcut for the end panels',
         decor: 'Natural Halifax Oak', texture: 'egger-h1180', core: '#cdbb94',
         coreSurface: 'chipboard', thickness: 38, depth: 650, factoryEdges: ['front'], unit: 'pc',
         price: { amount: 1201.01 } },
@@ -50,7 +52,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/tiles.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: {
       'graphite': { name: 'Graphite', length: 898, width: 898, joint: 2,
         formats: [[598, 598], [598, 1198], [898, 898]], texture: 'graphite', unit: 'm²' },
@@ -59,7 +61,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/hardware.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: {
       'drawer-m': { name: 'Drawer M', shape: 'drawerSystem', length: 500,
         sideFromCarcass: 22, sideThickness: 15.5, fromBack: 36, fromFront: 16,
@@ -91,7 +93,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/sanitary.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: {
       'basin': { name: 'Basin 60 × 40', shape: 'basin',
         body: { width: 600, depth: 400, height: 140 }, wallThickness: 12, shelfDepth: 110,
@@ -109,7 +111,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/appliances.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: {
       'dishwasher': { name: 'Dishwasher', shape: 'dishwasher',
         body: { width: 598, depth: 550, height: 815 }, door: { height: 719, angle: 90 } },
@@ -129,7 +131,7 @@ const FILES: { readonly [path: string]: object } = {
     }
   },
   'products/fasteners.json': {
-    format: 'products', version: 4,
+    format: 'products', version: 5,
     products: { 'screws': { name: 'Drywall screws 3.5 × 35', unit: 'box' } }
   },
   'textures/egger-h1180.json': {
@@ -185,6 +187,16 @@ story('The kitchen\'s boards: as the cabinets cut them, as the views show them',
     { finish: 'lacquer', color: '#3a4868', core: { color: '#b89d76', surface: 'fibre' } });
   show('drawer parts: no depth given', product('board-16-drawer-parts').kind('board').depth,
     undefined);
+});
+
+story('What a product is: its spec, its maker, where its sizes were read, what to know', () => {
+  // prototype: room/docs.js:138 (a product's spec in the estimate); library/products/*.json
+  const worktop = product('egger-h1180-st37-38x650');
+  show('as its library has it', [worktop.maker, worktop.spec, worktop.source, worktop.note], [
+    'Egger', 'Worktop 4100 × 650 × 38, the front edge finished',
+    'Egger\'s worktop range, its sizes', 'its offcut for the end panels']);
+  show('none given: none', [product('board-16-drawer-parts').spec,
+    product('board-16-drawer-parts').maker], [undefined, undefined]);
 });
 
 story('A price as checked: in a shop, in a month', () => {

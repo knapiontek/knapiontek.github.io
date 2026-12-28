@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "board-16-drawer-parts": {
    "color": "#efefec",
@@ -28,6 +28,7 @@
      "url": "https://www.egger.com/en/furniture-interior-design/decors/H1180_37?country=CA"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1180 ST37 Natural Halifax Oak end panel, two-sided",
    "price": {
     "amount": 451
@@ -43,6 +44,7 @@
    "coreSurface": "chipboard",
    "decor": "Natural Halifax Oak",
    "depth": 920,
+   "maker": "Egger",
    "name": "Egger H1180 ST37 Natural Halifax Oak end panel, two-sided",
    "texture": "egger-h1180",
    "thickness": 38
@@ -60,6 +62,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1176-ST37-2800x2070x18.6MM-Dab-Halifax-bialy/208"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1176 ST37 White Halifax Oak board",
    "price": {
     "amount": 667.18,
@@ -90,6 +93,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1180-ST37-2800x2070x18.6MM-Dab-Halifax-naturalny/135"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1180 ST37 Natural Halifax Oak board",
    "price": {
     "amount": 667.18,
@@ -112,6 +116,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1181-ST37-2800x2070x18MM-Dab-Halifax-tabak/147"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1181 ST37 Tobacco Halifax Oak board",
    "price": {
     "amount": 667.18,
@@ -134,6 +139,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1199-ST12-2800x2070x18MM-Dab-Thermo-czarnobrazowy/281"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1199 ST12 Black-Brown Thermo Oak board",
    "price": {
     "amount": 433.42,
@@ -156,6 +162,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1346-ST32-2800x2070x18MM-Dab-Sherman-antracytowy/566"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1346 ST32 Anthracite Sherman Oak board",
    "price": {
     "amount": 667.18,
@@ -178,6 +185,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-H1399-ST10-2800x2070x18MM-Dab-Denver-truflowy/164"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1399 ST10 Truffle Brown Denver Oak board",
    "price": {
     "amount": 530.91,
@@ -204,6 +212,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-U708-ST9-2800x2070x16MM-Szary-jasny/2190"
     }
    ],
+   "maker": "Egger",
    "name": "Egger U708 ST9 Light Grey chipboard",
    "price": {
     "amount": 344.4
@@ -228,6 +237,7 @@
      "url": "https://m-hm.pl/pl/p/PLYTA-U708-ST9-2800x2070x18MM-Szary-jasny/2219"
     }
    ],
+   "maker": "Egger",
    "name": "Egger U708 ST9 Light Grey chipboard",
    "price": {
     "amount": 268.18
@@ -253,6 +263,7 @@
      "url": "https://m-hm.pl/pl/p/BLAT-H1180-ST37-4100x650x38MM-Dab-Halifax-naturalny/1313"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1180 ST37 Natural Halifax Oak worktop",
    "price": {
     "amount": 1201.01
@@ -279,6 +290,7 @@
      "url": "https://m-hm.pl/pl/p/BLAT-H1180-ST37-4100x920x38MM-Dab-Halifax-naturalny/1259"
     }
    ],
+   "maker": "Egger",
    "name": "Egger H1180 ST37 Natural Halifax Oak worktop",
    "price": {
     "amount": 2056.93
@@ -318,6 +330,7 @@
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "2800 × 2070 × 3",
    "thickness": 3,
    "unit": "sheet"
   },
@@ -353,6 +366,7 @@
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "white, height 50, with a floor seal; a plinth profile bought by the metre",
    "thickness": 16,
    "unit": "m"
   },
@@ -412,6 +426,7 @@
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "the cheapest plain white, 2800 × 2070",
    "thickness": 16,
    "unit": "sheet"
   },
@@ -432,6 +447,7 @@
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "the cheapest plain white, e.g. Egger W1000 ST9 or W980 ST2, 2800 × 2070",
    "thickness": 18,
    "unit": "sheet"
   }

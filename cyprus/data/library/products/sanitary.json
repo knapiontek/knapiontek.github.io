@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "bath-siphon-freestanding-click": {
    "links": [
@@ -58,6 +58,7 @@
      "fromBack": 55
     }
    ],
+   "maker": "Catalano",
    "name": "Catalano Green Lux 60 × 40, countertop, with a shelf and a tap hole",
    "options": {
     "material": {
@@ -72,7 +73,8 @@
       "price": {
        "amount": 1825,
        "shop": "tanielazienki"
-      }
+      },
+      "spec": "without an overflow"
      },
      "ceramicWhite": {
       "links": [
@@ -105,11 +107,13 @@
      "url": "https://skleparmatura.com/produkt/catalano-zero-umywalka-nablatowa-60x35xh12-nero-satinato-czarny-mat-0122600022/"
     }
    ],
+   "maker": "Catalano",
    "name": "Catalano ceramic plug 5POSLNS (matt black, without overflow)",
    "price": {
     "amount": 249,
     "shop": "skleparmatura"
-   }
+   },
+   "spec": "no metal ring, the cover in the basin's colour"
   },
   "catalano-plug-white": {
    "links": [
@@ -122,12 +126,14 @@
      "url": "https://www.kaufland.pl/product/465072312/"
     }
    ],
+   "maker": "Catalano",
    "name": "Catalano ceramic plug without overflow, white (its cover the basin's colour)",
    "price": {
     "amount": 38,
     "checked": "2026-11",
     "shop": "skleparmatura"
-   }
+   },
+   "spec": "no metal ring, the cover in the basin's colour"
   },
   "deante-silia-bqs-z73m": {
    "base": {
@@ -156,6 +162,8 @@
     "amount": 610.84
    },
    "shape": "kitchenTap",
+   "source": "Deante's drawing BQS_x73M (the Silia x73M family): height 253, spout 220, reach 233, overall 272, base Ø46, body 135, lever 130 × 94, the stud Ø32 through a worktop up to 50; the tube (Ø38) and its bend (69 before the axis) read off the drawing",
+   "spec": "BQS_Z73M, gold, pull-out spout, 1 hole Ø35",
    "spout": {
     "height": 220,
     "reach": 233
@@ -190,6 +198,8 @@
    },
    "reach": [210, 280],
    "shape": "trap",
+   "source": "Deante's drawing ZXY_9917: the drain Ø114; from the drain's rim to the trap's bottom 250 – 300 (telescopic); from the drain's axis to the trap's 210 – 280; the outlet 118 over the bottom, 86 beyond the trap's axis, Ø40 into Ø50; the arm, the body (Ø60) and the drain's body read off the drawing",
+   "spec": "Lux ZXY 9917, 3.5″ waste, overflow, dishwasher connection",
    "unit": "pc"
   },
   "epdm-gasket-3-black": {
@@ -227,6 +237,7 @@
      "url": "https://www.leroymerlin.pl/produkty/syfon-umywalkowy-bez-spustu-oszczedzajacy-miejsce-bialy-geberit-82199271.html"
     }
    ],
+   "maker": "Geberit",
    "name": "Geberit space-saving basin siphon",
    "price": {
     "amount": 343,
@@ -241,15 +252,18 @@
      "url": "https://onninen.pl/en/product/HANSGROHE-Hansgrohe-AXOR-Starck-basic-set-10452180-10452180,9795"
     }
    ],
+   "maker": "Hansgrohe",
    "name": "Hansgrohe concealed set for a freestanding tap (the floor mounting unit, 10452180)",
    "price": {
     "amount": 1851.69,
     "checked": "2026-11",
     "shop": "bathroom-wholesale"
-   }
+   },
+   "spec": "fitted before the screed"
   },
   "hansgrohe-tecturis-e-110": {
    "height": 175,
+   "maker": "Hansgrohe",
    "name": "Hansgrohe Tecturis E 110 EcoSmart+ tap",
    "options": {
     "metal": {
@@ -292,6 +306,7 @@
     }
    },
    "shape": "basinTap",
+   "spec": "single-hole",
    "spoutLength": 115
   },
   "hansgrohe-tecturis-e-73445": {
@@ -305,6 +320,7 @@
     "radius": 22,
     "x": 60
    },
+   "maker": "Hansgrohe",
    "name": "Hansgrohe Tecturis E freestanding (floor-mounted) bath tap",
    "options": {
     "metal": {
@@ -359,6 +375,7 @@
      "url": "https://www.ikea.com/pl/pl/p/hejsta-drzwi-szklane-antracyt-szklo-ryflowane-80526640/"
     }
    ],
+   "maker": "IKEA",
    "material": "reededGlass",
    "name": "IKEA HEJSTA glass door, anthracite/reeded glass, 40 × 80",
    "price": {
@@ -367,6 +384,8 @@
     "shop": "ikea-pl"
    },
    "shape": "glassDoor",
+   "source": "ikea.com/pl: 39.7 × 79.7 × 1.9; UTRUSTA hinge 110°",
+   "spec": "805.266.40; black aluminium frame, reeded tempered glass, handle included; hinged left or right; 2 UTRUSTA 110° hinges, sold apart",
    "unit": "pc"
   },
   "linear-drain-vogi-duo-880": {
@@ -409,6 +428,7 @@
     "heights": [-55, -5],
     "radius": 9
    },
+   "maker": "Mexen",
    "name": "Mexen Hades 1200 × 400",
    "options": {
     "metal": {
@@ -557,6 +577,7 @@
     }
    ],
    "name": "Walk-in shower: fixed glass + door 600, made to measure for its recess, profiles in the fittings' colour",
+   "note": "to be quoted by the glazier; the price meanwhile: the stock 1000 (400 + 600)",
    "price": {
     "amount": 989,
     "checked": "2026-11",
@@ -688,7 +709,8 @@
     "checked": "2026-11",
     "shop": "leroy-merlin-bb"
    },
-   "shape": "wcFrame"
+   "shape": "wcFrame",
+   "spec": "frame 500 × 1120, flush plate 246 × 164"
   }
  }
 }

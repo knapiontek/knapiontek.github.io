@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "bosch-bfl623mb3": {
    "body": {
@@ -39,6 +39,8 @@
     "amount": 999
    },
    "shape": "microwave",
+   "source": "installation drawing BFL623MB3, tall cabinet: fascia 595 × 382, 20 thick; body 442 × 338 × 315 on adjustable feet, here 4 (the fascia in the middle of its module); the fascia starts 13 below the body; door hinged on the left, controls on the right",
+   "spec": "BFL623MB3, built-in",
    "unit": "pc"
   },
   "bosch-hba534bb3": {
@@ -78,6 +80,8 @@
     "amount": 1899
    },
    "shape": "oven",
+   "source": "spec sheet HBA534BB3: 594 × 595 × 548 (the fascia 594 × 595); installation drawing HBA534BB0A, the same housing: housing 570 high and fascia 19.5 thick, both stand on the board, the fascia ends 25 above the housing; body depth 528.5 = 548 − 19.5",
+   "spec": "HBA534BB3, black, 71 l",
    "unit": "pc"
   },
   "bosch-kis86afe0": {
@@ -114,6 +118,8 @@
     "amount": 3949
    },
    "shape": "fridgeFreezer",
+   "source": "installation drawing KIS86AFE0: 1772 × 558 × 545; doors from the appliance bottom: freezer 694 high, top at 702 (8 above the bottom); fridge 1012 high, bottom at 733",
+   "spec": "KIS86AFE0, built-in, flat hinge",
    "unit": "pc"
   },
   "bosch-smv4hvx00e": {
@@ -146,6 +152,8 @@
     "amount": 1899
    },
    "shape": "dishwasher",
+   "source": "installation drawing SMV4HVX00E: 598 × 815 × 550 with the feet screwed in; here feet 55 (up to the worktop), at these feet the appliance door is 719; feet 100 behind the front: the base is open in front for the plinth",
+   "spec": "SMV4HVX00E, fully integrated, 60 cm",
    "unit": "pc"
   },
   "delonghi-dinamica": {
@@ -166,6 +174,8 @@
     "amount": 0
    },
    "shape": "coffeeMachine",
+   "source": "delonghi.com, ECAM350.55.B: 236 × 429 × 348 (w × d × h), 9.5 kg",
+   "spec": "ECAM350.55.B, owned",
    "unit": "pc"
   },
   "electrolux-cit61443": {
@@ -199,6 +209,8 @@
     "checked": "2026-11"
    },
    "shape": "hob",
+   "source": "electrolux.pl: glass 590 × 520, built-in 560 × 490 × 44",
+   "spec": "CIT61443, 60 cm",
    "unit": "pc"
   },
   "electrolux-lfv416k": {
@@ -231,6 +243,8 @@
     "amount": 1999.99
    },
    "shape": "hood",
+   "source": "specifications in the user manual: width 598, depth 390",
+   "spec": "LFV416K, chimney hood, 60 cm, outlet Ø150",
    "unit": "pc"
   },
   "ikea-kilsviken": {
@@ -264,6 +278,8 @@
    },
    "rimHeight": 8,
    "shape": "sink",
+   "source": "ikea.com/pl: 72 × 46, bowl 66 × 40 × 18",
+   "spec": "1 bowl, black quartz composite, art. 293.370.25; LILLVIKEN trap included",
    "unit": "pc",
    "wallThickness": 10
   },
@@ -285,6 +301,8 @@
     "amount": 0
    },
    "shape": "airFryer",
+   "source": "philips.com, HD9270/90: 403 × 315 × 307 (l × w × h), 5.55 kg",
+   "spec": "Airfryer XL, 6.2 l, 2000 W",
    "unit": "pc"
   }
  }

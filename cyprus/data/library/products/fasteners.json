@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "4pro-drywall-screw-3-5x35": {
    "links": [
@@ -13,6 +13,7 @@
    "price": {
     "amount": 69.98
    },
+   "spec": "4PRO 3.5 × 35, for metal, 1000 pcs",
    "unit": "pack"
   },
   "bracket-20x20x16": {
@@ -26,6 +27,7 @@
    "price": {
     "amount": 6
    },
+   "spec": "steel 1.5 mm, pack of 10",
    "unit": "pack"
   },
   "brass-screw-4x30": {
@@ -39,6 +41,7 @@
    "price": {
     "amount": 0.4
    },
+   "spec": "PZ, countersunk head",
    "unit": "pc"
   },
   "confirmat-6-4x50": {
@@ -52,6 +55,7 @@
    "price": {
     "amount": 119.39
    },
+   "spec": "6.4 × 50, white zinc, pack of 1000; confirmat drill 6.4",
    "unit": "pack"
   },
   "connector-5-m4-nickel": {
@@ -65,6 +69,7 @@
    "price": {
     "amount": 29.52
    },
+   "spec": "Ø5 M4, nickel, pack of 100",
    "unit": "pack"
   },
   "domax-bracket-40x40x17": {
@@ -78,6 +83,7 @@
    "price": {
     "amount": 3.79
    },
+   "spec": "narrow, 40 × 40 × 17",
    "unit": "pc"
   },
   "fischer-duopower-8x65": {
@@ -91,6 +97,7 @@
    "price": {
     "amount": 30.99
    },
+   "spec": "8 × 65 with a screw, pack of 20 + 5",
    "unit": "pack"
   },
   "standers-profile-screw-3-5x9-5": {
@@ -104,6 +111,7 @@
    "price": {
     "amount": 22.49
    },
+   "spec": "3.5 × 9.5, 250 pcs",
    "unit": "pack"
   },
   "standers-quick-anchor-6x40": {
@@ -117,6 +125,7 @@
    "price": {
     "amount": 14.29
    },
+   "spec": "6 × 40",
    "unit": "pack"
   },
   "standers-screw-4x16": {
@@ -130,6 +139,7 @@
    "price": {
     "amount": 4.19
    },
+   "spec": "Standers, countersunk head, pack of 35",
    "unit": "pack"
   },
   "standers-screw-4x30": {
@@ -143,6 +153,7 @@
    "price": {
     "amount": 3.79
    },
+   "spec": "Standers, countersunk head, pack of 25",
    "unit": "pack"
   },
   "worktop-joint-zlm-26": {
@@ -156,6 +167,7 @@
    "price": {
     "amount": 3.3
    },
+   "spec": "ZŁM-26, L 100",
    "unit": "pc"
   }
  }

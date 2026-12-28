@@ -93,6 +93,15 @@ checked by). `src/` imports it by name (`import * as v from 'valibot'`); the pag
 `{"imports": {"valibot": "https://cdn.jsdelivr.net/npm/valibot@1.6.0/+esm"}}`.
 tsc and the use cases find it in a `node_modules/` beside the project, never committed.
 
+Diagrams: `doc/project.svg` (the folders, the modules, what each reads and imports),
+`doc/flow.svg` (the data from the files through the operations to their ends) and
+`doc/types.svg` (the house's tree as assembled, the contracts' types), made again by `npx tsx
+ts/diagram/make.ts` and committed with the code they draw. Nothing in them is written by hand:
+the TypeScript compiler (typescript 5.9.3) reads `api/` and `src/` (each module's note, its
+operations, their types, whom each calls, the formats each reads), the tree is the house
+assembled from `js/`; ELK (elkjs 0.10.0) lays them out. Both from the same `node_modules/`;
+`ts/diagram/tsconfig.json` checks the diagrams' code (`tsc -p ts/diagram`).
+
 Use cases run in Node (tsx). One that reads the disk names Node's types itself
 (`/// <reference types="node" />`, from `@types/node`), so `src/` never sees them.
 

@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "amix-rubio-80-3x15": {
    "count": 3,
@@ -16,6 +16,7 @@
     "amount": 129.25
    },
    "shape": "bins",
+   "spec": "RUBIO-80/3x15L, 3 × 15 l",
    "unit": "set"
   },
   "blum-clip-top-blumotion-110-71b3550": {
@@ -76,6 +77,8 @@
     "amount": 16.73
    },
    "shape": "hinge",
+   "source": "Blum 173H7100: the first fixing 37 from the cabinet's front edge (spec sheet), holes 32 apart, the plate 8.5 high at 0 mm spacing (catalogue, cruciform cam plate 37/32)",
+   "spec": "CLIP top BLUMOTION 110° 71B3550, full overlay, mounting plate 173H7100, 0 mm, cam ±2",
    "unit": "pc"
   },
   "blum-movento-760h5000s": {
@@ -110,6 +113,7 @@
     "amount": 151.28
    },
    "shape": "pullOutRunners",
+   "spec": "MOVENTO BLUMOTION S 760H5000S, 500 mm, 40 kg, full extension; locking devices T51.7601 L + R",
    "unit": "set"
   },
   "blum-servo-drive-993-0530": {
@@ -132,6 +136,7 @@
     "amount": 2
    },
    "shape": "bumper",
+   "spec": "SERVO-DRIVE 993.0530, push-in",
    "unit": "pc"
   },
   "blum-tandembox-antaro-d-400": {
@@ -184,6 +189,7 @@
    "shape": "drawerSystem",
    "sideFromCarcass": 22,
    "sideThickness": 15.5,
+   "spec": "antaro D 400, grey, 30 kg, with a gallery rail; without the bottom, back and front",
    "unit": "set"
   },
   "blum-tandembox-antaro-d-500": {
@@ -230,6 +236,7 @@
    "shape": "drawerSystem",
    "sideFromCarcass": 22,
    "sideThickness": 15.5,
+   "spec": "antaro D 500, grey, 30 kg, with a gallery rail; without the bottom, back and front",
    "unit": "set"
   },
   "blum-tandembox-antaro-m-400": {
@@ -281,6 +288,7 @@
    "shape": "drawerSystem",
    "sideFromCarcass": 22,
    "sideThickness": 15.5,
+   "spec": "antaro M 400, grey, 30 kg: sides 378M4002SA, runners 578.4001M, brackets",
    "unit": "set"
   },
   "blum-tandembox-antaro-m-500": {
@@ -326,6 +334,7 @@
    "shape": "drawerSystem",
    "sideFromCarcass": 22,
    "sideThickness": 15.5,
+   "spec": "antaro M 500, grey, 30 kg: sides 378M5002SA, runners 578.5001M, brackets",
    "unit": "set"
   },
   "blum-tandembox-antaro-m-500-inner": {
@@ -374,6 +383,7 @@
    "shape": "drawerSystem",
    "sideFromCarcass": 22,
    "sideThickness": 15.5,
+   "spec": "antaro M 500, grey, 30 kg: sides 378M5002SA, runners 578.5001M; inner front Z31L1036A",
    "unit": "set"
   },
   "blum-tip-on-blumotion-l1": {
@@ -387,12 +397,14 @@
      "url": "https://www.zbozi.cz/vyrobek/blum-t60l7340-sada-modulu/"
     }
    ],
+   "maker": "Blum",
    "name": "TIP-ON BLUMOTION L1 (≤ 20 kg), NL 350–650",
    "price": {
     "amount": 75,
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "T60L7340",
    "unit": "pc"
   },
   "camar-807-hangers": {
@@ -402,12 +414,14 @@
      "url": "https://www.zbozi.cz/vyrobek/camar-807-26157-rektifikacni-zaves-levy/"
     }
    ],
+   "maker": "Camar",
    "name": "Concealed hangers for wall cabinets",
    "price": {
     "amount": 30,
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "e.g. Camar 807",
    "unit": "pair"
   },
   "gtv-pk-pro-h45": {
@@ -437,7 +451,8 @@
        "amount": 9.3,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-250, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "300": {
       "holes": {
@@ -460,7 +475,8 @@
        "amount": 11.08,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-300, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "350": {
       "holes": {
@@ -483,7 +499,8 @@
        "amount": 20.42,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-350, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "400": {
       "holes": {
@@ -506,7 +523,8 @@
        "amount": 14.78,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-400, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "450": {
       "holes": {
@@ -529,7 +547,8 @@
        "amount": 16.25,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-450, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "500": {
       "holes": {
@@ -552,7 +571,8 @@
        "amount": 17.94,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-500, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "550": {
       "holes": {
@@ -575,7 +595,8 @@
        "amount": 20.17,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-550, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "600": {
       "holes": {
@@ -598,7 +619,8 @@
        "amount": 21.96,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-600, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "650": {
       "holes": {
@@ -621,7 +643,8 @@
        "amount": 23.38,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-650, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "700": {
       "holes": {
@@ -644,7 +667,8 @@
        "amount": 25.08,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-700, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      },
      "750": {
       "holes": {
@@ -667,7 +691,8 @@
        "amount": 26.34,
        "checked": "2026-11",
        "shop": "domator"
-      }
+      },
+      "spec": "PK-PRO-H45-750, H45, full extension, 50 kg, set L + R, screws 3.5 × 16"
      }
     }
    },
@@ -687,6 +712,7 @@
     "amount": 33.99
    },
    "shape": "plinthGrille",
+   "spec": "480 × 60, silver aluminium",
    "unit": "pc",
    "width": 480
   },
@@ -705,6 +731,7 @@
    },
    "radius": 15,
    "shape": "leg",
+   "spec": "H 150 (140–170), 637.76.355, adjusted with a key from the front",
    "unit": "pc"
   },
   "hafele-axilo-plinth-clip": {
@@ -718,6 +745,7 @@
    "price": {
     "amount": 1.1
    },
+   "spec": "screwed to the leg, 637.38.054",
    "unit": "pc"
   },
   "hafele-ball-runners-494-02": {
@@ -743,7 +771,8 @@
        "amount": 26.57,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.181, PW300, H45, full extension, soft close, 30 kg, set L + R"
      },
      "350": {
       "links": [
@@ -756,7 +785,8 @@
        "amount": 27.55,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.182, PW350, H45, full extension, soft close, 30 kg, set L + R"
      },
      "400": {
       "links": [
@@ -769,7 +799,8 @@
        "amount": 28.54,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.183, PW400, H45, full extension, soft close, 30 kg, set L + R"
      },
      "450": {
       "links": [
@@ -782,7 +813,8 @@
        "amount": 29.52,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.184, PW450, H45, full extension, soft close, 30 kg, set L + R"
      },
      "500": {
       "links": [
@@ -795,7 +827,8 @@
        "amount": 34.44,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.185, PW500, H45, full extension, soft close, 30 kg, set L + R"
      },
      "550": {
       "links": [
@@ -808,7 +841,8 @@
        "amount": 37.39,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.186, PW550, H45, full extension, soft close, 30 kg, set L + R"
      },
      "600": {
       "links": [
@@ -821,7 +855,8 @@
        "amount": 39.36,
        "checked": "2026-11",
        "shop": "m-hm"
-      }
+      },
+      "spec": "494.02.187, PW600, H45, full extension, soft close, 30 kg, set L + R"
      }
     }
    },
@@ -839,6 +874,7 @@
    "price": {
     "amount": 128.56
    },
+   "spec": "OrgaTray 440 9195001, anthracite, depth 441–520, width 701–800, height 55",
    "unit": "pc"
   },
   "ikea-eneryda-shell-brass": {
@@ -859,6 +895,8 @@
     "amount": 20
    },
    "shape": "cupHandle",
+   "source": "ikea.com/pl: length 89, width 22, depth 30, hole spacing 64, holes Ø5",
+   "spec": "cup handle, brass colour, 89 mm, hole spacing 64, art. 706.108.37, pack of 2",
    "unit": "pack",
    "width": 22
   },
@@ -869,12 +907,14 @@
      "url": "https://www.ikea.com/pl/pl/p/hejsta-drzwi-szklane-antracyt-szklo-ryflowane-80526640/"
     }
    ],
+   "maker": "IKEA",
    "name": "IKEA UTRUSTA hinge with a built-in damper, 110°",
    "price": {
     "amount": 30,
     "checked": "2026-10",
     "shop": "ikea-pl"
    },
+   "spec": "for HEJSTA and METOD doors, pack of 2",
    "unit": "pack"
   },
   "leveling-feet-50": {
@@ -894,6 +934,7 @@
    },
    "radius": 12,
    "shape": "leg",
+   "spec": "height about 50 (adjustable ±10), screwed under the carcass",
    "unit": "pc"
   },
   "shelf-pins-5-zinc": {
@@ -913,6 +954,7 @@
     "amount": 8.4
    },
    "shape": "shelfPin",
+   "spec": "Ø5, zinc, with a plastic sleeve, pack of 100",
    "unit": "pack"
   }
  }

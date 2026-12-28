@@ -436,3 +436,16 @@ story('Every product, each rule, its shape: the catalog, then the prototype', ()
 story('Every product with a shape, drawn', () => {
   show('products whose shape is not drawn here', notYet, []);
 });
+
+story('Every product: what it is (its name, spec, maker, source, note, code, decor, unit), as the'
+  + ' prototype\'s (with options: the first of each chosen, in both)', () => {
+  const FIELDS: readonly ('name' | 'spec' | 'maker' | 'source' | 'note' | 'code' | 'decor'
+    | 'unit')[] = ['name', 'spec', 'maker', 'source', 'note', 'code', 'decor', 'unit'];
+  const differ = products.flatMap(([key, product]) => {
+    const ours = catalog.product(key, firstChosen(product, key));
+    const theirs = firstOptionOver(product, key);
+    return FIELDS.filter(field => ours[field] !== theirs[field]).map(field =>
+      `${key}.${field}: ${String(ours[field])} vs ${String(theirs[field])}`);
+  });
+  show('each field as the prototype\'s', differ, []);
+});

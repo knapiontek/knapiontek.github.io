@@ -123,6 +123,10 @@ interface PriceEntry {
 /** what every product may have */
 interface CommonEntry {
   readonly name: string;
+  readonly spec?: string;
+  readonly maker?: string;
+  readonly source?: string;
+  readonly note?: string;
   readonly code?: string;
   readonly decor?: string;
   readonly unit?: string;
@@ -131,7 +135,8 @@ interface CommonEntry {
   readonly shape?: string;
 }
 const COMMON_FIELDS: Fields<CommonEntry> = {
-  name: text, code: optional(text), decor: optional(text), unit: optional(text),
+  name: text, spec: optional(text), maker: optional(text), source: optional(text),
+  note: optional(text), code: optional(text), decor: optional(text), unit: optional(text),
   price: optional(v.strictObject({
     amount: number, shop: optional(text), checked: optional(text)
   })),
@@ -608,7 +613,7 @@ const PRODUCTS_FILE = v.strictObject({
 const CATALOG_VERSION = 1;
 const SHOPS_VERSION = 1;
 const MATERIALS_VERSION = 2;
-const PRODUCTS_VERSION = 4;
+const PRODUCTS_VERSION = 5;
 const TEXTURE_VERSION = 1;
 
 /** a value or, when none, what it says throws */
@@ -1003,6 +1008,10 @@ function productOf(key: string, entry: ProductEntry, shops: ReadonlyMap<string, 
   return Object.freeze({
     key,
     name: common.name,
+    ...(common.spec === undefined ? {} : { spec: common.spec }),
+    ...(common.maker === undefined ? {} : { maker: common.maker }),
+    ...(common.source === undefined ? {} : { source: common.source }),
+    ...(common.note === undefined ? {} : { note: common.note }),
     ...(common.code === undefined ? {} : { code: common.code }),
     ...(common.decor === undefined ? {} : { decor: common.decor }),
     ...(common.unit === undefined ? {} : { unit: common.unit }),

@@ -1,31 +1,38 @@
 {
  "format": "products",
- "version": 4,
+ "version": 5,
  "products": {
   "edge-banding-22-pur": {
    "name": "Edge banding 2 × 22 in a decor, PUR",
    "options": {
     "code": {
      "H1176 ST37": {
-      "name": "Edge banding in the decor H1176 ST37"
+      "name": "Edge banding in the decor H1176 ST37",
+      "spec": "ABS 2 × 22 in decor H1176 ST37 (White Halifax Oak), PUR glue (a wet room), with the banding service"
      },
      "H1180 ST37": {
-      "name": "Edge banding in the decor H1180 ST37"
+      "name": "Edge banding in the decor H1180 ST37",
+      "spec": "ABS 2 × 22 in decor H1180 ST37, PUR glue (a wet room), with the banding service"
      },
      "H1181 ST37": {
-      "name": "Edge banding in the decor H1181 ST37"
+      "name": "Edge banding in the decor H1181 ST37",
+      "spec": "ABS 2 × 22 in decor H1181 ST37 (Tobacco Halifax Oak), PUR glue (a wet room), with the banding service"
      },
      "H1199 ST12": {
-      "name": "Edge banding in the decor H1199 ST12"
+      "name": "Edge banding in the decor H1199 ST12",
+      "spec": "ABS 2 × 22 in decor H1199 ST12, PUR glue (a wet room), with the banding service"
      },
      "H1346 ST32": {
-      "name": "Edge banding in the decor H1346 ST32"
+      "name": "Edge banding in the decor H1346 ST32",
+      "spec": "ABS 2 × 22 in decor H1346 ST32 (Anthracite Sherman Oak), PUR glue (a wet room), with the banding service"
      },
      "H1399 ST10": {
-      "name": "Edge banding in the decor H1399 ST10"
+      "name": "Edge banding in the decor H1399 ST10",
+      "spec": "ABS 2 × 22 in decor H1399 ST10 (Truffle Brown Denver Oak), PUR glue (a wet room), with the banding service"
      },
      "U708 ST9": {
-      "name": "Edge banding in the decor U708 ST9"
+      "name": "Edge banding in the decor U708 ST9",
+      "spec": "ABS 2 × 22 in decor U708 ST9 (Light Grey), PUR glue (a wet room), with the banding service"
      }
     }
    },
@@ -47,6 +54,7 @@
    "price": {
     "amount": 10.1
    },
+   "spec": "1.5 mm in decor H1180 ST37 Halifax oak natural, glued with PUR or by laser (no visible joint)",
    "unit": "m"
   },
   "edge-banding-u708-pur": {
@@ -69,6 +77,7 @@
    "price": {
     "amount": 6
    },
+   "spec": "edging 0.8 in decor U708 ST9, glued with PUR or by laser (no visible joint), with the banding service",
    "unit": "m"
   },
   "edge-banding-white-22": {
@@ -78,6 +87,7 @@
     "checked": "2026-11",
     "shop": "m-hm"
    },
+   "spec": "ABS 0.8 × 22 white, with the banding service",
    "unit": "m"
   },
   "m-hm-board-cutting": {
@@ -95,6 +105,7 @@
    "price": {
     "amount": 5
    },
+   "spec": "the wholesaler's service, per metre of cuts",
    "unit": "m"
   }
  }

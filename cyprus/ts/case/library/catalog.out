@@ -14,6 +14,10 @@ The kitchen's boards: as the cabinets cut them, as the views show them
   they look lacquered, their core fibre        { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
   drawer parts: no depth given                 undefined  ✓
 
+What a product is: its spec, its maker, where its sizes were read, what to know
+  as its library has it                        [Egger, Worktop 4100 × 650 × 38, the front edge finished, Egger's worktop range, its sizes, its offcut for the end panels]  ✓
+  none given: none                             [undefined, undefined]  ✓
+
 A price as checked: in a shop, in a month
   the runners 400 long                         28.54  ✓
   where                                        M-HM Bielsko-Biała  ✓
