@@ -56,7 +56,12 @@ export interface Code {
   readonly data: readonly DataFiles[];
 }
 
-const FOLDERS = ['core', 'library', 'room', 'house'];
+/** the folders of api/ and src/, a layer each, the lowest first */
+export const FOLDERS: readonly string[] = ['core', 'library', 'room', 'house', 'app'];
+
+/** the package an import names: three of three/addons/…, @scope/name of its own paths */
+const packageOf = (specifier: string): string =>
+  specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
 
 /** a type that is another's with its arguments (a list's, a promise's) */
 const isReference = (type: ts.Type): type is ts.TypeReference => 'objectFlags' in type
@@ -189,9 +194,20 @@ export function codeOf(root: string): Code {
           if (from.startsWith('.')) {
             imports.add(relative(join(ts_, 'src'), join(code.fileName, '..', from))
               .replace(/\.js$/, ''));
-          } else libraries.add(from);
+          } else libraries.add(packageOf(from));
         }
       }
+      /* a library imported when needed: import('xlsx') */
+      const later = (node: ts.Node): void => {
+        if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+          const [first] = node.arguments;
+          if (first && ts.isStringLiteral(first) && !first.text.startsWith('.')) {
+            libraries.add(packageOf(first.text));
+          }
+        }
+        ts.forEachChild(node, later);
+      };
+      later(code);
       /** a call of core/json's read or file, or of a function of this file that makes one */
       const readsFile = (call: ts.CallExpression): boolean => {
         const callee = call.expression.getText();

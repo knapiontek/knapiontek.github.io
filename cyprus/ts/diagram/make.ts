@@ -14,7 +14,7 @@ import type { TreeNode } from '../api/core/hierarchy';
 import type { HouseNode, Houses } from '../api/house/assembly';
 import type { Catalogs } from '../api/library/catalog';
 import type { RoomNode } from '../api/room/assembly';
-import { codeOf } from './code';
+import { codeOf, FOLDERS } from './code';
 import type { Module, Operation } from './code';
 import { draw, wrap } from './render';
 import type { Box, Cluster, Edge } from './render';
@@ -22,7 +22,6 @@ import type { Box, Cluster, Edge } from './render';
 const ROOT = new URL('../../', import.meta.url);
 const code = codeOf(fileURLToPath(ROOT));
 const id = (text: string): string => text.replace(/[^\w]/g, '_');
-const FOLDERS = ['core', 'library', 'room', 'house'];
 const folderOf = (path: string): string => path.slice(0, path.indexOf('/'));
 const dataId = (format: string): string => `data_${format}`;
 const footer = 'Made by ts/diagram/make.ts from the code (the TypeScript compiler reading api/ and'
@@ -169,7 +168,7 @@ async function flowSvg(): Promise<string> {
     title: 'Cyprus: the flow of the data',
     subtitle: 'From the data files through the operations of the modules: what each reads, whom it'
       + ' calls (its result into the caller), what it gives that another takes (handed on by the'
-      + ' caller of both). An end: what no operation takes yet (the views of app/ are to come).',
+      + ' caller of both). An end: what no operation takes: what the page shows.',
     legend: [{ box: 'data', text: 'data/' }, { box: 'operation', text: 'an operation' },
       { box: 'output', text: 'an end' }, { edge: 'read', text: 'reads' },
       { edge: 'flow', text: 'called: its result into the caller' },
