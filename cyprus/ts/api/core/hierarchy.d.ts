@@ -19,7 +19,7 @@ import type { Box, Frame, Turn, Vec3 } from './geometry';
 /* ================= VALUES ================= */
 
 /** a node as given to make a tree: its id, its axes in its parent's, its box there, its data */
-export interface NodeIn<Data> {
+export interface TreeNode<Data> {
   readonly id: string;
   /** its zero's offset from its parent's, in its parent's axes */
   readonly offset: Vec3;
@@ -28,7 +28,7 @@ export interface NodeIn<Data> {
   /** its box in its own axes; none: it has none of its own (its shape gives it, elsewhere) */
   readonly extent?: Box;
   readonly data: Data;
-  readonly children?: readonly NodeIn<Data>[];
+  readonly children?: readonly TreeNode<Data>[];
 }
 
 /** a node of a tree: as given, with its path; its children are the tree's to give */
@@ -75,5 +75,5 @@ export interface Hierarchy<Data> {
 /** the module: what the implementation gives */
 export interface Hierarchies {
   /** a tree of the root and all under it */
-  create<Data>(root: NodeIn<Data>): Hierarchy<Data>;
+  create<Data>(root: TreeNode<Data>): Hierarchy<Data>;
 }

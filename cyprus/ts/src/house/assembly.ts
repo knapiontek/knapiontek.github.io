@@ -5,17 +5,17 @@
 // assembled; the menu's places.
 
 import type { Box, Frame, Rect, Slope, Vec3 } from '../../api/core/geometry.js';
-import type { Check, NodeIn } from '../../api/core/hierarchy.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type {
-  AssembledRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
-  Glazed, House, HouseLine, HouseModel, HouseNode, Houses, InnerDoor, Lawn, Leaf, LeafLook,
+  HouseRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
+  Window, House, HouseLine, HouseModel, HouseNode, Houses, InnerDoor, Lawn, Leaf, LeafLook,
   ModelFile, ModelNode, OpenRange, Opening, OuterDoor, Roof, RoofWindow, RoomFiles,
   RoomFilesById, RoomPlace, RoomProblem, Side, SiteSurface, Stair, Void
 } from '../../api/house/assembly.js';
 import type { HouseShape, ShapesById } from '../../api/house/shapes.js';
 import type { Catalog } from '../../api/library/catalog.js';
-import type { PlacedSolid, RoomNode, RoomShell } from '../../api/room/assembly.js';
+import type { RoomSolid, RoomNode, RoomShell } from '../../api/room/assembly.js';
 import type { RoomWall } from '../../api/room/tiles.js';
 import * as v from 'valibot';
 import { geometry } from '../core/geometry.js';
@@ -61,7 +61,7 @@ const ELEMENT_TYPE = v.strictObject({
 const GLAZED = v.strictObject({
   ...NODE, kind: v.picklist(['window', 'glassDoor']), label: optional(text), outer: FACING,
   cols: optional(number), transoms: optional(v.array(number)), below: LINES
-} satisfies Fields<Glazed>);
+} satisfies Fields<Window>);
 const LEAF = v.strictObject({ ...NODE, handle: optional(number) } satisfies Fields<Leaf>);
 const OUTER_DOOR = v.strictObject({
   ...NODE, kind: v.picklist(['gate', 'entrance']), label: text, outer: FACING,
@@ -388,11 +388,11 @@ const OPENING_LAYER: { readonly [kind in Opening['kind']]: string } = {
   door: 'innerDoors'
 };
 
-type TreeNode = NodeIn<HouseNode | RoomNode>;
+type HouseTreeNode = TreeNode<HouseNode | RoomNode>;
 
 /** a node of the model in the tree: its id, offset, box; its data, its children */
-function nodeOf(node: ModelNode, data: HouseNode, children: readonly TreeNode[] = []):
-  TreeNode {
+function nodeOf(node: ModelNode, data: HouseNode, children: readonly HouseTreeNode[] = []):
+  HouseTreeNode {
   return {
     id: node.id, offset: node.offset, turn: 0, extent: extentOf(node), data,
     ...(children.length ? { children } : {})
@@ -406,7 +406,7 @@ function shapeOf(shapes: ShapesById, id: string): HouseShape {
   return shape;
 }
 
-function openingNode(opening: Opening, shapes: ShapesById): TreeNode {
+function openingNode(opening: Opening, shapes: ShapesById): HouseTreeNode {
   const layer = OPENING_LAYER[opening.kind];
   const name = opening.name ?? opening.id;
   const children = opening.kind === 'gate' || opening.kind === 'entrance'
@@ -418,7 +418,7 @@ function openingNode(opening: Opening, shapes: ShapesById): TreeNode {
 }
 
 function elementNode(element: Element, types: HouseModel['types'], shapes: ShapesById):
-  TreeNode {
+  HouseTreeNode {
   const type = types[element.type];
   if (type === undefined) throw new Error(`house: ${element.id}: type ${element.type}`);
   return nodeOf(element, {
@@ -459,11 +459,11 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
   }
   const { elements, rooms: placedRooms } = placed(house);
   const shapes = houseShapes.shapes(house);
-  const elementNodes = (list: readonly Element[]): readonly TreeNode[] =>
+  const elementNodes = (list: readonly Element[]): readonly HouseTreeNode[] =>
     list.map(element => elementNode(element, house.types, shapes));
-  const assembled: AssembledRoom[] = [];
+  const assembled: HouseRoom[] = [];
   const problems: RoomProblem[] = [];
-  const roomNode = (place: RoomPlace): TreeNode => {
+  const roomNode = (place: RoomPlace): HouseTreeNode => {
     const where = placedRooms.find(each => each.place === place);
     if (where === undefined) throw new Error(`house: ${place.id}: not placed`);
     const shell = shellOf(where, elements, house);
@@ -475,7 +475,7 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
     problems.push(...room.problems.map(problem => ({ ...problem, room: place.id })));
     return nodeOf(place, data, room.nodes);
   };
-  const elementsGroup = (group: Elements): TreeNode =>
+  const elementsGroup = (group: Elements): HouseTreeNode =>
     nodeOf(group, { kind: 'group', name: group.name ?? group.id },
       elementNodes(group.elements));
   const { roof, stair } = house;
@@ -516,14 +516,14 @@ function places(model: ModelFile): readonly FloorPlaces[] {
 /* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
 
 /** a solid of the house's check: the house's own or a room's */
-interface HouseSolid extends PlacedSolid {
+interface HouseSolid extends RoomSolid {
   readonly inRoom: boolean;
 }
 
 function check(house: House): Check {
   const found: HouseSolid[] = [];
   const at = new Map<string, { readonly frame: Frame; readonly path: string }>();
-  const walk = (node: NodeIn<HouseNode | RoomNode>, parent: Frame, above: string): void => {
+  const walk = (node: TreeNode<HouseNode | RoomNode>, parent: Frame, above: string): void => {
     const frame = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
     const path = above ? `${above}/${node.id}` : node.id;
     const { data } = node;

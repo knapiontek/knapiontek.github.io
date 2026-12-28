@@ -1,27 +1,9 @@
 {
  "format": "docs",
- "version": 2,
+ "version": 3,
  "banding": {
   "board-16-drawer-parts": "edge-banding-22-pur",
   "egger-h1199-st12": "edge-banding-22-pur"
- },
- "counted": {
-  "confirmats": {
-   "per": 12,
-   "product": "confirmat-6-4x50"
-  },
-  "drawerOpeners": {
-   "per": 1,
-   "product": "blum-tip-on-blumotion-l1"
-  },
-  "drawerScrews": {
-   "per": 12,
-   "product": "standers-screw-4x16"
-  },
-  "hangers": {
-   "per": 1,
-   "product": "camar-807-hangers"
-  }
  },
  "cutting": "m-hm-board-cutting",
  "extras": [
@@ -76,15 +58,33 @@
     },
     {
      "description": "One layer of the same board, banded all round (a wet room); the basin's hole from its template once it is bought.",
-     "refers": ["catalano-green-lux-60x40"],
+     "references": ["catalano-green-lux-60x40"],
      "topic": "The top"
     },
     {
      "description": "Plasterboard on a frame, by the owner: over the WC frame and the riser, with a niche for the wall cabinet; tiled like the walls.",
-     "refers": ["wc-frame-geberit-duofix", "ikea-hejsta-40x80-anthracite"],
+     "references": ["wc-frame-geberit-duofix", "ikea-hejsta-40x80-anthracite"],
      "topic": "The WC casing"
     }
    ]
   }
- ]
+ ],
+ "rates": {
+  "confirmats": {
+   "per": 12,
+   "product": "confirmat-6-4x50"
+  },
+  "drawerOpeners": {
+   "per": 1,
+   "product": "blum-tip-on-blumotion-l1"
+  },
+  "drawerScrews": {
+   "per": 12,
+   "product": "standers-screw-4x16"
+  },
+  "hangers": {
+   "per": 1,
+   "product": "camar-807-hangers"
+  }
+ }
 }

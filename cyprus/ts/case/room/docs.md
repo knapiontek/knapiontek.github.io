@@ -39,8 +39,8 @@ gives them as data, counted, for the views' sheets (app/docs), the room's and th
   from how it opens; the prototype's from its docs file's words (room/docs.js:175).
 - Every product standing in the room counted, with its options, where each stands; the
   prototype counts what its docs file names, by role or node ({nodes:…}, {n:…}).
-- The docs file v2: plain data (the banding of each board, the cutting, the rules' products
-  and how many a thing, the extras, the notes in plain text with their refers); no formula, no
+- The docs file v3: plain data (the banding of each board, the cutting, the rules' products
+  and how many a thing, the extras, the notes in plain text with their references); no formula, no
   placeholder, no waste, no reserve, no edge allowance (room/docs.js:194, 308: the prototype's
   quantities are formulas of its sheets, with waste 15% and an edge allowance 10%).
 - A thing bought whole: a sheet, a piece, a pack; a measure (m, m²) as counted; the boards of

@@ -22,7 +22,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
-import type { NodeIn } from '../core/hierarchy';
+import type { TreeNode } from '../core/hierarchy';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product
 } from '../library/catalog';
@@ -248,7 +248,7 @@ export interface ClearHeight {
 }
 
 /** a component placed in its columns */
-export interface Placed {
+export interface Placement {
   /** its row in the design's components */
   readonly index: number;
   readonly group: number;
@@ -289,8 +289,8 @@ export interface Carcass {
   readonly hung: boolean;
   readonly flags: readonly CarcassFlag[];
   /** its modules (of a type with a carcass), bottom up; every component with its name */
-  readonly modules: readonly Placed[];
-  readonly members: readonly Placed[];
+  readonly modules: readonly Placement[];
+  readonly members: readonly Placement[];
   /** a grille in the plinth before it (an oven's, a fridge's air) */
   readonly grille: boolean;
 }
@@ -321,7 +321,7 @@ export interface GroupLayout {
   readonly columns: readonly Range[];
   readonly island: boolean;
   readonly depths: GroupDepths;
-  readonly components: readonly Placed[];
+  readonly components: readonly Placement[];
   readonly carcasses: readonly Carcass[];
   readonly worktop?: WorktopRun;
 }
@@ -430,7 +430,7 @@ export interface Piece {
   readonly group: number;
   readonly carcass?: string;
   readonly place: string;
-  readonly component?: Placed;
+  readonly component?: Placement;
   readonly edges: readonly Edge[];
   readonly lacquer?: {
     readonly long: number;
@@ -472,7 +472,7 @@ export interface DoorDrawers {
 /** a front, or an open drawer (no panel): its component, where it is, how it opens, its
     hinges' side and heights, its bumpers, what is behind it */
 export interface Front {
-  readonly component: Placed;
+  readonly component: Placement;
   readonly group: number;
   readonly carcass?: string;
   readonly x: Range;
@@ -490,7 +490,7 @@ export interface Front {
 export type CountsBy<Key extends string> = { readonly [key in Key]?: number };
 
 /** the drawers by their system: of each system's role, of board */
-export interface DrawersCounted {
+export interface DrawerCounts {
   readonly drawer: number;
   readonly drawerM: number;
   readonly board: number;
@@ -503,7 +503,7 @@ export interface DrawersCounted {
 export interface Counts {
   readonly carcasses: number;
   readonly hungCarcasses: number;
-  readonly drawers: DrawersCounted;
+  readonly drawers: DrawerCounts;
   readonly innerDrawers: number;
   readonly doorDrawers: number;
   readonly adjustableShelves: number;
@@ -540,7 +540,7 @@ export interface Problem {
 export interface Cabinets {
   readonly layout: Layout;
   /** a tree for each group, its zero the group's */
-  readonly model: readonly NodeIn<CabinetNode>[];
+  readonly model: readonly TreeNode<CabinetNode>[];
   readonly making: Making;
   readonly problems: readonly Problem[];
 }

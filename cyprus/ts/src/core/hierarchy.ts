@@ -4,14 +4,14 @@
 // kept beside it; every question after is a lookup.
 
 import type { Box, Frame } from '../../api/core/geometry.js';
-import type { Hierarchies, Hierarchy, Node, NodeIn } from '../../api/core/hierarchy.js';
+import type { Hierarchies, Hierarchy, Node, TreeNode } from '../../api/core/hierarchy.js';
 import { geometry } from './geometry.js';
 
 /** letters, digits, - and _ */
 const ID = /^[A-Za-z0-9_-]+$/;
 
 /** hierarchies.create */
-function create<Data>(rootIn: NodeIn<Data>): Hierarchy<Data> {
+function create<Data>(rootIn: TreeNode<Data>): Hierarchy<Data> {
   const PARENT = new Map<Node<Data>, Node<Data> | undefined>();
   const CHILDREN = new Map<Node<Data>, readonly Node<Data>[]>();
   const FRAME = new Map<Node<Data>, Frame>();
@@ -19,7 +19,7 @@ function create<Data>(rootIn: NodeIn<Data>): Hierarchy<Data> {
   const ORDER: Node<Data>[] = [];
 
   /** a node read, under its parent at its path, and all under it */
-  function read(given: NodeIn<Data>, parent: Node<Data> | undefined, path: string): Node<Data> {
+  function read(given: TreeNode<Data>, parent: Node<Data> | undefined, path: string): Node<Data> {
     const extent = given.extent ? { extent: given.extent } : {};
     const node: Node<Data> = Object.freeze({
       id: given.id, path, offset: given.offset, turn: given.turn, data: given.data, ...extent

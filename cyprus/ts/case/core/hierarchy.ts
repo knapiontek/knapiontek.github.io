@@ -5,7 +5,7 @@
 // The house's unit: 1 = 1 mm.
 
 import type { Box, Frame, Vec3 } from '../../api/core/geometry';
-import type { Node, NodeIn } from '../../api/core/hierarchy';
+import type { Node, TreeNode } from '../../api/core/hierarchy';
 import { geometry } from '../../src/core/geometry';
 import { hierarchy } from '../../src/core/hierarchy';
 import { covered, show, story, thrown, told } from '../../show';
@@ -24,42 +24,42 @@ interface Thing {
   readonly metal?: string;
 }
 
-const cabinets: NodeIn<Thing> = {
+const cabinets: TreeNode<Thing> = {
   id: 'cabinets', offset: [3200, 1500, 0], turn: 1,
   extent: { x: [0, 1800], y: [-560, 0], h: [0, 900] },
   data: { name: 'Kitchen cabinets', type: 'cabinetGroup', layer: 'furniture' }
 };
 /* the tiles' node: its faces give its shape, it has no box of its own */
-const tiles: NodeIn<Thing> = {
+const tiles: TreeNode<Thing> = {
   id: 'tiles', offset: [0, 0, 0], turn: 0,
   data: { name: 'Wall tiles', type: 'tiles', layer: 'tiles' }
 };
-const room: NodeIn<Thing> = {
+const room: TreeNode<Thing> = {
   id: 'room_356', offset: [1000, 2000, 0], turn: 0,
   extent: { x: [0, 4000], y: [0, 3000], h: [0, 2600] },
   data: { name: 'Kitchen', type: 'room', metal: 'brass' }, children: [cabinets, tiles]
 };
-const bedroom: NodeIn<Thing> = {
+const bedroom: TreeNode<Thing> = {
   id: 'bedroom_6', offset: [1000, 2000, 0], turn: 0,
   extent: { x: [0, 4000], y: [0, 3500], h: [0, 2400] },
   data: { name: 'Bedroom', type: 'room' }
 };
-const ground: NodeIn<Thing> = {
+const ground: TreeNode<Thing> = {
   id: 'ground', offset: [0, 0, 200], turn: 0,
   extent: { x: [0, 12000], y: [0, 10000], h: [0, 2800] },
   data: { name: 'Ground floor', type: 'floor', floor: 'ground', layer: 'walls' }, children: [room]
 };
-const upper: NodeIn<Thing> = {
+const upper: TreeNode<Thing> = {
   id: 'upper', offset: [0, 0, 3000], turn: 0,
   extent: { x: [0, 12000], y: [0, 10000], h: [0, 2400] },
   data: { name: 'Upper floor', type: 'floor', floor: 'upper', layer: 'walls' }, children: [bedroom]
 };
-const house: NodeIn<Thing> = {
+const house: TreeNode<Thing> = {
   id: 'house', offset: [5000, 8000, 0], turn: 0,
   extent: { x: [0, 12000], y: [0, 10000], h: [0, 9000] },
   data: { name: 'House', type: 'house' }, children: [ground, upper]
 };
-const site: NodeIn<Thing> = {
+const site: TreeNode<Thing> = {
   id: 'site', offset: [0, 0, 0], turn: 0, extent: { x: [0, 30000], y: [0, 40000], h: [0, 1] },
   data: { name: 'Site', type: 'site' }, children: [house]
 };
@@ -170,8 +170,8 @@ story('A node with no box of its own', () => {
 
 story('What is wrong throws', () => {
   // prototype: core/hierarchy.js:143 checks (there: listed on the Test page); app/app.js:144
-  const bad: NodeIn<Thing> = { ...room, children: [{ ...tiles, id: 'wall tiles' }] };
-  const twice: NodeIn<Thing> = { ...room, children: [tiles, tiles] };
+  const bad: TreeNode<Thing> = { ...room, children: [{ ...tiles, id: 'wall tiles' }] };
+  const twice: TreeNode<Thing> = { ...room, children: [tiles, tiles] };
   const other = hierarchies.create(site);
   const stranger = other.find('house');
   show('an id with a space', thrown(() => hierarchies.create(bad)), 'throws');

@@ -7,17 +7,17 @@
 // placed); the room assembled from them, in that order.
 
 import type { Box, Frame, Range, Rect, Slope, Turn, Vec2, Vec3 } from '../../api/core/geometry.js';
-import type { Check, NodeIn } from '../../api/core/hierarchy.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields, Schema } from '../../api/core/json.js';
 import type { Catalog } from '../../api/library/catalog.js';
 import type { ExtrudePart, Part, Shape, Size } from '../../api/library/shapes.js';
 import type {
-  CasingNode, Facing, FixtureNode, GroupPlacement, LaidSurface, LaidTiles, PlacedSolid, Room,
+  CasingNode, Facing, FixtureNode, GroupPlacement, TileSurface, TileLaying, RoomSolid, Room,
   RoomNode, RoomShell, Rooms, SceneCasing, SceneFile, SceneFixture, SceneLamp, SceneTiles,
-  SurfaceStart, TiledFace, Tiling, TilesNode
+  SurfaceStart, TileFace, Tiling, TilesNode
 } from '../../api/room/assembly.js';
 import type { BoardPart, Cabinets, CabinetsFile, Problem } from '../../api/room/cabinets.js';
-import type { Casing, Surface, TileCount, TiledRoom } from '../../api/room/tiles.js';
+import type { Casing, Surface, TileCount, TileRoom } from '../../api/room/tiles.js';
 import { geometry } from '../core/geometry.js';
 import * as v from 'valibot';
 import { json } from '../core/json.js';
@@ -112,7 +112,7 @@ const ownBox = (size: Size): Box =>
   ({ x: [0, size.width], y: [-size.depth, 0], h: [0, size.height] });
 
 /** a product as a node: its frame (its anchor at the scene's point), its box, its look */
-function productNode(id: string, frame: Frame, data: FixtureNode): NodeIn<RoomNode> {
+function productNode(id: string, frame: Frame, data: FixtureNode): TreeNode<RoomNode> {
   return { id, offset: frame.offset, turn: frame.turn, extent: ownBox(data.shape.size), data };
 }
 
@@ -179,7 +179,7 @@ function casingParts(casing: SceneCasing, slopes: readonly Slope[]): readonly Ex
   return parts;
 }
 
-function casingNode(casing: SceneCasing, slopes: readonly Slope[]): NodeIn<RoomNode> {
+function casingNode(casing: SceneCasing, slopes: readonly Slope[]): TreeNode<RoomNode> {
   const { box } = casing;
   const data: CasingNode = {
     kind: 'casing', name: casing.name, layer: 'casings', parts: casingParts(casing, slopes)
@@ -231,15 +231,15 @@ function startsOf(tiling: Tiling, mine: readonly Surface[]):
 
 /** a room's tiles on the floor or the walls laid: what was laid, its node */
 function laidTiles(where: 'floor' | 'walls', tiling: Tiling, surfaces: readonly Surface[],
-  catalog: Catalog): { readonly laid: LaidTiles; readonly node: NodeIn<RoomNode> } {
+  catalog: Catalog): { readonly laid: TileLaying; readonly node: TreeNode<RoomNode> } {
   const own = catalog.product(tiling.product, tiling.options).kind('tile').module(tiling.size);
   const module = { ...own, joint: tiling.joint ?? own.joint };
   const laying = { lengthAlong: tiling.lengthAlong, pattern: tiling.pattern };
   const size: Vec2 = tiling.lengthAlong === 'x' ? [module.length, module.width]
     : [module.width, module.length];
   const counts: TileCount[] = [];
-  const laidSurfaces: LaidSurface[] = [];
-  const faces: TiledFace[] = [];
+  const laidSurfaces: TileSurface[] = [];
+  const faces: TileFace[] = [];
   for (const { surface, from } of startsOf(tiling, surfaces.filter(s => s.tiling === where))) {
     const { pieces, count } = tiles.lay(surface, module, { ...laying, from });
     counts.push(count);
@@ -269,7 +269,7 @@ function laidTiles(where: 'floor' | 'walls', tiling: Tiling, surfaces: readonly 
 /** the design's groups placed as the scene places them; a group the scene does not place is
     not drawn */
 function placedGroups(assembled: Cabinets, placements: readonly GroupPlacement[]):
-  readonly NodeIn<RoomNode>[] {
+  readonly TreeNode<RoomNode>[] {
   return placements.map(placement => {
     const group = assembled.model.find(node => node.id === `g${placement.group}`);
     if (group === undefined) throw new Error(`group ${placement.group}: the design has none`);
@@ -287,7 +287,7 @@ const TILED: readonly ('floor' | 'walls')[] = ['floor', 'walls'];
 function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | undefined,
   catalog: Catalog): Room {
   const file = `room: ${shell.id}.scene.json`;
-  const nodes: NodeIn<RoomNode>[] = [];
+  const nodes: TreeNode<RoomNode>[] = [];
 
   /* fixtures; one set into the floor: its box in the room, the floor's tiles end round it */
   const setInFloor: Box[] = [];
@@ -301,13 +301,13 @@ function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | und
 
   /* tiles, round what is built and what is set into the floor */
   const casings = scene.casings ?? [];
-  const tiledRoom: TiledRoom = {
+  const tiledRoom: TileRoom = {
     floor: shell.floor, ceilingHeight: shell.ceilingHeight, slopes: shell.slopes,
     walls: shell.walls, doorways: shell.doorways, setInFloor,
     casings: casings.map((casing): Casing => ({ box: casing.box, niches: casing.niches }))
   };
   const surfaces = tiles.surfaces(tiledRoom);
-  const laid: LaidTiles[] = [];
+  const laid: TileLaying[] = [];
   for (const where of TILED) {
     const tiling = scene.tiles?.[where];
     if (tiling === undefined) continue;
@@ -354,9 +354,9 @@ function partsOf(data: RoomNode): readonly (BoardPart | Part)[] {
 }
 
 /** what stands in a room, each node's solids where the room is */
-function solids(room: Room, frame: Frame, path: string): readonly PlacedSolid[] {
-  const found: PlacedSolid[] = [];
-  const walk = (node: NodeIn<RoomNode>, parent: Frame, above: string, layer: string): void => {
+function solids(room: Room, frame: Frame, path: string): readonly RoomSolid[] {
+  const found: RoomSolid[] = [];
+  const walk = (node: TreeNode<RoomNode>, parent: Frame, above: string, layer: string): void => {
     const own = geometry.frame.compose(parent, { offset: node.offset, turn: node.turn });
     const at = above ? `${above}/${node.id}` : node.id;
     const { data } = node;
@@ -379,11 +379,11 @@ const AXES: readonly ('x' | 'y' | 'h')[] = ['x', 'y', 'h'];
 
 /** what a casing hides: no meeting of its */
 const HIDDEN: readonly string[] = ['wcFrame', 'riser'];
-const hides = (first: PlacedSolid, second: PlacedSolid): boolean =>
+const hides = (first: RoomSolid, second: RoomSolid): boolean =>
   first.layer === 'casings' && HIDDEN.includes(second.layer);
 
-function meetings<Placed extends PlacedSolid>(found: readonly Placed[],
-  keep: (first: Placed, second: Placed) => boolean): readonly string[] {
+function meetings<Placement extends RoomSolid>(found: readonly Placement[],
+  keep: (first: Placement, second: Placement) => boolean): readonly string[] {
   const boxes = found.map(each => geometry.solid.bounds(each.solid));
   const items = new Set<string>();
   found.forEach((first, i) => {

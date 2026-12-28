@@ -8,7 +8,7 @@
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
-import type { NodeIn } from '../../api/core/hierarchy';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type { CabinetNode, ComponentEntry, CabinetsFile } from '../../api/room/cabinets';
 import { catalogs } from '../../src/library/catalog';
 import { cabinets as implemented } from '../../src/room/cabinets';
@@ -84,12 +84,13 @@ const KITCHEN: CabinetsFile = {
 const kitchen = cabinets.assemble(KITCHEN, catalog, 2600);
 
 /** the nodes under a node, each with its path */
-function nodes(node: NodeIn<CabinetNode>, path = ''): (readonly [string, NodeIn<CabinetNode>])[] {
+function nodes(node: TreeNode<CabinetNode>, path = ''):
+  (readonly [string, TreeNode<CabinetNode>])[] {
   const here = path ? `${path}/${node.id}` : node.id;
   return [[here, node], ...(node.children ?? []).flatMap(child => nodes(child, here))];
 }
 const tree = kitchen.model.flatMap(group => nodes(group));
-const nodeAt = (path: string): NodeIn<CabinetNode> | undefined =>
+const nodeAt = (path: string): TreeNode<CabinetNode> | undefined =>
   tree.find(([at]) => at === path)?.[1];
 
 /* ================= THE STORIES ================= */

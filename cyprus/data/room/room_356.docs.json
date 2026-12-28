@@ -1,6 +1,6 @@
 {
  "format": "docs",
- "version": 2,
+ "version": 3,
  "banding": {
   "egger-end-panel-h1180-st37-38x650": "edge-banding-h1180-pur",
   "egger-end-panel-h1180-st37-38x920": "edge-banding-h1180-pur",
@@ -9,7 +9,189 @@
   "egger-worktop-h1180-st37-38x650": "edge-banding-h1180-pur",
   "egger-worktop-h1180-st37-38x920": "edge-banding-h1180-pur"
  },
- "counted": {
+ "cutting": "m-hm-board-cutting",
+ "extras": [
+  {
+   "product": "connector-5-m4-nickel",
+   "quantity": 1,
+   "use": "screwing the carcasses together, the L corner"
+  },
+  {
+   "product": "silicone-sanitary-white-300",
+   "quantity": 2,
+   "use": "the worktop to the wall, the sink"
+  },
+  {
+   "product": "knauf-uniflott-5",
+   "quantity": 1,
+   "use": "the plasterboard's joints and corners"
+  },
+  {
+   "product": "4pro-drywall-screw-3-5x35",
+   "quantity": 1,
+   "use": "the plasterboards to the profiles"
+  },
+  {
+   "product": "standers-profile-screw-3-5x9-5",
+   "quantity": 1,
+   "use": "profile to profile"
+  },
+  {
+   "product": "standers-quick-anchor-6x40",
+   "quantity": 1,
+   "use": "the UD profiles to the wall and the ceiling"
+  },
+  {
+   "product": "joint-tape-50x25",
+   "quantity": 1,
+   "use": "the plasterboards' joints"
+  },
+  {
+   "product": "equation-duct-150-2-7",
+   "quantity": 1,
+   "use": "the hood to the ventilation duct (extraction)"
+  }
+ ],
+ "notes": [
+  {
+   "name": "Appliances: the fit in the carcasses",
+   "notes": [
+    {
+     "assumed": "a grille in the plinth; the shelf over the oven 150 shallower",
+     "description": "It stands on a shelf; its fascia covers 4 of the shelf above and 15 of each side of the carcass, not the shelf under it; 21 left over the housing.",
+     "references": ["K25", "bosch-hba534bb3"],
+     "topic": "The oven, K25 below"
+    },
+    {
+     "description": "On a shelf 150 shallower, the back open; its fascia 9 over the shelf below and above; 22 left over the appliance.",
+     "references": ["K25", "bosch-bfl623mb3"],
+     "topic": "The microwave, K25 over the oven"
+    },
+    {
+     "decide": "try the shelves before fixing them",
+     "description": "From the shelf under the oven up: the oven, a gap 5, the microwave, a gap 3, the cabinet above; the middle shelf 591–609, the top one 973–991.",
+     "references": ["K25"],
+     "topic": "The tall unit K25"
+    },
+    {
+     "assumed": "the fronts screwed to the appliance's doors",
+     "description": "On the carcass's bottom; the fixed shelf over it, the fridge's top screwed to it, 150 shallower. The freezer's front on a door of 694, the fridge's on one of 1012; the gap between the fronts 3.",
+     "references": ["K27", "bosch-kis86afe0"],
+     "topic": "The fridge, K27"
+    },
+    {
+     "description": "In: a grille in the plinth. Out: a gap of 150 behind the fixed shelf over the appliance, 14 behind the carcass.",
+     "references": ["K27", "gtv-plinth-grille-480x60"],
+     "topic": "The fridge's air"
+    },
+    {
+     "decide": "the front's weight: check the manual (hinge SMZ5003 for heavy fronts)",
+     "description": "Its feet screwed out to the worktop's underside, the plinth before them; the front 1 lower than the door, 3 under its top.",
+     "references": ["G1[7]", "bosch-smv4hvx00e"],
+     "topic": "The dishwasher, G1[7]"
+    },
+    {
+     "decide": "the hob's body to the panel: the manual, p. 22",
+     "description": "Cut-out 560 × 490, 54 from the worktop's back edge; under it the front rail 50, the back one 100, a 16 panel behind the front rail with a gap of 20.",
+     "references": ["K11", "electrolux-cit61443"],
+     "topic": "The hob, K11"
+    },
+    {
+     "decide": "check the cut-out with IKEA's template before the CNC",
+     "description": "Cut-out 680 × 420, 110 from the worktop's back edge.",
+     "references": ["K12", "ikea-kilsviken"],
+     "topic": "The sink, K12"
+    },
+    {
+     "decide": "the runners' drilling plan under the shelf (Blum)",
+     "description": "Depth 500 on MOVENTO runners; a spacer on the hinges' side keeps the shelf clear of the open door.",
+     "references": ["delonghi-dinamica", "blum-movento-760h5000s"],
+     "topic": "The coffee machine's pull-out shelf"
+    }
+   ]
+  },
+  {
+   "name": "Construction",
+   "notes": [
+    {
+     "assumed": "aerated concrete: DuoPower 8 plugs",
+     "description": "Back strips behind the carcasses, brackets to the wall, the strips cut on site.",
+     "references": ["fischer-duopower-8x65", "domax-bracket-40x40x17"],
+     "topic": "Fixing the carcasses to the wall"
+    },
+    {
+     "decide": "the shelf in K13: the hinge post cuts through it (the Test lists it); a wall strip under the worktop in the corner?",
+     "description": "A door, a front panel 80 and a hidden filler; an 18 hinge post, depth 80, carries the hinges; the plinths of groups 1 and 2 both full on the cut list, one cut on site.",
+     "references": ["K13"],
+     "topic": "The L corner, K13"
+    },
+    {
+     "decide": "the outlet in the wall at least 450 over the floor",
+     "description": "Below: a drawer with bins, a space-saving trap; above: a dummy front, no drawer.",
+     "references": ["K12", "deante-space-saver-zxy-9917", "amix-rubio-80-3x15"],
+     "topic": "The sink cabinet, K12"
+    },
+    {
+     "decide": "the back's height and the insert: Blum's configurator",
+     "description": "Inner TANDEMBOX drawers behind the top fronts, for cutlery.",
+     "references": ["blum-tandembox-antaro-m-500-inner", "hettich-orgatray-440"],
+     "topic": "The island's inner drawers"
+    },
+    {
+     "decide": "the drawers' grip: a cut-out in the front or a knob; or Blum TANDEMBOX M instead (about 1070 PLN more)",
+     "description": "Boxes of 16 board on Häfele ball runners, 13 clearance at each side; a spacer on the hinges' side; no adjustable shelves behind these doors.",
+     "references": ["K25", "K29", "hafele-ball-runners-494-02"],
+     "topic": "Board drawers behind doors, K25 and K29"
+    },
+    {
+     "decide": "end panels: a two-sided oak (both faces seen)",
+     "description": "Group 1 one board; the island a board of 920; the cut-outs for the sink and the hob by CNC at the wholesaler's.",
+     "references": ["egger-worktop-h1180-st37-38x650", "egger-worktop-h1180-st37-38x920"],
+     "topic": "Worktops"
+    },
+    {
+     "description": "Longer than a board: joined on site, 2 layers, the joints staggered.",
+     "references": ["norgips-gkbi-12-5"],
+     "topic": "The plasterboard casing"
+    }
+   ]
+  },
+  {
+   "name": "Prices and scope",
+   "notes": [
+    {
+     "decide": "a written offer for all the lacquered parts, both faces",
+     "description": "The fronts, front strips, panels and plinth from one maker, one colour; the plinth moisture resistant.",
+     "references": ["shaker-english-navy-18", "mdf-english-navy-18"],
+     "topic": "The lacquered parts"
+    },
+    {
+     "decide": "does IKEA's trap fit over the drawer with bins? If so, no Deante trap",
+     "description": "The LILLVIKEN trap comes with the sink; the Deante trap leaves room for the drawer with bins.",
+     "references": ["ikea-kilsviken", "deante-space-saver-zxy-9917"],
+     "topic": "The sink and its trap"
+    }
+   ]
+  },
+  {
+   "name": "To know",
+   "notes": [
+    {
+     "description": "The island's worktop stands past the carcasses on the stools' side: good for stools, tight for chairs (see the 3D view).",
+     "topic": "The island's overhang"
+    },
+    {
+     "description": "Not in the design; plan it before the floor.",
+     "topic": "A socket in the island"
+    },
+    {
+     "description": "Covered by front strips, end panels or the wall: no lacquered covers.",
+     "topic": "The carcasses' unseen sides"
+    }
+   ]
+  }
+ ],
+ "rates": {
   "backScrews": {
    "per": 30,
    "product": "standers-screw-4x16"
@@ -74,187 +256,5 @@
    "per": 2,
    "product": "worktop-joint-zlm-26"
   }
- },
- "cutting": "m-hm-board-cutting",
- "extras": [
-  {
-   "product": "connector-5-m4-nickel",
-   "quantity": 1,
-   "use": "screwing the carcasses together, the L corner"
-  },
-  {
-   "product": "silicone-sanitary-white-300",
-   "quantity": 2,
-   "use": "the worktop to the wall, the sink"
-  },
-  {
-   "product": "knauf-uniflott-5",
-   "quantity": 1,
-   "use": "the plasterboard's joints and corners"
-  },
-  {
-   "product": "4pro-drywall-screw-3-5x35",
-   "quantity": 1,
-   "use": "the plasterboards to the profiles"
-  },
-  {
-   "product": "standers-profile-screw-3-5x9-5",
-   "quantity": 1,
-   "use": "profile to profile"
-  },
-  {
-   "product": "standers-quick-anchor-6x40",
-   "quantity": 1,
-   "use": "the UD profiles to the wall and the ceiling"
-  },
-  {
-   "product": "joint-tape-50x25",
-   "quantity": 1,
-   "use": "the plasterboards' joints"
-  },
-  {
-   "product": "equation-duct-150-2-7",
-   "quantity": 1,
-   "use": "the hood to the ventilation duct (extraction)"
-  }
- ],
- "notes": [
-  {
-   "name": "Appliances: the fit in the carcasses",
-   "notes": [
-    {
-     "assumed": "a grille in the plinth; the shelf over the oven 150 shallower",
-     "description": "It stands on a shelf; its fascia covers 4 of the shelf above and 15 of each side of the carcass, not the shelf under it; 21 left over the housing.",
-     "refers": ["K25", "bosch-hba534bb3"],
-     "topic": "The oven, K25 below"
-    },
-    {
-     "description": "On a shelf 150 shallower, the back open; its fascia 9 over the shelf below and above; 22 left over the appliance.",
-     "refers": ["K25", "bosch-bfl623mb3"],
-     "topic": "The microwave, K25 over the oven"
-    },
-    {
-     "decide": "try the shelves before fixing them",
-     "description": "From the shelf under the oven up: the oven, a gap 5, the microwave, a gap 3, the cabinet above; the middle shelf 591–609, the top one 973–991.",
-     "refers": ["K25"],
-     "topic": "The tall unit K25"
-    },
-    {
-     "assumed": "the fronts screwed to the appliance's doors",
-     "description": "On the carcass's bottom; the fixed shelf over it, the fridge's top screwed to it, 150 shallower. The freezer's front on a door of 694, the fridge's on one of 1012; the gap between the fronts 3.",
-     "refers": ["K27", "bosch-kis86afe0"],
-     "topic": "The fridge, K27"
-    },
-    {
-     "description": "In: a grille in the plinth. Out: a gap of 150 behind the fixed shelf over the appliance, 14 behind the carcass.",
-     "refers": ["K27", "gtv-plinth-grille-480x60"],
-     "topic": "The fridge's air"
-    },
-    {
-     "decide": "the front's weight: check the manual (hinge SMZ5003 for heavy fronts)",
-     "description": "Its feet screwed out to the worktop's underside, the plinth before them; the front 1 lower than the door, 3 under its top.",
-     "refers": ["G1[7]", "bosch-smv4hvx00e"],
-     "topic": "The dishwasher, G1[7]"
-    },
-    {
-     "decide": "the hob's body to the panel: the manual, p. 22",
-     "description": "Cut-out 560 × 490, 54 from the worktop's back edge; under it the front rail 50, the back one 100, a 16 panel behind the front rail with a gap of 20.",
-     "refers": ["K11", "electrolux-cit61443"],
-     "topic": "The hob, K11"
-    },
-    {
-     "decide": "check the cut-out with IKEA's template before the CNC",
-     "description": "Cut-out 680 × 420, 110 from the worktop's back edge.",
-     "refers": ["K12", "ikea-kilsviken"],
-     "topic": "The sink, K12"
-    },
-    {
-     "decide": "the runners' drilling plan under the shelf (Blum)",
-     "description": "Depth 500 on MOVENTO runners; a spacer on the hinges' side keeps the shelf clear of the open door.",
-     "refers": ["delonghi-dinamica", "blum-movento-760h5000s"],
-     "topic": "The coffee machine's pull-out shelf"
-    }
-   ]
-  },
-  {
-   "name": "Construction",
-   "notes": [
-    {
-     "assumed": "aerated concrete: DuoPower 8 plugs",
-     "description": "Back strips behind the carcasses, brackets to the wall, the strips cut on site.",
-     "refers": ["fischer-duopower-8x65", "domax-bracket-40x40x17"],
-     "topic": "Fixing the carcasses to the wall"
-    },
-    {
-     "decide": "the shelf in K13: the hinge post cuts through it (the Test lists it); a wall strip under the worktop in the corner?",
-     "description": "A door, a front panel 80 and a hidden filler; an 18 hinge post, depth 80, carries the hinges; the plinths of groups 1 and 2 both full on the cut list, one cut on site.",
-     "refers": ["K13"],
-     "topic": "The L corner, K13"
-    },
-    {
-     "decide": "the outlet in the wall at least 450 over the floor",
-     "description": "Below: a drawer with bins, a space-saving trap; above: a dummy front, no drawer.",
-     "refers": ["K12", "deante-space-saver-zxy-9917", "amix-rubio-80-3x15"],
-     "topic": "The sink cabinet, K12"
-    },
-    {
-     "decide": "the back's height and the insert: Blum's configurator",
-     "description": "Inner TANDEMBOX drawers behind the top fronts, for cutlery.",
-     "refers": ["blum-tandembox-antaro-m-500-inner", "hettich-orgatray-440"],
-     "topic": "The island's inner drawers"
-    },
-    {
-     "decide": "the drawers' grip: a cut-out in the front or a knob; or Blum TANDEMBOX M instead (about 1070 PLN more)",
-     "description": "Boxes of 16 board on Häfele ball runners, 13 clearance at each side; a spacer on the hinges' side; no adjustable shelves behind these doors.",
-     "refers": ["K25", "K29", "hafele-ball-runners-494-02"],
-     "topic": "Board drawers behind doors, K25 and K29"
-    },
-    {
-     "decide": "end panels: a two-sided oak (both faces seen)",
-     "description": "Group 1 one board; the island a board of 920; the cut-outs for the sink and the hob by CNC at the wholesaler's.",
-     "refers": ["egger-worktop-h1180-st37-38x650", "egger-worktop-h1180-st37-38x920"],
-     "topic": "Worktops"
-    },
-    {
-     "description": "Longer than a board: joined on site, 2 layers, the joints staggered.",
-     "refers": ["norgips-gkbi-12-5"],
-     "topic": "The plasterboard casing"
-    }
-   ]
-  },
-  {
-   "name": "Prices and scope",
-   "notes": [
-    {
-     "decide": "a written offer for all the lacquered parts, both faces",
-     "description": "The fronts, front strips, panels and plinth from one maker, one colour; the plinth moisture resistant.",
-     "refers": ["shaker-english-navy-18", "mdf-english-navy-18"],
-     "topic": "The lacquered parts"
-    },
-    {
-     "decide": "does IKEA's trap fit over the drawer with bins? If so, no Deante trap",
-     "description": "The LILLVIKEN trap comes with the sink; the Deante trap leaves room for the drawer with bins.",
-     "refers": ["ikea-kilsviken", "deante-space-saver-zxy-9917"],
-     "topic": "The sink and its trap"
-    }
-   ]
-  },
-  {
-   "name": "To know",
-   "notes": [
-    {
-     "description": "The island's worktop stands past the carcasses on the stools' side: good for stools, tight for chairs (see the 3D view).",
-     "topic": "The island's overhang"
-    },
-    {
-     "description": "Not in the design; plan it before the floor.",
-     "topic": "A socket in the island"
-    },
-    {
-     "description": "Covered by front strips, end panels or the wall: no lacquered covers.",
-     "topic": "The carcasses' unseen sides"
-    }
-   ]
-  }
- ]
+ }
 }

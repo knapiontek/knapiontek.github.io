@@ -126,8 +126,8 @@ for (const { id, room } of house.rooms) {
     const estimate = roomDocs.estimate([{ id, room, docs }], [], catalog);
     show('every item counted: a quantity over 0', estimate.categories.flatMap(category =>
       category.items.filter(item => !(item.quantity > 0)).map(item => item.product.key)), []);
-    show('every reference found', roomDocs.notes(room, docs, catalog).flatMap(group =>
-      group.notes.flatMap(note => note.refers.filter(refer => !refer.found)
-        .map(refer => `${note.topic}: ${refer.id}`))), []);
+    show('every reference found', roomDocs.notes(room, docs, estimate).flatMap(group =>
+      group.notes.flatMap(note => note.references.filter(reference => !reference.found)
+        .map(reference => `${note.topic}: ${reference.id}`))), []);
   });
 }

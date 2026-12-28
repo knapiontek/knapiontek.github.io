@@ -7,7 +7,7 @@
 // room's own numbers. pointOf takes a point of a surface into the room's axes (x, y, h) where it
 // is placed. The tiles have no thickness: a surface lies on the face it covers. The point tiles
 // are laid from may lie anywhere, in the room or not: rooms laid from one point meet in their
-// doorways tile to tile. Knows no house: what the house tells a room comes in, as TiledRoom;
+// doorways tile to tile. Knows no house: what the house tells a room comes in, as TileRoom;
 // draws nothing.
 //
 // Rules:
@@ -52,7 +52,7 @@ export interface Casing {
 /** a room as its tiles see it: its floor, its ceiling's height, the roof's slopes over it, its
     walls, its doorways (its part of each door, to the door's line), its casings, what is set
     into its floor (its tiles end round it) */
-export interface TiledRoom {
+export interface TileRoom {
   readonly floor: readonly Rect[];
   readonly ceilingHeight: number;
   readonly slopes: readonly Slope[];
@@ -117,7 +117,7 @@ export interface Tiles {
   /** a room's surfaces to tile: its walls (from the floor up to the ceiling or the roof, less
       their openings and what is built against them), its casings' faces toward the room, their
       tops and niches; its floor (with its doorways, less what is built on it or set into it) */
-  surfaces(room: TiledRoom): readonly Surface[];
+  surfaces(room: TileRoom): readonly Surface[];
   /** what a surface tiles, each area under its limits: its outline, in the surface's x, y */
   outlines(surface: Surface): readonly Polygon[];
   /** the tiles over a surface, laid from the point in every direction, its rows shifted by the

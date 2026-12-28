@@ -12,7 +12,7 @@
 // bottom corner.
 
 import type { Box, Range, Vec2, Vec3 } from '../../api/core/geometry.js';
-import type { NodeIn } from '../../api/core/hierarchy.js';
+import type { TreeNode } from '../../api/core/hierarchy.js';
 import type { Fields } from '../../api/core/json.js';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product, ProductKinds, ShelfPinHole
@@ -22,7 +22,7 @@ import type {
   ApplianceRole, BoardPart, CabinetNode, Cabinets, CabinetsFile, CabinetsModule, Carcass,
   CarcassFlag, ApplianceRef, ClearHeight, ComponentEntry, ComponentType, Counts, Cutout,
   DoorDrawers, Edge, Front, FrontDrawer, Gaps, GroupDepths, GroupEntry, GroupLayout, HardwareRole,
-  NodeKind, Opening, Piece, PieceHole, PieceKind, Placed, Problem, Settings, Side, Slide, Tag,
+  NodeKind, Opening, Piece, PieceHole, PieceKind, Placement, Problem, Settings, Side, Slide, Tag,
   TagTypes, Use, Vocabulary, WorktopRun
 } from '../../api/room/cabinets.js';
 import * as v from 'valibot';
@@ -1016,7 +1016,7 @@ interface Cut {
 
 /** a group assembled: its tree, its pieces, its fronts, what it counted */
 interface GroupAssembled {
-  readonly node: NodeIn<CabinetNode>;
+  readonly node: TreeNode<CabinetNode>;
   readonly pieces: readonly PieceWork[];
   readonly fronts: readonly FrontWork[];
   readonly counts: GroupCounts;
@@ -2174,7 +2174,7 @@ function named(list: readonly Draft[]): void {
 
 /** a draft as a node: its zero (its left, its back, its bottom) from its parent's; its extent and
     its bodies from its zero */
-function nodeOf(each: Draft, parent: Vec3): NodeIn<CabinetNode> {
+function nodeOf(each: Draft, parent: Vec3): TreeNode<CabinetNode> {
   const zero: Vec3 = [each.box.x[0], each.box.y[1], each.box.h[0]];
   const own = (box: Box): Box => boxOf([box.x[0] - zero[0], box.x[1] - zero[0]],
     [box.y[0] - zero[1], box.y[1] - zero[1]], [box.h[0] - zero[2], box.h[1] - zero[2]]);
@@ -2202,7 +2202,7 @@ function nodeOf(each: Draft, parent: Vec3): NodeIn<CabinetNode> {
 
 /* ================= WHAT LEAVES THE BUILD ================= */
 
-function placedOf(item: Item): Placed {
+function placedOf(item: Item): Placement {
   return {
     index: item.index, group: item.group, column: item.column, span: item.span, type: item.type,
     tags: item.tags, x: item.x, h: item.h, ...(item.carcass ? { carcass: item.carcass } : {}),
@@ -2271,9 +2271,9 @@ function assemble(design: CabinetsFile, catalog: Catalog, ceilingHeight: number)
   const assembled = groups.map(group => assembleGroup(group, context, warn));
   const pieceWorks = assembled.flatMap(each => each.pieces);
   const frontWorks = assembled.flatMap(each => each.fronts);
-  /* each item as it leaves: one Placed, the same wherever it is named */
-  const placedBy = new Map<Item, Placed>();
-  const placed = (item: Item): Placed => {
+  /* each item as it leaves: one Placement, the same wherever it is named */
+  const placedBy = new Map<Item, Placement>();
+  const placed = (item: Item): Placement => {
     const known = placedBy.get(item);
     if (known) return known;
     const made = placedOf(item);

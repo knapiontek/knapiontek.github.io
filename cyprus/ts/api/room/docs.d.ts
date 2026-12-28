@@ -78,7 +78,7 @@ export type Rule =
   | 'cornerBead' | 'seal'                    // the casing's outer edges' m
   | 'plasterboard';                          // the casing's m² (its cut list's)
 /** a rule's product, how many of it a thing it counts (assumed: shown so) */
-export interface Counted {
+export interface Rate {
   readonly product: string;
   readonly per: number;
 }
@@ -95,14 +95,14 @@ export interface DocsNote {
   readonly description?: string;
   readonly assumed?: string;
   readonly decide?: string;
-  readonly refers?: readonly string[];
+  readonly references?: readonly string[];
 }
 /** room/<id>.docs.json: the edge banding of each board, the service cutting the sheets, the
     rules' products, the extras, the notes by group */
 export interface DocsFile {
   readonly banding: { readonly [board: string]: string };
   readonly cutting?: string;
-  readonly counted: { readonly [rule in Rule]?: Counted };
+  readonly rates: { readonly [rule in Rule]?: Rate };
   readonly extras: readonly Extra[];
   readonly notes: readonly { readonly name: string; readonly notes: readonly DocsNote[] }[];
 }
@@ -110,7 +110,7 @@ export interface DocsFile {
 /* ================= THE ESTIMATE, THE NOTES ================= */
 
 /** a room and its docs file (none: a room with no cabinets: its products, its tiles counted) */
-export interface RoomIn {
+export interface EstimateRoom {
   readonly id: string;
   readonly room: Room;
   readonly docs?: DocsFile;
@@ -127,7 +127,7 @@ export interface EstimateItem {
   readonly unit: string;
   readonly price?: number;
   readonly value?: number;
-  readonly counted: readonly string[];
+  readonly basis: readonly string[];
   readonly where: readonly string[];
 }
 /** a group of the library's (boards, hardware …): its items, the sum of their values */
@@ -148,7 +148,7 @@ export interface Note {
   readonly description?: string;
   readonly assumed?: string;
   readonly decide?: string;
-  readonly refers: readonly { readonly id: string; readonly found: boolean }[];
+  readonly references: readonly { readonly id: string; readonly found: boolean }[];
 }
 /** a group of notes */
 export interface NoteGroup {
@@ -166,8 +166,8 @@ export interface RoomDocs {
       their boards (by the cut lists: m², a sheet's share, metres; all the rooms' together,
       then whole), their banding and cutting, every product standing in them, the rules
       counted, their tiles as laid, their extras */
-  estimate(rooms: readonly RoomIn[], extras: readonly Extra[], catalog: Catalog): Estimate;
+  estimate(rooms: readonly EstimateRoom[], extras: readonly Extra[], catalog: Catalog): Estimate;
   /** a room's notes, each thing they refer to checked: a carcass, a place, a node of the room,
       a product of its estimate */
-  notes(room: Room, docs: DocsFile, catalog: Catalog): readonly NoteGroup[];
+  notes(room: Room, docs: DocsFile, estimate: Estimate): readonly NoteGroup[];
 }

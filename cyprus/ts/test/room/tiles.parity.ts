@@ -9,7 +9,7 @@
 /// <reference types="node" />
 import type { Box, Rect, Vec2 } from '../../api/core/geometry';
 import type { TileModule } from '../../api/library/catalog';
-import type { Pattern, Surface, TiledRoom, Tiles } from '../../api/room/tiles';
+import type { Pattern, Surface, TileRoom, Tiles } from '../../api/room/tiles';
 import { show, story } from '../../show';
 
 /** the module as the browser runs it: js/, compiled from src/; JavaScript has no types, so it
@@ -64,7 +64,7 @@ const box = (x0: number, x1: number, y0: number, y1: number, h0: number, h1: num
 
 /** a bathroom: four walls, a door and a window, a casing against the back wall with a niche, a
     casing standing free; a drain set into the floor; a doorway */
-const BATHROOM: TiledRoom = {
+const BATHROOM: TileRoom = {
   floor: [rect([0, 3000], [0, 2500])],
   ceilingHeight: 2600,
   slopes: [],
@@ -85,7 +85,7 @@ const BATHROOM: TiledRoom = {
 };
 
 /** an attic room under the roof: an L of a floor, two slopes, a casing on the floor */
-const ATTIC: TiledRoom = {
+const ATTIC: TileRoom = {
   floor: [rect([0, 4000], [0, 3000]), rect([0, 1500], [3000, 4200])],
   ceilingHeight: 2700,
   slopes: [{ height: 900, rise: 0.8 }, { height: 4300, rise: -0.7 }],
@@ -103,7 +103,7 @@ const ATTIC: TiledRoom = {
   setInFloor: []
 };
 
-const ROOMS: readonly (readonly [string, TiledRoom])[] = [['bathroom', BATHROOM], ['attic', ATTIC]];
+const ROOMS: readonly (readonly [string, TileRoom])[] = [['bathroom', BATHROOM], ['attic', ATTIC]];
 
 /* ================= THE ROOM AS THE PROTOTYPE TAKES IT ================= */
 
@@ -111,7 +111,7 @@ const prototypeRect = (each: Rect): PrototypeRect => [each.x[0], each.x[1], each
 const prototypeBox = (each: Box): PrototypeBox =>
   [each.x[0], each.x[1], each.y[0], each.y[1], each.h[0], each.h[1]];
 
-function prototypeRoom(room: TiledRoom): unknown {
+function prototypeRoom(room: TileRoom): unknown {
   return {
     rects: room.floor.map(prototypeRect),
     height: room.ceilingHeight,

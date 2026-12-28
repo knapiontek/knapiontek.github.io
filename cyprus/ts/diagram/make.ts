@@ -10,7 +10,7 @@
 /// <reference types="node" />
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import type { NodeIn } from '../api/core/hierarchy';
+import type { TreeNode } from '../api/core/hierarchy';
 import type { HouseNode, Houses } from '../api/house/assembly';
 import type { Catalogs } from '../api/library/catalog';
 import type { RoomNode } from '../api/room/assembly';
@@ -207,7 +207,7 @@ async function typesSvg(): Promise<string> {
   /* each kind of node: how many, under which parent's kind, how many times */
   const counts = new Map<string, number>();
   const under = new Map<string, number>();
-  const walk = (node: NodeIn<HouseNode | RoomNode>, parent: string | undefined): void => {
+  const walk = (node: TreeNode<HouseNode | RoomNode>, parent: string | undefined): void => {
     const { kind } = node.data;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
     const key = `${parent ?? ''}>${kind}`;

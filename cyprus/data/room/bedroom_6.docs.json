@@ -1,24 +1,10 @@
 {
  "format": "docs",
- "version": 2,
+ "version": 3,
  "banding": {
   "egger-u708-st9-18": "edge-banding-u708-pur",
   "white-melamine-16": "edge-banding-white-22",
   "white-melamine-18": "edge-banding-white-22"
- },
- "counted": {
-  "carcassBrackets": {
-   "per": 2,
-   "product": "domax-bracket-40x40x17"
-  },
-  "confirmats": {
-   "per": 16,
-   "product": "confirmat-6-4x50"
-  },
-  "drawerScrews": {
-   "per": 12,
-   "product": "standers-screw-4x16"
-  }
  },
  "cutting": "m-hm-board-cutting",
  "extras": [],
@@ -37,7 +23,7 @@
     },
     {
      "description": "Two at the bottom of every carcass, one over the other: boxes of 16 board on full-extension ball runners, push to open; the runners as long as the carcass allows.",
-     "refers": ["gtv-pk-pro-h45"],
+     "references": ["gtv-pk-pro-h45"],
      "topic": "Drawers"
     },
     {
@@ -57,7 +43,7 @@
     },
     {
      "description": "Fronts of grey chipboard (U708) laid on the carcasses, push to open: the drawer fronts and the doors over them, two doors on each carcass; the front line in line with the room's wall; the carcasses not up to the ceiling (about the height of the doors), stepping down under the slope.",
-     "refers": ["egger-u708-st9-18"],
+     "references": ["egger-u708-st9-18"],
      "topic": "The fronts"
     }
    ]
@@ -68,10 +54,24 @@
     {
      "decide": "16 or 18 mm for the carcasses",
      "description": "The cheapest plain white melamine, 18 for the carcasses, 16 for the drawers.",
-     "refers": ["white-melamine-18", "white-melamine-16"],
+     "references": ["white-melamine-18", "white-melamine-16"],
      "topic": "The board"
     }
    ]
   }
- ]
+ ],
+ "rates": {
+  "carcassBrackets": {
+   "per": 2,
+   "product": "domax-bracket-40x40x17"
+  },
+  "confirmats": {
+   "per": 16,
+   "product": "confirmat-6-4x50"
+  },
+  "drawerScrews": {
+   "per": 12,
+   "product": "standers-screw-4x16"
+  }
+ }
 }

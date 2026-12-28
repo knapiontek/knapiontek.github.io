@@ -289,7 +289,7 @@ export interface Hood {
 }
 /** a product that stands as its maker makes it, nothing of the room changing its shape: a
     dishwasher, a coffee machine, a tap */
-export interface Standing {
+export interface Freestanding {
   shape(): Shape;
 }
 /** a product drawn to the size the room builds it: a mirror, a bath, a pipe, a shower screen
@@ -328,7 +328,7 @@ export interface ProductKinds {
   readonly builtIn: BuiltIn;
   readonly fridgeFreezer: FridgeFreezer;
   readonly hood: Hood;
-  readonly standing: Standing;
+  readonly standing: Freestanding;
   readonly fixture: Fixture;
   readonly glassDoor: GlassDoor;
 }

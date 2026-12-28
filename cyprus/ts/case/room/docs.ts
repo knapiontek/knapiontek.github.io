@@ -127,7 +127,7 @@ story('A carcass more: its pieces, its front, its drawer follow', () => {
   show('the drawers: 2, then 3', [item('blum-tandembox-antaro-d-400')?.quantity,
     item('blum-tandembox-antaro-d-400', then)?.quantity], [2, 3]);
   show('the drawers\' screws: 12 a drawer, of 2 then of 3', [item('standers-screw-4x16')
-    ?.counted, item('standers-screw-4x16', then)?.counted], [
+    ?.basis, item('standers-screw-4x16', then)?.basis], [
     ['bath_1: assumed: 12 a thing × 2 drawers', '35 a pack'],
     ['bath_1: assumed: 12 a thing × 3 drawers', '35 a pack']]);
 });
@@ -138,24 +138,24 @@ story('The estimate: each thing bought, how many, counted from what, its price',
   show('its groups, as the library\'s', priced.categories.map(category => category.name),
     ['boards', 'building', 'fasteners', 'hardware', 'lighting', 'sanitary', 'services']);
   const board = item('egger-h1180-st37');
-  show('the decor board: the fronts\', the carcasses\', the top\'s m², a sheet\'s', board?.counted,
+  show('the decor board: the fronts\', the carcasses\', the top\'s m², a sheet\'s', board?.basis,
     ['bath_1: cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet']);
   show('bought whole: a sheet, its value', [board?.quantity, board?.unit, board?.value],
     [1, 'sheet', 667.18]);
   show('the banding: every board\'s banded edges, in m', [item('edge-banding-22-pur')?.quantity,
-    item('edge-banding-22-pur')?.counted], [15.08,
+    item('edge-banding-22-pur')?.basis], [15.08,
       ['bath_1: cut list FR, KO, SZ, BL: 15.08 m banded']]);
-  show('the cutting: the sheets\' cuts', item('m-hm-board-cutting')?.counted,
+  show('the cutting: the sheets\' cuts', item('m-hm-board-cutting')?.basis,
     ['bath_1: cut list FR, KO, BL: 13.85 m cut']);
   show('the plasterboard: as bought, 2 boards', [item('norgips-gkbi-12-5')?.quantity,
     item('norgips-gkbi-12-5')?.unit], [2, 'pc']);
   show('the basins: placed in the model', [item('catalano-green-lux-60x40')?.quantity,
-    item('catalano-green-lux-60x40')?.counted], [2, ['bath_1: the model: 2 placed']]);
-  show('the hangers: one a carcass, assumed', item('camar-807-hangers')?.counted,
+    item('catalano-green-lux-60x40')?.basis], [2, ['bath_1: the model: 2 placed']]);
+  show('the hangers: one a carcass, assumed', item('camar-807-hangers')?.basis,
     ['bath_1: assumed: 1 a thing × 2 carcasses hung']);
   show('the plugs: not in the model, from the docs file, what for', [item(
     'catalano-plug-white')?.quantity, item('catalano-plug-white')?.use,
-  item('catalano-plug-white')?.counted], [2, 'the basins\' drains', ['bath_1: the docs file']]);
+  item('catalano-plug-white')?.basis], [2, 'the basins\' drains', ['bath_1: the docs file']]);
 });
 
 story('Two rooms in one estimate: the boards together, then whole; what else is bought', () => {
@@ -164,12 +164,12 @@ story('Two rooms in one estimate: the boards together, then whole; what else is 
     { id: 'bath_2', room, docs: DOCS }], [{ product: 'catalano-plug-white', quantity: 1,
     use: 'a spare' }], catalog);
   show('the decor board: 3.17 m² twice, 1.09 sheets, 2 bought; not 1 + 1 counted apart',
-    [item('egger-h1180-st37', two)?.quantity, item('egger-h1180-st37', two)?.counted.length],
+    [item('egger-h1180-st37', two)?.quantity, item('egger-h1180-st37', two)?.basis.length],
     [2, 2]);
   show('the lamps: in both rooms, where', item('downlight-gu10-70', two)?.where, [
     'bath_1/downlight1', 'bath_1/downlight2', 'bath_2/downlight1', 'bath_2/downlight2']);
   show('the plugs: each room\'s two and one as listed', [item('catalano-plug-white', two)
-    ?.quantity, item('catalano-plug-white', two)?.counted.at(-1)], [5, 'as listed: 1']);
+    ?.quantity, item('catalano-plug-white', two)?.basis.at(-1)], [5, 'as listed: 1']);
 });
 
 story('A price not known: no value, out of the sums; the total of the sums', () => {
@@ -187,14 +187,14 @@ story('A price not known: no value, out of the sums; the total of the sums', () 
 
 story('The notes: plain text, each thing it refers to found in the room or not', () => {
   // prototype: room/docs.js:226 (the notes' sheet), the room's docs.json (notes)
-  const groups = docs.notes(room, DOCS, catalog);
+  const groups = docs.notes(room, DOCS, priced);
   const vanityNote = groups[0]?.notes[0];
-  show('the vanity: its topic, its carcasses found', [vanityNote?.topic, vanityNote?.refers],
+  show('the vanity: its topic, its carcasses found', [vanityNote?.topic, vanityNote?.references],
     ['The vanity', [{ id: 'V1', found: true }, { id: 'V2', found: true }]]);
   const gone: DocsFile = { ...DOCS, notes: [{ name: 'Design', notes: [{ topic: 'The tall unit',
-    refers: ['K25', 'catalano-green-lux-60x40'] }] }] };
+    references: ['K25', 'catalano-green-lux-60x40'] }] }] };
   show('a carcass not in the room: not found (the note marked), a product found',
-    docs.notes(room, gone, catalog)[0]?.notes[0]?.refers,
+    docs.notes(room, gone, priced)[0]?.notes[0]?.references,
     [{ id: 'K25', found: false }, { id: 'catalano-green-lux-60x40', found: true }]);
 });
 

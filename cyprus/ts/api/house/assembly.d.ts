@@ -24,7 +24,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Range, Rect, Vec2, Vec3 } from '../core/geometry';
-import type { Check, NodeIn } from '../core/hierarchy';
+import type { Check, TreeNode } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
 import type { Room, RoomNode, RoomShell, SceneFile, Facing } from '../room/assembly';
 import type { CabinetsFile, Problem } from '../room/cabinets';
@@ -91,7 +91,7 @@ export interface Element extends ModelNode {
 /** a window or a glass door, glazed: its label (the drawings' width/height; none: not labelled,
     a window beside a door's leaf), the side it faces out; its columns of panes (none: one), the
     heights of its transoms, the lines its head is under */
-export interface Glazed extends ModelNode {
+export interface Window extends ModelNode {
   readonly kind: 'window' | 'glassDoor';
   readonly label?: string;
   readonly outer: Facing;
@@ -112,7 +112,7 @@ export interface OuterDoor extends ModelNode {
   readonly label: string;
   readonly outer: Facing;
   readonly leaves: readonly Leaf[];
-  readonly windows?: readonly Glazed[];
+  readonly windows?: readonly Window[];
 }
 
 /** an inner door, hidden: its label, the side its hinge is on, the side it opens to, the side
@@ -128,7 +128,7 @@ export interface InnerDoor extends ModelNode {
 }
 
 /** an opening of a wall */
-export type Opening = Glazed | OuterDoor | InnerDoor;
+export type Opening = Window | OuterDoor | InnerDoor;
 
 /** a room, a place on its floor: what it is (room, bathroom, wardrobe), its number and its area
     as the drawings give them (m²), its area as built (rects in its axes; none: its box's), its
@@ -382,7 +382,7 @@ export interface RoomFiles {
 export type RoomFilesById = { readonly [room: string]: RoomFiles };
 
 /** a room with a scene, assembled: its id, the room */
-export interface AssembledRoom {
+export interface HouseRoom {
   readonly id: string;
   readonly room: Room;
 }
@@ -395,8 +395,8 @@ export interface RoomProblem extends Problem {
 /** the house assembled: its tree (the site at its root; what stands in a room under it), each
     room with a scene, the problems of their cabinets */
 export interface House {
-  readonly tree: NodeIn<HouseNode | RoomNode>;
-  readonly rooms: readonly AssembledRoom[];
+  readonly tree: TreeNode<HouseNode | RoomNode>;
+  readonly rooms: readonly HouseRoom[];
   readonly problems: readonly RoomProblem[];
 }
 

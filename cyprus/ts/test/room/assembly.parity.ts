@@ -14,7 +14,7 @@
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
 import type { Box, Frame, Geometry, Rect, Turn } from '../../api/core/geometry';
-import type { NodeIn } from '../../api/core/hierarchy';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type { Catalogs } from '../../api/library/catalog';
 import type { ExtrudePart } from '../../api/library/shapes';
 import type { Room, RoomNode, Rooms, RoomShell } from '../../api/room/assembly';
@@ -121,10 +121,10 @@ function shellOf(room: PrototypeNode): RoomShell {
 
 /* ================= WHAT IS COMPARED ================= */
 
-const frameOf = (node: NodeIn<RoomNode>): Frame => ({ offset: node.offset, turn: node.turn });
+const frameOf = (node: TreeNode<RoomNode>): Frame => ({ offset: node.offset, turn: node.turn });
 
 /** a fixture: its zero, its turn, its size (its depth before its zero: negative) */
-function fixtureOf(node: NodeIn<RoomNode>): unknown {
+function fixtureOf(node: TreeNode<RoomNode>): unknown {
   const box = node.extent;
   return {
     offset: point(node.offset), turn: node.turn,
@@ -138,7 +138,7 @@ const theirFixture = (node: PrototypeNode): unknown =>
 const once = (places: readonly number[][]): unknown =>
   [...new Set(places.map(each => JSON.stringify(each)))];
 /** a lamp: where its lights are on the plan */
-function lampOf(node: NodeIn<RoomNode>): unknown {
+function lampOf(node: TreeNode<RoomNode>): unknown {
   const data = node.data;
   if (data.kind !== 'fixture') return [];
   return once(data.shape.lights.map(light =>
@@ -170,7 +170,7 @@ function bounds(points: readonly (readonly number[])[]): number[] {
 }
 
 /** a casing: its zero, its size, each piece (along x, its section's area, its box), in order */
-function casingOf(node: NodeIn<RoomNode>): unknown {
+function casingOf(node: TreeNode<RoomNode>): unknown {
   const data = node.data;
   const parts: readonly ExtrudePart[] = data.kind === 'casing'
     ? data.parts.filter((part): part is ExtrudePart => part.form === 'extrude') : [];
@@ -198,7 +198,7 @@ function byText(first: unknown, second: unknown): number {
 }
 
 /** a tiles node: each face, its points from its lowest, its normal, its look; in order */
-function facesOf(node: NodeIn<RoomNode>): unknown {
+function facesOf(node: TreeNode<RoomNode>): unknown {
   const data = node.data;
   if (data.kind !== 'tiles') return [];
   return data.faces.map(face => ({
@@ -256,7 +256,7 @@ for (const room of ROOMS) {
     ? await cabinets.read(new URL(`data/room/${room.id}.cabinets.json`, ROOT)) : undefined;
   story(`${room.id}`, () => {
     const ours = rooms.assemble(shellOf(room), scene, design, catalog);
-    const of = (kind: RoomNode['kind'], layer?: string): readonly NodeIn<RoomNode>[] =>
+    const of = (kind: RoomNode['kind'], layer?: string): readonly TreeNode<RoomNode>[] =>
       ours.nodes.filter(node => node.data.kind === kind
         && (layer === undefined || ('layer' in node.data && node.data.layer === layer)));
     const lamps = ours.nodes.filter(node => node.data.kind === 'fixture'

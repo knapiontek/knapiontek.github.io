@@ -1948,7 +1948,7 @@ function assemble(design, catalog, ceilingHeight) {
     const assembled = groups.map(group => assembleGroup(group, context, warn));
     const pieceWorks = assembled.flatMap(each => each.pieces);
     const frontWorks = assembled.flatMap(each => each.fronts);
-    /* each item as it leaves: one Placed, the same wherever it is named */
+    /* each item as it leaves: one Placement, the same wherever it is named */
     const placedBy = new Map();
     const placed = (item) => {
         const known = placedBy.get(item);

@@ -6,7 +6,7 @@ import type { Rect } from '../../api/core/geometry.js';
 import type { Floor, InnerDoor, ModelFile, RoomPlace } from '../../api/house/assembly.js';
 import type { DocsById, Door, FloorAreas, HouseDocs, RoomArea, RoomTiles } from
   '../../api/house/docs.js';
-import type { DocsFile, Extra, RoomIn } from '../../api/room/docs.js';
+import type { DocsFile, Extra, EstimateRoom } from '../../api/room/docs.js';
 import { roomDocs } from '../room/docs.js';
 
 /* ================= THE PIECES ================= */
@@ -82,7 +82,7 @@ const doors: HouseDocs['doors'] = (model, catalog) => model.house.floors.flatMap
 /* ================= THE ESTIMATE ================= */
 
 const estimate: HouseDocs['estimate'] = (model, house, docs, catalog) => {
-  const its = house.rooms.map(({ id, room }): RoomIn => {
+  const its = house.rooms.map(({ id, room }): EstimateRoom => {
     const file = docs[id];
     return file === undefined ? { id, room } : { id, room, docs: file };
   });

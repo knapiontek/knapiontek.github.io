@@ -8,7 +8,7 @@
 
 import type { Box, Rect, Vec2 } from '../../api/core/geometry';
 import type { TileModule } from '../../api/library/catalog';
-import type { Surface, TiledRoom } from '../../api/room/tiles';
+import type { Surface, TileRoom } from '../../api/room/tiles';
 import { tiles as implemented } from '../../src/room/tiles';
 import { covered, show, story, thrown, told } from '../../show';
 
@@ -24,7 +24,7 @@ const box = (x0: number, x1: number, y0: number, y1: number, h0: number, h1: num
 /** a bathroom 2000 × 1600 under a ceiling 2500 high: a door in the front wall (its doorway to
     the door's line), a casing 900 wide against the back wall, 1100 high, a niche in its front;
     a drain set into the floor */
-const BATHROOM: TiledRoom = {
+const BATHROOM: TileRoom = {
   floor: [rect([0, 2000], [0, 1600])],
   ceilingHeight: 2500,
   slopes: [],
@@ -110,7 +110,7 @@ story('The floor\'s tiles, laid from a point outside the room', () => {
 });
 
 /** an attic 3000 × 3000 under a ceiling 2600 high, its roof rising from 1000 at y 0 */
-const ATTIC: TiledRoom = {
+const ATTIC: TileRoom = {
   floor: [rect([0, 3000], [0, 3000])],
   ceilingHeight: 2600,
   slopes: [{ height: 1000, rise: 0.8 }],

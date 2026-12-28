@@ -3,13 +3,13 @@
 // In sections: the pieces; the house's sheets; the cut list; the estimate; the products; the
 // notes; the elements; the test; the book; the XLSX; the module.
 
-import type { NodeIn, Check } from '../../api/core/hierarchy.js';
+import type { TreeNode, Check } from '../../api/core/hierarchy.js';
 import type {
-  AppDocs, Book, Cell, Column, Marked, Row, Sheet, Shown
+  AppDocs, Book, Cell, Column, MarkCell, Row, Sheet, Scope
 } from '../../api/app/docs.js';
-import type { ModelFile, RoomPlace } from '../../api/house/assembly.js';
+import type { House, ModelFile, RoomPlace, RoomProblem } from '../../api/house/assembly.js';
 import type { Catalog, Product } from '../../api/library/catalog.js';
-import type { CutBlock, DocsFile, Estimate, NoteGroup, RoomIn } from '../../api/room/docs.js';
+import type { CutBlock, DocsFile, Estimate, NoteGroup, EstimateRoom } from '../../api/room/docs.js';
 import { houseDocs } from '../house/docs.js';
 import { roomDocs } from '../room/docs.js';
 
@@ -24,7 +24,7 @@ const sumOf = (rows: readonly Row[], column: number): number => cents(rows.reduc
   const cell = row.cells[column];
   return typeof cell === 'number' ? sum + cell : sum;
 }, 0));
-const mark = (ok: boolean, text: string): Marked => ({ text, mark: ok ? '✓' : '✗' });
+const mark = (ok: boolean, text: string): MarkCell => ({ text, mark: ok ? '✓' : '✗' });
 
 /** a product's name (with its spec), with its pages and its shop's when it has any */
 function named(product: Product, spec = true): Cell {
@@ -56,13 +56,13 @@ function roomsSheet(model: ModelFile): Sheet {
   return { name: 'Rooms', columns, rows };
 }
 
-function tilesSheet(model: ModelFile, shown: Shown, catalog: Catalog): Sheet {
+function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
   const columns: readonly Column[] = [{ width: 40, share: 3 }, { width: 24, share: 2 },
     { width: 10, share: 1 }, { width: 34, share: 2 },
     { width: 12, digits: 2, fix: 9, format: MONEY },
     { width: 14, digits: 2, fix: 10, format: MONEY },
     { width: 14, digits: 2, fix: 10, format: MONEY }];
-  const laid = shown.kind === 'house' ? houseDocs.tiles(model, shown.house, catalog) : [];
+  const laid = houseDocs.tiles(model, house, catalog);
   const rows = laid.map((each): Row => ({ cells: [named(each.product),
     `${each.room.number}. ${each.room.name ?? each.room.id}`, each.where,
     `${each.count.tiles} tiles: ${each.count.whole} whole, ${each.count.cut} cut`,
@@ -135,7 +135,7 @@ function estimateSheet(title: string, estimate: Estimate): Sheet {
   for (const category of estimate.categories) {
     rows.push({ kind: 'category', cells: [category.name] },
       ...category.items.map((item): Row => ({ cells: [named(item.product), item.use,
-        item.quantity, item.unit, item.price, item.value, item.counted.join('; '),
+        item.quantity, item.unit, item.price, item.value, item.basis.join('; '),
         item.where.join(', ') || undefined] })),
       { kind: 'sum', cells: ['Sum', undefined, undefined, undefined, undefined, category.sum] });
   }
@@ -174,12 +174,13 @@ function noteRows(groups: readonly NoteGroup[], within?: string): Row[] {
   return groups.flatMap((group): Row[] => [
     { kind: 'category', cells: [within === undefined ? group.name : `${within}: ${group.name}`] },
     ...group.notes.map((note): Row => {
-      const lost = note.refers.filter(refer => !refer.found).map(refer => refer.id);
-      const refers = note.refers.map(refer => refer.id).join(', ');
+      const lost = note.references.filter(reference => !reference.found)
+        .map(reference => reference.id);
+      const ids = note.references.map(reference => reference.id).join(', ');
       return { cells: [note.topic, note.description, note.assumed, note.decide,
-        note.refers.length === 0 ? undefined
-          : mark(lost.length === 0, lost.length ? `${refers} (not found: ${lost.join(', ')})`
-            : refers)] };
+        note.references.length === 0 ? undefined
+          : mark(lost.length === 0, lost.length ? `${ids} (not found: ${lost.join(', ')})`
+            : ids)] };
     })]);
 }
 
@@ -194,16 +195,16 @@ function notesSheet(title: string, rows: readonly Row[]): Sheet {
 /* ================= THE ELEMENTS ================= */
 
 /** a node's name: its data's, else its id */
-const nameOf = (node: NodeIn<object>): string => ('name' in node.data
+const nameOf = (node: TreeNode<object>): string => ('name' in node.data
   && typeof node.data.name === 'string' ? node.data.name : node.id);
 const mm = (value: number): number => Math.round(value * 10) / 10;
 
-function elementsSheet(title: string, nodes: readonly NodeIn<object>[]): Sheet {
+function elementsSheet(title: string, nodes: readonly TreeNode<object>[]): Sheet {
   const columns: readonly Column[] = [{ width: 44, share: 3 }, { width: 40, share: 2 },
     ...Array.from({ length: 6 }, (): Column => ({ width: 9, digits: 1, fix: 6 }))];
   const rows: Row[] = [{ kind: 'title', cells: [title] }, { kind: 'head',
     cells: ['Node', 'Path', 'x', 'y', 'h', 'Size x', 'Size y', 'Size h'] }];
-  const walk = (node: NodeIn<object>, above: string, level: number): void => {
+  const walk = (node: TreeNode<object>, above: string, level: number): void => {
     const path = above ? `${above}/${node.id}` : node.id;
     const { extent } = node;
     rows.push({ level, ...(level ? {} : { kind: 'category' }), cells: [nameOf(node), path,
@@ -242,51 +243,55 @@ function ownChecks(problems: readonly string[], lost: readonly string[]): readon
   { name: 'Notes: what they refer to', about: 'Each note\'s carcass, place, node or product:'
     + ' in the room as assembled, in its estimate.', items: lost }];
 }
+/** a problem of a room's cabinets as the test says it */
+const said = (problem: RoomProblem): string =>
+  `${problem.room}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`;
 const lostOf = (groups: readonly NoteGroup[], within: string): readonly string[] =>
-  groups.flatMap(group => group.notes.flatMap(note => note.refers.filter(refer => !refer.found)
-    .map(refer => `${within}: ${note.topic}: ${refer.id}`)));
+  groups.flatMap(group => group.notes.flatMap(note => note.references
+    .filter(reference => !reference.found)
+    .map(reference => `${within}: ${note.topic}: ${reference.id}`)));
 
 /* ================= THE BOOK ================= */
 
-function roomBook(shown: Extract<Shown, { readonly kind: 'room' }>, catalog: Catalog): Book {
-  const entry: RoomIn = shown.docs === undefined ? { id: shown.id, room: shown.room }
-    : { id: shown.id, room: shown.room, docs: shown.docs };
+function roomBook(scope: Extract<Scope, { readonly kind: 'room' }>, catalog: Catalog): Book {
+  const entry: EstimateRoom = scope.docs === undefined ? { id: scope.id, room: scope.room }
+    : { id: scope.id, room: scope.room, docs: scope.docs };
   const estimate = roomDocs.estimate([entry], [], catalog);
-  const notes = shown.docs === undefined ? [] : roomDocs.notes(shown.room, shown.docs, catalog);
-  const blocks = roomDocs.cutList(shown.room);
-  const problems = shown.room.problems.map(problem =>
-    `${shown.id}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`);
-  return { title: shown.name, sheets: [estimateSheet(shown.name, estimate),
-    ...(blocks.length ? [cutListSheet(shown.name, blocks, catalog)] : []),
-    productsSheet(estimate), notesSheet(shown.name, noteRows(notes)),
-    elementsSheet(shown.name, shown.room.nodes),
-    testSheet(shown.name, [...shown.checks, ...ownChecks(problems, lostOf(notes, shown.id))])] };
+  const notes = scope.docs === undefined ? [] : roomDocs.notes(scope.room, scope.docs, estimate);
+  const blocks = roomDocs.cutList(scope.room);
+  const problems = scope.room.problems.map(problem => said({ ...problem, room: scope.id }));
+  return { title: scope.name, sheets: [estimateSheet(scope.name, estimate),
+    ...(blocks.length ? [cutListSheet(scope.name, blocks, catalog)] : []),
+    productsSheet(estimate), notesSheet(scope.name, noteRows(notes)),
+    elementsSheet(scope.name, scope.room.nodes),
+    testSheet(scope.name, [...scope.checks, ...ownChecks(problems, lostOf(notes, scope.id))])] };
 }
 
-function houseBook(shown: Extract<Shown, { readonly kind: 'house' }>, catalog: Catalog): Book {
-  const { model, house, docs } = shown;
+function houseBook(scope: Extract<Scope, { readonly kind: 'house' }>, catalog: Catalog): Book {
+  const { model, house, docs } = scope;
   const title = model.house.name ?? model.house.id;
   const names = namesOf(model);
   const estimate = houseDocs.estimate(model, house, docs, catalog);
   const roomNotes = house.rooms.flatMap(({ id, room }) => {
     const file: DocsFile | undefined = docs[id];
-    return file === undefined ? [] : [{ id, notes: roomDocs.notes(room, file, catalog) }];
+    /* each room's notes against its own estimate: a product of another room is not its */
+    return file === undefined ? [] : [{ id, notes: roomDocs.notes(room, file,
+      roomDocs.estimate([{ id, room, docs: file }], [], catalog)) }];
   });
   const own = houseDocs.notes(model);
   const notes: Row[] = [{ kind: 'category', cells: [own.source] },
     ...own.notes.map((note): Row => ({ cells: [undefined, note] })),
     ...roomNotes.flatMap(each => noteRows(each.notes, names.get(each.id) ?? each.id))];
-  const problems = house.problems.map(problem =>
-    `${problem.room}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`);
-  return { title, sheets: [roomsSheet(model), tilesSheet(model, shown, catalog),
+  const problems = house.problems.map(said);
+  return { title, sheets: [roomsSheet(model), tilesSheet(model, house, catalog),
     doorsSheet(model, catalog), estimateSheet(title, estimate), productsSheet(estimate),
     notesSheet(title, notes), elementsSheet(title, [house.tree]),
-    testSheet(title, [...shown.checks, ...ownChecks(problems,
+    testSheet(title, [...scope.checks, ...ownChecks(problems,
       roomNotes.flatMap(each => lostOf(each.notes, each.id)))])] };
 }
 
-const bookOf = (shown: Shown, catalog: Catalog): Book =>
-  (shown.kind === 'house' ? houseBook(shown, catalog) : roomBook(shown, catalog));
+const bookOf = (scope: Scope, catalog: Catalog): Book =>
+  (scope.kind === 'house' ? houseBook(scope, catalog) : roomBook(scope, catalog));
 
 /* ================= THE XLSX ================= */
 

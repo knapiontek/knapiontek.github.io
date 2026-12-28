@@ -126,20 +126,20 @@ function placedOf(nodes) {
 }
 /* ================= THE DOCS FILE ================= */
 const FORMAT = 'docs';
-const VERSION = 2;
+const VERSION = 3;
 const text = v.string();
 const optional = v.exactOptional;
 const RULES = ['confirmats', 'carcassBrackets', 'drawerScrews', 'drawerOpeners',
     'hangers', 'wallBrackets', 'wallAnchors', 'bracketScrews', 'backScrews', 'jointScrews',
     'insideScrews', 'dummyBrackets', 'plinthClips', 'cutleryTrays', 'worktopJoints', 'udProfiles',
     'cdProfiles', 'cornerBead', 'seal', 'plasterboard'];
-const COUNTED = v.strictObject({ product: text, per: v.number() });
+const RATE = v.strictObject({ product: text, per: v.number() });
 const EXTRA = v.strictObject({ product: text, quantity: v.number(), use: text });
 const NOTE = v.strictObject({ topic: text, description: optional(text), assumed: optional(text),
-    decide: optional(text), refers: optional(v.array(text)) });
+    decide: optional(text), references: optional(v.array(text)) });
 const DOCS_FILE = v.strictObject({
     banding: v.record(text, text), cutting: optional(text),
-    counted: v.record(v.picklist(RULES), COUNTED), extras: v.array(EXTRA),
+    rates: v.record(v.picklist(RULES), RATE), extras: v.array(EXTRA),
     notes: v.array(v.strictObject({ name: text, notes: v.array(NOTE) }))
 });
 const read = (url) => json.read(url, FORMAT, VERSION, `room: ${url.pathname.split('/').pop() ?? ''}`, DOCS_FILE);
@@ -200,17 +200,17 @@ function roomBought({ room, docs }, catalog) {
         if (product.unit === 'm') {
             const length = its.reduce((sum, each) => sum + each.row.size[0] * each.row.count, 0) / 1000;
             bought.push({ product, amount: length, unit: 'm',
-                counted: `cut list ${codes}: ${said(length)} m` });
+                basis: `cut list ${codes}: ${said(length)} m` });
         }
         else if (sheet?.length !== undefined && sheet.depth !== undefined) {
             const one = sheet.length * sheet.depth / 1e6;
             const unit = product.unit ?? 'sheet';
             bought.push({ product, amount: area / one, unit,
-                counted: `cut list ${codes}: ${said(area)} m² / ${said(one)} m² a ${unit}` });
+                basis: `cut list ${codes}: ${said(area)} m² / ${said(one)} m² a ${unit}` });
         }
         else {
             bought.push({ product, amount: area, unit: 'm²',
-                counted: `cut list ${codes}: ${said(area)} m²` });
+                basis: `cut list ${codes}: ${said(area)} m²` });
         }
     }
     /* the banding of each board, the cutting of the sheets */
@@ -233,42 +233,42 @@ function roomBought({ room, docs }, catalog) {
     }
     for (const [key, { metres, codes }] of banding) {
         bought.push({ product: catalog.product(key), amount: metres, unit: 'm',
-            counted: `cut list ${[...codes].join(', ')}: ${said(metres)} m banded` });
+            basis: `cut list ${[...codes].join(', ')}: ${said(metres)} m banded` });
     }
     if (docs?.cutting !== undefined && cutting > 0) {
         bought.push({ product: catalog.product(docs.cutting), amount: cutting,
             unit: 'm',
-            counted: `cut list ${[...cutCodes].join(', ')}: ${said(cutting)} m cut` });
+            basis: `cut list ${[...cutCodes].join(', ')}: ${said(cutting)} m cut` });
     }
     /* every product standing in the room */
     for (const [product, where] of placedOf(room.nodes)) {
         bought.push({ product, amount: where.length, unit: product.unit ?? 'pc',
-            counted: `the model: ${where.length} placed`, where });
+            basis: `the model: ${where.length} placed`, where });
     }
     /* the rules */
     for (const rule of RULES) {
-        const counted = docs?.counted[rule];
-        if (counted === undefined)
+        const rate = docs?.rates[rule];
+        if (rate === undefined)
             continue;
         const base = ruleBase(rule, room, blocks);
-        const amount = base.amount * counted.per;
+        const amount = base.amount * rate.per;
         if (amount === 0)
             continue;
-        const product = catalog.product(counted.product);
+        const product = catalog.product(rate.product);
         bought.push({ product, amount, unit: product.unit ?? 'pc',
-            counted: `assumed: ${counted.per} a thing × ${said(base.amount)} ${base.of}` });
+            basis: `assumed: ${rate.per} a thing × ${said(base.amount)} ${base.of}` });
     }
     /* the tiles as laid */
     for (const laid of room.laid) {
         bought.push({ product: catalog.product(laid.tiling.product, laid.tiling.options),
             amount: laid.count.area, unit: 'm²',
-            counted: `laid on the ${laid.where}: ${said(laid.count.area)} m²` });
+            basis: `laid on the ${laid.where}: ${said(laid.count.area)} m²` });
     }
     /* what the model does not hold */
     for (const extra of docs?.extras ?? []) {
         const product = catalog.product(extra.product);
         bought.push({ product, amount: extra.quantity, bought: true,
-            unit: product.unit ?? 'pc', use: extra.use, counted: 'the docs file' });
+            unit: product.unit ?? 'pc', use: extra.use, basis: 'the docs file' });
     }
     return bought;
 }
@@ -291,7 +291,7 @@ function itemOf(bought) {
         product, ...(uses.length ? { use: uses.join('; ') } : {}), quantity,
         unit, ...(price === undefined ? {} : { price,
             value: cents(quantity * price) }),
-        counted: [...bought.map(each => each.counted),
+        basis: [...bought.map(each => each.basis),
             ...(product.pack === undefined ? [] : [`${product.pack} a ${product.unit ?? 'pc'}`])],
         where: bought.flatMap(each => each.where ?? [])
     };
@@ -299,13 +299,13 @@ function itemOf(bought) {
 function estimate(rooms, extras, catalog) {
     /* each room's, its id before each line and each place; the extras as listed */
     const all = rooms.flatMap(entry => roomBought(entry, catalog).map((each) => ({
-        ...each, counted: `${entry.id}: ${each.counted}`,
+        ...each, basis: `${entry.id}: ${each.basis}`,
         ...(each.where ? { where: each.where.map(path => `${entry.id}/${path}`) } : {})
     })));
     for (const extra of extras) {
         const product = catalog.product(extra.product);
         all.push({ product, amount: extra.quantity, bought: true, unit: product.unit ?? 'pc',
-            use: extra.use, counted: `as listed: ${extra.quantity}` });
+            use: extra.use, basis: `as listed: ${extra.quantity}` });
     }
     /* the same product with the same options (the catalog's one), one item: the rooms' boards
        together, then whole */
@@ -323,7 +323,7 @@ function estimate(rooms, extras, catalog) {
         unpriced: items.filter(item => item.value === undefined).length };
 }
 /* ================= THE NOTES ================= */
-function notes(room, docs, catalog) {
+function notes(room, docs, estimate) {
     /* what a note may be about: the carcasses and places of the cabinets, the room's nodes, the
        products of its estimate */
     const known = new Set();
@@ -339,7 +339,7 @@ function notes(room, docs, catalog) {
     };
     for (const node of room.nodes)
         walk(node);
-    for (const category of estimate([{ id: '', room, docs }], [], catalog).categories) {
+    for (const category of estimate.categories) {
         for (const item of category.items)
             known.add(item.product.key);
     }
@@ -348,7 +348,7 @@ function notes(room, docs, catalog) {
             ...(note.description === undefined ? {} : { description: note.description }),
             ...(note.assumed === undefined ? {} : { assumed: note.assumed }),
             ...(note.decide === undefined ? {} : { decide: note.decide }),
-            refers: (note.refers ?? []).map(id => ({ id, found: known.has(id) }))
+            references: (note.references ?? []).map(id => ({ id, found: known.has(id) }))
         })) }));
 }
 /* ================= THE MODULE ================= */

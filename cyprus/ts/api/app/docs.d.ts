@@ -42,19 +42,19 @@ export interface SheetLink {
 }
 
 /** a text with its links (a product, its shops' pages) */
-export interface Linked {
+export interface LinkCell {
   readonly text: string;
   readonly links: readonly SheetLink[];
 }
 
 /** a text marked: ✓ (green), ✗ (red) */
-export interface Marked {
+export interface MarkCell {
   readonly text: string;
   readonly mark: '✓' | '✗';
 }
 
 /** a cell: empty, a text, a number, a text with its links, a text marked */
-export type Cell = undefined | string | number | Linked | Marked;
+export type Cell = undefined | string | number | LinkCell | MarkCell;
 
 /** a row: what it is (a title, the columns' heads, a category's head, a sum; none: a row of the
     sheet), its level in a tree (none: 0), its cells from the first column */
@@ -81,7 +81,7 @@ export interface Book {
 
 /** what the book is of: the house (its model, as assembled, its rooms' docs files, its checks),
     or a room (its id and name, as assembled, its docs file (none: no cabinets), its check) */
-export type Shown =
+export type Scope =
   | { readonly kind: 'house'; readonly model: ModelFile; readonly house: House;
     readonly docs: DocsById; readonly checks: readonly Check[] }
   | { readonly kind: 'room'; readonly id: string; readonly name: string; readonly room: Room;
@@ -91,7 +91,7 @@ export interface AppDocs {
   /** the book of what is shown:
       the house: Rooms, Tiles, Doors, Estimate, Products, Notes, Elements, Test;
       a room: Estimate, Cut list (its cabinets'), Products, Notes, Elements, Test */
-  bookOf(shown: Shown, catalog: Catalog): Book;
+  bookOf(shown: Scope, catalog: Catalog): Book;
   /** a book written as an XLSX file (in the browser: downloaded; SheetJS, read on the first) */
   saveXlsx(book: Book, file: string): Promise<void>;
 }

@@ -9,7 +9,7 @@
 /// <reference types="node" />
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import type { NodeIn } from '../../api/core/hierarchy';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type { HouseNode, RoomFilesById } from '../../api/house/assembly';
 import type { RoomNode, RoomShell } from '../../api/room/assembly';
 import { houses as implemented } from '../../src/house/assembly';
@@ -32,9 +32,9 @@ const model = await houses.read(new URL('house/model.json', DATA));
 const files = await houses.readRooms(model, new URL('room/', DATA));
 const house = houses.assemble(model, files, catalog);
 
-type TreeNode = NodeIn<HouseNode | RoomNode>;
+type HouseTreeNode = TreeNode<HouseNode | RoomNode>;
 /** a node of the tree by its id */
-function find(node: TreeNode, id: string): TreeNode | undefined {
+function find(node: HouseTreeNode, id: string): HouseTreeNode | undefined {
   if (node.id === id) return node;
   for (const child of node.children ?? []) {
     const found = find(child, id);
@@ -123,7 +123,7 @@ story('An editor\'s draft: a room\'s files in place of the repo\'s', () => {
   const draft: RoomFilesById = own
     ? { ...files, bathroom_5: { ...own, scene: { ...own.scene, fixtures: [] } } } : files;
   const drafted = houses.assemble(model, draft, catalog);
-  const count = (tree: TreeNode): number | undefined =>
+  const count = (tree: HouseTreeNode): number | undefined =>
     find(tree, 'bathroom_5')?.children?.filter(node => node.data.kind === 'fixture'
       && !['downlights', 'pendants'].includes(node.data.layer)).length;
   show('the repo\'s bathroom: its fixtures', count(house.tree), 13);

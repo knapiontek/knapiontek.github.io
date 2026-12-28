@@ -10,7 +10,7 @@ import type {
 } from '../../api/core/geometry.js';
 import type { TileModule } from '../../api/library/catalog.js';
 import type {
-  Casing, EdgeCuts, Laying, Pattern, RoomWall, Surface, TileCount, TiledRoom, TilePiece, Tiles
+  Casing, EdgeCuts, Laying, Pattern, RoomWall, Surface, TileCount, TileRoom, TilePiece, Tiles
 } from '../../api/room/tiles.js';
 import { geometry } from '../core/geometry.js';
 
@@ -79,7 +79,7 @@ const footprint = (box: Box): Rect => ({ x: box.x, y: box.y });
 
 const near = (first: number, second: number): boolean => geometry.number.near(first, second);
 
-function surfaces(room: TiledRoom): readonly Surface[] {
+function surfaces(room: TileRoom): readonly Surface[] {
   const ceiling = room.ceilingHeight;
   const { walls, casings } = room;
   const out: Surface[] = [];

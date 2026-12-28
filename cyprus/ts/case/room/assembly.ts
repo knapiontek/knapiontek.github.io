@@ -12,9 +12,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import type { Box, Rect } from '../../api/core/geometry';
-import type { NodeIn } from '../../api/core/hierarchy';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type {
-  PlacedSolid, RoomNode, RoomShell, SceneFile, SceneFixture, SurfaceStart, Tiling
+  RoomSolid, RoomNode, RoomShell, SceneFile, SceneFixture, SurfaceStart, Tiling
 } from '../../api/room/assembly';
 import { geometry } from '../../src/core/geometry';
 import { catalogs } from '../../src/library/catalog';
@@ -94,7 +94,7 @@ const SCENE: SceneFile = {
 };
 
 const room = rooms.assemble(SHELL, SCENE, design, catalog);
-const node = (id: string): NodeIn<RoomNode> | undefined =>
+const node = (id: string): TreeNode<RoomNode> | undefined =>
   room.nodes.find(each => each.id === id);
 
 const read = await rooms.read(new URL('room/room_356.scene.json', DATA));
@@ -232,13 +232,13 @@ story('No solid in another: what stands in the room as solids, the meetings, its
     'upper/attic_1/mirror');
   const solid = (x0: number, x1: number): ReturnType<typeof geometry.solid.of> =>
     geometry.solid.of(box(x0, x1, 0, 100, 0, 100));
-  const a: PlacedSolid = { what: 'a plinth', layer: 'plinth', solid: solid(0, 100) };
-  const b: PlacedSolid = { what: 'b plinth', layer: 'plinth', solid: solid(99, 200) };
-  const c: PlacedSolid = { what: 'c plinth', layer: 'plinth', solid: solid(200, 300) };
-  const casing: PlacedSolid = { what: 'casing1 casings', layer: 'casings', solid: solid(0, 300) };
-  const riser: PlacedSolid = { what: 'riser riser', layer: 'riser', solid: solid(100, 150) };
-  const tap: PlacedSolid = { what: 'tap body', layer: 'tap', solid: solid(0, 50), product: 'tap' };
-  const spout: PlacedSolid = { what: 'tap spout', layer: 'tap', solid: solid(40, 90),
+  const a: RoomSolid = { what: 'a plinth', layer: 'plinth', solid: solid(0, 100) };
+  const b: RoomSolid = { what: 'b plinth', layer: 'plinth', solid: solid(99, 200) };
+  const c: RoomSolid = { what: 'c plinth', layer: 'plinth', solid: solid(200, 300) };
+  const casing: RoomSolid = { what: 'casing1 casings', layer: 'casings', solid: solid(0, 300) };
+  const riser: RoomSolid = { what: 'riser riser', layer: 'riser', solid: solid(100, 150) };
+  const tap: RoomSolid = { what: 'tap body', layer: 'tap', solid: solid(0, 50), product: 'tap' };
+  const spout: RoomSolid = { what: 'tap spout', layer: 'tap', solid: solid(40, 90),
     product: 'tap' };
   show('two meeting by 1, two touching: the first pair only',
     rooms.meetings([a, b, c], () => true), ['a plinth × b plinth']);

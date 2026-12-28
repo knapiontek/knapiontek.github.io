@@ -1,27 +1,9 @@
 {
  "format": "docs",
- "version": 2,
+ "version": 3,
  "banding": {
   "board-16-drawer-parts": "edge-banding-22-pur",
   "egger-h1180-st37": "edge-banding-22-pur"
- },
- "counted": {
-  "confirmats": {
-   "per": 12,
-   "product": "confirmat-6-4x50"
-  },
-  "drawerOpeners": {
-   "per": 1,
-   "product": "blum-tip-on-blumotion-l1"
-  },
-  "drawerScrews": {
-   "per": 12,
-   "product": "standers-screw-4x16"
-  },
-  "hangers": {
-   "per": 1,
-   "product": "camar-807-hangers"
-  }
  },
  "cutting": "m-hm-board-cutting",
  "extras": [
@@ -82,20 +64,38 @@
    "notes": [
     {
      "description": "Hung on hidden hangers, a drawer under each basin, push to open; carcasses, fronts and the top of one decor board (H1180).",
-     "refers": ["V1", "V2"],
+     "references": ["V1", "V2"],
      "topic": "The vanity"
     },
     {
      "description": "One layer of the same board, banded all round (a wet room); the basins' holes from their template once they are bought.",
-     "refers": ["catalano-green-lux-60x40"],
+     "references": ["catalano-green-lux-60x40"],
      "topic": "The top"
     },
     {
      "description": "Plasterboard on a frame, by the owner, over the WC frame and the riser in the corner; tiled.",
-     "refers": ["wc-frame-geberit-duofix"],
+     "references": ["wc-frame-geberit-duofix"],
      "topic": "The WC casing"
     }
    ]
   }
- ]
+ ],
+ "rates": {
+  "confirmats": {
+   "per": 12,
+   "product": "confirmat-6-4x50"
+  },
+  "drawerOpeners": {
+   "per": 1,
+   "product": "blum-tip-on-blumotion-l1"
+  },
+  "drawerScrews": {
+   "per": 12,
+   "product": "standers-screw-4x16"
+  },
+  "hangers": {
+   "per": 1,
+   "product": "camar-807-hangers"
+  }
+ }
 }

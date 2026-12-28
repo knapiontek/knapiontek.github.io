@@ -86,12 +86,12 @@ story('The house\'s estimate: every room\'s together, its doors; the boards boug
       'wardrobe_8']);
     const white = item('white-melamine-18');
     show('the white carcass board: four rooms\' 76.46 m², 13.18 sheets, and 1 for bathroom 5\'s'
-      + ' casing: 15 (room by room, whole: 16)', [white?.quantity, white?.counted.length],
+      + ' casing: 15 (room by room, whole: 16)', [white?.quantity, white?.basis.length],
     [15, 5]);
     show('a door\'s set: as listed, what for', item('porta-hide-wc-80')?.use?.split('; ')[0],
       'the door 900/2070, Ground');
     show('the oak floor: rooms with no docs file, their tiles still counted',
-      item('atlas-log-icon-oak-forest')?.counted.length, 7);
+      item('atlas-log-icon-oak-forest')?.basis.length, 7);
     show('the total: its sums', Math.abs(priced.total - priced.categories.reduce((total,
       category) => total + category.sum, 0)) < 0.01, true);
   });

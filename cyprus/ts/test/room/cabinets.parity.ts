@@ -11,10 +11,10 @@
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
 import type { Box } from '../../api/core/geometry';
-import type { NodeIn } from '../../api/core/hierarchy';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type { ApplianceHeights, Catalogs } from '../../api/library/catalog';
 import type {
-  CabinetNode, Cabinets, CabinetsModule, Counts, Front, Piece, Placed
+  CabinetNode, Cabinets, CabinetsModule, Counts, Front, Piece, Placement
 } from '../../api/room/cabinets';
 import { show, story } from '../../show';
 
@@ -101,7 +101,7 @@ const fitOf = (heights: ApplianceHeights): unknown => ({
 });
 
 /** a component as the prototype's item */
-const itemOf = (item: Placed): unknown => ({
+const itemOf = (item: Placement): unknown => ({
   index: item.index, group: item.group, column: item.column, span: item.span,
   height: item.h[1] - item.h[0], type: item.type, tags: item.tags, carcass: item.carcass ?? '',
   handle: item.handle ?? '', hinge: item.hinge ?? '', gaps: item.gaps, note: item.note ?? '',
@@ -218,7 +218,7 @@ const theirLayout = (group: PrototypeRecord): unknown => {
 };
 
 /** a node as the prototype's, with its path; its children after it */
-function nodesOf(node: NodeIn<CabinetNode>, path: string): unknown[] {
+function nodesOf(node: TreeNode<CabinetNode>, path: string): unknown[] {
   const extent = node.extent;
   const data = node.data;
   /* the fridge-freezer: its role's name here, 'fridge' there */
@@ -256,7 +256,7 @@ function nodesOf(node: NodeIn<CabinetNode>, path: string): unknown[] {
   return [own, ...(node.children ?? []).flatMap(child => nodesOf(child, here))];
 }
 /** whether a hood is under a node: its chimney up to the ceiling */
-const hasHood = (node: NodeIn<CabinetNode>): boolean =>
+const hasHood = (node: TreeNode<CabinetNode>): boolean =>
   (node.children ?? []).some(child => child.id === 'hood' || hasHood(child));
 const theirHood = (node: PrototypeNode): boolean =>
   (node.children ?? []).some(child => child.ceiling === true || theirHood(child));

@@ -24,17 +24,17 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Frame, Solid, Vec2, Vec3 } from '../core/geometry';
-import type { Check, NodeIn } from '../core/hierarchy';
+import type { Check, TreeNode } from '../core/hierarchy';
 import type { Catalog, ProductRef, Product } from '../library/catalog';
 import type { Hand, Part, Shape, Size } from '../library/shapes';
 import type { CabinetNode, Cabinets, CabinetsFile, Problem } from './cabinets';
-import type { EdgeCuts, Pattern, TileCount, TiledRoom } from './tiles';
+import type { EdgeCuts, Pattern, TileCount, TileRoom } from './tiles';
 
 /* ================= WHAT THE HOUSE TELLS A ROOM ================= */
 
 /** a room's shell, in its axes: its id; its floor, its ceiling's height, the roof's slopes over
     it, its walls with their openings, its doorways (its part of each door, to the door's line) */
-export interface RoomShell extends Omit<TiledRoom, 'casings' | 'setInFloor'> {
+export interface RoomShell extends Omit<TileRoom, 'casings' | 'setInFloor'> {
   readonly id: string;
 }
 
@@ -156,7 +156,7 @@ export interface TileLook {
 
 /** a face tiled: its outline in the room, the way it faces, how its tiles look (tiles have no
     thickness: a face where they lie) */
-export interface TiledFace {
+export interface TileFace {
   readonly points: readonly Vec3[];
   readonly normal: Vec3;
   readonly look: TileLook;
@@ -167,7 +167,7 @@ export interface TilesNode {
   readonly kind: 'tiles';
   readonly name: string;
   readonly layer: 'floorTiles' | 'wallTiles';
-  readonly faces: readonly TiledFace[];
+  readonly faces: readonly TileFace[];
 }
 
 /** a node under a room: its cabinets' (a group, all in it), a fixture, a casing, its tiles */
@@ -175,7 +175,7 @@ export type RoomNode = CabinetNode | FixtureNode | CasingNode | TilesNode;
 
 /** a surface's tiles as laid: its id, its name, the point laid from, the least piece at each
     edge */
-export interface LaidSurface {
+export interface TileSurface {
   readonly id: string;
   readonly name: string;
   readonly from: Vec2;
@@ -183,20 +183,20 @@ export interface LaidSurface {
 }
 
 /** a room's tiles laid on the floor or the walls: the tiling, all counted, each surface */
-export interface LaidTiles {
+export interface TileLaying {
   readonly where: 'floor' | 'walls';
   readonly tiling: Tiling;
   readonly count: TileCount;
-  readonly surfaces: readonly LaidSurface[];
+  readonly surfaces: readonly TileSurface[];
 }
 
 /** a room assembled: its nodes (under its own node, in its axes), its metal, its cabinets
     (assembled once), its tiles laid, the problems found (its cabinets' components') */
 export interface Room {
-  readonly nodes: readonly NodeIn<RoomNode>[];
+  readonly nodes: readonly TreeNode<RoomNode>[];
   readonly metal?: string;
   readonly cabinets?: Cabinets;
-  readonly laid: readonly LaidTiles[];
+  readonly laid: readonly TileLaying[];
   readonly problems: readonly Problem[];
 }
 
@@ -205,7 +205,7 @@ export interface Room {
 /** a solid where a check looks: what it is (its node's path from where the check looks, its
     layer), the solid there; the product it is of (none: a board, a casing; a product's parts
     meet each other, drawn as one) */
-export interface PlacedSolid {
+export interface RoomSolid {
   readonly what: string;
   readonly layer: string;
   readonly solid: Solid;
@@ -228,12 +228,12 @@ export interface Rooms {
       check looks (its path there, '' at the room): what is a box or an extrusion along x
       (boards, fronts, worktops, casings, the bodies of products); not what is round or flat
       (library/shapes: solid), nor tiles (they have no thickness) */
-  solids(room: Room, frame: Frame, path: string): readonly PlacedSolid[];
+  solids(room: Room, frame: Frame, path: string): readonly RoomSolid[];
   /** the solids that meet, 1 or more each way: each pair, 'what layer × what layer', in their
       order; not two of one product, nor a casing and what it hides (a WC's frame, the riser);
       keep: which pairs count */
-  meetings<Placed extends PlacedSolid>(solids: readonly Placed[],
-    keep: (first: Placed, second: Placed) => boolean): readonly string[];
+  meetings<Placement extends RoomSolid>(solids: readonly Placement[],
+    keep: (first: Placement, second: Placement) => boolean): readonly string[];
   /** a room's own check: no solid in another of what stands in it, each meeting listed, the
       accepted ones too (two plinths crossing in a corner, a loose shelf at a hinge post) */
   check(room: Room): Check;

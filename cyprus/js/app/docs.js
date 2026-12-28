@@ -38,13 +38,13 @@ function roomsSheet(model) {
     rows.push({ cells: ['The model at the blocks\' faces; archon after plaster.'] });
     return { name: 'Rooms', columns, rows };
 }
-function tilesSheet(model, shown, catalog) {
+function tilesSheet(model, house, catalog) {
     const columns = [{ width: 40, share: 3 }, { width: 24, share: 2 },
         { width: 10, share: 1 }, { width: 34, share: 2 },
         { width: 12, digits: 2, fix: 9, format: MONEY },
         { width: 14, digits: 2, fix: 10, format: MONEY },
         { width: 14, digits: 2, fix: 10, format: MONEY }];
-    const laid = shown.kind === 'house' ? houseDocs.tiles(model, shown.house, catalog) : [];
+    const laid = houseDocs.tiles(model, house, catalog);
     const rows = laid.map((each) => ({ cells: [named(each.product),
             `${each.room.number}. ${each.room.name ?? each.room.id}`, each.where,
             `${each.count.tiles} tiles: ${each.count.whole} whole, ${each.count.cut} cut`,
@@ -110,7 +110,7 @@ function estimateSheet(title, estimate) {
                 'Where'] }];
     for (const category of estimate.categories) {
         rows.push({ kind: 'category', cells: [category.name] }, ...category.items.map((item) => ({ cells: [named(item.product), item.use,
-                item.quantity, item.unit, item.price, item.value, item.counted.join('; '),
+                item.quantity, item.unit, item.price, item.value, item.basis.join('; '),
                 item.where.join(', ') || undefined] })), { kind: 'sum', cells: ['Sum', undefined, undefined, undefined, undefined, category.sum] });
     }
     rows.push({ kind: 'sum', cells: ['Total', undefined, undefined, undefined, undefined,
@@ -141,12 +141,13 @@ function noteRows(groups, within) {
     return groups.flatMap((group) => [
         { kind: 'category', cells: [within === undefined ? group.name : `${within}: ${group.name}`] },
         ...group.notes.map((note) => {
-            const lost = note.refers.filter(refer => !refer.found).map(refer => refer.id);
-            const refers = note.refers.map(refer => refer.id).join(', ');
+            const lost = note.references.filter(reference => !reference.found)
+                .map(reference => reference.id);
+            const ids = note.references.map(reference => reference.id).join(', ');
             return { cells: [note.topic, note.description, note.assumed, note.decide,
-                    note.refers.length === 0 ? undefined
-                        : mark(lost.length === 0, lost.length ? `${refers} (not found: ${lost.join(', ')})`
-                            : refers)] };
+                    note.references.length === 0 ? undefined
+                        : mark(lost.length === 0, lost.length ? `${ids} (not found: ${lost.join(', ')})`
+                            : ids)] };
         })
     ]);
 }
@@ -204,42 +205,46 @@ function ownChecks(problems, lost) {
         { name: 'Notes: what they refer to', about: 'Each note\'s carcass, place, node or product:'
                 + ' in the room as assembled, in its estimate.', items: lost }];
 }
-const lostOf = (groups, within) => groups.flatMap(group => group.notes.flatMap(note => note.refers.filter(refer => !refer.found)
-    .map(refer => `${within}: ${note.topic}: ${refer.id}`)));
+/** a problem of a room's cabinets as the test says it */
+const said = (problem) => `${problem.room}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`;
+const lostOf = (groups, within) => groups.flatMap(group => group.notes.flatMap(note => note.references
+    .filter(reference => !reference.found)
+    .map(reference => `${within}: ${note.topic}: ${reference.id}`)));
 /* ================= THE BOOK ================= */
-function roomBook(shown, catalog) {
-    const entry = shown.docs === undefined ? { id: shown.id, room: shown.room }
-        : { id: shown.id, room: shown.room, docs: shown.docs };
+function roomBook(scope, catalog) {
+    const entry = scope.docs === undefined ? { id: scope.id, room: scope.room }
+        : { id: scope.id, room: scope.room, docs: scope.docs };
     const estimate = roomDocs.estimate([entry], [], catalog);
-    const notes = shown.docs === undefined ? [] : roomDocs.notes(shown.room, shown.docs, catalog);
-    const blocks = roomDocs.cutList(shown.room);
-    const problems = shown.room.problems.map(problem => `${shown.id}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`);
-    return { title: shown.name, sheets: [estimateSheet(shown.name, estimate),
-            ...(blocks.length ? [cutListSheet(shown.name, blocks, catalog)] : []),
-            productsSheet(estimate), notesSheet(shown.name, noteRows(notes)),
-            elementsSheet(shown.name, shown.room.nodes),
-            testSheet(shown.name, [...shown.checks, ...ownChecks(problems, lostOf(notes, shown.id))])] };
+    const notes = scope.docs === undefined ? [] : roomDocs.notes(scope.room, scope.docs, estimate);
+    const blocks = roomDocs.cutList(scope.room);
+    const problems = scope.room.problems.map(problem => said({ ...problem, room: scope.id }));
+    return { title: scope.name, sheets: [estimateSheet(scope.name, estimate),
+            ...(blocks.length ? [cutListSheet(scope.name, blocks, catalog)] : []),
+            productsSheet(estimate), notesSheet(scope.name, noteRows(notes)),
+            elementsSheet(scope.name, scope.room.nodes),
+            testSheet(scope.name, [...scope.checks, ...ownChecks(problems, lostOf(notes, scope.id))])] };
 }
-function houseBook(shown, catalog) {
-    const { model, house, docs } = shown;
+function houseBook(scope, catalog) {
+    const { model, house, docs } = scope;
     const title = model.house.name ?? model.house.id;
     const names = namesOf(model);
     const estimate = houseDocs.estimate(model, house, docs, catalog);
     const roomNotes = house.rooms.flatMap(({ id, room }) => {
         const file = docs[id];
-        return file === undefined ? [] : [{ id, notes: roomDocs.notes(room, file, catalog) }];
+        /* each room's notes against its own estimate: a product of another room is not its */
+        return file === undefined ? [] : [{ id, notes: roomDocs.notes(room, file, roomDocs.estimate([{ id, room, docs: file }], [], catalog)) }];
     });
     const own = houseDocs.notes(model);
     const notes = [{ kind: 'category', cells: [own.source] },
         ...own.notes.map((note) => ({ cells: [undefined, note] })),
         ...roomNotes.flatMap(each => noteRows(each.notes, names.get(each.id) ?? each.id))];
-    const problems = house.problems.map(problem => `${problem.room}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`);
-    return { title, sheets: [roomsSheet(model), tilesSheet(model, shown, catalog),
+    const problems = house.problems.map(said);
+    return { title, sheets: [roomsSheet(model), tilesSheet(model, house, catalog),
             doorsSheet(model, catalog), estimateSheet(title, estimate), productsSheet(estimate),
             notesSheet(title, notes), elementsSheet(title, [house.tree]),
-            testSheet(title, [...shown.checks, ...ownChecks(problems, roomNotes.flatMap(each => lostOf(each.notes, each.id)))])] };
+            testSheet(title, [...scope.checks, ...ownChecks(problems, roomNotes.flatMap(each => lostOf(each.notes, each.id)))])] };
 }
-const bookOf = (shown, catalog) => (shown.kind === 'house' ? houseBook(shown, catalog) : roomBook(shown, catalog));
+const bookOf = (scope, catalog) => (scope.kind === 'house' ? houseBook(scope, catalog) : roomBook(scope, catalog));
 /* ================= THE XLSX ================= */
 /** a cell as the workbook holds it: a number with its column's format, a text; a link's text
     with its first link */

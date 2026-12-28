@@ -91,7 +91,7 @@ story('The notes: each its references marked, ✓ found, ✗ not', () => {
   const lost = kitchen === undefined || kitchenDocs === undefined ? undefined
     : docs.bookOf({ kind: 'room', id: 'room_356', name: '356. Kitchen', room: kitchen,
       docs: { ...kitchenDocs, notes: [{ name: 'Design', notes: [{ topic: 'Gone',
-        refers: ['K99'] }] }] }, checks: [] }, catalog);
+        references: ['K99'] }] }] }, checks: [] }, catalog);
   show('a carcass not in the room: ✗, said which', rowOf(sheetOf('Notes', lost), 'Gone')
     ?.cells[4], { text: 'K99 (not found: K99)', mark: '✗' });
   show('and in the test: ✗ 1, which', sheetOf('Test', lost)?.rows.filter(row =>

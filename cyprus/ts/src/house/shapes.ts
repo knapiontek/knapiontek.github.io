@@ -8,7 +8,7 @@ import type {
   Box, HalfPlane, HalfSpace, Plane, Range, Region, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry.js';
 import type {
-  Element, ElementType, Finish, Frames, Glazed, HouseLine, HouseModel, Opening,
+  Element, ElementType, Finish, Frames, Window, HouseLine, HouseModel, Opening,
   OuterDoor, Side
 } from '../../api/house/assembly.js';
 import type {
@@ -364,7 +364,7 @@ function shapes(house: HouseModel): ShapesById {
   };
   /** a glazed opening's frame, bars and glass: the frame inset all round, mullions through,
       transoms stopping at them; the panes the glass between the bars */
-  const glazedFixtures = (glazed: Glazed, id: string, zero: Vec3, plane: OpeningPlane,
+  const glazedFixtures = (glazed: Window, id: string, zero: Vec3, plane: OpeningPlane,
     outline: Region): void => {
     const inner = region.polygons(outline).map(polygon => region.inset(polygon, frames.width))
       .reduce((all, each) => region.union(all, each));
