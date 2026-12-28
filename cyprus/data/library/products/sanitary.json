@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 6,
+ "version": 7,
  "products": {
   "bath-siphon-freestanding-click": {
    "links": [
@@ -157,6 +157,7 @@
      "url": "https://sklep.deante.pl/media/a8/49/2b/1780069754/BQS_x73M_65683_1780065919.pdf?ts=1780069754"
     }
    ],
+   "metal": "brass",
    "name": "Deante Silia tap",
    "price": {
     "amount": 610.84

@@ -1,6 +1,6 @@
 {
  "format": "products",
- "version": 6,
+ "version": 7,
  "products": {
   "amix-rubio-80-3x15": {
    "count": 3,
@@ -890,6 +890,7 @@
      "url": "https://www.ikea.com/pl/pl/p/eneryda-uchwyt-kolor-mosiadzu-70610837/"
     }
    ],
+   "metal": "brass",
    "name": "IKEA ENERYDA handle",
    "pack": 2,
    "price": {
