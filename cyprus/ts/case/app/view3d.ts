@@ -147,10 +147,18 @@ story('The panel switches layers, floors, the attic, the facade, the edges', () 
   view.visible(() => true);
   show('the facade on: the EPS finished', of('eps', 'ground').some(each =>
     colour(each) === catalog.material('graphite').color), true);
-  view.edges(false);
+  view.edges(false, false);
   show('the edges off: no line shown', view.lines().some(each => each.lines.visible), false);
-  view.edges(true);
-  show('the edges on: lines shown', view.lines().some(each => each.lines.visible), true);
+  view.edges(true, false);
+  show('the edges on: lines shown, none of all edges', [view.lines().some(each =>
+    each.lines.visible), view.lines().some(each => each.all && each.lines.visible)],
+  [true, false]);
+  view.edges(true, true);
+  show('all edges: the lines between two boards side by side too', view.lines()
+    .filter(each => each.all && each.lines.visible).map(each => each.group.layer)
+    .some(layer => layer === 'boards'), true);
+  show('a wall and its chimney: still no line between them (one plastered surface)',
+    view.lines().some(each => each.all && each.group.layer === 'chimney'), false);
 });
 
 story('The menu\'s cameras: from the front, the garden, above; on a room', () => {

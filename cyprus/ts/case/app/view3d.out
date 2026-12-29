@@ -25,7 +25,9 @@ The panel switches layers, floors, the attic, the facade, the edges
   the facade off: the EPS raw                  true  ✓
   the facade on: the EPS finished              true  ✓
   the edges off: no line shown                 false  ✓
-  the edges on: lines shown                    true  ✓
+  the edges on: lines shown, none of all edges [true, false]  ✓
+  all edges: the lines between two boards side by side too true  ✓
+  a wall and its chimney: still no line between them (one plastered surface) false  ✓
 
 The menu's cameras: from the front, the garden, above; on a room
   the front from the West, the garden from the East, above from over it [true, true, true]  ✓

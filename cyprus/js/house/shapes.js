@@ -431,10 +431,11 @@ const housePart = (part) => ({
 });
 /** a room's parts, the fittings in its metal */
 function roomParts(parts, metal, where) {
-    return parts.flatMap((part) => {
-        /* a board as its board draws it */
-        if (part.form === 'board')
-            return part.solids.map(each => ({ ...each, layer: part.layer }));
+    return parts.flatMap((part, piece) => {
+        /* a board as its board draws it: its solids one piece */
+        if (part.form === 'board') {
+            return part.solids.map(each => ({ ...each, layer: part.layer, piece }));
+        }
         if (part.material !== 'metal')
             return [part];
         if (metal === undefined)

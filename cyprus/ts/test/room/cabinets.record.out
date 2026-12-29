@@ -1,0 +1,58 @@
+
+bathroom_5
+  bathroom_5: groups laid out                  1 items  ✓
+  bathroom_5: pieces                           17 items  ✓
+  bathroom_5: fronts                           2 items  ✓
+  bathroom_5: counts                           18 fields  ✓
+  bathroom_5: issues                           0 items  ✓
+  bathroom_5: nodes                            14 items  ✓
+
+bathroom_7
+  bathroom_7: groups laid out                  1 items  ✓
+  bathroom_7: pieces                           20 items  ✓
+  bathroom_7: fronts                           3 items  ✓
+  bathroom_7: counts                           18 fields  ✓
+  bathroom_7: issues                           0 items  ✓
+  bathroom_7: nodes                            15 items  ✓
+
+bedroom_6
+  bedroom_6: groups laid out                   1 items  ✓
+  bedroom_6: pieces                            100 items  ✓
+  bedroom_6: fronts                            20 items  ✓
+  bedroom_6: counts                            18 fields  ✓
+  bedroom_6: issues                            0 items  ✓
+  bedroom_6: nodes                             116 items  ✓
+
+room_356
+  room_356: groups laid out                    3 items  ✓
+  room_356: pieces                             246 items  ✓
+  room_356: fronts                             25 items  ✓
+  room_356: counts                             18 fields  ✓
+  room_356: issues                             0 items  ✓
+  room_356: nodes                              332 items  ✓
+
+wardrobe_3
+  wardrobe_3: groups laid out                  2 items  ✓
+  wardrobe_3: pieces                           168 items  ✓
+  wardrobe_3: fronts                           16 items  ✓
+  wardrobe_3: counts                           18 fields  ✓
+  wardrobe_3: issues                           0 items  ✓
+  wardrobe_3: nodes                            134 items  ✓
+
+wardrobe_4
+  wardrobe_4: groups laid out                  2 items  ✓
+  wardrobe_4: pieces                           139 items  ✓
+  wardrobe_4: fronts                           14 items  ✓
+  wardrobe_4: counts                           18 fields  ✓
+  wardrobe_4: issues                           0 items  ✓
+  wardrobe_4: nodes                            116 items  ✓
+
+wardrobe_8
+  wardrobe_8: groups laid out                  2 items  ✓
+  wardrobe_8: pieces                           116 items  ✓
+  wardrobe_8: fronts                           12 items  ✓
+  wardrobe_8: counts                           18 fields  ✓
+  wardrobe_8: issues                           0 items  ✓
+  wardrobe_8: nodes                            96 items  ✓
+
+every record checked  ✓

@@ -3,7 +3,7 @@
 // tells it (a bathroom under the roof, one with an L-shaped floor), where a passage's floor ends
 // (its door line), the house assembled with its
 // rooms, an editor's draft of a room in place of the repo's, what is wrong in a model. The
-// whole house against the prototype: ts/test/house/assembly.parity.ts.
+// whole house against its record: ts/test/house/assembly.record.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/house/assembly.ts > ts/case/house/assembly.out
 

@@ -517,13 +517,15 @@ function create(options: {
   let around: string | undefined;
   let MESHES: Drawn[] = [];
   let LINES: (ViewLines & { readonly hideBy: readonly (readonly string[])[];
-    readonly key: string })[] = [];
+    readonly key: string; readonly all?: true })[] = [];
   /** each group's layer, floor, group of cabinets and room, by its key */
   let GROUPS = new Map<string, ViewGroup>();
   /** the lamps' lights, each of one group: lit at night, while its group shows */
   let LIGHTS: { readonly light: THREE.SpotLight | THREE.PointLight;
     readonly group: ViewGroup }[] = [];
   let showEdges = true;
+  /** the lines between two pieces in one plane too (two boards side by side) */
+  let showAll = false;
   let skipped = 0;
   let pieceCount = 0;
   let night = false;
@@ -649,14 +651,14 @@ function create(options: {
           ...(floor === undefined ? {} : { floor }),
           ...(cabinets === undefined ? {} : { cabinets }),
           ...(room === undefined ? {} : { room }) });
-      for (const part of data.parts) {
+      data.parts.forEach(part => {
         if (part.form === 'tiles') {
           TILED.push({ points: part.points.map(point => axes.place(at, point)),
             normal: axes.rotate(at, part.normal), uvAt: axes.place(at, part.look.from),
             look: keyOf({ product: part.look.product, tile: { size: part.look.size,
               joint: part.look.joint, shift: part.look.shift, lengthAlong: part.look.lengthAlong },
             color: part.look.grout }), layer: part.layer });
-          continue;
+          return;
         }
         const group = groupFor(part.layer ?? data.layer, (part.form === 'solid' ? part.floor
           : undefined) ?? data.floor);
@@ -664,20 +666,22 @@ function create(options: {
         const ownSolid = part.form === 'solid' ? part.solid : shapes.solid(part);
         if (ownSolid === undefined || part.form !== 'solid' && part.form !== 'box'
           && part.form !== 'extrude') {
-          if (part.form === 'solid') continue;
+          if (part.form === 'solid') return;
           const look = keyOf({ material: part.material });
           const other = { part, look, at, group };
           if (key) movingOther.set(key, [...movingOther.get(key) ?? [], other]);
           else drawOther(part, look, at, group);
-          continue;
+          return;
         }
         const placed = solid.place(at, ownSolid);
-        const cell: Cell = cellOf(part, ownSolid, placed, at, group,
-          part.mover ? `${node.path}#${part.mover}` : undefined);
+        /* the piece it is of: each board of a node one, the rest of a node one */
+        const piece = `${node.path}:${part.form === 'solid' ? part.piece ?? '' : ''}`;
+        const cell: Cell = { ...cellOf(part, ownSolid, placed, at, group,
+          part.mover ? `${node.path}#${part.mover}` : undefined), piece };
         if (key) moving.set(key, [...moving.get(key) ?? [], cell]);
         else still.push(cell);
         SOLIDS.push({ solid: placed, group, ...(key ? { mover: key } : {}) });
-      }
+      });
       for (const lampLight of data.lights) lamp(lampLight, at, groupFor(data.layer, data.floor));
       shownModel.children(node).forEach(collect);
     };
@@ -903,7 +907,8 @@ function create(options: {
       });
     }
     const same = (m: Vec3, n: Vec3): boolean => vector.dot(m, n) > 1 - 1e-9;
-    const out = new Map<string, { group: string; hideWhen: string[][]; points: number[] }>();
+    const out = new Map<string, { group: string; hideWhen: string[][]; points: number[];
+      all?: true }>();
     for (const segment of segments.values()) {
       const groups = new Map<string, Piece[]>();
       for (const piece of segment.on) {
@@ -911,9 +916,19 @@ function create(options: {
       }
       for (const [group, on] of groups) {
         const [first, second] = on;
-        /* a seam */
+        /* a seam: within one piece, none; between two, a line of all edges */
         if (on.length === 2 && first && second && same(first.normal, second.normal)
-          && first.cell.part === second.cell.part) continue;
+          && first.cell.part === second.cell.part) {
+          if (first.cell.piece === second.cell.piece) continue;
+          const key = `${group}!all`;
+          let line = out.get(key);
+          if (!line) {
+            line = { group, hideWhen: [], points: [], all: true };
+            out.set(key, line);
+          }
+          line.points.push(...segment.a.position, ...segment.b.position);
+          continue;
+        }
         const outside = on.filter(piece => !piece.cover);
         const covers = [...new Set(on.flatMap(piece => (piece.cover ? [piece.cover] : [])))];
         /** the face of another group that continues a plane of this group on the segment */
@@ -958,7 +973,8 @@ function create(options: {
       const segmentsDrawn = new THREE.LineSegments(made, look);
       into.add(segmentsDrawn);
       LINES.push({ lines: segmentsDrawn, group: groupAt(line.group), key: line.group,
-        hideWhen: line.hideWhen.map(sets => sets.map(groupAt)), hideBy: line.hideWhen });
+        hideWhen: line.hideWhen.map(sets => sets.map(groupAt)), hideBy: line.hideWhen,
+        ...(line.all ? { all: true } : {}) });
     }
   }
   /** another form: a mesh of its own, in its group; made in its node's axes, set in the
@@ -1102,7 +1118,7 @@ function create(options: {
         : each.finish.off) : each.base;
     }
     for (const each of LINES) {
-      each.lines.visible = showEdges && shown(each.group)
+      each.lines.visible = showEdges && (!each.all || showAll) && shown(each.group)
         && !each.hideWhen.some(sets => sets.every(shown));
     }
     for (const each of LIGHTS) each.light.visible = night && shown(each.group);
@@ -1110,8 +1126,9 @@ function create(options: {
     if (walking) walking.block = walks.map(SOLIDS.filter(each => shown(groupAt(each.group))));
     redraw();
   }
-  function edgesShown(onOrOff: boolean): void {
+  function edgesShown(onOrOff: boolean, all: boolean): void {
     showEdges = onOrOff;
+    showAll = all;
     visible(on);
   }
   function room(path: string | undefined): void {
@@ -1757,8 +1774,8 @@ function create(options: {
   return {
     show, visible, edges: edgesShown, room, view, sun: setSun, resize, dispose, camera,
     meshes: () => MESHES.map(({ mesh, group, look }) => ({ mesh, group, look })),
-    lines: () => LINES.map(({ lines: drawnLines, group, hideWhen }) =>
-      ({ lines: drawnLines, group, hideWhen })),
+    lines: () => LINES.map(({ lines: drawnLines, group, hideWhen, all }) =>
+      ({ lines: drawnLines, group, hideWhen, ...(all ? { all } : {}) })),
     count: (): ViewCount => ({ pieces: pieceCount, meshes: MESHES.length, lines: LINES.length,
       skipped }),
     movers: () => [...MOVERS.values()],

@@ -7,7 +7,10 @@ words, agreed, then the code.
 
 - **Cases** (`ts/case/`): the contracts' use cases on small data; the documentation of the code.
 - **Code checks** (`ts/test/`): what the cases cannot show about the code: the layers
-  (`project/layers`), the library's data whole (`library/catalog.data`), the code's rules.
+  (`project/layers`), the library's data whole (`library/catalog.data`), the code's rules, and
+  the records (`*.record.ts`): each module's results on the real data against its
+  `*.record.json`, made when they agreed with the prototype. A ✗ is a change: a fault, or meant
+  (then `RECORD=1 npx tsx <test>` records it anew, and the diff of the `.json` is read).
 - **Reality checks**: the house as it will be built, not the code: what the workshop cuts (the
   CNC's boards, every hole), what is ordered (counts), what fits where. Part of the program: run
   with the house in the page, shown in Documents, Test: no solid in another, the holes, the
@@ -33,7 +36,7 @@ designer's call, never the program's.
 
 - [ ] `test/project/rules`: no `any`, `as`, `@ts-ignore`, `null`; lines of 100 at most (today
       by hand).
-- [ ] The parity tests retired (`git rm ts/test/**/*.parity.*`) once 1 holds.
+- [x] The parity tests retired: records in their place, nothing read from `proto/`.
 
 ## 3. Words
 
@@ -55,7 +58,8 @@ designer's call, never the program's.
 - [ ] `git tag proto-last`; `git rm -r proto`.
 - [ ] The cases' `// prototype:` lines out; the audits' file:line lists out, their "Not as in
       the prototype, on purpose" kept as the module's decisions.
-- [ ] `case/app/app.ts` without `proto/app/app.json`; `ts/project.md` and the run script after.
+- [x] `case/app/app.ts` without `proto/app/app.json`.
+- [ ] `ts/project.md` and the run script without the prototype.
 
 ## From the prototype's TODO, still open
 

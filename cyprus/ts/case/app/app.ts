@@ -30,7 +30,7 @@ const apps = covered(implemented);
 const DATA = new URL('../../../data/', import.meta.url);
 const file = await apps.read(new URL('app/app.json', DATA));
 const oldUrl = new URL(`file://${tmpdir()}/app.json`);
-await writeFile(oldUrl, await readFile(new URL('../../../proto/app/app.json', import.meta.url)));
+await writeFile(oldUrl, JSON.stringify({ format: 'app', version: 1, layers: {} }));
 const old = await apps.read(oldUrl).then(() => 'read', (error: unknown) =>
   (error instanceof Error ? error.message : String(error)));
 
@@ -42,7 +42,7 @@ story('The app\'s file: the panel\'s blocks of layers, the views\' settings', ()
     ['foundation', 'ground', 'upper', 'attic']);
   show('the plan\'s cuts; the walker\'s eye', [file.view.plan.cut, file.view.walk.eye],
     [{ ground: 1500, upper: 800 }, 1600]);
-  show('the prototype\'s (version 1, unread fields): said', old,
+  show('a version 1 file: said', old,
     'app: app.json: app 1, the code reads app 2');
 });
 

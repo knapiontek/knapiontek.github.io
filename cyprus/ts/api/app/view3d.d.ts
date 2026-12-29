@@ -81,11 +81,13 @@ export interface ViewMesh {
   readonly group: ViewGroup;
   readonly look: ViewLook;
 }
-/** a set of edges drawn, of one group: each set of groups that, all shown, hides it */
+/** a set of edges drawn, of one group: each set of groups that, all shown, hides it; drawn
+    with all edges only (where two pieces meet in one plane) */
 export interface ViewLines {
   readonly lines: LineSegments;
   readonly group: ViewGroup;
   readonly hideWhen: readonly (readonly ViewGroup[])[];
+  readonly all?: true;
 }
 /** a moving part drawn: its key (its owner's path # its id), what it does, how far open (0 … 1)
     and where it goes; its pivot (on its axis, the branch's axes) and the group of what moves
@@ -122,8 +124,9 @@ export interface View3d {
       key's; none: on) and, a room picked, it is no other room's furniture; a finish's layer
       off, its raw material; a line also hides while all the groups of one of its sets show */
   visible(on: (key: string | undefined) => boolean): void;
-  /** the edges drawn or not */
-  edges(on: boolean): void;
+  /** the edges drawn or not; all: also where two pieces meet in one plane (two boards side
+      by side), else none there (one surface: a wall and its chimney plastered) */
+  edges(on: boolean, all: boolean): void;
   /** the room picked (its path): only its furniture shown; none: the house, all of it */
   room(path: string | undefined): void;
   /** the camera on what is shown, or on a node (focus: its path), from a side or above */

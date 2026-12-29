@@ -4,7 +4,7 @@
 // with a niche cut under the slope, a downlight and a pendant, its tiles, a group of cabinets);
 // what is wrong in a scene, thrown, saying where. The scene is written below; its products are
 // the library's own (data/library), the cabinets a room's own (data/room/bathroom_5). The rooms'
-// own scenes are assembled whole against the prototype by ts/test/room/assembly.parity.ts.
+// own scenes are assembled whole against their record by ts/test/room/assembly.record.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/assembly.ts > ts/case/room/assembly.out
 

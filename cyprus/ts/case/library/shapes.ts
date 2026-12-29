@@ -3,8 +3,8 @@
 // drawn from its maker's dimensions, written here, and what the room gives of where it stands;
 // what a room reads of it: its size, its anchor, its parts' looks, its holes from its anchor,
 // what moves and how.
-// Every shape of every product of the library is compared with the prototype's by
-// ts/test/library/catalog.parity.ts.
+// Every shape of every product of the library is held to its record by
+// ts/test/library/catalog.record.ts.
 // Run: npx tsx ts/case/library/shapes.ts > ts/case/library/shapes.out
 
 import type { Box, Vec3 } from '../../api/core/geometry';

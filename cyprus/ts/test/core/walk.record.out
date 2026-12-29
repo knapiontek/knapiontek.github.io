@@ -1,0 +1,12 @@
+core/walk record
+
+Where one stands, at every point, feet on the floor and on the step
+  feet at 0: where one stands at each of 480 points 480 items  ✓
+  feet at 150: where one stands at each of 480 points 480 items  ✓
+  feet at 700: where one stands at each of 480 points 480 items  ✓
+
+Whether one is blocked, the door closed and open
+  the door closed: blocked at each point       480 items  ✓
+  the door open: blocked at each point         480 items  ✓
+
+every record checked  ✓

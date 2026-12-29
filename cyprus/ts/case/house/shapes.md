@@ -53,7 +53,7 @@ for the house's check of its solids.
 - What is drawn: given back, by node id; the tree (house/assembly) knows no shape. The
   prototype writes it onto the nodes it is given (house/shapes.js:265, 246).
 - A part: a solid of convex pieces (core/geometry), one for each look of a cut; the prototype
-  gives each convex prism a part of its own (house/shapes.js:265). The same volumes (the parity).
+  gives each convex prism a part of its own (house/shapes.js:265). The same volumes (test/house/shapes.record).
 - A glazed frame's inner outline: the outline inset by the frame's width all round
   (core/geometry: inset), every opening having a sill (the prototype's types: glazed.sill true
   on both, house/shapes.js:170).

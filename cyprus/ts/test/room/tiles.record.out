@@ -1,0 +1,870 @@
+
+The bathroom's surfaces
+  bathroom: the surfaces                       18 items  ✓
+  bathroom w1: outlines                        3 items  ✓
+  bathroom w1: outlines in the room            3 items  ✓
+  bathroom w2: outlines                        4 items  ✓
+  bathroom w2: outlines in the room            4 items  ✓
+  bathroom w3: outlines                        2 items  ✓
+  bathroom w3: outlines in the room            2 items  ✓
+  bathroom w4: outlines                        2 items  ✓
+  bathroom w4: outlines in the room            2 items  ✓
+  bathroom b1s0: outlines                      4 items  ✓
+  bathroom b1s0: outlines in the room          4 items  ✓
+  bathroom b1s3: outlines                      1 items  ✓
+  bathroom b1s3: outlines in the room          1 items  ✓
+  bathroom b1c1s1: outlines                    1 items  ✓
+  bathroom b1c1s1: outlines in the room        1 items  ✓
+  bathroom b1c1s2: outlines                    1 items  ✓
+  bathroom b1c1s2: outlines in the room        1 items  ✓
+  bathroom b1c1s3: outlines                    1 items  ✓
+  bathroom b1c1s3: outlines in the room        1 items  ✓
+  bathroom b1t: outlines                       1 items  ✓
+  bathroom b1t: outlines in the room           1 items  ✓
+  bathroom b1c1f: outlines                     1 items  ✓
+  bathroom b1c1f: outlines in the room         1 items  ✓
+  bathroom b1c1t: outlines                     1 items  ✓
+  bathroom b1c1t: outlines in the room         1 items  ✓
+  bathroom b2s0: outlines                      1 items  ✓
+  bathroom b2s0: outlines in the room          1 items  ✓
+  bathroom b2s1: outlines                      1 items  ✓
+  bathroom b2s1: outlines in the room          1 items  ✓
+  bathroom b2s2: outlines                      1 items  ✓
+  bathroom b2s2: outlines in the room          1 items  ✓
+  bathroom b2s3: outlines                      1 items  ✓
+  bathroom b2s3: outlines in the room          1 items  ✓
+  bathroom b2t: outlines                       1 items  ✓
+  bathroom b2t: outlines in the room           1 items  ✓
+  bathroom f: outlines                         11 items  ✓
+  bathroom f: outlines in the room             11 items  ✓
+
+The bathroom's tiles: each pattern, both ways
+  bathroom w1 grid along x: count              4 fields  ✓
+  bathroom w1 grid along x: pieces             59 items  ✓
+  bathroom w1 grid along x: edge cuts          2 fields  ✓
+  bathroom w1 grid along y: count              4 fields  ✓
+  bathroom w1 grid along y: pieces             62 items  ✓
+  bathroom w1 grid along y: edge cuts          2 fields  ✓
+  bathroom w1 half along x: count              4 fields  ✓
+  bathroom w1 half along x: pieces             63 items  ✓
+  bathroom w1 half along x: edge cuts          2 fields  ✓
+  bathroom w1 half along y: count              4 fields  ✓
+  bathroom w1 half along y: pieces             58 items  ✓
+  bathroom w1 half along y: edge cuts          2 fields  ✓
+  bathroom w1 third along x: count             4 fields  ✓
+  bathroom w1 third along x: pieces            64 items  ✓
+  bathroom w1 third along x: edge cuts         2 fields  ✓
+  bathroom w1 third along y: count             4 fields  ✓
+  bathroom w1 third along y: pieces            54 items  ✓
+  bathroom w1 third along y: edge cuts         2 fields  ✓
+  bathroom w1 quarter along x: count           4 fields  ✓
+  bathroom w1 quarter along x: pieces          64 items  ✓
+  bathroom w1 quarter along x: edge cuts       2 fields  ✓
+  bathroom w1 quarter along y: count           4 fields  ✓
+  bathroom w1 quarter along y: pieces          59 items  ✓
+  bathroom w1 quarter along y: edge cuts       2 fields  ✓
+  bathroom w2 grid along x: count              4 fields  ✓
+  bathroom w2 grid along x: pieces             61 items  ✓
+  bathroom w2 grid along x: edge cuts          2 fields  ✓
+  bathroom w2 grid along y: count              4 fields  ✓
+  bathroom w2 grid along y: pieces             62 items  ✓
+  bathroom w2 grid along y: edge cuts          2 fields  ✓
+  bathroom w2 half along x: count              4 fields  ✓
+  bathroom w2 half along x: pieces             62 items  ✓
+  bathroom w2 half along x: edge cuts          2 fields  ✓
+  bathroom w2 half along y: count              4 fields  ✓
+  bathroom w2 half along y: pieces             57 items  ✓
+  bathroom w2 half along y: edge cuts          2 fields  ✓
+  bathroom w2 third along x: count             4 fields  ✓
+  bathroom w2 third along x: pieces            66 items  ✓
+  bathroom w2 third along x: edge cuts         2 fields  ✓
+  bathroom w2 third along y: count             4 fields  ✓
+  bathroom w2 third along y: pieces            56 items  ✓
+  bathroom w2 third along y: edge cuts         2 fields  ✓
+  bathroom w2 quarter along x: count           4 fields  ✓
+  bathroom w2 quarter along x: pieces          65 items  ✓
+  bathroom w2 quarter along x: edge cuts       2 fields  ✓
+  bathroom w2 quarter along y: count           4 fields  ✓
+  bathroom w2 quarter along y: pieces          56 items  ✓
+  bathroom w2 quarter along y: edge cuts       2 fields  ✓
+  bathroom w3 grid along x: count              4 fields  ✓
+  bathroom w3 grid along x: pieces             58 items  ✓
+  bathroom w3 grid along x: edge cuts          2 fields  ✓
+  bathroom w3 grid along y: count              4 fields  ✓
+  bathroom w3 grid along y: pieces             62 items  ✓
+  bathroom w3 grid along y: edge cuts          2 fields  ✓
+  bathroom w3 half along x: count              4 fields  ✓
+  bathroom w3 half along x: pieces             58 items  ✓
+  bathroom w3 half along x: edge cuts          2 fields  ✓
+  bathroom w3 half along y: count              4 fields  ✓
+  bathroom w3 half along y: pieces             57 items  ✓
+  bathroom w3 half along y: edge cuts          2 fields  ✓
+  bathroom w3 third along x: count             4 fields  ✓
+  bathroom w3 third along x: pieces            58 items  ✓
+  bathroom w3 third along x: edge cuts         2 fields  ✓
+  bathroom w3 third along y: count             4 fields  ✓
+  bathroom w3 third along y: pieces            54 items  ✓
+  bathroom w3 third along y: edge cuts         2 fields  ✓
+  bathroom w3 quarter along x: count           4 fields  ✓
+  bathroom w3 quarter along x: pieces          58 items  ✓
+  bathroom w3 quarter along x: edge cuts       2 fields  ✓
+  bathroom w3 quarter along y: count           4 fields  ✓
+  bathroom w3 quarter along y: pieces          57 items  ✓
+  bathroom w3 quarter along y: edge cuts       2 fields  ✓
+  bathroom w4 grid along x: count              4 fields  ✓
+  bathroom w4 grid along x: pieces             56 items  ✓
+  bathroom w4 grid along x: edge cuts          2 fields  ✓
+  bathroom w4 grid along y: count              4 fields  ✓
+  bathroom w4 grid along y: pieces             58 items  ✓
+  bathroom w4 grid along y: edge cuts          2 fields  ✓
+  bathroom w4 half along x: count              4 fields  ✓
+  bathroom w4 half along x: pieces             56 items  ✓
+  bathroom w4 half along x: edge cuts          2 fields  ✓
+  bathroom w4 half along y: count              4 fields  ✓
+  bathroom w4 half along y: pieces             54 items  ✓
+  bathroom w4 half along y: edge cuts          2 fields  ✓
+  bathroom w4 third along x: count             4 fields  ✓
+  bathroom w4 third along x: pieces            58 items  ✓
+  bathroom w4 third along x: edge cuts         2 fields  ✓
+  bathroom w4 third along y: count             4 fields  ✓
+  bathroom w4 third along y: pieces            51 items  ✓
+  bathroom w4 third along y: edge cuts         2 fields  ✓
+  bathroom w4 quarter along x: count           4 fields  ✓
+  bathroom w4 quarter along x: pieces          57 items  ✓
+  bathroom w4 quarter along x: edge cuts       2 fields  ✓
+  bathroom w4 quarter along y: count           4 fields  ✓
+  bathroom w4 quarter along y: pieces          54 items  ✓
+  bathroom w4 quarter along y: edge cuts       2 fields  ✓
+  bathroom b1s0 grid along x: count            4 fields  ✓
+  bathroom b1s0 grid along x: pieces           25 items  ✓
+  bathroom b1s0 grid along x: edge cuts        2 fields  ✓
+  bathroom b1s0 grid along y: count            4 fields  ✓
+  bathroom b1s0 grid along y: pieces           24 items  ✓
+  bathroom b1s0 grid along y: edge cuts        2 fields  ✓
+  bathroom b1s0 half along x: count            4 fields  ✓
+  bathroom b1s0 half along x: pieces           25 items  ✓
+  bathroom b1s0 half along x: edge cuts        2 fields  ✓
+  bathroom b1s0 half along y: count            4 fields  ✓
+  bathroom b1s0 half along y: pieces           22 items  ✓
+  bathroom b1s0 half along y: edge cuts        2 fields  ✓
+  bathroom b1s0 third along x: count           4 fields  ✓
+  bathroom b1s0 third along x: pieces          25 items  ✓
+  bathroom b1s0 third along x: edge cuts       2 fields  ✓
+  bathroom b1s0 third along y: count           4 fields  ✓
+  bathroom b1s0 third along y: pieces          22 items  ✓
+  bathroom b1s0 third along y: edge cuts       2 fields  ✓
+  bathroom b1s0 quarter along x: count         4 fields  ✓
+  bathroom b1s0 quarter along x: pieces        25 items  ✓
+  bathroom b1s0 quarter along x: edge cuts     2 fields  ✓
+  bathroom b1s0 quarter along y: count         4 fields  ✓
+  bathroom b1s0 quarter along y: pieces        22 items  ✓
+  bathroom b1s0 quarter along y: edge cuts     2 fields  ✓
+  bathroom b1s3 grid along x: count            4 fields  ✓
+  bathroom b1s3 grid along x: pieces           5 items  ✓
+  bathroom b1s3 grid along x: edge cuts        2 fields  ✓
+  bathroom b1s3 grid along y: count            4 fields  ✓
+  bathroom b1s3 grid along y: pieces           3 items  ✓
+  bathroom b1s3 grid along y: edge cuts        2 fields  ✓
+  bathroom b1s3 half along x: count            4 fields  ✓
+  bathroom b1s3 half along x: pieces           5 items  ✓
+  bathroom b1s3 half along x: edge cuts        2 fields  ✓
+  bathroom b1s3 half along y: count            4 fields  ✓
+  bathroom b1s3 half along y: pieces           3 items  ✓
+  bathroom b1s3 half along y: edge cuts        2 fields  ✓
+  bathroom b1s3 third along x: count           4 fields  ✓
+  bathroom b1s3 third along x: pieces          6 items  ✓
+  bathroom b1s3 third along x: edge cuts       2 fields  ✓
+  bathroom b1s3 third along y: count           4 fields  ✓
+  bathroom b1s3 third along y: pieces          3 items  ✓
+  bathroom b1s3 third along y: edge cuts       2 fields  ✓
+  bathroom b1s3 quarter along x: count         4 fields  ✓
+  bathroom b1s3 quarter along x: pieces        6 items  ✓
+  bathroom b1s3 quarter along x: edge cuts     2 fields  ✓
+  bathroom b1s3 quarter along y: count         4 fields  ✓
+  bathroom b1s3 quarter along y: pieces        3 items  ✓
+  bathroom b1s3 quarter along y: edge cuts     2 fields  ✓
+  bathroom b1c1s1 grid along x: count          4 fields  ✓
+  bathroom b1c1s1 grid along x: pieces         4 items  ✓
+  bathroom b1c1s1 grid along x: edge cuts      2 fields  ✓
+  bathroom b1c1s1 grid along y: count          4 fields  ✓
+  bathroom b1c1s1 grid along y: pieces         3 items  ✓
+  bathroom b1c1s1 grid along y: edge cuts      2 fields  ✓
+  bathroom b1c1s1 half along x: count          4 fields  ✓
+  bathroom b1c1s1 half along x: pieces         4 items  ✓
+  bathroom b1c1s1 half along x: edge cuts      2 fields  ✓
+  bathroom b1c1s1 half along y: count          4 fields  ✓
+  bathroom b1c1s1 half along y: pieces         5 items  ✓
+  bathroom b1c1s1 half along y: edge cuts      2 fields  ✓
+  bathroom b1c1s1 third along x: count         4 fields  ✓
+  bathroom b1c1s1 third along x: pieces        4 items  ✓
+  bathroom b1c1s1 third along x: edge cuts     2 fields  ✓
+  bathroom b1c1s1 third along y: count         4 fields  ✓
+  bathroom b1c1s1 third along y: pieces        5 items  ✓
+  bathroom b1c1s1 third along y: edge cuts     2 fields  ✓
+  bathroom b1c1s1 quarter along x: count       4 fields  ✓
+  bathroom b1c1s1 quarter along x: pieces      4 items  ✓
+  bathroom b1c1s1 quarter along x: edge cuts   2 fields  ✓
+  bathroom b1c1s1 quarter along y: count       4 fields  ✓
+  bathroom b1c1s1 quarter along y: pieces      5 items  ✓
+  bathroom b1c1s1 quarter along y: edge cuts   2 fields  ✓
+  bathroom b1c1s2 grid along x: count          4 fields  ✓
+  bathroom b1c1s2 grid along x: pieces         2 items  ✓
+  bathroom b1c1s2 grid along x: edge cuts      2 fields  ✓
+  bathroom b1c1s2 grid along y: count          4 fields  ✓
+  bathroom b1c1s2 grid along y: pieces         1 items  ✓
+  bathroom b1c1s2 grid along y: edge cuts      2 fields  ✓
+  bathroom b1c1s2 half along x: count          4 fields  ✓
+  bathroom b1c1s2 half along x: pieces         2 items  ✓
+  bathroom b1c1s2 half along x: edge cuts      2 fields  ✓
+  bathroom b1c1s2 half along y: count          4 fields  ✓
+  bathroom b1c1s2 half along y: pieces         1 items  ✓
+  bathroom b1c1s2 half along y: edge cuts      2 fields  ✓
+  bathroom b1c1s2 third along x: count         4 fields  ✓
+  bathroom b1c1s2 third along x: pieces        2 items  ✓
+  bathroom b1c1s2 third along x: edge cuts     2 fields  ✓
+  bathroom b1c1s2 third along y: count         4 fields  ✓
+  bathroom b1c1s2 third along y: pieces        2 items  ✓
+  bathroom b1c1s2 third along y: edge cuts     2 fields  ✓
+  bathroom b1c1s2 quarter along x: count       4 fields  ✓
+  bathroom b1c1s2 quarter along x: pieces      2 items  ✓
+  bathroom b1c1s2 quarter along x: edge cuts   2 fields  ✓
+  bathroom b1c1s2 quarter along y: count       4 fields  ✓
+  bathroom b1c1s2 quarter along y: pieces      1 items  ✓
+  bathroom b1c1s2 quarter along y: edge cuts   2 fields  ✓
+  bathroom b1c1s3 grid along x: count          4 fields  ✓
+  bathroom b1c1s3 grid along x: pieces         2 items  ✓
+  bathroom b1c1s3 grid along x: edge cuts      2 fields  ✓
+  bathroom b1c1s3 grid along y: count          4 fields  ✓
+  bathroom b1c1s3 grid along y: pieces         1 items  ✓
+  bathroom b1c1s3 grid along y: edge cuts      2 fields  ✓
+  bathroom b1c1s3 half along x: count          4 fields  ✓
+  bathroom b1c1s3 half along x: pieces         2 items  ✓
+  bathroom b1c1s3 half along x: edge cuts      2 fields  ✓
+  bathroom b1c1s3 half along y: count          4 fields  ✓
+  bathroom b1c1s3 half along y: pieces         1 items  ✓
+  bathroom b1c1s3 half along y: edge cuts      2 fields  ✓
+  bathroom b1c1s3 third along x: count         4 fields  ✓
+  bathroom b1c1s3 third along x: pieces        2 items  ✓
+  bathroom b1c1s3 third along x: edge cuts     2 fields  ✓
+  bathroom b1c1s3 third along y: count         4 fields  ✓
+  bathroom b1c1s3 third along y: pieces        2 items  ✓
+  bathroom b1c1s3 third along y: edge cuts     2 fields  ✓
+  bathroom b1c1s3 quarter along x: count       4 fields  ✓
+  bathroom b1c1s3 quarter along x: pieces      2 items  ✓
+  bathroom b1c1s3 quarter along x: edge cuts   2 fields  ✓
+  bathroom b1c1s3 quarter along y: count       4 fields  ✓
+  bathroom b1c1s3 quarter along y: pieces      1 items  ✓
+  bathroom b1c1s3 quarter along y: edge cuts   2 fields  ✓
+  bathroom b1t grid along x: count             4 fields  ✓
+  bathroom b1t grid along x: pieces            6 items  ✓
+  bathroom b1t grid along x: edge cuts         2 fields  ✓
+  bathroom b1t grid along y: count             4 fields  ✓
+  bathroom b1t grid along y: pieces            10 items  ✓
+  bathroom b1t grid along y: edge cuts         2 fields  ✓
+  bathroom b1t half along x: count             4 fields  ✓
+  bathroom b1t half along x: pieces            6 items  ✓
+  bathroom b1t half along x: edge cuts         2 fields  ✓
+  bathroom b1t half along y: count             4 fields  ✓
+  bathroom b1t half along y: pieces            8 items  ✓
+  bathroom b1t half along y: edge cuts         2 fields  ✓
+  bathroom b1t third along x: count            4 fields  ✓
+  bathroom b1t third along x: pieces           6 items  ✓
+  bathroom b1t third along x: edge cuts        2 fields  ✓
+  bathroom b1t third along y: count            4 fields  ✓
+  bathroom b1t third along y: pieces           7 items  ✓
+  bathroom b1t third along y: edge cuts        2 fields  ✓
+  bathroom b1t quarter along x: count          4 fields  ✓
+  bathroom b1t quarter along x: pieces         6 items  ✓
+  bathroom b1t quarter along x: edge cuts      2 fields  ✓
+  bathroom b1t quarter along y: count          4 fields  ✓
+  bathroom b1t quarter along y: pieces         7 items  ✓
+  bathroom b1t quarter along y: edge cuts      2 fields  ✓
+  bathroom b1c1f grid along x: count           4 fields  ✓
+  bathroom b1c1f grid along x: pieces          2 items  ✓
+  bathroom b1c1f grid along x: edge cuts       2 fields  ✓
+  bathroom b1c1f grid along y: count           4 fields  ✓
+  bathroom b1c1f grid along y: pieces          3 items  ✓
+  bathroom b1c1f grid along y: edge cuts       2 fields  ✓
+  bathroom b1c1f half along x: count           4 fields  ✓
+  bathroom b1c1f half along x: pieces          2 items  ✓
+  bathroom b1c1f half along x: edge cuts       2 fields  ✓
+  bathroom b1c1f half along y: count           4 fields  ✓
+  bathroom b1c1f half along y: pieces          3 items  ✓
+  bathroom b1c1f half along y: edge cuts       2 fields  ✓
+  bathroom b1c1f third along x: count          4 fields  ✓
+  bathroom b1c1f third along x: pieces         2 items  ✓
+  bathroom b1c1f third along x: edge cuts      2 fields  ✓
+  bathroom b1c1f third along y: count          4 fields  ✓
+  bathroom b1c1f third along y: pieces         3 items  ✓
+  bathroom b1c1f third along y: edge cuts      2 fields  ✓
+  bathroom b1c1f quarter along x: count        4 fields  ✓
+  bathroom b1c1f quarter along x: pieces       2 items  ✓
+  bathroom b1c1f quarter along x: edge cuts    2 fields  ✓
+  bathroom b1c1f quarter along y: count        4 fields  ✓
+  bathroom b1c1f quarter along y: pieces       3 items  ✓
+  bathroom b1c1f quarter along y: edge cuts    2 fields  ✓
+  bathroom b1c1t grid along x: count           4 fields  ✓
+  bathroom b1c1t grid along x: pieces          2 items  ✓
+  bathroom b1c1t grid along x: edge cuts       2 fields  ✓
+  bathroom b1c1t grid along y: count           4 fields  ✓
+  bathroom b1c1t grid along y: pieces          3 items  ✓
+  bathroom b1c1t grid along y: edge cuts       2 fields  ✓
+  bathroom b1c1t half along x: count           4 fields  ✓
+  bathroom b1c1t half along x: pieces          2 items  ✓
+  bathroom b1c1t half along x: edge cuts       2 fields  ✓
+  bathroom b1c1t half along y: count           4 fields  ✓
+  bathroom b1c1t half along y: pieces          3 items  ✓
+  bathroom b1c1t half along y: edge cuts       2 fields  ✓
+  bathroom b1c1t third along x: count          4 fields  ✓
+  bathroom b1c1t third along x: pieces         2 items  ✓
+  bathroom b1c1t third along x: edge cuts      2 fields  ✓
+  bathroom b1c1t third along y: count          4 fields  ✓
+  bathroom b1c1t third along y: pieces         3 items  ✓
+  bathroom b1c1t third along y: edge cuts      2 fields  ✓
+  bathroom b1c1t quarter along x: count        4 fields  ✓
+  bathroom b1c1t quarter along x: pieces       2 items  ✓
+  bathroom b1c1t quarter along x: edge cuts    2 fields  ✓
+  bathroom b1c1t quarter along y: count        4 fields  ✓
+  bathroom b1c1t quarter along y: pieces       3 items  ✓
+  bathroom b1c1t quarter along y: edge cuts    2 fields  ✓
+  bathroom b2s0 grid along x: count            4 fields  ✓
+  bathroom b2s0 grid along x: pieces           4 items  ✓
+  bathroom b2s0 grid along x: edge cuts        2 fields  ✓
+  bathroom b2s0 grid along y: count            4 fields  ✓
+  bathroom b2s0 grid along y: pieces           6 items  ✓
+  bathroom b2s0 grid along y: edge cuts        2 fields  ✓
+  bathroom b2s0 half along x: count            4 fields  ✓
+  bathroom b2s0 half along x: pieces           6 items  ✓
+  bathroom b2s0 half along x: edge cuts        2 fields  ✓
+  bathroom b2s0 half along y: count            4 fields  ✓
+  bathroom b2s0 half along y: pieces           5 items  ✓
+  bathroom b2s0 half along y: edge cuts        2 fields  ✓
+  bathroom b2s0 third along x: count           4 fields  ✓
+  bathroom b2s0 third along x: pieces          7 items  ✓
+  bathroom b2s0 third along x: edge cuts       2 fields  ✓
+  bathroom b2s0 third along y: count           4 fields  ✓
+  bathroom b2s0 third along y: pieces          6 items  ✓
+  bathroom b2s0 third along y: edge cuts       2 fields  ✓
+  bathroom b2s0 quarter along x: count         4 fields  ✓
+  bathroom b2s0 quarter along x: pieces        7 items  ✓
+  bathroom b2s0 quarter along x: edge cuts     2 fields  ✓
+  bathroom b2s0 quarter along y: count         4 fields  ✓
+  bathroom b2s0 quarter along y: pieces        4 items  ✓
+  bathroom b2s0 quarter along y: edge cuts     2 fields  ✓
+  bathroom b2s1 grid along x: count            4 fields  ✓
+  bathroom b2s1 grid along x: pieces           4 items  ✓
+  bathroom b2s1 grid along x: edge cuts        2 fields  ✓
+  bathroom b2s1 grid along y: count            4 fields  ✓
+  bathroom b2s1 grid along y: pieces           6 items  ✓
+  bathroom b2s1 grid along y: edge cuts        2 fields  ✓
+  bathroom b2s1 half along x: count            4 fields  ✓
+  bathroom b2s1 half along x: pieces           6 items  ✓
+  bathroom b2s1 half along x: edge cuts        2 fields  ✓
+  bathroom b2s1 half along y: count            4 fields  ✓
+  bathroom b2s1 half along y: pieces           5 items  ✓
+  bathroom b2s1 half along y: edge cuts        2 fields  ✓
+  bathroom b2s1 third along x: count           4 fields  ✓
+  bathroom b2s1 third along x: pieces          7 items  ✓
+  bathroom b2s1 third along x: edge cuts       2 fields  ✓
+  bathroom b2s1 third along y: count           4 fields  ✓
+  bathroom b2s1 third along y: pieces          6 items  ✓
+  bathroom b2s1 third along y: edge cuts       2 fields  ✓
+  bathroom b2s1 quarter along x: count         4 fields  ✓
+  bathroom b2s1 quarter along x: pieces        7 items  ✓
+  bathroom b2s1 quarter along x: edge cuts     2 fields  ✓
+  bathroom b2s1 quarter along y: count         4 fields  ✓
+  bathroom b2s1 quarter along y: pieces        4 items  ✓
+  bathroom b2s1 quarter along y: edge cuts     2 fields  ✓
+  bathroom b2s2 grid along x: count            4 fields  ✓
+  bathroom b2s2 grid along x: pieces           8 items  ✓
+  bathroom b2s2 grid along x: edge cuts        2 fields  ✓
+  bathroom b2s2 grid along y: count            4 fields  ✓
+  bathroom b2s2 grid along y: pieces           9 items  ✓
+  bathroom b2s2 grid along y: edge cuts        2 fields  ✓
+  bathroom b2s2 half along x: count            4 fields  ✓
+  bathroom b2s2 half along x: pieces           8 items  ✓
+  bathroom b2s2 half along x: edge cuts        2 fields  ✓
+  bathroom b2s2 half along y: count            4 fields  ✓
+  bathroom b2s2 half along y: pieces           7 items  ✓
+  bathroom b2s2 half along y: edge cuts        2 fields  ✓
+  bathroom b2s2 third along x: count           4 fields  ✓
+  bathroom b2s2 third along x: pieces          6 items  ✓
+  bathroom b2s2 third along x: edge cuts       2 fields  ✓
+  bathroom b2s2 third along y: count           4 fields  ✓
+  bathroom b2s2 third along y: pieces          8 items  ✓
+  bathroom b2s2 third along y: edge cuts       2 fields  ✓
+  bathroom b2s2 quarter along x: count         4 fields  ✓
+  bathroom b2s2 quarter along x: pieces        7 items  ✓
+  bathroom b2s2 quarter along x: edge cuts     2 fields  ✓
+  bathroom b2s2 quarter along y: count         4 fields  ✓
+  bathroom b2s2 quarter along y: pieces        8 items  ✓
+  bathroom b2s2 quarter along y: edge cuts     2 fields  ✓
+  bathroom b2s3 grid along x: count            4 fields  ✓
+  bathroom b2s3 grid along x: pieces           8 items  ✓
+  bathroom b2s3 grid along x: edge cuts        2 fields  ✓
+  bathroom b2s3 grid along y: count            4 fields  ✓
+  bathroom b2s3 grid along y: pieces           9 items  ✓
+  bathroom b2s3 grid along y: edge cuts        2 fields  ✓
+  bathroom b2s3 half along x: count            4 fields  ✓
+  bathroom b2s3 half along x: pieces           8 items  ✓
+  bathroom b2s3 half along x: edge cuts        2 fields  ✓
+  bathroom b2s3 half along y: count            4 fields  ✓
+  bathroom b2s3 half along y: pieces           7 items  ✓
+  bathroom b2s3 half along y: edge cuts        2 fields  ✓
+  bathroom b2s3 third along x: count           4 fields  ✓
+  bathroom b2s3 third along x: pieces          6 items  ✓
+  bathroom b2s3 third along x: edge cuts       2 fields  ✓
+  bathroom b2s3 third along y: count           4 fields  ✓
+  bathroom b2s3 third along y: pieces          8 items  ✓
+  bathroom b2s3 third along y: edge cuts       2 fields  ✓
+  bathroom b2s3 quarter along x: count         4 fields  ✓
+  bathroom b2s3 quarter along x: pieces        7 items  ✓
+  bathroom b2s3 quarter along x: edge cuts     2 fields  ✓
+  bathroom b2s3 quarter along y: count         4 fields  ✓
+  bathroom b2s3 quarter along y: pieces        8 items  ✓
+  bathroom b2s3 quarter along y: edge cuts     2 fields  ✓
+  bathroom b2t grid along x: count             4 fields  ✓
+  bathroom b2t grid along x: pieces            2 items  ✓
+  bathroom b2t grid along x: edge cuts         2 fields  ✓
+  bathroom b2t grid along y: count             4 fields  ✓
+  bathroom b2t grid along y: pieces            4 items  ✓
+  bathroom b2t grid along y: edge cuts         2 fields  ✓
+  bathroom b2t half along x: count             4 fields  ✓
+  bathroom b2t half along x: pieces            3 items  ✓
+  bathroom b2t half along x: edge cuts         2 fields  ✓
+  bathroom b2t half along y: count             4 fields  ✓
+  bathroom b2t half along y: pieces            3 items  ✓
+  bathroom b2t half along y: edge cuts         2 fields  ✓
+  bathroom b2t third along x: count            4 fields  ✓
+  bathroom b2t third along x: pieces           3 items  ✓
+  bathroom b2t third along x: edge cuts        2 fields  ✓
+  bathroom b2t third along y: count            4 fields  ✓
+  bathroom b2t third along y: pieces           3 items  ✓
+  bathroom b2t third along y: edge cuts        2 fields  ✓
+  bathroom b2t quarter along x: count          4 fields  ✓
+  bathroom b2t quarter along x: pieces         3 items  ✓
+  bathroom b2t quarter along x: edge cuts      2 fields  ✓
+  bathroom b2t quarter along y: count          4 fields  ✓
+  bathroom b2t quarter along y: pieces         3 items  ✓
+  bathroom b2t quarter along y: edge cuts      2 fields  ✓
+  bathroom f grid along x: count               4 fields  ✓
+  bathroom f grid along x: pieces              115 items  ✓
+  bathroom f grid along x: edge cuts           2 fields  ✓
+  bathroom f grid along y: count               4 fields  ✓
+  bathroom f grid along y: pieces              101 items  ✓
+  bathroom f grid along y: edge cuts           2 fields  ✓
+  bathroom f half along x: count               4 fields  ✓
+  bathroom f half along x: pieces              114 items  ✓
+  bathroom f half along x: edge cuts           2 fields  ✓
+  bathroom f half along y: count               4 fields  ✓
+  bathroom f half along y: pieces              97 items  ✓
+  bathroom f half along y: edge cuts           2 fields  ✓
+  bathroom f third along x: count              4 fields  ✓
+  bathroom f third along x: pieces             114 items  ✓
+  bathroom f third along x: edge cuts          2 fields  ✓
+  bathroom f third along y: count              4 fields  ✓
+  bathroom f third along y: pieces             94 items  ✓
+  bathroom f third along y: edge cuts          2 fields  ✓
+  bathroom f quarter along x: count            4 fields  ✓
+  bathroom f quarter along x: pieces           114 items  ✓
+  bathroom f quarter along x: edge cuts        2 fields  ✓
+  bathroom f quarter along y: count            4 fields  ✓
+  bathroom f quarter along y: pieces           94 items  ✓
+  bathroom f quarter along y: edge cuts        2 fields  ✓
+
+The attic's surfaces
+  attic: the surfaces                          15 items  ✓
+  attic w1: outlines                           2 items  ✓
+  attic w1: outlines in the room               2 items  ✓
+  attic w2: outlines                           2 items  ✓
+  attic w2: outlines in the room               2 items  ✓
+  attic w3: outlines                           1 items  ✓
+  attic w3: outlines in the room               1 items  ✓
+  attic w4: outlines                           1 items  ✓
+  attic w4: outlines in the room               1 items  ✓
+  attic w5: outlines                           1 items  ✓
+  attic w5: outlines in the room               1 items  ✓
+  attic w6: outlines                           3 items  ✓
+  attic w6: outlines in the room               3 items  ✓
+  attic b1s1: outlines                         1 items  ✓
+  attic b1s1: outlines in the room             1 items  ✓
+  attic b1s2: outlines                         1 items  ✓
+  attic b1s2: outlines in the room             1 items  ✓
+  attic b1c1s1: outlines                       1 items  ✓
+  attic b1c1s1: outlines in the room           1 items  ✓
+  attic b1c1s2: outlines                       1 items  ✓
+  attic b1c1s2: outlines in the room           1 items  ✓
+  attic b1c1s3: outlines                       1 items  ✓
+  attic b1c1s3: outlines in the room           1 items  ✓
+  attic b1t: outlines                          1 items  ✓
+  attic b1t: outlines in the room              1 items  ✓
+  attic b1c1f: outlines                        1 items  ✓
+  attic b1c1f: outlines in the room            1 items  ✓
+  attic b1c1t: outlines                        1 items  ✓
+  attic b1c1t: outlines in the room            1 items  ✓
+  attic f: outlines                            3 items  ✓
+  attic f: outlines in the room                3 items  ✓
+
+The attic's tiles: each pattern, both ways
+  attic w1 grid along x: count                 4 fields  ✓
+  attic w1 grid along x: pieces                23 items  ✓
+  attic w1 grid along x: edge cuts             2 fields  ✓
+  attic w1 grid along y: count                 4 fields  ✓
+  attic w1 grid along y: pieces                35 items  ✓
+  attic w1 grid along y: edge cuts             2 fields  ✓
+  attic w1 half along x: count                 4 fields  ✓
+  attic w1 half along x: pieces                25 items  ✓
+  attic w1 half along x: edge cuts             2 fields  ✓
+  attic w1 half along y: count                 4 fields  ✓
+  attic w1 half along y: pieces                30 items  ✓
+  attic w1 half along y: edge cuts             2 fields  ✓
+  attic w1 third along x: count                4 fields  ✓
+  attic w1 third along x: pieces               25 items  ✓
+  attic w1 third along x: edge cuts            2 fields  ✓
+  attic w1 third along y: count                4 fields  ✓
+  attic w1 third along y: pieces               34 items  ✓
+  attic w1 third along y: edge cuts            2 fields  ✓
+  attic w1 quarter along x: count              4 fields  ✓
+  attic w1 quarter along x: pieces             25 items  ✓
+  attic w1 quarter along x: edge cuts          2 fields  ✓
+  attic w1 quarter along y: count              4 fields  ✓
+  attic w1 quarter along y: pieces             33 items  ✓
+  attic w1 quarter along y: edge cuts          2 fields  ✓
+  attic w2 grid along x: count                 4 fields  ✓
+  attic w2 grid along x: pieces                51 items  ✓
+  attic w2 grid along x: edge cuts             2 fields  ✓
+  attic w2 grid along y: count                 4 fields  ✓
+  attic w2 grid along y: pieces                52 items  ✓
+  attic w2 grid along y: edge cuts             2 fields  ✓
+  attic w2 half along x: count                 4 fields  ✓
+  attic w2 half along x: pieces                49 items  ✓
+  attic w2 half along x: edge cuts             2 fields  ✓
+  attic w2 half along y: count                 4 fields  ✓
+  attic w2 half along y: pieces                50 items  ✓
+  attic w2 half along y: edge cuts             2 fields  ✓
+  attic w2 third along x: count                4 fields  ✓
+  attic w2 third along x: pieces               49 items  ✓
+  attic w2 third along x: edge cuts            2 fields  ✓
+  attic w2 third along y: count                4 fields  ✓
+  attic w2 third along y: pieces               48 items  ✓
+  attic w2 third along y: edge cuts            2 fields  ✓
+  attic w2 quarter along x: count              4 fields  ✓
+  attic w2 quarter along x: pieces             49 items  ✓
+  attic w2 quarter along x: edge cuts          2 fields  ✓
+  attic w2 quarter along y: count              4 fields  ✓
+  attic w2 quarter along y: pieces             48 items  ✓
+  attic w2 quarter along y: edge cuts          2 fields  ✓
+  attic w3 grid along x: count                 4 fields  ✓
+  attic w3 grid along x: pieces                45 items  ✓
+  attic w3 grid along x: edge cuts             2 fields  ✓
+  attic w3 grid along y: count                 4 fields  ✓
+  attic w3 grid along y: pieces                45 items  ✓
+  attic w3 grid along y: edge cuts             2 fields  ✓
+  attic w3 half along x: count                 4 fields  ✓
+  attic w3 half along x: pieces                45 items  ✓
+  attic w3 half along x: edge cuts             2 fields  ✓
+  attic w3 half along y: count                 4 fields  ✓
+  attic w3 half along y: pieces                45 items  ✓
+  attic w3 half along y: edge cuts             2 fields  ✓
+  attic w3 third along x: count                4 fields  ✓
+  attic w3 third along x: pieces               45 items  ✓
+  attic w3 third along x: edge cuts            2 fields  ✓
+  attic w3 third along y: count                4 fields  ✓
+  attic w3 third along y: pieces               42 items  ✓
+  attic w3 third along y: edge cuts            2 fields  ✓
+  attic w3 quarter along x: count              4 fields  ✓
+  attic w3 quarter along x: pieces             48 items  ✓
+  attic w3 quarter along x: edge cuts          2 fields  ✓
+  attic w3 quarter along y: count              4 fields  ✓
+  attic w3 quarter along y: pieces             43 items  ✓
+  attic w3 quarter along y: edge cuts          2 fields  ✓
+  attic w4 grid along x: count                 4 fields  ✓
+  attic w4 grid along x: pieces                23 items  ✓
+  attic w4 grid along x: edge cuts             2 fields  ✓
+  attic w4 grid along y: count                 4 fields  ✓
+  attic w4 grid along y: pieces                23 items  ✓
+  attic w4 grid along y: edge cuts             2 fields  ✓
+  attic w4 half along x: count                 4 fields  ✓
+  attic w4 half along x: pieces                24 items  ✓
+  attic w4 half along x: edge cuts             2 fields  ✓
+  attic w4 half along y: count                 4 fields  ✓
+  attic w4 half along y: pieces                22 items  ✓
+  attic w4 half along y: edge cuts             2 fields  ✓
+  attic w4 third along x: count                4 fields  ✓
+  attic w4 third along x: pieces               25 items  ✓
+  attic w4 third along x: edge cuts            2 fields  ✓
+  attic w4 third along y: count                4 fields  ✓
+  attic w4 third along y: pieces               21 items  ✓
+  attic w4 third along y: edge cuts            2 fields  ✓
+  attic w4 quarter along x: count              4 fields  ✓
+  attic w4 quarter along x: pieces             24 items  ✓
+  attic w4 quarter along x: edge cuts          2 fields  ✓
+  attic w4 quarter along y: count              4 fields  ✓
+  attic w4 quarter along y: pieces             21 items  ✓
+  attic w4 quarter along y: edge cuts          2 fields  ✓
+  attic w5 grid along x: count                 4 fields  ✓
+  attic w5 grid along x: pieces                18 items  ✓
+  attic w5 grid along x: edge cuts             2 fields  ✓
+  attic w5 grid along y: count                 4 fields  ✓
+  attic w5 grid along y: pieces                24 items  ✓
+  attic w5 grid along y: edge cuts             2 fields  ✓
+  attic w5 half along x: count                 4 fields  ✓
+  attic w5 half along x: pieces                21 items  ✓
+  attic w5 half along x: edge cuts             2 fields  ✓
+  attic w5 half along y: count                 4 fields  ✓
+  attic w5 half along y: pieces                21 items  ✓
+  attic w5 half along y: edge cuts             2 fields  ✓
+  attic w5 third along x: count                4 fields  ✓
+  attic w5 third along x: pieces               22 items  ✓
+  attic w5 third along x: edge cuts            2 fields  ✓
+  attic w5 third along y: count                4 fields  ✓
+  attic w5 third along y: pieces               20 items  ✓
+  attic w5 third along y: edge cuts            2 fields  ✓
+  attic w5 quarter along x: count              4 fields  ✓
+  attic w5 quarter along x: pieces             20 items  ✓
+  attic w5 quarter along x: edge cuts          2 fields  ✓
+  attic w5 quarter along y: count              4 fields  ✓
+  attic w5 quarter along y: pieces             20 items  ✓
+  attic w5 quarter along y: edge cuts          2 fields  ✓
+  attic w6 grid along x: count                 4 fields  ✓
+  attic w6 grid along x: pieces                60 items  ✓
+  attic w6 grid along x: edge cuts             2 fields  ✓
+  attic w6 grid along y: count                 4 fields  ✓
+  attic w6 grid along y: pieces                64 items  ✓
+  attic w6 grid along y: edge cuts             2 fields  ✓
+  attic w6 half along x: count                 4 fields  ✓
+  attic w6 half along x: pieces                63 items  ✓
+  attic w6 half along x: edge cuts             2 fields  ✓
+  attic w6 half along y: count                 4 fields  ✓
+  attic w6 half along y: pieces                61 items  ✓
+  attic w6 half along y: edge cuts             2 fields  ✓
+  attic w6 third along x: count                4 fields  ✓
+  attic w6 third along x: pieces               63 items  ✓
+  attic w6 third along x: edge cuts            2 fields  ✓
+  attic w6 third along y: count                4 fields  ✓
+  attic w6 third along y: pieces               59 items  ✓
+  attic w6 third along y: edge cuts            2 fields  ✓
+  attic w6 quarter along x: count              4 fields  ✓
+  attic w6 quarter along x: pieces             61 items  ✓
+  attic w6 quarter along x: edge cuts          2 fields  ✓
+  attic w6 quarter along y: count              4 fields  ✓
+  attic w6 quarter along y: pieces             58 items  ✓
+  attic w6 quarter along y: edge cuts          2 fields  ✓
+  attic b1s1 grid along x: count               4 fields  ✓
+  attic b1s1 grid along x: pieces              12 items  ✓
+  attic b1s1 grid along x: edge cuts           2 fields  ✓
+  attic b1s1 grid along y: count               4 fields  ✓
+  attic b1s1 grid along y: pieces              15 items  ✓
+  attic b1s1 grid along y: edge cuts           2 fields  ✓
+  attic b1s1 half along x: count               4 fields  ✓
+  attic b1s1 half along x: pieces              12 items  ✓
+  attic b1s1 half along x: edge cuts           2 fields  ✓
+  attic b1s1 half along y: count               4 fields  ✓
+  attic b1s1 half along y: pieces              12 items  ✓
+  attic b1s1 half along y: edge cuts           2 fields  ✓
+  attic b1s1 third along x: count              4 fields  ✓
+  attic b1s1 third along x: pieces             14 items  ✓
+  attic b1s1 third along x: edge cuts          2 fields  ✓
+  attic b1s1 third along y: count              4 fields  ✓
+  attic b1s1 third along y: pieces             12 items  ✓
+  attic b1s1 third along y: edge cuts          2 fields  ✓
+  attic b1s1 quarter along x: count            4 fields  ✓
+  attic b1s1 quarter along x: pieces           13 items  ✓
+  attic b1s1 quarter along x: edge cuts        2 fields  ✓
+  attic b1s1 quarter along y: count            4 fields  ✓
+  attic b1s1 quarter along y: pieces           11 items  ✓
+  attic b1s1 quarter along y: edge cuts        2 fields  ✓
+  attic b1s2 grid along x: count               4 fields  ✓
+  attic b1s2 grid along x: pieces              8 items  ✓
+  attic b1s2 grid along x: edge cuts           2 fields  ✓
+  attic b1s2 grid along y: count               4 fields  ✓
+  attic b1s2 grid along y: pieces              9 items  ✓
+  attic b1s2 grid along y: edge cuts           2 fields  ✓
+  attic b1s2 half along x: count               4 fields  ✓
+  attic b1s2 half along x: pieces              8 items  ✓
+  attic b1s2 half along x: edge cuts           2 fields  ✓
+  attic b1s2 half along y: count               4 fields  ✓
+  attic b1s2 half along y: pieces              8 items  ✓
+  attic b1s2 half along y: edge cuts           2 fields  ✓
+  attic b1s2 third along x: count              4 fields  ✓
+  attic b1s2 third along x: pieces             8 items  ✓
+  attic b1s2 third along x: edge cuts          2 fields  ✓
+  attic b1s2 third along y: count              4 fields  ✓
+  attic b1s2 third along y: pieces             7 items  ✓
+  attic b1s2 third along y: edge cuts          2 fields  ✓
+  attic b1s2 quarter along x: count            4 fields  ✓
+  attic b1s2 quarter along x: pieces           8 items  ✓
+  attic b1s2 quarter along x: edge cuts        2 fields  ✓
+  attic b1s2 quarter along y: count            4 fields  ✓
+  attic b1s2 quarter along y: pieces           7 items  ✓
+  attic b1s2 quarter along y: edge cuts        2 fields  ✓
+  attic b1c1s1 grid along x: count             4 fields  ✓
+  attic b1c1s1 grid along x: pieces            4 items  ✓
+  attic b1c1s1 grid along x: edge cuts         2 fields  ✓
+  attic b1c1s1 grid along y: count             4 fields  ✓
+  attic b1c1s1 grid along y: pieces            3 items  ✓
+  attic b1c1s1 grid along y: edge cuts         2 fields  ✓
+  attic b1c1s1 half along x: count             4 fields  ✓
+  attic b1c1s1 half along x: pieces            4 items  ✓
+  attic b1c1s1 half along x: edge cuts         2 fields  ✓
+  attic b1c1s1 half along y: count             4 fields  ✓
+  attic b1c1s1 half along y: pieces            4 items  ✓
+  attic b1c1s1 half along y: edge cuts         2 fields  ✓
+  attic b1c1s1 third along x: count            4 fields  ✓
+  attic b1c1s1 third along x: pieces           4 items  ✓
+  attic b1c1s1 third along x: edge cuts        2 fields  ✓
+  attic b1c1s1 third along y: count            4 fields  ✓
+  attic b1c1s1 third along y: pieces           5 items  ✓
+  attic b1c1s1 third along y: edge cuts        2 fields  ✓
+  attic b1c1s1 quarter along x: count          4 fields  ✓
+  attic b1c1s1 quarter along x: pieces         4 items  ✓
+  attic b1c1s1 quarter along x: edge cuts      2 fields  ✓
+  attic b1c1s1 quarter along y: count          4 fields  ✓
+  attic b1c1s1 quarter along y: pieces         5 items  ✓
+  attic b1c1s1 quarter along y: edge cuts      2 fields  ✓
+  attic b1c1s2 grid along x: count             4 fields  ✓
+  attic b1c1s2 grid along x: pieces            2 items  ✓
+  attic b1c1s2 grid along x: edge cuts         2 fields  ✓
+  attic b1c1s2 grid along y: count             4 fields  ✓
+  attic b1c1s2 grid along y: pieces            2 items  ✓
+  attic b1c1s2 grid along y: edge cuts         2 fields  ✓
+  attic b1c1s2 half along x: count             4 fields  ✓
+  attic b1c1s2 half along x: pieces            3 items  ✓
+  attic b1c1s2 half along x: edge cuts         2 fields  ✓
+  attic b1c1s2 half along y: count             4 fields  ✓
+  attic b1c1s2 half along y: pieces            3 items  ✓
+  attic b1c1s2 half along y: edge cuts         2 fields  ✓
+  attic b1c1s2 third along x: count            4 fields  ✓
+  attic b1c1s2 third along x: pieces           3 items  ✓
+  attic b1c1s2 third along x: edge cuts        2 fields  ✓
+  attic b1c1s2 third along y: count            4 fields  ✓
+  attic b1c1s2 third along y: pieces           3 items  ✓
+  attic b1c1s2 third along y: edge cuts        2 fields  ✓
+  attic b1c1s2 quarter along x: count          4 fields  ✓
+  attic b1c1s2 quarter along x: pieces         3 items  ✓
+  attic b1c1s2 quarter along x: edge cuts      2 fields  ✓
+  attic b1c1s2 quarter along y: count          4 fields  ✓
+  attic b1c1s2 quarter along y: pieces         2 items  ✓
+  attic b1c1s2 quarter along y: edge cuts      2 fields  ✓
+  attic b1c1s3 grid along x: count             4 fields  ✓
+  attic b1c1s3 grid along x: pieces            2 items  ✓
+  attic b1c1s3 grid along x: edge cuts         2 fields  ✓
+  attic b1c1s3 grid along y: count             4 fields  ✓
+  attic b1c1s3 grid along y: pieces            2 items  ✓
+  attic b1c1s3 grid along y: edge cuts         2 fields  ✓
+  attic b1c1s3 half along x: count             4 fields  ✓
+  attic b1c1s3 half along x: pieces            3 items  ✓
+  attic b1c1s3 half along x: edge cuts         2 fields  ✓
+  attic b1c1s3 half along y: count             4 fields  ✓
+  attic b1c1s3 half along y: pieces            3 items  ✓
+  attic b1c1s3 half along y: edge cuts         2 fields  ✓
+  attic b1c1s3 third along x: count            4 fields  ✓
+  attic b1c1s3 third along x: pieces           3 items  ✓
+  attic b1c1s3 third along x: edge cuts        2 fields  ✓
+  attic b1c1s3 third along y: count            4 fields  ✓
+  attic b1c1s3 third along y: pieces           3 items  ✓
+  attic b1c1s3 third along y: edge cuts        2 fields  ✓
+  attic b1c1s3 quarter along x: count          4 fields  ✓
+  attic b1c1s3 quarter along x: pieces         3 items  ✓
+  attic b1c1s3 quarter along x: edge cuts      2 fields  ✓
+  attic b1c1s3 quarter along y: count          4 fields  ✓
+  attic b1c1s3 quarter along y: pieces         2 items  ✓
+  attic b1c1s3 quarter along y: edge cuts      2 fields  ✓
+  attic b1t grid along x: count                4 fields  ✓
+  attic b1t grid along x: pieces               9 items  ✓
+  attic b1t grid along x: edge cuts            2 fields  ✓
+  attic b1t grid along y: count                4 fields  ✓
+  attic b1t grid along y: pieces               10 items  ✓
+  attic b1t grid along y: edge cuts            2 fields  ✓
+  attic b1t half along x: count                4 fields  ✓
+  attic b1t half along x: pieces               9 items  ✓
+  attic b1t half along x: edge cuts            2 fields  ✓
+  attic b1t half along y: count                4 fields  ✓
+  attic b1t half along y: pieces               10 items  ✓
+  attic b1t half along y: edge cuts            2 fields  ✓
+  attic b1t third along x: count               4 fields  ✓
+  attic b1t third along x: pieces              10 items  ✓
+  attic b1t third along x: edge cuts           2 fields  ✓
+  attic b1t third along y: count               4 fields  ✓
+  attic b1t third along y: pieces              10 items  ✓
+  attic b1t third along y: edge cuts           2 fields  ✓
+  attic b1t quarter along x: count             4 fields  ✓
+  attic b1t quarter along x: pieces            10 items  ✓
+  attic b1t quarter along x: edge cuts         2 fields  ✓
+  attic b1t quarter along y: count             4 fields  ✓
+  attic b1t quarter along y: pieces            10 items  ✓
+  attic b1t quarter along y: edge cuts         2 fields  ✓
+  attic b1c1f grid along x: count              4 fields  ✓
+  attic b1c1f grid along x: pieces             4 items  ✓
+  attic b1c1f grid along x: edge cuts          2 fields  ✓
+  attic b1c1f grid along y: count              4 fields  ✓
+  attic b1c1f grid along y: pieces             6 items  ✓
+  attic b1c1f grid along y: edge cuts          2 fields  ✓
+  attic b1c1f half along x: count              4 fields  ✓
+  attic b1c1f half along x: pieces             4 items  ✓
+  attic b1c1f half along x: edge cuts          2 fields  ✓
+  attic b1c1f half along y: count              4 fields  ✓
+  attic b1c1f half along y: pieces             5 items  ✓
+  attic b1c1f half along y: edge cuts          2 fields  ✓
+  attic b1c1f third along x: count             4 fields  ✓
+  attic b1c1f third along x: pieces            4 items  ✓
+  attic b1c1f third along x: edge cuts         2 fields  ✓
+  attic b1c1f third along y: count             4 fields  ✓
+  attic b1c1f third along y: pieces            5 items  ✓
+  attic b1c1f third along y: edge cuts         2 fields  ✓
+  attic b1c1f quarter along x: count           4 fields  ✓
+  attic b1c1f quarter along x: pieces          4 items  ✓
+  attic b1c1f quarter along x: edge cuts       2 fields  ✓
+  attic b1c1f quarter along y: count           4 fields  ✓
+  attic b1c1f quarter along y: pieces          4 items  ✓
+  attic b1c1f quarter along y: edge cuts       2 fields  ✓
+  attic b1c1t grid along x: count              4 fields  ✓
+  attic b1c1t grid along x: pieces             4 items  ✓
+  attic b1c1t grid along x: edge cuts          2 fields  ✓
+  attic b1c1t grid along y: count              4 fields  ✓
+  attic b1c1t grid along y: pieces             6 items  ✓
+  attic b1c1t grid along y: edge cuts          2 fields  ✓
+  attic b1c1t half along x: count              4 fields  ✓
+  attic b1c1t half along x: pieces             4 items  ✓
+  attic b1c1t half along x: edge cuts          2 fields  ✓
+  attic b1c1t half along y: count              4 fields  ✓
+  attic b1c1t half along y: pieces             5 items  ✓
+  attic b1c1t half along y: edge cuts          2 fields  ✓
+  attic b1c1t third along x: count             4 fields  ✓
+  attic b1c1t third along x: pieces            4 items  ✓
+  attic b1c1t third along x: edge cuts         2 fields  ✓
+  attic b1c1t third along y: count             4 fields  ✓
+  attic b1c1t third along y: pieces            5 items  ✓
+  attic b1c1t third along y: edge cuts         2 fields  ✓
+  attic b1c1t quarter along x: count           4 fields  ✓
+  attic b1c1t quarter along x: pieces          4 items  ✓
+  attic b1c1t quarter along x: edge cuts       2 fields  ✓
+  attic b1c1t quarter along y: count           4 fields  ✓
+  attic b1c1t quarter along y: pieces          4 items  ✓
+  attic b1c1t quarter along y: edge cuts       2 fields  ✓
+  attic f grid along x: count                  4 fields  ✓
+  attic f grid along x: pieces                 97 items  ✓
+  attic f grid along x: edge cuts              2 fields  ✓
+  attic f grid along y: count                  4 fields  ✓
+  attic f grid along y: pieces                 103 items  ✓
+  attic f grid along y: edge cuts              2 fields  ✓
+  attic f half along x: count                  4 fields  ✓
+  attic f half along x: pieces                 106 items  ✓
+  attic f half along x: edge cuts              2 fields  ✓
+  attic f half along y: count                  4 fields  ✓
+  attic f half along y: pieces                 103 items  ✓
+  attic f half along y: edge cuts              2 fields  ✓
+  attic f third along x: count                 4 fields  ✓
+  attic f third along x: pieces                106 items  ✓
+  attic f third along x: edge cuts             2 fields  ✓
+  attic f third along y: count                 4 fields  ✓
+  attic f third along y: pieces                103 items  ✓
+  attic f third along y: edge cuts             2 fields  ✓
+  attic f quarter along x: count               4 fields  ✓
+  attic f quarter along x: pieces              107 items  ✓
+  attic f quarter along x: edge cuts           2 fields  ✓
+  attic f quarter along y: count               4 fields  ✓
+  attic f quarter along y: pieces              103 items  ✓
+  attic f quarter along y: edge cuts           2 fields  ✓
+
+every record checked  ✓

@@ -1,0 +1,61 @@
+
+vestibule_1: the panel's rows, as the files are and finished
+  vestibule_1: {}                              4 items  ✓
+  vestibule_1: {"metal":"black"}               4 items  ✓
+
+garage_2: the panel's rows, as the files are and finished
+  garage_2: {}                                 4 items  ✓
+  garage_2: {"metal":"black"}                  4 items  ✓
+
+room_356: the panel's rows, as the files are and finished
+  room_356: {}                                 8 items  ✓
+  room_356: {"metal":"black"}                  10 items  ✓
+  room_356: {"boards":{"egger-u708-st9-18":"egger-h1176-st37"}} 8 items  ✓
+
+bathroom_7: the panel's rows, as the files are and finished
+  bathroom_7: {}                               21 items  ✓
+  bathroom_7: {"metal":"black"}                22 items  ✓
+  bathroom_7: {"boards":{"egger-h1199-st12":"egger-h1176-st37"}} 21 items  ✓
+
+boiler_8: the panel's rows, as the files are and finished
+  boiler_8: {}                                 4 items  ✓
+  boiler_8: {"metal":"black"}                  4 items  ✓
+
+hall_1: the panel's rows, as the files are and finished
+  hall_1: {}                                   4 items  ✓
+  hall_1: {"metal":"black"}                    4 items  ✓
+
+bedroom_2: the panel's rows, as the files are and finished
+  bedroom_2: {}                                4 items  ✓
+  bedroom_2: {"metal":"black"}                 4 items  ✓
+
+wardrobe_3: the panel's rows, as the files are and finished
+  wardrobe_3: {}                               7 items  ✓
+  wardrobe_3: {"metal":"black"}                7 items  ✓
+  wardrobe_3: {"boards":{"white-melamine-18":"egger-h1176-st37"}} 7 items  ✓
+
+wardrobe_4: the panel's rows, as the files are and finished
+  wardrobe_4: {}                               7 items  ✓
+  wardrobe_4: {"metal":"black"}                7 items  ✓
+  wardrobe_4: {"boards":{"white-melamine-18":"egger-h1176-st37"}} 7 items  ✓
+
+bathroom_5: the panel's rows, as the files are and finished
+  bathroom_5: {}                               13 items  ✓
+  bathroom_5: {"metal":"black"}                15 items  ✓
+  bathroom_5: {"boards":{"egger-h1180-st37":"egger-h1176-st37"}} 13 items  ✓
+
+bedroom_6: the panel's rows, as the files are and finished
+  bedroom_6: {}                                8 items  ✓
+  bedroom_6: {"metal":"black"}                 8 items  ✓
+  bedroom_6: {"boards":{"white-melamine-18":"egger-h1176-st37"}} 8 items  ✓
+
+bedroom_7: the panel's rows, as the files are and finished
+  bedroom_7: {}                                4 items  ✓
+  bedroom_7: {"metal":"black"}                 4 items  ✓
+
+wardrobe_8: the panel's rows, as the files are and finished
+  wardrobe_8: {}                               7 items  ✓
+  wardrobe_8: {"metal":"black"}                7 items  ✓
+  wardrobe_8: {"boards":{"white-melamine-18":"egger-h1176-st37"}} 7 items  ✓
+
+every record checked  ✓

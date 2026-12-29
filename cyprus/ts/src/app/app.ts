@@ -233,7 +233,8 @@ ui.page<SketchState, {
   onMode(mode: string): void;
 }>('sketch', {
   key: 'cyprus-sketch',
-  fresh: () => ({ mode: '3d', tab: 'view', layers: {}, open: {} }),
+  /* all edges off at first */
+  fresh: () => ({ mode: '3d', tab: 'view', layers: { allEdges: false }, open: {} }),
   valid: validState,
   modes: ['3d', '2d', 'documents', 'cabinets'],
   modeNames: { '3d': '3D', '2d': '2D', documents: 'Documents', cabinets: 'Cabinet' },
@@ -493,7 +494,7 @@ ui.page<SketchState, {
   onLayers() {
     if (!PLOT) return;
     PLOT.visible(key => this.on(key));
-    PLOT.edges(this.on('edges'));
+    PLOT.edges(this.on('edges'), this.on('allEdges'));
   },
   onMode(mode) {
     if (mode === '3d') {

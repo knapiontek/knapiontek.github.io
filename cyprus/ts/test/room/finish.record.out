@@ -1,0 +1,46 @@
+room/finish record
+
+The metals, each board's stand-ins
+  the metals                                   3 items  ✓
+  the stand-ins of each board                  20 fields  ✓
+
+vestibule_1: each of 5 choices finished
+  vestibule_1: each choice finished            5 items  ✓
+
+garage_2: each of 5 choices finished
+  garage_2: each choice finished               5 items  ✓
+
+room_356: each of 36 choices finished
+  room_356: each choice finished               36 items  ✓
+
+bathroom_7: each of 32 choices finished
+  bathroom_7: each choice finished             32 items  ✓
+
+boiler_8: each of 5 choices finished
+  boiler_8: each choice finished               5 items  ✓
+
+hall_1: each of 5 choices finished
+  hall_1: each choice finished                 5 items  ✓
+
+bedroom_2: each of 5 choices finished
+  bedroom_2: each choice finished              5 items  ✓
+
+wardrobe_3: each of 18 choices finished
+  wardrobe_3: each choice finished             18 items  ✓
+
+wardrobe_4: each of 18 choices finished
+  wardrobe_4: each choice finished             18 items  ✓
+
+bathroom_5: each of 32 choices finished
+  bathroom_5: each choice finished             32 items  ✓
+
+bedroom_6: each of 34 choices finished
+  bedroom_6: each choice finished              34 items  ✓
+
+bedroom_7: each of 5 choices finished
+  bedroom_7: each choice finished              5 items  ✓
+
+wardrobe_8: each of 18 choices finished
+  wardrobe_8: each choice finished             18 items  ✓
+
+every record checked  ✓

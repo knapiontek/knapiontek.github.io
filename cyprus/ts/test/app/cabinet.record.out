@@ -1,0 +1,72 @@
+
+bathroom_5: the tables, the materials, the fronts, what is wrong
+  bathroom_5: groups: each row's cells         1 items  ✓
+  bathroom_5: columns: each row's cells        2 items  ✓
+  bathroom_5: components: each row's cells     4 items  ✓
+  bathroom_5: notes: each row's cells          3 items  ✓
+  bathroom_5: the materials' table             5 items  ✓
+  bathroom_5: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bathroom_5: what is wrong                    0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+bathroom_7: the tables, the materials, the fronts, what is wrong
+  bathroom_7: groups: each row's cells         1 items  ✓
+  bathroom_7: columns: each row's cells        2 items  ✓
+  bathroom_7: components: each row's cells     5 items  ✓
+  bathroom_7: notes: each row's cells          3 items  ✓
+  bathroom_7: the materials' table             5 items  ✓
+  bathroom_7: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bathroom_7: what is wrong                    0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+bedroom_6: the tables, the materials, the fronts, what is wrong
+  bedroom_6: groups: each row's cells          1 items  ✓
+  bedroom_6: columns: each row's cells         8 items  ✓
+  bedroom_6: components: each row's cells      21 items  ✓
+  bedroom_6: notes: each row's cells           6 items  ✓
+  bedroom_6: the materials' table              6 items  ✓
+  bedroom_6: the fronts drawn: the SVG         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bedroom_6: what is wrong                     0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+room_356: the tables, the materials, the fronts, what is wrong
+  room_356: groups: each row's cells           3 items  ✓
+  room_356: columns: each row's cells          36 items  ✓
+  room_356: components: each row's cells       61 items  ✓
+  room_356: notes: each row's cells            22 items  ✓
+  room_356: the materials' table               14 items  ✓
+  room_356: the fronts drawn: the SVG          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  room_356: what is wrong                      0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+wardrobe_3: the tables, the materials, the fronts, what is wrong
+  wardrobe_3: groups: each row's cells         2 items  ✓
+  wardrobe_3: columns: each row's cells        8 items  ✓
+  wardrobe_3: components: each row's cells     31 items  ✓
+  wardrobe_3: notes: each row's cells          6 items  ✓
+  wardrobe_3: the materials' table             4 items  ✓
+  wardrobe_3: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_3: what is wrong                    0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+wardrobe_4: the tables, the materials, the fronts, what is wrong
+  wardrobe_4: groups: each row's cells         2 items  ✓
+  wardrobe_4: columns: each row's cells        7 items  ✓
+  wardrobe_4: components: each row's cells     26 items  ✓
+  wardrobe_4: notes: each row's cells          6 items  ✓
+  wardrobe_4: the materials' table             4 items  ✓
+  wardrobe_4: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_4: what is wrong                    0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+wardrobe_8: the tables, the materials, the fronts, what is wrong
+  wardrobe_8: groups: each row's cells         2 items  ✓
+  wardrobe_8: columns: each row's cells        6 items  ✓
+  wardrobe_8: components: each row's cells     22 items  ✓
+  wardrobe_8: notes: each row's cells          6 items  ✓
+  wardrobe_8: the materials' table             4 items  ✓
+  wardrobe_8: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_8: what is wrong                    0 items  ✓
+  the tables back as the file: the file as read true  ✓
+
+every record checked  ✓

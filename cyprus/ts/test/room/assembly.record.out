@@ -1,0 +1,145 @@
+
+vestibule_1
+  vestibule_1: the fixtures                    0 items  ✓
+  vestibule_1: the lamps, on the plan          0 items  ✓
+  vestibule_1: the casings                     0 items  ✓
+  vestibule_1: the tiles' faces                1 items  ✓
+  vestibule_1: the floor tiles laid            2 fields  ✓
+  vestibule_1: the walls tiles laid            null  ✓
+  vestibule_1: the groups: where, turned       0 items  ✓
+  vestibule_1: the issues                      0 items  ✓
+  vestibule_1: its metal                       null  ✓
+
+garage_2
+  garage_2: the fixtures                       0 items  ✓
+  garage_2: the lamps, on the plan             0 items  ✓
+  garage_2: the casings                        0 items  ✓
+  garage_2: the tiles' faces                   1 items  ✓
+  garage_2: the floor tiles laid               2 fields  ✓
+  garage_2: the walls tiles laid               null  ✓
+  garage_2: the groups: where, turned          0 items  ✓
+  garage_2: the issues                         0 items  ✓
+  garage_2: its metal                          null  ✓
+
+room_356
+  room_356: the fixtures                       0 items  ✓
+  room_356: the lamps, on the plan             6 items  ✓
+  room_356: the casings                        0 items  ✓
+  room_356: the tiles' faces                   1 items  ✓
+  room_356: the floor tiles laid               2 fields  ✓
+  room_356: the walls tiles laid               null  ✓
+  room_356: the groups: where, turned          3 items  ✓
+  room_356: the issues                         0 items  ✓
+  room_356: its metal                          "brass"  ✓
+
+bathroom_7
+  bathroom_7: the fixtures                     11 items  ✓
+  bathroom_7: the lamps, on the plan           5 items  ✓
+  bathroom_7: the casings                      1 items  ✓
+  bathroom_7: the tiles' faces                 2 items  ✓
+  bathroom_7: the floor tiles laid             2 fields  ✓
+  bathroom_7: the walls tiles laid             2 fields  ✓
+  bathroom_7: the groups: where, turned        1 items  ✓
+  bathroom_7: the issues                       0 items  ✓
+  bathroom_7: its metal                        "brass"  ✓
+
+boiler_8
+  boiler_8: the fixtures                       0 items  ✓
+  boiler_8: the lamps, on the plan             0 items  ✓
+  boiler_8: the casings                        0 items  ✓
+  boiler_8: the tiles' faces                   1 items  ✓
+  boiler_8: the floor tiles laid               2 fields  ✓
+  boiler_8: the walls tiles laid               null  ✓
+  boiler_8: the groups: where, turned          0 items  ✓
+  boiler_8: the issues                         0 items  ✓
+  boiler_8: its metal                          null  ✓
+
+hall_1
+  hall_1: the fixtures                         0 items  ✓
+  hall_1: the lamps, on the plan               0 items  ✓
+  hall_1: the casings                          0 items  ✓
+  hall_1: the tiles' faces                     1 items  ✓
+  hall_1: the floor tiles laid                 2 fields  ✓
+  hall_1: the walls tiles laid                 null  ✓
+  hall_1: the groups: where, turned            0 items  ✓
+  hall_1: the issues                           0 items  ✓
+  hall_1: its metal                            null  ✓
+
+bedroom_2
+  bedroom_2: the fixtures                      0 items  ✓
+  bedroom_2: the lamps, on the plan            0 items  ✓
+  bedroom_2: the casings                       0 items  ✓
+  bedroom_2: the tiles' faces                  1 items  ✓
+  bedroom_2: the floor tiles laid              2 fields  ✓
+  bedroom_2: the walls tiles laid              null  ✓
+  bedroom_2: the groups: where, turned         0 items  ✓
+  bedroom_2: the issues                        0 items  ✓
+  bedroom_2: its metal                         null  ✓
+
+wardrobe_3
+  wardrobe_3: the fixtures                     0 items  ✓
+  wardrobe_3: the lamps, on the plan           0 items  ✓
+  wardrobe_3: the casings                      0 items  ✓
+  wardrobe_3: the tiles' faces                 1 items  ✓
+  wardrobe_3: the floor tiles laid             2 fields  ✓
+  wardrobe_3: the walls tiles laid             null  ✓
+  wardrobe_3: the groups: where, turned        2 items  ✓
+  wardrobe_3: the issues                       0 items  ✓
+  wardrobe_3: its metal                        "nickel"  ✓
+
+wardrobe_4
+  wardrobe_4: the fixtures                     0 items  ✓
+  wardrobe_4: the lamps, on the plan           0 items  ✓
+  wardrobe_4: the casings                      0 items  ✓
+  wardrobe_4: the tiles' faces                 1 items  ✓
+  wardrobe_4: the floor tiles laid             2 fields  ✓
+  wardrobe_4: the walls tiles laid             null  ✓
+  wardrobe_4: the groups: where, turned        2 items  ✓
+  wardrobe_4: the issues                       0 items  ✓
+  wardrobe_4: its metal                        "nickel"  ✓
+
+bathroom_5
+  bathroom_5: the fixtures                     13 items  ✓
+  bathroom_5: the lamps, on the plan           3 items  ✓
+  bathroom_5: the casings                      1 items  ✓
+  bathroom_5: the tiles' faces                 2 items  ✓
+  bathroom_5: the floor tiles laid             2 fields  ✓
+  bathroom_5: the walls tiles laid             2 fields  ✓
+  bathroom_5: the groups: where, turned        1 items  ✓
+  bathroom_5: the issues                       0 items  ✓
+  bathroom_5: its metal                        "nickel"  ✓
+
+bedroom_6
+  bedroom_6: the fixtures                      0 items  ✓
+  bedroom_6: the lamps, on the plan            0 items  ✓
+  bedroom_6: the casings                       0 items  ✓
+  bedroom_6: the tiles' faces                  1 items  ✓
+  bedroom_6: the floor tiles laid              2 fields  ✓
+  bedroom_6: the walls tiles laid              null  ✓
+  bedroom_6: the groups: where, turned         1 items  ✓
+  bedroom_6: the issues                        0 items  ✓
+  bedroom_6: its metal                         "nickel"  ✓
+
+bedroom_7
+  bedroom_7: the fixtures                      0 items  ✓
+  bedroom_7: the lamps, on the plan            0 items  ✓
+  bedroom_7: the casings                       0 items  ✓
+  bedroom_7: the tiles' faces                  1 items  ✓
+  bedroom_7: the floor tiles laid              2 fields  ✓
+  bedroom_7: the walls tiles laid              null  ✓
+  bedroom_7: the groups: where, turned         0 items  ✓
+  bedroom_7: the issues                        0 items  ✓
+  bedroom_7: its metal                         null  ✓
+
+wardrobe_8
+  wardrobe_8: the fixtures                     0 items  ✓
+  wardrobe_8: the lamps, on the plan           0 items  ✓
+  wardrobe_8: the casings                      0 items  ✓
+  wardrobe_8: the tiles' faces                 1 items  ✓
+  wardrobe_8: the floor tiles laid             2 fields  ✓
+  wardrobe_8: the walls tiles laid             null  ✓
+  wardrobe_8: the groups: where, turned        2 items  ✓
+  wardrobe_8: the issues                       0 items  ✓
+  wardrobe_8: its metal                        "nickel"  ✓
+
+every record checked  ✓

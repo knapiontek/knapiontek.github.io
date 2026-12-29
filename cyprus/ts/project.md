@@ -3,8 +3,9 @@
 The app in TypeScript, built contract first. Every change of the project is made here.
 
 The prototype, in JavaScript, is in `../proto/` (its own page, its tests at `/proto/test/`),
-only read: the parity tests hold the modules against it, the audits cite its lines (file:line
-from `proto/`). Until the engine here takes over, `../index.html` sends the page to it.
+only read: the audits cite its lines (file:line from `proto/`); the records
+(`test/*.record.json`) keep what the modules gave when they agreed with it, so the tests no
+longer read it. Until the engine here takes over, `../index.html` sends the page to it.
 
 ```
 ts/
@@ -44,8 +45,9 @@ Two kinds of stories, apart:
   each number it shows comes from what is in front of the reader;
 - a check (`test/<module>.<check>.ts`): what the use cases cannot show; now:
   - `data`: the data the module owns, whole, read into its types at run time;
-  - `parity`: the module's rules, shapes and holes against the prototype's, on every product
-    of its data; the prototype is only read.
+  - `record`: the module's results on the real data against its record (`<module>.record.json`,
+    made when they agreed with the prototype); a ✗ is a change, a fault or meant (then
+    `RECORD=1` records it anew, and the record's diff is read).
 
 Rules:
 - `api/` imports only `api/`; it holds `export interface` and `export type` only, each with a
@@ -61,8 +63,8 @@ Rules:
   (`'../core/json.js'`). An implementation is typed by its contract, so tsc fails when the two
   part. A contract is a `.d.ts`: tsc compiles none of it, so `js/` holds `src/` only.
 - `case/` and `test/` import `api/` (types), `src/` and `show.ts`. The implementation is typed
-  by the contract, so a use case sees the contract only. A `parity` check imports `js/` instead:
-  what the browser runs is what is held against the prototype, seen through the contract.
+  by the contract, so a use case sees the contract only. A `record` check imports `js/` instead:
+  what the browser runs is what is held to its record, seen through the contract.
 - Between modules, the project's direction: `core` ← `library` ← `room`, `house` ← `app`.
   Inside `library`: `catalog` ← `shapes`; only the catalog draws a shape, as a room asks its
   product's kind.
@@ -118,4 +120,5 @@ Use cases run in Node (tsx). One that reads the disk names Node's types itself
 Run a module's use cases, a check, and keep their output:
 `npx tsx ts/case/core/geometry.ts > ts/case/core/geometry.out`
 `npx tsx ts/test/library/catalog.data.ts > ts/test/library/catalog.data.out`
-`npx tsx ts/test/library/catalog.parity.ts > ts/test/library/catalog.parity.out`
+`npx tsx ts/test/library/catalog.record.ts > ts/test/library/catalog.record.out`
+`RECORD=1 npx tsx ts/test/library/catalog.record.ts` (a meant change: the record made anew)

@@ -2,7 +2,7 @@
 // editor ask it: a design read and written; a small kitchen run (a door, a drawer, a worktop, a
 // plinth on legs) assembled and seen in each view; what is wrong in a design, told or thrown. The
 // design is written below; its products are the library's own (data/library). The rooms' own
-// designs are assembled whole against the prototype by ts/test/room/cabinets.parity.ts.
+// designs are assembled whole against their record by ts/test/room/cabinets.record.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/cabinets.ts > ts/case/room/cabinets.out
 

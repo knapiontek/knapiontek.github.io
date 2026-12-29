@@ -209,7 +209,8 @@ export interface SideLook {
     side; the material of its cut faces (a plan's); its own layer and floor (none: its node's);
     under a finish, its raw material and the layer of the finish (the raw shows with that layer
     off); drawn without its edges (glass); the moving part it moves with; where its texture
-    starts (none: its axes' zero) */
+    starts (none: its axes' zero); the piece it is of (a board's solids: of one piece, no edge
+    between them; none: of its node's) */
 export interface SolidPart {
   readonly form: 'solid';
   readonly solid: Solid;
@@ -222,6 +223,7 @@ export interface SolidPart {
   readonly edges?: false;
   readonly mover?: string;
   readonly uvAt?: Vec3;
+  readonly piece?: number;
 }
 
 /** tiles on a face (they have no thickness): its outline and the way it faces, in its node's

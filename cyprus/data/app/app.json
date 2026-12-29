@@ -147,7 +147,12 @@
   "drawing": {
    "name": "Drawing",
    "layers": {
-    "edges": "Edges"
+    "edges": {
+     "name": "Edges",
+     "layers": {
+      "allEdges": "All edges"
+     }
+    }
    }
   }
  },

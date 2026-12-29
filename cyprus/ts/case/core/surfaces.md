@@ -26,7 +26,7 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 - Any solid of the geometry, its faces (solid.faces), the prototype's prisms along x; a face
   cut by the geometry's regions (plane.region, region.minus), the prototype's own polygons:
-  a piece is convex (a face may be several), the areas the same (test/core/surfaces.parity).
+  a piece is convex (a face may be several), the areas the same (test/core/surfaces.record).
 - A welded point as { id, position }, the prototype's an array with its id on it; pieces made
   again by conform, the prototype's changed in place.
 - A face's texture along x and up its slope from its normal, for any face; the prototype's from

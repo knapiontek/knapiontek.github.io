@@ -1,0 +1,66 @@
+room/docs record
+
+room_356: its sheets, row by row
+  room_356: the docs file's faults             0 items  ✓
+  room_356: Estimate: its rows                 80 items  ✓
+  room_356: Estimate: its formulas             117 fields  ✓
+  room_356: Cut list: its rows                 148 items  ✓
+  room_356: Cut list: its formulas             231 fields  ✓
+  room_356: Notes: its rows                    30 items  ✓
+  room_356: Notes: its formulas                0 fields  ✓
+
+bathroom_7: its sheets, row by row
+  bathroom_7: the docs file's faults           0 items  ✓
+  bathroom_7: Estimate: its rows               54 items  ✓
+  bathroom_7: Estimate: its formulas           54 fields  ✓
+  bathroom_7: Cut list: its rows               34 items  ✓
+  bathroom_7: Cut list: its formulas           41 fields  ✓
+  bathroom_7: Notes: its rows                  8 items  ✓
+  bathroom_7: Notes: its formulas              0 fields  ✓
+
+wardrobe_3: its sheets, row by row
+  wardrobe_3: the docs file's faults           0 items  ✓
+  wardrobe_3: Estimate: its rows               31 items  ✓
+  wardrobe_3: Estimate: its formulas           33 fields  ✓
+  wardrobe_3: Cut list: its rows               64 items  ✓
+  wardrobe_3: Cut list: its formulas           131 fields  ✓
+  wardrobe_3: Notes: its rows                  12 items  ✓
+  wardrobe_3: Notes: its formulas              0 fields  ✓
+
+wardrobe_4: its sheets, row by row
+  wardrobe_4: the docs file's faults           0 items  ✓
+  wardrobe_4: Estimate: its rows               31 items  ✓
+  wardrobe_4: Estimate: its formulas           33 fields  ✓
+  wardrobe_4: Cut list: its rows               57 items  ✓
+  wardrobe_4: Cut list: its formulas           113 fields  ✓
+  wardrobe_4: Notes: its rows                  12 items  ✓
+  wardrobe_4: Notes: its formulas              0 fields  ✓
+
+bathroom_5: its sheets, row by row
+  bathroom_5: the docs file's faults           0 items  ✓
+  bathroom_5: Estimate: its rows               59 items  ✓
+  bathroom_5: Estimate: its formulas           57 fields  ✓
+  bathroom_5: Cut list: its rows               32 items  ✓
+  bathroom_5: Cut list: its formulas           36 fields  ✓
+  bathroom_5: Notes: its rows                  9 items  ✓
+  bathroom_5: Notes: its formulas              0 fields  ✓
+
+bedroom_6: its sheets, row by row
+  bedroom_6: the docs file's faults            0 items  ✓
+  bedroom_6: Estimate: its rows                33 items  ✓
+  bedroom_6: Estimate: its formulas            37 fields  ✓
+  bedroom_6: Cut list: its rows                52 items  ✓
+  bedroom_6: Cut list: its formulas            91 fields  ✓
+  bedroom_6: Notes: its rows                   13 items  ✓
+  bedroom_6: Notes: its formulas               0 fields  ✓
+
+wardrobe_8: its sheets, row by row
+  wardrobe_8: the docs file's faults           0 items  ✓
+  wardrobe_8: Estimate: its rows               31 items  ✓
+  wardrobe_8: Estimate: its formulas           33 fields  ✓
+  wardrobe_8: Cut list: its rows               58 items  ✓
+  wardrobe_8: Cut list: its formulas           115 fields  ✓
+  wardrobe_8: Notes: its rows                  13 items  ✓
+  wardrobe_8: Notes: its formulas              0 fields  ✓
+
+every record checked  ✓
