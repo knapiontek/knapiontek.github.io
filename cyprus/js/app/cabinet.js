@@ -568,14 +568,18 @@ function cabinetDesign(host) {
                 }
             }
             this.redraw();
+            /* each table fitted to its box, again whenever the box's width changes (as Documents') */
             if (!this.fitted) {
                 void this.$nextTick(() => {
                     this.fitted = true;
                     for (const [name, columns] of Object.entries(COLUMNS)) {
                         const table = this.$refs[name];
-                        if (table instanceof HTMLTableElement) {
-                            ui.setColumns(table, columns, table.parentElement?.clientWidth ?? 0);
-                        }
+                        const box = table?.parentElement;
+                        if (!(table instanceof HTMLTableElement) || !box)
+                            continue;
+                        const fit = () => ui.setColumns(table, columns, box.clientWidth);
+                        new ResizeObserver(() => requestAnimationFrame(fit)).observe(box);
+                        void document.fonts.ready.then(fit);
                     }
                 });
             }

@@ -324,7 +324,10 @@ function sunBox({ rects, mark = [], sun, change }: SunSpec): SunBox {
    value), or share: k, min, max for text (the room left, in proportion to k, from min to max
    characters; min 8). A fixed column is never narrower than the longest word of its header, and
    no column narrower than the fields and buttons in it. If the text columns reach their max,
-   the table is narrower than its box; if they cannot get their min, it is wider and scrolls. */
+   the table is narrower than its box; else it is as wide as its box, its last text column taking
+   what is left; text columns that cannot get their min give up alike (in proportion, none under
+   three characters); it scrolls only when even so the rest cannot fit. Fitted
+   again by its caller whenever the box's width changes. */
 
 let measure: CanvasRenderingContext2D | undefined;
 function textWidth(text: string, font: string): number {
@@ -419,14 +422,24 @@ function setColumns(table: HTMLTableElement, columns: readonly ColumnRoom[], roo
     group = document.createElement('colgroup');
     table.prepend(group);
   }
-  /* a table that fills its room: as wide as it, its last text column not held taking what is
-     left (a room narrowed later, a scrollbar come, a pixel rounded: no slider) */
-  const flex = open.at(-1);
+  /* a table that fills its room (or would be wider): as wide as it, its last text column taking
+     what is left, under its min too (a scrollbar come, a pixel rounded: no slider) */
+  /* text columns that cannot all get their min give up alike, each in proportion, none under
+     three characters */
+  const over = widths.reduce((a, b) => a + b, 0) - room;
+  const textRoom = texts.reduce((sum, i) => sum + (widths[i] ?? 0), 0);
+  if (over > 0 && textRoom > 0) {
+    for (const i of texts) {
+      const width = widths[i] ?? 0;
+      widths[i] = Math.max(3 * ch + pad, width - (over * width) / textRoom);
+    }
+  }
+  const total = widths.reduce((a, b) => a + Math.floor(b), 0);
+  const flex = total >= room - 1 ? texts.at(-1) : undefined;
   group.innerHTML = widths.map((width, i) => (i === flex ? '<col>'
     : `<col style="width:${Math.floor(width)}px">`)).join('');
   table.style.tableLayout = 'fixed';
-  table.style.width = flex === undefined ? `${widths.reduce((a, b) => a + Math.floor(b), 0)}px`
-    : '100%';
+  table.style.width = flex === undefined ? `${total}px` : '100%';
 }
 
 /* ================= THE PIECES ================= */
