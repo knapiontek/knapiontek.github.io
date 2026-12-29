@@ -1,7 +1,0 @@
-
-The plan: its note, what it draws
-  the note                                     The cut over the floor: ground 1500 mm, upper 800 mm. Garden at the top, the front at the bottom. Hatched: EPS.  ✓
-  all but the cut: as many                     784  ✓
-  all but the cut: only ours                   [<polygon points="-15730,-25197 -15340,-25197 -15340,-24599 -15730,-24599" fill="none" stroke="#8a8d88" stroke-width="6" stroke-dasharray="70 50"/>]  ✓
-  all but the cut: only the prototype's        [<polygon points="-15730,-25197 -15340,-25197 -15340,-24599 -15730,-24599" fill="#fbfaf7" stroke="#7b827e" stroke-width="6"/>]  ✓
-  what the cut meets: its area (m²) by its fill [#2d2f31 23.589, #3b3e42 0.161, #45494d 0.170, #9fc3d6 0.231, #a57b4f 0.104, #c9cccf 0.002, #efede7 0.015, url(#hatch-insulation) 15.308]  ✓
