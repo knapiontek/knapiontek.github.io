@@ -404,6 +404,9 @@ export interface Catalog {
   groups(): readonly string[];
   /** the keys of a group's products, in its file's order (boards, tiles) */
   productKeys(group: string): readonly string[];
+  /** what may be bought of a product: each of its options selected in turn (a runner of each
+      length); none: itself ({}) */
+  variants(key: string): readonly Options[];
   /** the materials' keys */
   materialKeys(): readonly string[];
   material(key: string): Material;

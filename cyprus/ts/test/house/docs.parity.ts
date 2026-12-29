@@ -1,24 +1,23 @@
-// ts/test/house/docs.parity.ts: house/docs against the prototype: the module's data (from
-// data/) against the prototype's sheets (proto/house/docs.js, from its assembly, its model.json
-// and its rooms' files), a row as its cells' text: the rooms' areas and the floors' sums, the
-// tiles laid, the inner doors, the notes. The prototype's cells read as their values: a formula
-// ({ f }) as its number (the prototype's evaluator), a number to change ({ v }) as its number,
-// a link's cell as its text; a number to 0.01; empty: ''. The Rooms' Note column (no room has a
-// note) left out; a tile's value with no price: empty (the prototype's formula gives 0). The
-// prototype is only read.
+// ts/test/house/docs.parity.ts: house/docs against the prototype: the module's sheets Rooms,
+// Tiles, Doors, Notes (from data/) against the prototype's (proto/house/docs.js houseSheets, from
+// its assembly, its model.json and its rooms' files), row by row: each row's kind and its cells
+// as the page shows them: a number by its column's digits, a formula by its value (the
+// prototype's evaluator), a text with links as its text and its links; empty: ''. The Rooms'
+// Note column (no room has a note) left out of the prototype's; a tile with no price: no value
+// (the prototype's formula gives 0). A row not the same: ✗, both shown. Then each formula's
+// text where the two write it otherwise (listed, no ✗). The Products sheet is the module's
+// alone: its groups and products counted against the library's. The prototype is only read.
 // Run: npx tsx ts/test/house/docs.parity.ts > ts/test/house/docs.parity.out
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
+import type { Cell, Sheet, Sheets } from '../../api/core/sheet';
 import type { Houses } from '../../api/house/assembly';
-import type { HouseDocs } from '../../api/house/docs';
 import type { Catalogs } from '../../api/library/catalog';
+import type { HouseDocs } from '../../api/house/docs';
 import { show, story } from '../../show';
 
 console.log('house/docs parity');
-
-/** a value of the prototype's: its fields, as it gives them */
-type PrototypeRecord = { readonly [field: string]: unknown };
 
 /** the modules as the browser runs them: js/, compiled from src/, seen through their contracts */
 const JS = new URL('../../../js/', import.meta.url);
@@ -27,25 +26,28 @@ const { houseDocs }: { readonly houseDocs: HouseDocs } =
   await import(new URL('house/docs.js', JS).href);
 const { catalogs }: { readonly catalogs: Catalogs } =
   await import(new URL('library/catalog.js', JS).href);
+const { sheets }: { readonly sheets: Sheets } = await import(new URL('core/sheet.js', JS).href);
 
+/** a value of the prototype's: its fields, as it gives them */
+type PrototypeRecord = { readonly [field: string]: unknown };
 /** what the prototype's modules give, as they give them */
 interface PrototypeHierarchy {
   node(path: string): unknown;
 }
 interface PrototypeHouse {
   assembleHouse(catalog: unknown): Promise<{ readonly hierarchy: PrototypeHierarchy;
-    readonly laid: unknown }>;
+    readonly laid: readonly unknown[] }>;
 }
 interface PrototypeCatalog {
   openCatalog(): Promise<unknown>;
 }
-interface PrototypeSheet {
-  evaluator(book: { readonly sheets: readonly unknown[] }):
-    (sheet: unknown, column: number, row: number) => number;
-}
 interface PrototypeDocs {
-  houseSheets(house: unknown, catalog: unknown, hierarchy: PrototypeHierarchy, laid: unknown):
-    readonly unknown[];
+  houseSheets(house: unknown, catalog: unknown, hierarchy: PrototypeHierarchy,
+    laid: readonly unknown[]): readonly unknown[];
+}
+interface PrototypeSheet {
+  evaluator(book: { readonly sheets: unknown }): (sheet: unknown, column: number, row: number) =>
+    number;
 }
 
 /** the app reads its files by fetch; here they come from the disk */
@@ -63,104 +65,143 @@ const prototypeDocs: PrototypeDocs = await import(new URL('house/docs.js', PROTO
 const prototypeSheet: PrototypeSheet = await import(new URL('core/sheet.js', PROTO).href);
 const theirCatalog = await prototypeLibrary.openCatalog();
 const theirs = await prototypeHouse.assembleHouse(theirCatalog);
-const theirSheets = prototypeDocs.houseSheets(theirs.hierarchy.node('house'), theirCatalog,
-  theirs.hierarchy, theirs.laid);
 
 const DATA = new URL('data/', ROOT);
 const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
-const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
-  catalog);
-
-/* ================= THE PROTOTYPE'S ROWS, AS TEXT ================= */
+const files = await houses.readRooms(model, new URL('room/', DATA));
+const house = houses.assemble(model, files, catalog);
 
 function isRecord(value: unknown): value is PrototypeRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 const records = (value: unknown): readonly PrototypeRecord[] =>
   (Array.isArray(value) ? value.filter(isRecord) : []);
+const numberOf = (value: unknown): number | undefined =>
+  (typeof value === 'number' ? value : undefined);
 
-/** a number to 0.01, as text; none: '' */
-const said = (value: number | string | undefined): string => (value === undefined ? ''
-  : typeof value === 'number' ? String(Math.round(value * 100) / 100) : value);
+/** a link as both are compared: its text, where it goes */
+const linkText = (link: PrototypeRecord): string => `${String(link.text)} <${String(link.href)}>`;
 
-/** a cell's value as text: a formula's and a number's as numbers to 0.01, a link's its text */
-function cellOf(value: unknown, counted: () => number): string {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'string' || typeof value === 'number') return said(value);
-  if (!isRecord(value)) return String(value);
-  if (typeof value.f === 'string') return said(counted());
-  if (typeof value.v === 'number') return said(value.v);
-  return String(value.text);
-}
-/** a sheet's rows of a kind (none: its plain rows), each its cells' text */
-function theirRows(name: string, kind?: string): readonly (readonly string[])[] {
-  const sheet = theirSheets.find(each => isRecord(each) && each.name === name);
-  const count = prototypeSheet.evaluator({ sheets: theirSheets });
-  return records(isRecord(sheet) ? sheet.rows : []).flatMap((row, r) =>
-    (row.kind === kind && Array.isArray(row.cells) ? [row.cells.map((cell: unknown,
-      c: number) => cellOf(cell, () => count(sheet, c, r + 1)))] : []));
+/** a row as the page shows it: its kind, its cells (the trailing empty ones dropped) */
+function shown(kind: string, cells: readonly string[]): string {
+  const its = [...cells];
+  while (its.length && its[its.length - 1] === '') its.pop();
+  return `${kind}| ${its.join(' | ')}`;
 }
 
-/* ================= THE MODULE'S, AS TEXT ================= */
+/** the module's cell as the page shows it */
+function ours(cell: Cell, digits: number | undefined): string {
+  if (cell === undefined) return '';
+  if (typeof cell === 'string') return cell;
+  if (typeof cell === 'number') return sheets.shown(cell, digits);
+  if ('value' in cell) return sheets.shown(cell.value, digits, cell.percent);
+  if ('mark' in cell) return cell.text;
+  return [cell.text, ...cell.links.map(link => `${link.text} <${link.href}>`)]
+    .filter(Boolean).join(' · ');
+}
 
-const name = (room: { readonly number: number; readonly name?: string; readonly id: string }):
-  string => `${room.number}. ${room.name ?? room.id}`;
-const floors = houseDocs.rooms(model);
-const laid = houseDocs.tiles(model, house, catalog);
-const doors = houseDocs.doors(model, catalog);
-const notes = houseDocs.notes(model);
-const where = (id: string, label: string): string =>
-  `${label} ${id.replace(/^door_/, '').replace(/_/g, ' ')}`;
-const sum = (values: readonly (number | undefined)[]): number =>
-  values.reduce<number>((total, value) => total + (value ?? 0), 0);
-const close = (first: readonly (readonly string[])[], second: readonly (readonly string[])[]):
-  readonly string[] => {
-  /* a number the same to 0.01 (a sum: of the values shown against the values unrounded) */
-  const same = (a: string, b: string): boolean => a === b || (a !== '' && b !== ''
-    && !Number.isNaN(Number(a)) && Math.abs(Number(a) - Number(b)) <= 0.011);
-  const rows = Math.max(first.length, second.length);
-  const differ: string[] = [];
-  for (let i = 0; i < rows; i++) {
-    const ours = first[i] ?? [];
-    const their = second[i] ?? [];
-    if (ours.length !== their.length || !ours.every((cell, c) => same(cell, their[c] ?? ''))) {
-      differ.push(`row ${i + 1}: ${JSON.stringify(ours)} vs ${JSON.stringify(their)}`);
+/** the prototype's sheet: each row as the page shows it, each formula's text by its place */
+function theirRows(sheet: PrototypeRecord, value: (column: number, row: number) => number):
+  { readonly rows: readonly string[]; readonly formulas: ReadonlyMap<string, string> } {
+  const columns = records(sheet.cols);
+  const formulas = new Map<string, string>();
+  const rows = records(sheet.rows).map((row, r) => {
+    const cells = Array.isArray(row.cells) ? row.cells : [];
+    return shown(row.kind === 'cat' ? 'category' : String(row.kind ?? ''),
+      cells.map((cell: unknown, c: number): string => {
+        const digits = numberOf(isRecord(cell) ? cell.digits : undefined)
+          ?? numberOf(columns[c]?.digits);
+        if (cell === null || cell === undefined) return '';
+        if (typeof cell === 'string') return cell;
+        if (typeof cell === 'number') return sheets.shown(cell, digits);
+        if (!isRecord(cell)) return String(cell);
+        const percent = cell.pct === true;
+        if (typeof cell.f === 'string') {
+          formulas.set(`${sheets.letter(c)}${r + 1}`, cell.f);
+          return sheets.shown(value(c, r + 1), digits, percent);
+        }
+        if ('v' in cell) return sheets.shown(Number(cell.v), digits, percent);
+        if (typeof cell.mark === 'string') return String(cell.text);
+        if (typeof cell.href === 'string') return linkText(cell);
+        return [String(cell.text ?? ''), ...records(cell.links).map(linkText)]
+          .filter(Boolean).join(' · ');
+      }));
+  });
+  return { rows, formulas };
+}
+
+/** the module's sheet: each row as the page shows it, each formula's text by its place */
+function ourRows(sheet: Sheet): { readonly rows: readonly string[];
+  readonly formulas: ReadonlyMap<string, string> } {
+  const formulas = new Map<string, string>();
+  const rows = sheet.rows.map((row, r) => shown(row.kind ?? '', row.cells.map((cell, c) => {
+    if (typeof cell === 'object' && 'formula' in cell && cell.formula !== undefined) {
+      formulas.set(`${sheets.letter(c)}${r + 1}`, cell.formula);
+    }
+    return ours(cell, sheet.columns[c]?.digits);
+  })));
+  return { rows, formulas };
+}
+
+const mine = houseDocs.sheets(model, house, catalog);
+const theirSheets = prototypeDocs.houseSheets(theirs.hierarchy.node('house'), theirCatalog,
+  theirs.hierarchy, theirs.laid);
+const value = prototypeSheet.evaluator({ sheets: theirSheets });
+/** the prototype's sheet as the module's rules have it: Rooms without its Note column; a tile
+    with no price, no value (the prototype's formula gives 0) */
+function without(sheet: PrototypeRecord): PrototypeRecord {
+  const cellsOf = (row: PrototypeRecord): readonly unknown[] =>
+    (Array.isArray(row.cells) ? row.cells : []);
+  if (sheet.name === 'Rooms') {
+    return { ...sheet, rows: records(sheet.rows).map(row => ({ ...row,
+      cells: cellsOf(row).slice(0, 3) })) };
+  }
+  if (sheet.name !== 'Tiles') return sheet;
+  return { ...sheet, rows: records(sheet.rows).map(row => {
+    const cells = cellsOf(row);
+    return row.kind === undefined && cells[5] === '' ? { ...row, cells: cells.slice(0, 5) }
+      : row;
+  }) };
+}
+
+story('the house\'s sheets as the prototype\'s, row by row', () => {
+  show('the sheets', mine.map(sheet => sheet.name),
+    ['Rooms', 'Tiles', 'Doors', 'Products', 'Notes']);
+  for (const their of records(theirSheets).map(without)) {
+    const sheet = mine.find(each => each.name === their.name);
+    const name = String(their.name);
+    if (sheet === undefined) {
+      show(`${name}: in the module's`, false, true);
+      continue;
+    }
+    const theirsShown = theirRows(their, (column, row) => value(their, column, row));
+    const oursShown = ourRows(sheet);
+    const count = Math.max(theirsShown.rows.length, oursShown.rows.length);
+    let same = 0;
+    for (let r = 0; r < count; r++) {
+      const a = oursShown.rows[r] ?? '(none)';
+      const b = theirsShown.rows[r] ?? '(none)';
+      if (a === b) same++;
+      else show(`${name} row ${r + 1}`, a, b);
+    }
+    show(`${name}: rows the same`, `${same} of ${count}`, `${count} of ${count}`);
+    for (const [at, formula] of oursShown.formulas) {
+      const theirFormula = theirsShown.formulas.get(at);
+      if (theirFormula !== undefined && theirFormula !== formula) {
+        console.log(`  ${name} ${at}: =${formula}  (the prototype's =${theirFormula})`);
+      }
     }
   }
-  return differ;
-};
-
-story('The rooms, a floor a block: the model\'s area, archon\'s; the sums', () => {
-  show('the floors', floors.map(floor => floor.floor), theirRows('Rooms', 'cat')
-    .map(row => row[0] ?? ''));
-  show('each room', close(floors.flatMap(floor => floor.rooms.map(room =>
-    [name(room), said(room.model), said(room.archon)])),
-  theirRows('Rooms').filter(row => row.length === 4).map(row => row.slice(0, 3))), []);
-  show('the sums', close(floors.map(floor => ['Total', said(floor.model), said(floor.archon)]),
-    theirRows('Rooms', 'sum')), []);
 });
 
-story('The tiles as laid: the product, the room, where, how many, the area, the price, the value',
-  () => {
-    show('each', close(laid.map(each => [each.product.name, name(each.room), each.where,
-      `${each.count.tiles} tiles: ${each.count.whole} whole, ${each.count.cut} cut`,
-      said(each.count.area), said(each.product.price?.amount), said(each.value)]),
-    theirRows('Tiles').filter(row => row.length === 7).map(row =>
-      (row[5] === '' ? [...row.slice(0, 6), ''] : row))), []);
-    show('the sums', close([['Total', '', '', '', said(sum(laid.map(each => each.count.area))),
-      '', said(sum(laid.map(each => each.value)))]], theirRows('Tiles', 'sum')), []);
-  });
-
-story('The inner doors: where, the floor, each product, its price; the sum', () => {
-  const bought = doors.flatMap(door => door.products.map(product =>
-    [where(door.id, door.label), door.floor, product.name, said(product.price?.amount)]));
-  show('each', close(bought, theirRows('Doors')), []);
-  show('the sum', close([['Total', '', '', said(sum(doors.flatMap(door =>
-    door.products.map(product => product.price?.amount))))]], theirRows('Doors', 'sum')), []);
-});
-
-story('The notes under their source', () => {
-  show('the source', [notes.source], theirRows('Notes', 'title').map(row => row[0] ?? ''));
-  show('a note a row', close(notes.notes.map(note => [note]), theirRows('Notes')), []);
+story('Products: the library, a group a category', () => {
+  const products = mine.find(sheet => sheet.name === 'Products');
+  const rows = products?.rows ?? [];
+  show('its categories: the library\'s groups', rows.filter(row => row.kind === 'category')
+    .map(row => String(row.cells[0])), [...catalog.groups()]);
+  show('its products: every one of the library, each as bought', rows.filter(row =>
+    row.kind === undefined).length, catalog.groups().reduce((sum, group) => sum
+    + catalog.productKeys(group).reduce((count, key) => count + catalog.variants(key).length,
+      0), 0));
 });

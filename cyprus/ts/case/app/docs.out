@@ -1,37 +1,26 @@
 app/docs
 
-The books: the house's, a room's, their sheets
-  the house's                                  [Rooms, Tiles, Doors, Estimate, Products, Notes, Elements, Test]  ✓
-  the kitchen's                                [Estimate, Cut list, Products, Notes, Elements, Test]  ✓
-
-The estimate as shown: a group a block, an item a row, its sum; the total
-  the heads                                    [Item, What for, Qty, Unit, Price [zł], Value [zł], Counted, Where]  ✓
-  the hinges: 31, their price, their value, counted, where [31, 16.73, 518.63, room_356: the model: 31 placed]  ✓
-  a price not known: its price and its value empty, never 0 [undefined, undefined]  ✓
-  a product's cell: its name and spec, its links true  ✓
-
-The products: each as its maker gives it
-  the heads                                    [Product, Code, Decor, Maker, Spec, Sizes read from, Note, Price [zł], Unit, Shop, Checked]  ✓
-  an appliance: its maker's data in its row    true  ✓
-
-The notes: each its references marked, ✓ found, ✗ not
-  the oven's: K25 and the oven found           { text: K25, bosch-hba534bb3, mark: ✓ }  ✓
-  a carcass not in the room: ✗, said which     { text: K99 (not found: K99), mark: ✗ }  ✓
-  and in the test: ✗ 1, which                  [room_356: Gone: K99]  ✓
+The books: the house's, a room's, a room with no docs file
+  the house's                                  [Rooms, Tiles, Doors, Products, Notes, Elements, Test]  ✓
+  the kitchen's                                [Estimate, Cut list, Notes, Elements, Test]  ✓
+  the hall's: no docs file, Elements and Test only [Elements, Test]  ✓
 
 The test: each check ✓, or ✗ and how many, what to correct under it
-  the kitchen's checks                         [Room: no solid in another: ✗ 2, Cabinets: what is wrong in their files: ✓, Notes: what they refer to: ✓]  ✓
-  its two overlaps, under it                   2  ✓
-  the house's: every check                     [House: no solid in another: ✓, Cabinets: what is wrong in their files: ✓, Notes: what they refer to: ✓]  ✓
+  the kitchen's checks                         [Room: no solid in another: ✗ 2, Cabinets: what is wrong in their files: ✓, Documents: the rooms' docs files: ✓]  ✓
+  what to correct under each: the two overlaps 2  ✓
+  the house's: every room's docs file          [House: no solid in another: ✓, Cabinets: what is wrong in their files: ✓, Documents: the rooms' docs files: ✓]  ✓
 
 The elements: the tree of what is shown, a node a row
   the site first, its level 0                  [Site, 0]  ✓
   every node of the house                      true  ✓
+  mm as they are, no decimals added            { width: 9, fix: 7 }  ✓
 
-The book as an XLSX file: the same cells, numbers as numbers, a link its first
-  its sheets                                   [Estimate, Cut list, Products, Notes, Elements, Test]  ✓
-  the title, the first head                    [Estimate – 356. Kitchen, Item]  ✓
-  the hinges' row: a number a number, its value [31, 518.63]  ✓
-  a product's cell: its first link             string  ✓
+The book as an XLSX file: the same cells, the formulas live
+  its sheets                                   [Estimate, Cut list, Notes, Elements, Test]  ✓
+  the waste: 15%, the sheet                    [0.15, 0%, 5.796]  ✓
+  the carcass board's sheets: the formula, its value [ROUNDUP('Cut list'!$G$98*(1+$C$3)/$C$4,0), 8]  ✓
+  its value: the formula of its quantity and price ROUND(E13*G13,2)  ✓
+  its source: the links' texts, its first link the cell's [Egger: decor U708 ST9 · m-hm.pl, string]  ✓
+  the cut list's m²: its formula               C11*E11*H11/1000000  ✓
 
 every operation of the contract in a story  ✓

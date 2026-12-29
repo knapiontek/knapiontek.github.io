@@ -339,10 +339,12 @@ ui.page<SketchState, {
     const roomDocs = room ? DOCS[room.id] : undefined;
     const book = room
       ? appDocs.bookOf({ kind: 'room', id: room.id, name: this.title, room: roomOf(room.id),
+        ...(files?.cabinets ? { design: files.cabinets } : {}),
         ...(roomDocs ? { docs: roomDocs } : {}),
         checks: [rooms.check(roomOf(room.id)),
           ...(files ? [finishes.check(files, catalog)] : [])] }, catalog)
-      : appDocs.bookOf({ kind: 'house', model: MODEL_FILE, house, docs: DOCS,
+      : appDocs.bookOf({ kind: 'house', model: MODEL_FILE,
+        files: { ...FILES, ...Object.fromEntries(DRAFTS) }, house, docs: DOCS,
         checks: [apps.check(FILE, MODEL), houseShapes.check(house, SHAPES)] }, catalog);
     if (SHEETS && this.docs) SHEETS.set(book, this.title, this.subtitle);
     else {

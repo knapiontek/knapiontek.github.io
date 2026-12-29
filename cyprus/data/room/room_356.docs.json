@@ -1,184 +1,858 @@
 {
  "format": "docs",
- "version": 3,
- "banding": {
-  "egger-end-panel-h1180-st37-38x650": "edge-banding-h1180-pur",
-  "egger-end-panel-h1180-st37-38x920": "edge-banding-h1180-pur",
-  "egger-u708-st9-16": "edge-banding-u708-pur",
-  "egger-u708-st9-18": "edge-banding-u708-pur",
-  "egger-worktop-h1180-st37-38x650": "edge-banding-h1180-pur",
-  "egger-worktop-h1180-st37-38x920": "edge-banding-h1180-pur"
+ "version": 5,
+ "blocks": [
+  {
+   "code": "FR",
+   "heads": ["Function", "Width", "Height", "Qty"],
+   "id": "fronts",
+   "title": "FRONTS – Shaker front, English Navy satin 18, shaker, lacquered all round"
+  },
+  {
+   "code": "LI",
+   "id": "strips",
+   "title": "FRONT STRIPS – Plain panel, English Navy satin 18 on edge, depth 100, lacquered on both faces and the front edge"
+  },
+  {
+   "code": "CO",
+   "id": "plinths",
+   "title": "PLINTH – Plain panel, English Navy satin 18, moisture resistant, lacquered on both faces"
+  },
+  {
+   "code": "PA",
+   "id": "frontPanels",
+   "title": "FRONT PANELS AND THE ISLAND'S BACK PANEL – Plain panel, English Navy satin 18 flat, lacquered on both faces and the edges by an opening front"
+  },
+  {
+   "code": "PS",
+   "id": "wallPanels",
+   "title": "WALL PANEL – Egger H1180 ST37 Natural Halifax Oak board 18.6, on the wall over the worktop"
+  },
+  {
+   "code": "KO",
+   "cut": true,
+   "id": "carcass",
+   "title": "CARCASSES – every part of Egger U708 ST9 Light Grey chipboard 18: cut + 0.8 banding on the edges seen (with the back strips, the pull-out shelf, the hinge posts, the inset panels, the spacers)"
+  },
+  {
+   "code": "SZ",
+   "cut": true,
+   "id": "drawerBox",
+   "title": "DRAWERS – every part of Egger U708 ST9 Light Grey chipboard 16: TANDEMBOX bottoms and backs (with the inner drawers), the drawers behind doors and the panel under the hob"
+  },
+  {
+   "code": "PL",
+   "id": "backPanel",
+   "title": "BACKS – HDF, grey lacquered 3, only behind the cabinets' doors"
+  },
+  {
+   "code": "BL",
+   "id": "worktops",
+   "title": "WORKTOPS – Egger H1180 ST37 Natural Halifax Oak worktop 38 (worktop), Egger H1180 ST37 Natural Halifax Oak worktop 38 (island); the cut-outs for the sink (CS) and the hob (CH) as in the legend"
+  },
+  {
+   "code": "PK",
+   "id": "endPanels",
+   "title": "END PANELS – Egger H1180 ST37 Natural Halifax Oak end panel, two-sided 38 (650 group 1, 920 island); the worktop stands 3 mm out over the end panel (the side, the front, at the island the back)"
+  },
+  {
+   "code": "GK",
+   "id": "plaster",
+   "title": "PLASTERBOARD CASING – GKBI 12.5 on CD60 / UD27, depth 600 (up to the ceiling, group 2)"
+  }
+ ],
+ "categories": [
+  {
+   "items": [
+    {
+     "id": "fronts",
+     "material": "cabinet",
+     "name": "Shaker fronts",
+     "quantity": {
+      "of": ["fronts.m2"]
+     },
+     "spec": "Shaker front, English Navy satin 18, MDF, lacquered all round",
+     "use": "doors and drawers (cut list: FRONTS)"
+    },
+    {
+     "id": "strips",
+     "material": "strip",
+     "name": "Front strips",
+     "quantity": {
+      "of": ["strips.m2"]
+     },
+     "spec": "Plain panel, English Navy satin 18, lacquered on both faces and the front edge",
+     "use": "between the fronts, on edge, depth 100 (cut list: FRONT STRIPS)"
+    },
+    {
+     "id": "plinths",
+     "material": "plinth",
+     "name": "Plinth",
+     "quantity": {
+      "of": ["plinths.m2"]
+     },
+     "spec": "Plain panel, English Navy satin 18, moisture resistant MDF, lacquered on both faces",
+     "use": "under the carcasses, on the legs' clips (cut list: PLINTH)"
+    },
+    {
+     "id": "frontPanels",
+     "material": "frontPanel",
+     "name": "Front panels",
+     "quantity": {
+      "of": ["frontPanels.m2"]
+     },
+     "spec": "Plain panel, English Navy satin 18, lacquered on both faces and the edges by an opening front",
+     "use": "flat in the plane of the fronts; the island's back panel (cut list: FRONT PANELS)"
+    }
+   ],
+   "name": "Fronts, front strips and plinth"
+  },
+  {
+   "items": [
+    {
+     "id": "carcassBoard",
+     "material": "carcass",
+     "name": "Carcass board",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["carcass.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "Egger U708 ST9 Light Grey chipboard 18, sheet 2800 × 2070",
+     "use": "sides, tops and bottoms, rails, shelves, back strips, hinge posts, spacers; + 15% waste"
+    },
+    {
+     "id": "drawerBoard",
+     "material": "drawerBox",
+     "name": "Drawer board",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["drawerBox.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "Egger U708 ST9 Light Grey chipboard 16, sheet 2800 × 2070",
+     "use": "the TANDEMBOX drawers' bottoms and backs, the drawers behind doors, the panel under the hob"
+    },
+    {
+     "id": "backBoard",
+     "material": "backPanel",
+     "name": "HDF backs",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["backPanel.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "HDF, grey lacquered 3, sheet 2800 × 2070",
+     "use": "the backs behind the cabinets' doors"
+    },
+    {
+     "id": "cutting",
+     "product": "m-hm-board-cutting",
+     "quantity": {
+      "of": ["carcass.cut", "drawerBox.cut"]
+     },
+     "use": "the carcass and drawer boards, by the cut list"
+    },
+    {
+     "id": "carcassEdging",
+     "product": "edge-banding-u708-pur",
+     "quantity": {
+      "allowance": "rate.edgeAllowance",
+      "of": ["carcass.edge", "drawerBox.edge"]
+     },
+     "use": "the edges seen of the carcasses and drawers, by the cut list + 10%"
+    }
+   ],
+   "name": "Carcasses"
+  },
+  {
+   "items": [
+    {
+     "id": "hinges",
+     "product": "blum-clip-top-blumotion-110-71b3550",
+     "quantity": {
+      "of": ["count.placed.hinge"]
+     },
+     "spec": "cup Ø35",
+     "use": "doors; how many by the front's height"
+    },
+    {
+     "id": "bumpers",
+     "product": "blum-servo-drive-993-0530",
+     "quantity": {
+      "of": ["count.placed.bumper"]
+     },
+     "spec": "hole Ø5, depth 11.5; keeps the gap of 2",
+     "use": "the front edge of the carcass's side, facing each hinge, at its height"
+    },
+    {
+     "id": "pullOutShelfRunners",
+     "product": "blum-movento-760h5000s",
+     "quantity": {
+      "of": ["count.pullOutShelves"]
+     },
+     "use": "the pull-out shelf in the coffee machine's cabinet"
+    },
+    {
+     "id": "drawersD",
+     "product": "blum-tandembox-antaro-d-500",
+     "quantity": {
+      "of": ["count.drawers.drawer"]
+     },
+     "use": "drawers with a front > 350"
+    },
+    {
+     "id": "drawersM",
+     "product": "blum-tandembox-antaro-m-500",
+     "quantity": {
+      "of": ["count.drawers.drawerM"]
+     },
+     "use": "drawers with a front ≤ 350"
+    },
+    {
+     "id": "innerDrawers",
+     "product": "blum-tandembox-antaro-m-500-inner",
+     "quantity": {
+      "of": ["count.innerDrawers"]
+     },
+     "spec": "cut to the inside width − 132",
+     "use": "for cutlery, behind the top front of the island's drawers"
+    },
+    {
+     "id": "ballRunners",
+     "options": {
+      "length": "450"
+     },
+     "product": "hafele-ball-runners-494-02",
+     "quantity": {
+      "of": ["count.doorDrawers"]
+     },
+     "spec": "L = 450",
+     "use": "the drawers behind doors, 13 clearance each side"
+    },
+    {
+     "id": "cutleryTrays",
+     "product": "hettich-orgatray-440",
+     "quantity": {
+      "of": ["count.innerDrawers"]
+     },
+     "use": "the island's inner drawers (carcass 800, runners 500)"
+    },
+    {
+     "id": "bins",
+     "product": "amix-rubio-80-3x15",
+     "quantity": {
+      "of": ["count.tags.bins"]
+     },
+     "use": "the sink drawer D (NL 500)"
+    },
+    {
+     "id": "handles",
+     "product": "ikea-eneryda-shell-brass",
+     "quantity": {
+      "of": ["count.placed.handle"],
+      "per": 2,
+      "up": 0
+     },
+     "use": "1 per front"
+    },
+    {
+     "id": "legs",
+     "product": "hafele-axilo-h150",
+     "quantity": {
+      "of": ["count.placed.leg"]
+     },
+     "use": "4 per carcass on the plinth, set back behind the plinth"
+    },
+    {
+     "id": "plinthClips",
+     "product": "hafele-axilo-plinth-clip",
+     "quantity": {
+      "of": ["count.placed.leg"],
+      "per": 2
+     },
+     "use": "the front legs"
+    },
+    {
+     "id": "shelfPins",
+     "product": "shelf-pins-5-zinc",
+     "quantity": {
+      "of": ["count.placed.shelfPin"],
+      "per": 100,
+      "up": 0
+     },
+     "use": "4 per adjustable shelf"
+    },
+    {
+     "id": "confirmats",
+     "product": "confirmat-6-4x50",
+     "quantity": {
+      "of": ["count.carcasses"],
+      "per": 1000,
+      "times": ["rate.confirmatsPerCarcass"],
+      "up": 0
+     },
+     "use": "screwing the carcasses together, about 18 per carcass (17 carcasses)"
+    },
+    {
+     "id": "connectors",
+     "product": "connector-5-m4-nickel",
+     "quantity": 1,
+     "use": "screwing the carcasses together, the L corner"
+    },
+    {
+     "id": "wallBrackets",
+     "product": "domax-bracket-40x40x17",
+     "quantity": {
+      "of": ["count.wallBrackets"]
+     },
+     "use": "a back strip to the wall, where the strips of a stack meet; the highest without a bracket"
+    },
+    {
+     "id": "wallAnchors",
+     "product": "fischer-duopower-8x65",
+     "quantity": {
+      "of": ["count.wallBrackets"],
+      "per": 25,
+      "up": 0
+     },
+     "use": "the brackets to the wall (aerated concrete), 1 per bracket"
+    },
+    {
+     "id": "smallScrews",
+     "product": "standers-screw-4x16",
+     "quantity": {
+      "of": [["count.wallBrackets", 2], ["backPanel.m2", "rate.backScrewsPerM2"]],
+      "per": 35,
+      "up": 0
+     },
+     "use": "a bracket to its back strip (2 per bracket), the HDF backs (about 30 per m²); does not go through an 18 board"
+    },
+    {
+     "id": "jointScrews",
+     "product": "standers-screw-4x30",
+     "quantity": {
+      "of": [["count.jointLength.screwed", 0.001]],
+      "per": 25,
+      "times": ["rate.screwsPerMetre", 2],
+      "up": 0
+     },
+     "use": "the front and back strips to the first carcass, 4 per metre"
+    },
+    {
+     "id": "brassScrews",
+     "product": "brass-screw-4x30",
+     "quantity": {
+      "of": [["count.jointLength.fromInside", 0.001]],
+      "times": ["rate.screwsPerMetre", 2],
+      "up": 0
+     },
+     "use": "the second carcass to the strips, from inside the carcass (seen), 4 per metre"
+    },
+    {
+     "id": "brackets",
+     "product": "bracket-20x20x16",
+     "quantity": {
+      "of": ["count.tags.dummy"],
+      "per": 10,
+      "times": ["rate.bracketsPerDummy"],
+      "up": 0
+     },
+     "use": "the dummy fronts, 4 per front"
+    },
+    {
+     "id": "grilles",
+     "product": "gtv-plinth-grille-480x60",
+     "quantity": {
+      "of": ["count.placed.plinthGrille"]
+     },
+     "use": "the plinth under the fridge and the oven (Bosch: 200 cm² of inlet)"
+    }
+   ],
+   "name": "Hardware"
+  },
+  {
+   "items": [
+    {
+     "id": "worktop",
+     "material": "worktop",
+     "name": "Worktop of group 1",
+     "quantity": 1,
+     "spec": "Egger H1180 ST37 Natural Halifax Oak worktop 38, 650 × 4100 × 38, the front edge from the factory",
+     "use": "group 1, cut at the back to 618"
+    },
+    {
+     "id": "islandWorktop",
+     "material": "islandWorktop",
+     "name": "Island worktop",
+     "quantity": 1,
+     "spec": "Egger H1180 ST37 Natural Halifax Oak worktop 38, 920 × 4100 × 38, the front edge from the factory",
+     "use": "the island, cut at the back to 900; the back edge banded"
+    },
+    {
+     "id": "endPanelBoard",
+     "material": "endPanel",
+     "name": "End panels",
+     "quantity": {
+      "of": ["endPanels.m2"]
+     },
+     "spec": "Egger H1180 ST37 Natural Halifax Oak end panel, two-sided 38, two-sided, depth 650 and 920",
+     "use": "under the worktops' ends; the worktop stands 3 out (cut list: END PANELS)"
+    },
+    {
+     "id": "worktopEdging",
+     "product": "edge-banding-h1180-pur",
+     "quantity": {
+      "allowance": "rate.edgeAllowance",
+      "of": ["worktops.edge", "endPanels.edge"]
+     },
+     "use": "the worktop's ends over the end panels, the back of the island's worktop, the end panels' fronts (at the island their backs too)"
+    },
+    {
+     "id": "wallPanel",
+     "material": "wallPanel",
+     "name": "Wall panel",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["wallPanels.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "Egger H1180 ST37 Natural Halifax Oak board 18.6, sheet 2800 × 2070 × 18.6",
+     "use": "the wall over the worktop (cut list: WALL PANEL)"
+    },
+    {
+     "id": "worktopJoints",
+     "product": "worktop-joint-zlm-26",
+     "quantity": {
+      "of": ["count.types.endPanel"],
+      "times": [2]
+     },
+     "use": "the worktop with an end panel, 2 per panel"
+    },
+    {
+     "id": "silicone",
+     "product": "silicone-sanitary-white-300",
+     "quantity": 2,
+     "use": "the worktop to the wall, the sink"
+    }
+   ],
+   "name": "Worktops and wall panel"
+  },
+  {
+   "items": [
+    {
+     "id": "plasterboard",
+     "product": "norgips-gkbi-12-5",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["plaster.m2"],
+      "per": "rate.plasterboardSheet",
+      "times": ["setting.plasterboard.layers"],
+      "up": 0
+     },
+     "spec": "1200 × 2600",
+     "use": "the casings' faces and sides, 2 layers; + 15% waste"
+    },
+    {
+     "id": "profileCD",
+     "product": "budmat-cd60",
+     "quantity": {
+      "of": ["count.cdProfileLength"],
+      "per": 3000,
+      "up": 0
+     },
+     "use": "the outer edge and the cross studs every 600"
+    },
+    {
+     "id": "profileUD",
+     "product": "budmat-ud27",
+     "quantity": {
+      "of": ["count.udProfileLength"],
+      "per": 3000,
+      "up": 0
+     },
+     "use": "at the wall and the ceiling"
+    },
+    {
+     "id": "jointFiller",
+     "product": "knauf-uniflott-5",
+     "quantity": 1,
+     "use": "the plasterboard's joints and corners"
+    },
+    {
+     "id": "plasterScrews",
+     "product": "4pro-drywall-screw-3-5x35",
+     "quantity": 1,
+     "use": "the plasterboards to the profiles"
+    },
+    {
+     "id": "profileScrews",
+     "product": "standers-profile-screw-3-5x9-5",
+     "quantity": 1,
+     "use": "profile to profile"
+    },
+    {
+     "id": "anchors",
+     "product": "standers-quick-anchor-6x40",
+     "quantity": 1,
+     "use": "the UD profiles to the wall and the ceiling"
+    },
+    {
+     "id": "jointTape",
+     "product": "joint-tape-50x25",
+     "quantity": 1,
+     "use": "the plasterboards' joints"
+    },
+    {
+     "id": "cornerBead",
+     "product": "rigips-corner-bead-23-5",
+     "quantity": {
+      "of": ["count.plasterEdgeLength"],
+      "per": 3000,
+      "up": 0
+     },
+     "use": "the casings' outer edges"
+    },
+    {
+     "id": "seal",
+     "product": "t-seal-silicone-white",
+     "quantity": {
+      "allowance": "rate.edgeAllowance",
+      "of": [["count.plasterEdgeLength", 0.001]],
+      "up": 0
+     },
+     "use": "the gap between the plasterboard and the furniture (3–5); choose the size"
+    }
+   ],
+   "name": "Plasterboard casing (group 2)"
+  },
+  {
+   "appliances": true,
+   "items": [
+    {
+     "id": "sink",
+     "product": "ikea-kilsviken",
+     "quantity": {
+      "of": ["count.placed.sink"]
+     },
+     "spec": "720 × 460, bowl 660 × 400 × 180",
+     "use": "the worktop over the sink cabinet"
+    },
+    {
+     "id": "trap",
+     "product": "deante-space-saver-zxy-9917",
+     "quantity": {
+      "of": ["count.placed.sink"]
+     },
+     "use": "the sink cabinet; leaves room for the drawer with bins"
+    },
+    {
+     "id": "tap",
+     "product": "deante-silia-bqs-z73m",
+     "quantity": {
+      "of": ["count.placed.sink"]
+     },
+     "use": "the sink"
+    },
+    {
+     "id": "coffee",
+     "product": "delonghi-dinamica",
+     "quantity": {
+      "of": ["count.placed.coffee"]
+     },
+     "use": "the pull-out shelf in the coffee machine's cabinet"
+    },
+    {
+     "id": "fridge",
+     "product": "bosch-kis86afe0",
+     "quantity": {
+      "of": ["count.placed.fridgeFreezer"]
+     },
+     "spec": "height 1772",
+     "use": "the fridge's tall unit, the fronts on the appliance's doors"
+    },
+    {
+     "id": "dishwasher",
+     "product": "bosch-smv4hvx00e",
+     "quantity": {
+      "of": ["count.placed.dishwasher"]
+     },
+     "use": "under the worktop, the front on the appliance's door"
+    },
+    {
+     "id": "hob",
+     "product": "electrolux-cit61443",
+     "quantity": {
+      "of": ["count.placed.hob"]
+     },
+     "spec": "cut-out 560 × 490",
+     "use": "the worktop over the hob's carcass"
+    },
+    {
+     "id": "oven",
+     "product": "bosch-hba534bb3",
+     "quantity": {
+      "of": ["count.placed.oven"]
+     },
+     "spec": "height 595",
+     "use": "the tall unit, under the microwave"
+    },
+    {
+     "id": "microwave",
+     "product": "bosch-bfl623mb3",
+     "quantity": {
+      "of": ["count.placed.microwave"]
+     },
+     "use": "the tall unit, over the oven"
+    },
+    {
+     "id": "hood",
+     "product": "electrolux-lfv416k",
+     "quantity": 1,
+     "use": "over the hob"
+    },
+    {
+     "id": "duct",
+     "product": "equation-duct-150-2-7",
+     "quantity": 1,
+     "use": "the hood to the ventilation duct (extraction)"
+    }
+   ],
+   "name": "Appliances"
+  }
+ ],
+ "cutList": {
+  "note": "Sizes: length × width, the longer side first; fronts width × height.\nEdge: how many finished edges run along the size beside it (0, 1, 2), as on the wholesaler's order form.\nTotals: banding = the length of the banded edges × the quantity; cuts = (length + width) × the quantity.\nCarcass: depth 550, 28 from the wall (group 1), 14 (group 2); the front 2 before the carcass; inside = width − 2 × 18.\nShelves: adjustable = inside − 2 × 1, depth − 18; fixed = the full depth (over the oven and the fridge − 150).\nBack = carcass − 2 × 1; front = module − 4 gaps; back strip = 100 × the length of the carcass beside it (an upright strip; cut on site for the bracket) or under it (a horizontal strip).\nDrawers: bottom = inside − 75 × 476; back = inside − 87.\nBanding: only the edges seen (fronts: all, front strips: the front one, front panels: by the opening front, a part that slides out: its top); the side of every edge in the Assembly sheet.\nLacquered boards: lacquer on both faces.\nWorktops: the front edge from the factory, the cut-outs unbanded.",
+  "title": "Cut list – the kitchen's boards (sizes in mm)"
  },
- "cutting": "m-hm-board-cutting",
- "extras": [
+ "fronts": [
   {
-   "product": "connector-5-m4-nickel",
-   "quantity": 1,
-   "use": "screwing the carcasses together, the L corner"
+   "name": "dummy front",
+   "tags": ["dummy"],
+   "type": "drawer"
   },
   {
-   "product": "silicone-sanitary-white-300",
-   "quantity": 2,
-   "use": "the worktop to the wall, the sink"
+   "name": "sink drawer (bins)",
+   "tags": ["bins"],
+   "type": "drawer"
   },
   {
-   "product": "knauf-uniflott-5",
-   "quantity": 1,
-   "use": "the plasterboard's joints and corners"
+   "name": "drawer",
+   "type": "drawer"
   },
   {
-   "product": "4pro-drywall-screw-3-5x35",
-   "quantity": 1,
-   "use": "the plasterboards to the profiles"
+   "name": "front on an appliance door",
+   "tags": ["fridge", "freezer", "dishwasher"],
+   "type": "cabinet"
   },
   {
-   "product": "standers-profile-screw-3-5x9-5",
-   "quantity": 1,
-   "use": "profile to profile"
+   "name": "door, drawers behind it",
+   "tags": ["doorDrawers"],
+   "type": "cabinet"
   },
   {
-   "product": "standers-quick-anchor-6x40",
-   "quantity": 1,
-   "use": "the UD profiles to the wall and the ceiling"
-  },
-  {
-   "product": "joint-tape-50x25",
-   "quantity": 1,
-   "use": "the plasterboards' joints"
-  },
-  {
-   "product": "equation-duct-150-2-7",
-   "quantity": 1,
-   "use": "the hood to the ventilation duct (extraction)"
+   "name": "door",
+   "type": "cabinet"
   }
  ],
  "notes": [
   {
-   "name": "Appliances: the fit in the carcasses",
+   "name": "APPLIANCES – SIZES AND FIT IN THE CARCASSES (mm; width × height × depth)",
    "notes": [
     {
-     "assumed": "a grille in the plinth; the shelf over the oven 150 shallower",
-     "description": "It stands on a shelf; its fascia covers 4 of the shelf above and 15 of each side of the carcass, not the shelf under it; 21 left over the housing.",
-     "references": ["K25", "bosch-hba534bb3"],
-     "topic": "The oven, K25 below"
+     "assumed": "A grille in the plinth; the shelf over the oven 150 shallower.",
+     "description": "Sizes: housing 558 × 570 × 528.5, fascia 594 × 595 × 19.5; both stand on the shelf.\nFascia: 4 over the shelf above, 15 over each side of the carcass; it does not cover the shelf under it.\nRoom over the housing: 21.\nGaps: to the front of the cabinet under it 3, to the microwave 5.",
+     "links": [
+      {
+       "name": "Product sheet (PDF, PL)",
+       "url": "https://media3.bosch-home.com/Documents/specsheet/pl-PL/HBA534BB3.pdf"
+      },
+      {
+       "name": "Manual, installation pp. 26–27 (PDF)",
+       "url": "https://media3.bosch-home.com/Documents/9001910274_B.pdf"
+      },
+      {
+       "name": "okazje.info.pl",
+       "url": "https://www.okazje.info.pl/szukaj/bosch-serie-4-hba534bb3-termoobieg-czarny-piekarnik-elektryczny/ceny.html"
+      }
+     ],
+     "topic": "Oven Bosch HBA534BB3 – K25, below"
     },
     {
-     "description": "On a shelf 150 shallower, the back open; its fascia 9 over the shelf below and above; 22 left over the appliance.",
-     "references": ["K25", "bosch-bfl623mb3"],
-     "topic": "The microwave, K25 over the oven"
+     "assumed": "It stands on a shelf 150 shallower.",
+     "description": "Sizes: the appliance 442 × 338 × 315 on feet of 4; fascia 595 × 382 × 20, 13 below the appliance's underside.\nFascia: 9 over the shelf below, 9 over the shelf above, 15.5 over each side of the carcass.\nRoom over the appliance: 22; the back open.\nGaps: to the oven 5, to the cabinet above 3.",
+     "links": [
+      {
+       "name": "Product page with documents (PL)",
+       "url": "https://www.bosch-home.pl/pl/product/gotowanie-i-pieczenie/kuchenki-mikrofalowe/kuchenki-mikrofalowe-do-zabudowy/BFL623MB3"
+      },
+      {
+       "name": "Installation manual, pp. 24–25 (PDF, PL)",
+       "url": "https://maxelektro.pl/storage/file/pimcore_import/2024/12/17/94c9b8f85ca9df2e0ed5ed5def050d92/kuchenka-mikrofalowa-bosch-serie-2-bfl623mb3-instrukcja-montazu.pdf"
+      },
+      {
+       "name": "oleole.pl",
+       "url": "https://www.oleole.pl/kuchenki-mikrofalowe-do-zabudowy/bosch-bfl623mb3.bhtml"
+      }
+     ],
+     "topic": "Microwave Bosch BFL623MB3 – K25, over the oven"
     },
     {
-     "decide": "try the shelves before fixing them",
-     "description": "From the shelf under the oven up: the oven, a gap 5, the microwave, a gap 3, the cabinet above; the middle shelf 591–609, the top one 973–991.",
-     "references": ["K25"],
-     "topic": "The tall unit K25"
+     "assumed": "Try the shelves before fixing them.",
+     "description": "From the shelf under the oven up: the oven 595, a gap 5, the microwave 382, a gap 3, the cabinet above.\nThe middle shelf: 591–609, 150 shallower.\nThe top shelf: 973–991.\nThe cabinet under the oven: 520.",
+     "topic": "The tall unit K25: oven + microwave"
     },
     {
-     "assumed": "the fronts screwed to the appliance's doors",
-     "description": "On the carcass's bottom; the fixed shelf over it, the fridge's top screwed to it, 150 shallower. The freezer's front on a door of 694, the fridge's on one of 1012; the gap between the fronts 3.",
-     "references": ["K27", "bosch-kis86afe0"],
-     "topic": "The fridge, K27"
+     "assumed": "The fronts screwed to the appliance's doors.",
+     "description": "Sizes: 558 × 1772 × 545, on the carcass's bottom.\nThe fixed shelf: on top of the appliance, the fridge's top screwed to it; 150 shallower.\nFreezer: the front 717 on a door of 694; it stands 26 down past it, 18 past each side; the door reaches 3 higher.\nFridge: the front 1197 on a door of 1012; it stands 31 down past it, 154 up, 18 past each side.\nThe gap between the fronts: 3.",
+     "links": [
+      {
+       "name": "Product page with the installation manual (PL)",
+       "url": "https://www.bosch-home.pl/pl/product/chlodzenie-i-zamrazanie/chlodziarko-zamrazarki/chlodziarko-zamrazarki-do-zabudowy/KIS86AFE0"
+      },
+      {
+       "name": "leroymerlin.pl",
+       "url": "https://www.leroymerlin.pl/produkty/lodowka-do-zabudowy-kis86afe0-bosch-82744412.html"
+      }
+     ],
+     "topic": "Fridge Bosch KIS86AFE0 – K27"
     },
     {
-     "description": "In: a grille in the plinth. Out: a gap of 150 behind the fixed shelf over the appliance, 14 behind the carcass.",
-     "references": ["K27", "gtv-plinth-grille-480x60"],
-     "topic": "The fridge's air"
+     "description": "Inlet: a grille in the plinth.\nOutlet: a gap of 150 behind the fixed shelf over the appliance, 14 behind the carcass.",
+     "topic": "Fridge – ventilation"
     },
     {
-     "decide": "the front's weight: check the manual (hinge SMZ5003 for heavy fronts)",
-     "description": "Its feet screwed out to the worktop's underside, the plinth before them; the front 1 lower than the door, 3 under its top.",
-     "references": ["G1[7]", "bosch-smv4hvx00e"],
-     "topic": "The dishwasher, G1[7]"
+     "decide": "The front's weight: check in the manual (hinge SMZ5003 for heavy fronts).",
+     "description": "Sizes: 598 × 870 × 550, the feet screwed out to the worktop's underside; the door 719.\nFront 594 × 717: 1 lower than the door, 3 under its top, 2 narrower at each side.\nFeet: 100 behind the front, the plinth before them.",
+     "links": [
+      {
+       "name": "Product page with manuals (PL)",
+       "url": "https://www.bosch-home.pl/pl/product/zmywanie/zmywarki-do-zabudowy/zintegrowane-zmywarki-o-szerokosci-60-cm/SMV4HVX00E"
+      },
+      {
+       "name": "Product sheet (PDF, PL)",
+       "url": "https://media3.bosch-home.com/Documents/specsheet/pl-PL/SMV4HVX00E.pdf"
+      },
+      {
+       "name": "oleole.pl",
+       "url": "https://www.oleole.pl/zmywarki-do-zabudowy/bosch-zmywarka-smv4hvx00e-bosch.bhtml"
+      }
+     ],
+     "topic": "Dishwasher Bosch SMV4HVX00E – G1[7]"
     },
     {
-     "decide": "the hob's body to the panel: the manual, p. 22",
-     "description": "Cut-out 560 × 490, 54 from the worktop's back edge; under it the front rail 50, the back one 100, a 16 panel behind the front rail with a gap of 20.",
-     "references": ["K11", "electrolux-cit61443"],
-     "topic": "The hob, K11"
+     "assumed": "On the cut list.",
+     "decide": "The hob's body to the panel: the manual, p. 22.",
+     "description": "Sizes: glass 590 × 520, body 560 × 490 × 44.\nCut-out: 560 × 490, 54 from the worktop's back edge.\nThe glass on the worktop: 15 at each side; 39 from the back, 59 from the front edge of the worktop.\nUnder the hob: the front rail 50, the back one 100; a panel of Egger U708 ST9 Light Grey chipboard 16 behind the front rail, 20 gap behind it.",
+     "links": [
+      {
+       "name": "Product page with the manual",
+       "url": "https://www.electrolux.pl/kitchen/cooking/hobs/induction-hob/cit61443/"
+      },
+      {
+       "name": "neonet.pl",
+       "url": "https://www.neonet.pl/plyty-do-zabudowy/electrolux-cit61443.html"
+      }
+     ],
+     "topic": "Hob Electrolux CIT61443 – K11"
     },
     {
-     "decide": "check the cut-out with IKEA's template before the CNC",
-     "description": "Cut-out 680 × 420, 110 from the worktop's back edge.",
-     "references": ["K12", "ikea-kilsviken"],
-     "topic": "The sink, K12"
+     "assumed": "The cut-out on the cut list (WORKTOPS).",
+     "decide": "Check the cut-out with IKEA's template before the CNC.",
+     "description": "Sizes: the sink 720 × 460, bowl 660 × 400 × 180.\nCut-out: 680 × 420, 110 from the worktop's back edge.\nThe sink on the worktop: its rim 20 at each side; 90 from the back, 68 from the front edge of the worktop.",
+     "links": [
+      {
+       "name": "Installation manual with the template (PDF)",
+       "url": "https://www.ikea.com/pl/pl/assembly_instructions/kilsviken-zlew-wpuszczany-1-komorowy-czarny-kompozyt-kwarcowy__AA-2382156-2-2.pdf"
+      },
+      {
+       "name": "ikea.com/pl",
+       "url": "https://www.ikea.com/pl/pl/p/kilsviken-zlew-wpuszczany-1-komora-czarny-kompozyt-kwarcowy-s29337025/"
+      }
+     ],
+     "topic": "Sink IKEA KILSVIKEN – K12"
     },
     {
-     "decide": "the runners' drilling plan under the shelf (Blum)",
-     "description": "Depth 500 on MOVENTO runners; a spacer on the hinges' side keeps the shelf clear of the open door.",
-     "references": ["delonghi-dinamica", "blum-movento-760h5000s"],
-     "topic": "The coffee machine's pull-out shelf"
+     "decide": "The runners' drilling plan under the shelf (Blum).",
+     "description": "The shelf: depth 500, 5 clearance at the sides, Blum MOVENTO runners.\nA spacer on the hinges' side: from the board under the door to 20 over the shelf; it carries a runner and keeps the shelf clear of the open door.",
+     "topic": "The coffee machine's cabinet – the pull-out shelf"
     }
    ]
   },
   {
-   "name": "Construction",
+   "name": "CONSTRUCTION",
    "notes": [
     {
-     "assumed": "aerated concrete: DuoPower 8 plugs",
-     "description": "Back strips behind the carcasses, brackets to the wall, the strips cut on site.",
-     "references": ["fischer-duopower-8x65", "domax-bracket-40x40x17"],
+     "assumed": "Aerated concrete, DuoPower 8 plugs.",
+     "description": "Back strips: an upright strip, one per carcass of the stack beside it; a horizontal one, one per carcass under it.\nBrackets: 6, the strip cut on site.",
      "topic": "Fixing the carcasses to the wall"
     },
     {
-     "decide": "the shelf in K13: the hinge post cuts through it (the Test lists it); a wall strip under the worktop in the corner?",
-     "description": "A door, a front panel 80 and a hidden filler; an 18 hinge post, depth 80, carries the hinges; the plinths of groups 1 and 2 both full on the cut list, one cut on site.",
-     "references": ["K13"],
-     "topic": "The L corner, K13"
+     "assumed": "Connectors: one pack.",
+     "decide": "The shelf in K13: the hinge post cuts through it (the room's Test lists it).\nA wall strip under the worktop in the corner?",
+     "description": "Carcass K13: a door, a front panel 80 and a hidden filler.\nThe hinge post: Egger U708 ST9 Light Grey chipboard 18, depth 80, carries the hinges.\nThe inset panel: behind the panel 80, from the post to the carcass's side.\nThe plinths of groups 1 and 2: the cut list gives both full lengths, cut one on site.",
+     "topic": "The L corner – the corner carcass"
     },
     {
-     "decide": "the outlet in the wall at least 450 over the floor",
-     "description": "Below: a drawer with bins, a space-saving trap; above: a dummy front, no drawer.",
-     "references": ["K12", "deante-space-saver-zxy-9917", "amix-rubio-80-3x15"],
-     "topic": "The sink cabinet, K12"
+     "description": "The banding by an opening front: the front panel 80 – left; the front panel 40 – none; the island's back panel – none.\nThe front panel 40 covers the end of the front panel 80.",
+     "topic": "Front strips on edge, front panels flat"
     },
     {
-     "decide": "the back's height and the insert: Blum's configurator",
-     "description": "Inner TANDEMBOX drawers behind the top fronts, for cutlery.",
-     "references": ["blum-tandembox-antaro-m-500-inner", "hettich-orgatray-440"],
-     "topic": "The island's inner drawers"
+     "decide": "The outlet in the wall ≥ 450 over the floor.",
+     "description": "Below: a D drawer with bins, sides 224; a space-saving trap is needed.\nAbove: a dummy front, no drawer.",
+     "topic": "The sink cabinet"
     },
     {
-     "decide": "the drawers' grip: a cut-out in the front or a knob; or Blum TANDEMBOX M instead (about 1070 PLN more)",
-     "description": "Boxes of 16 board on Häfele ball runners, 13 clearance at each side; a spacer on the hinges' side; no adjustable shelves behind these doors.",
-     "references": ["K25", "K29", "hafele-ball-runners-494-02"],
-     "topic": "Board drawers behind doors, K25 and K29"
+     "decide": "The back's height and the insert: Blum's configurator.",
+     "description": "The island, its top drawers: an inner TANDEMBOX antaro M 500, behind the same front.\nThe inner front Z31L: the carcass's inside width − 132.\nBottom and back: Egger U708 ST9 Light Grey chipboard 16, on the cut list.",
+     "topic": "The inner drawers for cutlery (island)"
     },
     {
-     "decide": "end panels: a two-sided oak (both faces seen)",
-     "description": "Group 1 one board; the island a board of 920; the cut-outs for the sink and the hob by CNC at the wholesaler's.",
-     "references": ["egger-worktop-h1180-st37-38x650", "egger-worktop-h1180-st37-38x920"],
+     "decide": "The drawers' grip: a cut-out in the front or a knob.\nBlum instead of board (TANDEMBOX M, 207.81 a set): 178 PLN more a drawer, 1070 PLN in all; sides 83 instead of 150; in K29 check the least width (196).\nThe board Egger U708 ST9 Light Grey chipboard 16: 2 sheets, the last one little used; the boxes fit in the offcuts of Egger U708 ST9 Light Grey chipboard 18.",
+     "description": "K25: a door 594 × 517, 2 drawers 520 × 450 × 166, hinges left.\nK29: a door 244 × 717, 2 drawers 170 × 450 × 166, hinges right.\nBoxes: Egger U708 ST9 Light Grey chipboard 16, Häfele ball runners L = 450, 13 clearance at each side.\nA spacer on the hinges' side: it ends 80 before the carcass's front, as the boxes do; the drawers pass the hinges and the open door.\nNo adjustable shelves behind these doors.",
+     "topic": "Board drawers behind doors (K25 and K29, below)"
+    },
+    {
+     "decide": "End panels: still looking for a two-sided oak (the worktop's decor, both faces seen).",
+     "description": "Group 1: one board, cut at the back to 618.\nThe island: a board of 920, cut at the back to 900.\nThe cut-outs for the sink and the hob: CNC at the wholesaler's (cut list: WORKTOPS).",
      "topic": "Worktops"
     },
     {
-     "description": "Longer than a board: joined on site, 2 layers, the joints staggered.",
-     "references": ["norgips-gkbi-12-5"],
-     "topic": "The plasterboard casing"
+     "description": "A casing longer than a board of 2600: joined on site, 2 layers, the joints staggered.\nThe profiles counted from the whole length; with offcuts one may be short.",
+     "topic": "Plasterboard casing"
     }
    ]
   },
   {
-   "name": "Prices and scope",
+   "name": "PRICES AND SCOPE",
    "notes": [
     {
-     "decide": "a written offer for all the lacquered parts, both faces",
+     "decide": "A written offer for all the lacquered parts, both faces.",
      "description": "The fronts, front strips, panels and plinth from one maker, one colour; the plinth moisture resistant.",
-     "references": ["shaker-english-navy-18", "mdf-english-navy-18"],
-     "topic": "The lacquered parts"
+     "topic": "Lacquered parts"
     },
     {
-     "decide": "does IKEA's trap fit over the drawer with bins? If so, no Deante trap",
-     "description": "The LILLVIKEN trap comes with the sink; the Deante trap leaves room for the drawer with bins.",
-     "references": ["ikea-kilsviken", "deante-space-saver-zxy-9917"],
-     "topic": "The sink and its trap"
+     "description": "35.986 m² + 15% waste on sheets of 5.796 m² → 8 sheets",
+     "topic": "Egger U708 ST9 Light Grey chipboard 18 – 8 sheets"
+    },
+    {
+     "assumed": "Black; IKEA's trap not used.",
+     "decide": "Does IKEA's trap fit over the drawer with bins? If so, no Deante trap.",
+     "description": "The LILLVIKEN trap comes with the sink; the Deante ZXY 9917 leaves room for the drawer with bins.",
+     "topic": "Sink and tap"
     }
    ]
   },
   {
-   "name": "To know",
+   "name": "TO KNOW",
    "notes": [
     {
-     "description": "The island's worktop stands past the carcasses on the stools' side: good for stools, tight for chairs (see the 3D view).",
-     "topic": "The island's overhang"
+     "description": "The worktop stands 310 past the carcasses (with the back panel), the island's worktop 900. See the 3D view: good for stools, tight for chairs.",
+     "topic": "The island worktop's overhang on the stools' side"
     },
     {
      "description": "Not in the design; plan it before the floor.",
@@ -191,70 +865,23 @@
    ]
   }
  ],
+ "page": {
+  "excluded": ["Labour, transport, electrics (the 400 V hob, the oven's, dishwasher's and fridge's circuits), plumbing, the plasterboard work (its materials are in the estimate)."],
+  "heading": "Estimate of materials – the kitchen, Jaworze (groups 1+2 in an L, the island group 3)",
+  "info": "PLN gross, online shop prices of October 2026 (every item links to its shop), materials only (we assemble it ourselves). The shaded fields may be changed to try other prices (until the page is reloaded). The quantities are counted from the kitchen's design."
+ },
+ "params": {
+  "reserve": 0.05,
+  "sheet": 5.796,
+  "sheetLabel": "Board sheet 2800×2070 [m²]",
+  "waste": 0.15
+ },
  "rates": {
-  "backScrews": {
-   "per": 30,
-   "product": "standers-screw-4x16"
-  },
-  "bracketScrews": {
-   "per": 2,
-   "product": "standers-screw-4x16"
-  },
-  "cdProfiles": {
-   "per": 1,
-   "product": "budmat-cd60"
-  },
-  "confirmats": {
-   "per": 18,
-   "product": "confirmat-6-4x50"
-  },
-  "cornerBead": {
-   "per": 1,
-   "product": "rigips-corner-bead-23-5"
-  },
-  "cutleryTrays": {
-   "per": 1,
-   "product": "hettich-orgatray-440"
-  },
-  "dummyBrackets": {
-   "per": 4,
-   "product": "bracket-20x20x16"
-  },
-  "insideScrews": {
-   "per": 8,
-   "product": "brass-screw-4x30"
-  },
-  "jointScrews": {
-   "per": 8,
-   "product": "standers-screw-4x30"
-  },
-  "plasterboard": {
-   "per": 2,
-   "product": "norgips-gkbi-12-5"
-  },
-  "plinthClips": {
-   "per": 0.5,
-   "product": "hafele-axilo-plinth-clip"
-  },
-  "seal": {
-   "per": 1,
-   "product": "t-seal-silicone-white"
-  },
-  "udProfiles": {
-   "per": 1,
-   "product": "budmat-ud27"
-  },
-  "wallAnchors": {
-   "per": 1,
-   "product": "fischer-duopower-8x65"
-  },
-  "wallBrackets": {
-   "per": 1,
-   "product": "domax-bracket-40x40x17"
-  },
-  "worktopJoints": {
-   "per": 2,
-   "product": "worktop-joint-zlm-26"
-  }
+  "backScrewsPerM2": 30,
+  "bracketsPerDummy": 4,
+  "confirmatsPerCarcass": 18,
+  "edgeAllowance": 0.1,
+  "plasterboardSheet": 3.12,
+  "screwsPerMetre": 4
  }
 }

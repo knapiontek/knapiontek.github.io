@@ -35,6 +35,8 @@ Runners in the length options: the drawer's box as long as they
   400 long, 13 each side, out all the way      { length: 400, clearance: 13, extension: 400 }  ✓
   300 long                                     300  ✓
   a length not made                            throws  ✓
+  what may be bought of them: a length each (the Products sheet a row each) [300, 400]  ✓
+  a product with no options: itself            [{  }]  ✓
 
 Hinges on the kitchen's doors, clear of the shelves and the pins' holes
   the post it needs on a short door            80  ✓

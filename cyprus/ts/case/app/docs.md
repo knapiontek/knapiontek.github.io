@@ -28,22 +28,19 @@ The pieces docs and sheet and the part sheetView run in the browser only: here t
 - `app/docs.js:40` `({ name: 'Test', tree: 'open', ...`: a tree's rows open at first (Sheet.tree), else closed.
 - `app/docs.js:176` `if (d.ready) d.ready({ set: ..., restore: ..., xlsx: ... })`: the screen given to the page
   (DocsScreen: set, xlsx).
+- `app/docs.js:226` `go(name, row) {`: a link into the book (the Estimate's to the Notes): its sheet, its row in view, flashed.
 
 ## Not as in the prototype, on purpose
 
-- The sheets from the modules' data (house/docs, room/docs): no formula, no number to change;
-  the prototype's are written by house/docs.js and room/docs.js with Excel's formulas.
-- The house's book has an Estimate (every room's together, its doors), its Products and its
-  rooms' Notes; the prototype's house has none.
-- Products: every product of the estimate with its maker's data (code, decor, maker, spec,
-  where its sizes were read, its note, its price, its shop, when checked).
-- The Test: the checks it is given and the checks of what it asks for (the cabinets', the
-  notes'), each by its module; it checks nothing itself (the prototype's writes the cabinets'
-  check, app/docs.js:57).
-- Notes: each note's references marked ✓ found, ✗ not, and in the Test: the prototype's notes
-  are text with placeholders.
+- The sheets are their modules' (house/docs, room/docs: with Excel's formulas, each with its
+  value); here only Elements, Test, the screen and the XLSX.
+- The house's book has Products (the library); its Estimate is each room's.
+- The Test: the checks it is given and the cabinets' and the docs files' (each by its
+  module); it checks nothing itself (the prototype's writes the cabinets' check,
+  app/docs.js:57). The house's: every room's docs file against its room.
 - Marks ✓ and ✗ (green, red), the prototype's 'ok' and 'fail'.
-- The XLSX: numbers, no formula; SheetJS by import ('xlsx', the import map's CDN), the
-  prototype's by a script tag (app/docs.js:60).
-- The screen read only: no cell to type into, no formula; no Restore data (app/docs.js:235,
-  app/app.js:200): nothing to restore.
+- The XLSX: SheetJS by import ('xlsx', the import map's CDN), the prototype's by a script tag
+  (app/docs.js:60); a percentage with the format 0%.
+- The screen read only: no cell to type into; to try other numbers, the XLSX; no Restore data
+  (app/docs.js:235, app/app.js:200): nothing to restore. A link into the book opens its sheet
+  at its row (app/docs.js:226 go).

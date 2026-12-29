@@ -236,6 +236,9 @@ story('Runners in the length options: the drawer\'s box as long as they', () => 
     { length: 400, clearance: 13, extension: 400 });
   show('300 long', product('runners', { length: '300' }).kind('ballRunners').length, 300);
   show('a length not made', thrown(() => product('runners', { length: '420' })), 'throws');
+  show('what may be bought of them: a length each (the Products sheet a row each)',
+    catalog.variants('runners').map(options => options.length), ['300', '400']);
+  show('a product with no options: itself', catalog.variants('board-16-drawer-parts'), [{}]);
 });
 
 story('Hinges on the kitchen\'s doors, clear of the shelves and the pins\' holes', () => {

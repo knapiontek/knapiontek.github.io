@@ -1,18 +1,12 @@
 house/docs parity
 
-The rooms, a floor a block: the model's area, archon's; the sums
-  the floors                                   [Ground, Upper]  ✓
-  each room                                    []  ✓
-  the sums                                     []  ✓
+the house's sheets as the prototype's, row by row
+  the sheets                                   [Rooms, Tiles, Doors, Products, Notes]  ✓
+  Rooms: rows the same                         20 of 20  ✓
+  Tiles: rows the same                         19 of 19  ✓
+  Doors: rows the same                         16 of 16  ✓
+  Notes: rows the same                         9 of 9  ✓
 
-The tiles as laid: the product, the room, where, how many, the area, the price, the value
-  each                                         []  ✓
-  the sums                                     []  ✓
-
-The inner doors: where, the floor, each product, its price; the sum
-  each                                         []  ✓
-  the sum                                      []  ✓
-
-The notes under their source
-  the source                                   [Geometry from the archon.pl plans (±23 mm), with the build changes.]  ✓
-  a note a row                                 []  ✓
+Products: the library, a group a category
+  its categories: the library's groups         [appliances, boards, building, fasteners, hardware, lighting, sanitary, services, tiles]  ✓
+  its products: every one of the library, each as bought 140  ✓

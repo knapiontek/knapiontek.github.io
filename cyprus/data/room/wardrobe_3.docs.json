@@ -1,28 +1,208 @@
 {
  "format": "docs",
- "version": 3,
- "banding": {
-  "white-melamine-16": "edge-banding-white-22",
-  "white-melamine-18": "edge-banding-white-22"
+ "version": 5,
+ "blocks": [
+  {
+   "code": "KO",
+   "cut": true,
+   "id": "carcass",
+   "title": "CARCASSES – every part of White melamine chipboard 18 mm 18: cut + banding on the edges seen"
+  },
+  {
+   "code": "SZ",
+   "cut": true,
+   "id": "drawerBox",
+   "title": "DRAWERS – every part of White melamine chipboard 16 mm 16: the boxes on ball runners, the top edges banded"
+  },
+  {
+   "code": "PL",
+   "cut": true,
+   "id": "backPanel",
+   "title": "BACKS – HDF, white lacquered 3, 1 mm smaller than the carcass on every side, nailed on behind"
+  },
+  {
+   "code": "CO",
+   "id": "plinths",
+   "title": "PLINTH – PVC plinth, waterproof, 50 mm 16, cut to length on site, 30 behind the carcass front"
+  }
+ ],
+ "categories": [
+  {
+   "items": [
+    {
+     "id": "carcassBoard",
+     "material": "carcass",
+     "name": "Carcass board",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["carcass.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "White melamine chipboard 18 mm 18, sheet 2800 × 2070",
+     "use": "sides, bottoms, tops, shelves; + 15% waste"
+    },
+    {
+     "id": "drawerBoard",
+     "material": "drawerBox",
+     "name": "Drawer board",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["drawerBox.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "White melamine chipboard 16 mm 16, sheet 2800 × 2070",
+     "use": "the drawer boxes"
+    },
+    {
+     "id": "backBoard",
+     "material": "backPanel",
+     "name": "HDF backs",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["backPanel.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "HDF, white lacquered 3, sheet 2800 × 2070",
+     "use": "the backs of the carcasses"
+    }
+   ],
+   "name": "Boards"
+  },
+  {
+   "items": [
+    {
+     "id": "cutting",
+     "product": "m-hm-board-cutting",
+     "quantity": {
+      "of": ["carcass.cut", "drawerBox.cut", "backPanel.cut"]
+     },
+     "use": "every part, by the cut list"
+    },
+    {
+     "id": "edging",
+     "product": "edge-banding-white-22",
+     "quantity": {
+      "allowance": "rate.edgeAllowance",
+      "of": ["carcass.edge", "drawerBox.edge"]
+     },
+     "use": "the edges seen of the carcasses and the drawers, by the cut list + 10%"
+    }
+   ],
+   "name": "Cutting and banding"
+  },
+  {
+   "items": [
+    {
+     "id": "runners250",
+     "options": {
+      "length": "250"
+     },
+     "product": "gtv-pk-pro-h45",
+     "quantity": {
+      "of": ["count.runners.250"]
+     },
+     "use": "the drawers of the shallow carcasses (300)"
+    },
+    {
+     "id": "runners350",
+     "options": {
+      "length": "350"
+     },
+     "product": "gtv-pk-pro-h45",
+     "quantity": {
+      "of": ["count.runners.350"]
+     },
+     "use": "the drawers of the deep carcasses (400)"
+    },
+    {
+     "id": "legs",
+     "product": "leveling-feet-50",
+     "quantity": {
+      "of": ["count.placed.leg"]
+     },
+     "use": "4 under every carcass"
+    },
+    {
+     "id": "plinth",
+     "material": "plinth",
+     "name": "Plinth",
+     "quantity": {
+      "of": ["plinths.length"]
+     },
+     "spec": "PVC plinth, waterproof, 50 mm 16",
+     "use": "in front of the feet along each run (cut list: PLINTH)"
+    },
+    {
+     "id": "shelfPins",
+     "product": "shelf-pins-5-zinc",
+     "quantity": {
+      "of": ["count.placed.shelfPin"],
+      "per": 100,
+      "up": 0
+     },
+     "use": "4 per adjustable shelf"
+    },
+    {
+     "id": "confirmats",
+     "product": "confirmat-6-4x50",
+     "quantity": {
+      "of": ["count.carcasses"],
+      "per": 1000,
+      "times": ["rate.confirmatsPerCarcass"],
+      "up": 0
+     },
+     "use": "the sides to the bottom, the top and the fixed shelves, about 16 per carcass (13 carcasses)"
+    },
+    {
+     "id": "brackets",
+     "product": "domax-bracket-40x40x17",
+     "quantity": {
+      "of": ["count.carcasses"],
+      "times": ["rate.bracketsPerCarcass"]
+     },
+     "use": "each carcass to the wall, under its top, 2 per carcass"
+    },
+    {
+     "id": "screws",
+     "product": "standers-screw-4x16",
+     "quantity": {
+      "of": ["count.drawers.board"],
+      "per": 35,
+      "times": ["rate.screwsPerDrawer"],
+      "up": 0
+     },
+     "use": "the runners, about 12 per drawer"
+    }
+   ],
+   "name": "Hardware"
+  }
+ ],
+ "cutList": {
+  "note": "Sizes: length × width, the longer side first.\nEdge: how many finished edges run along the size beside it (0, 1, 2), as on the wholesaler's order form.\nTotals: banding = the length of the banded edges × the quantity; cuts = (length + width) × the quantity.\nCarcass: the sides' depth 297 (group 1), 397 (group 2), the back (3) behind, against the wall; inside = width − 2 × 18.\nShelves on the grid 686 + k × 340: fixed on every 2nd line, the full depth; adjustable = inside − 2 × 1, depth − 20.\nDrawers: the box = inside − 2 × 12.7 (the runners) × the runner's length; the bottom under the sides, the front and the back between them, 264 high.\nBanding: only the edges seen (the front edges of the carcass, the shelves, the top edges of the drawer boxes; an open drawer also the front ends of its sides and bottom); the side of every edge in the Assembly sheet.",
+  "title": "Cut list – walk-in wardrobe 3 (sizes in mm)"
  },
- "cutting": "m-hm-board-cutting",
- "extras": [],
+ "fronts": [],
  "notes": [
   {
-   "name": "Construction",
+   "name": "CONSTRUCTION",
    "notes": [
     {
+     "assumed": "the prototype's grid; one rule for the fixed shelves in every carcass",
      "description": "Every shelf of the room on one grid: 686 above the floor, then every 340; fixed on every 2nd line (they stiffen the carcass), adjustable on pins on the others; the tops of the carcasses on the grid too. The shelves of neighbouring carcasses are level.",
      "topic": "The shelf grid"
     },
     {
+     "assumed": "stepped carcasses, each top on the grid",
      "decide": "steps or a sloping top",
      "description": "Each carcass is lower under the slope: its top stays clear of the lowest point of the ceiling over it; the run steps down.",
      "topic": "Under the slope"
     },
     {
+     "assumed": "two rows of equal height",
      "description": "Two at the bottom of every carcass, one over the other: boxes of 16 board on full-extension ball runners, push to open; the runners as long as the carcass allows.",
-     "references": ["gtv-pk-pro-h45"],
      "topic": "Drawers"
     },
     {
@@ -31,11 +211,13 @@
      "topic": "Carcasses one on another"
     },
     {
+     "assumed": "a gap",
      "decide": "a gap, an end panel or a filler",
      "description": "Where a run meets a short wall it ends with a gap.",
      "topic": "The end of a run"
     },
     {
+     "assumed": "none",
      "decide": "rails: where and how high",
      "description": "No rails for hanging clothes yet.",
      "topic": "Hanging rails"
@@ -43,29 +225,32 @@
    ]
   },
   {
-   "name": "Prices and scope",
+   "name": "PRICES AND SCOPE",
    "notes": [
     {
+     "assumed": "18 mm",
      "decide": "16 or 18 mm for the carcasses",
      "description": "The cheapest plain white melamine, 18 for the carcasses, 16 for the drawers.",
-     "references": ["white-melamine-18", "white-melamine-16"],
      "topic": "The board"
     }
    ]
   }
  ],
+ "page": {
+  "excluded": ["Labour, transport."],
+  "heading": "Estimate of materials – walk-in wardrobe 3 (Upper, two runs along the long walls)",
+  "info": "PLN gross, online shop prices of October 2026 where known (a product marked \"to check\" has no price yet), materials only (we assemble it ourselves). The shaded fields may be changed to try other prices (until the page is reloaded). The quantities are counted from the design."
+ },
+ "params": {
+  "reserve": 0.05,
+  "sheet": 5.796,
+  "sheetLabel": "Board sheet 2800×2070 [m²]",
+  "waste": 0.15
+ },
  "rates": {
-  "carcassBrackets": {
-   "per": 2,
-   "product": "domax-bracket-40x40x17"
-  },
-  "confirmats": {
-   "per": 16,
-   "product": "confirmat-6-4x50"
-  },
-  "drawerScrews": {
-   "per": 12,
-   "product": "standers-screw-4x16"
-  }
+  "bracketsPerCarcass": 2,
+  "confirmatsPerCarcass": 16,
+  "edgeAllowance": 0.1,
+  "screwsPerDrawer": 12
  }
 }

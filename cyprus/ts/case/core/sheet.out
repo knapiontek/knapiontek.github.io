@@ -1,0 +1,13 @@
+core/sheet
+
+A column's letters: a formula's places
+  the first, the m² of the cut list, the last of one letter [A, G, Z]  ✓
+  then two letters                             [AA, AB, AZ, BA]  ✓
+
+A number as the page shows it
+  a column's digits: money to 0.01, grouped    6,136.05  ✓
+  no digits given: up to three                 [8.522, 31]  ✓
+  a percentage, to 0.1                         [15%, 5.5%]  ✓
+  a value not counted (a source the room has not): a dash –  ✓
+
+every operation of the contract in a story  ✓

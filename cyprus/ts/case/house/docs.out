@@ -1,29 +1,32 @@
 house/docs
 
-The rooms: a floor a block, the model's area against archon's, summed
-  the floors                                   [Ground, Upper]  ✓
-  a room: its number and name, the model's area (its rectangles), archon's { id: room_356, number: 356, name: Room, model: 50.74, archon: 50.55 }  ✓
-  a floor's sums: its rooms' areas, counted here [[91.57, 91.22], [90.43, 88]]  ✓
+The rooms' docs files: each room the model gives one
+  the rooms                                    [bathroom_5, bathroom_7, bedroom_6, room_356, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
 
-The tiles as laid: each room's floor and walls, the area, its price, the value
-  every floor and wall tiled (15): graphite, grey (the bathrooms), oak (Upper's rooms) [5, 3, 7]  ✓
-  the kitchen's floor: how many tiles, the area, the value [floor, { area: 50.77, tiles: 76, whole: 43, cut: 33 }, 6088.34]  ✓
-  each value: the area × the price, to 0.01    true  ✓
-  a price not known (the oak's): no value, never 0 undefined  ✓
+The house's sheets
+  their names                                  [Rooms, Tiles, Doors, Products, Notes]  ✓
 
-The inner doors as bought: each its product and its extras, its floor
-  a WC door: its label, its floor, its set and its handle [900/2070, Ground, [Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock, WC handle with rosette, in the fittings' colour]]  ✓
-  eleven doors, two with a WC handle           [11, 2]  ✓
+Rooms: a floor a block, the model's area against archon's, a sum a floor
+  the heads, the first floor                   [[Room, Model [m²], Archon [m²]], [Ground]]  ✓
+  the kitchen: its number and name, its areas  [356. Room, 50.74, 50.55]  ✓
+  Ground's sums: formulas of its rooms         [Total, 91.57 =SUM(B4:B8), 91.22 =SUM(C4:C8)]  ✓
 
-The house's estimate: every room's together, its doors; the boards bought whole once
-  the rooms' docs files: the seven rooms with cabinets [bathroom_5, bathroom_7, bedroom_6, room_356, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
-  the white carcass board: four rooms' 76.46 m², 13.18 sheets, and 1 for bathroom 5's casing: 15 (room by room, whole: 16) [15, 5]  ✓
-  a door's set: as listed, what for            the door 900/2070, Ground  ✓
-  the oak floor: rooms with no docs file, their tiles still counted 7  ✓
-  the total: its sums                          true  ✓
+Tiles: each room's floor, then its walls, as laid; the value its area × its price
+  the kitchen's floor                          [356. Room, floor, 76 tiles: 43 whole, 33 cut, 50.77, 119.92, 6088.34 =E5*F5]  ✓
+  a tile with its shop's link                  Paradyż My Way Authority Graphite · abcplytki.pl  ✓
+  the sums: area, value                        [230.49 =SUM(E3:E17), 18283.91 =SUM(G3:G17)]  ✓
 
-The notes under their source
-  the source                                   true  ✓
-  every note                                   7  ✓
+Doors: each inner door, what is bought for it, its price
+  the first: its label and its rooms, its floor, its product, its price [900/2070 hall 3 bathroom 7, Ground, Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock, 1745]  ✓
+  its extra: no price yet, an empty cell       undefined  ✓
+  the sum                                      17413.84 =SUM(D3:D15)  ✓
+
+Products: the library, a group a category, each product as bought a row
+  the categories: the library's groups         [appliances, boards, building, fasteners, hardware, lighting, sanitary, services, tiles]  ✓
+  a runner in its lengths: a row each          11  ✓
+
+Notes: the model's, under its source
+  the source, the heads                        [[Geometry from the archon.pl plans (±23 mm), with the build changes.], [Notes]]  ✓
+  a note a row                                 7  ✓
 
 every operation of the contract in a story  ✓

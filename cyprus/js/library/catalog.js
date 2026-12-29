@@ -789,14 +789,13 @@ async function open(folder) {
     };
     /* every product made once now, each option chosen in turn (a product sold in lengths has its
        length in its options), so a fault in the data shows when the catalog opens */
+    const variantsOf = new Map();
     for (const [key, entry] of entries) {
         const options = optionsOf(entry.group, key, entry.data);
-        if (options.size === 0)
-            product(key);
-        for (const [field, values] of options) {
-            for (const value of values)
-                product(key, { [field]: value });
-        }
+        const variants = options.size === 0 ? [{}] : [...options].flatMap(([field, values]) => values.map((value) => ({ [field]: value })));
+        for (const each of variants)
+            product(key, each);
+        variantsOf.set(key, variants);
     }
     const textures = new Map();
     const texture = (key) => {
@@ -811,6 +810,7 @@ async function open(folder) {
         product,
         groups: () => index.groups,
         productKeys: (group) => found(keysOf.get(group), `group ${group}`),
+        variants: (key) => found(variantsOf.get(key), `product ${key}`),
         materialKeys: () => [...materials.keys()],
         material: (key) => found(materials.get(key), `material ${key}`),
         texture

@@ -1,90 +1,365 @@
 {
  "format": "docs",
- "version": 3,
- "banding": {
-  "board-16-drawer-parts": "edge-banding-22-pur",
-  "egger-h1199-st12": "edge-banding-22-pur"
+ "version": 5,
+ "blocks": [
+  {
+   "code": "FR",
+   "heads": ["Function", "Width", "Height", "Qty"],
+   "id": "fronts",
+   "title": "FRONTS – Egger H1199 ST12 Black-Brown Thermo Oak board 18, banded all round in its decor; push to open (TIP-ON)"
+  },
+  {
+   "code": "BL",
+   "id": "worktops",
+   "title": "TOP – Egger H1199 ST12 Black-Brown Thermo Oak board 18, one layer, banded all round; the holes for the basin (CB) from the basin's template"
+  },
+  {
+   "code": "KO",
+   "cut": true,
+   "id": "carcass",
+   "title": "CARCASSES – every part of Egger H1199 ST12 Black-Brown Thermo Oak board 18: cut + banding on the edges seen"
+  },
+  {
+   "code": "SZ",
+   "cut": true,
+   "id": "drawerBox",
+   "title": "DRAWERS – every part of 16 mm board for drawer bottoms and backs (cut parts) 16: the TANDEMBOX bottoms and backs"
+  }
+ ],
+ "categories": [
+  {
+   "items": [
+    {
+     "id": "decorBoard",
+     "material": "carcass",
+     "name": "Decor board",
+     "quantity": {
+      "allowance": "waste",
+      "of": ["carcass.m2", "fronts.m2", "worktops.m2"],
+      "per": "sheet",
+      "up": 0
+     },
+     "spec": "Egger H1199 ST12 Black-Brown Thermo Oak board 18, sheet 2800 × 2070",
+     "use": "the carcasses, the fronts and the top; + 15% waste"
+    },
+    {
+     "id": "drawerBoard",
+     "material": "drawerBox",
+     "name": "Drawer board",
+     "quantity": 1,
+     "spec": "16 mm board for drawer bottoms and backs (cut parts) 16",
+     "use": "the bottoms and backs of the drawers"
+    }
+   ],
+   "name": "Boards"
+  },
+  {
+   "items": [
+    {
+     "id": "cutting",
+     "product": "m-hm-board-cutting",
+     "quantity": {
+      "of": ["carcass.cut", "drawerBox.cut", "fronts.cut"]
+     },
+     "use": "every part, by the cut list"
+    },
+    {
+     "id": "edging",
+     "options": {
+      "code": "H1199 ST12"
+     },
+     "product": "edge-banding-22-pur",
+     "quantity": {
+      "allowance": "rate.edgeAllowance",
+      "of": ["carcass.edge", "fronts.edge", "worktops.edge", "drawerBox.edge"]
+     },
+     "use": "the edges seen of the carcasses, the fronts all round, the top all round + 10%"
+    }
+   ],
+   "name": "Cutting and banding"
+  },
+  {
+   "items": [
+    {
+     "id": "drawersD",
+     "product": "blum-tandembox-antaro-d-400",
+     "quantity": {
+      "of": ["count.drawers.drawer"]
+     },
+     "use": "drawers with a front > 350"
+    },
+    {
+     "id": "drawersM",
+     "product": "blum-tandembox-antaro-m-400",
+     "quantity": {
+      "of": ["count.drawers.drawerM"]
+     },
+     "use": "drawers with a front ≤ 350"
+    },
+    {
+     "id": "tipOn",
+     "product": "blum-tip-on-blumotion-l1",
+     "quantity": {
+      "of": ["count.drawers.drawer", "count.drawers.drawerM"]
+     },
+     "use": "push to open, one a drawer"
+    },
+    {
+     "id": "hangers",
+     "product": "camar-807-hangers",
+     "quantity": {
+      "of": ["count.hungCarcasses"]
+     },
+     "use": "the vanity on the wall: a pair a carcass"
+    },
+    {
+     "id": "confirmats",
+     "product": "confirmat-6-4x50",
+     "quantity": {
+      "of": [["count.carcasses", "rate.confirmatsPerCarcass"], 4],
+      "per": 1000,
+      "up": 0
+     },
+     "use": "the carcasses, about 12 each, and the two side by side"
+    },
+    {
+     "id": "screws",
+     "product": "standers-screw-4x16",
+     "quantity": {
+      "of": ["count.drawers.drawer", "count.drawers.drawerM"],
+      "per": 35,
+      "times": ["rate.screwsPerDrawer"],
+      "up": 0
+     },
+     "use": "the runners, about 12 per drawer"
+    }
+   ],
+   "name": "Hardware"
+  },
+  {
+   "items": [
+    {
+     "id": "basin",
+     "options": {
+      "material": "ceramicBlack"
+     },
+     "product": "catalano-green-lux-60x40",
+     "quantity": 1,
+     "use": "on the vanity's top"
+    },
+    {
+     "id": "plug",
+     "product": "catalano-plug-5poslns-nero",
+     "quantity": 1,
+     "use": "the basin's drain"
+    },
+    {
+     "id": "tap",
+     "options": {
+      "metal": "brass"
+     },
+     "product": "hansgrohe-tecturis-e-110",
+     "quantity": 1,
+     "use": "on the basin's shelf"
+    },
+    {
+     "id": "siphon",
+     "product": "geberit-siphon-space-saving",
+     "quantity": 1,
+     "use": "flat, under the top, into the wall"
+    },
+    {
+     "id": "gasket",
+     "product": "epdm-gasket-3-black",
+     "quantity": 1,
+     "use": "under the basin's foot, no silicone"
+    }
+   ],
+   "name": "Basin"
+  },
+  {
+   "items": [
+    {
+     "id": "wcFrame",
+     "product": "wc-frame-geberit-duofix",
+     "quantity": 1,
+     "use": "in the casing, with its flush plate"
+    },
+    {
+     "id": "wcBowl",
+     "product": "wc-bowl-wall-hung-360x530",
+     "quantity": 1,
+     "use": "on the frame"
+    },
+    {
+     "id": "wallCabinet",
+     "product": "ikea-hejsta-40x80-anthracite",
+     "quantity": 1,
+     "use": "in the casing's niche over the frame"
+    },
+    {
+     "id": "hinges",
+     "product": "ikea-utrusta-hinge-110",
+     "quantity": 1,
+     "use": "the glass door's two hinges, in the niche's side"
+    }
+   ],
+   "name": "WC"
+  },
+  {
+   "items": [
+    {
+     "id": "screen",
+     "product": "shower-screen-made-to-measure",
+     "quantity": 1,
+     "use": "across the shower"
+    },
+    {
+     "id": "drain",
+     "product": "linear-drain-vogi-duo-880",
+     "quantity": 1,
+     "use": "at the shower's far wall"
+    },
+    {
+     "id": "showerSet",
+     "product": "shower-set-rain-thermostat",
+     "quantity": 1,
+     "use": "on the shower's wall"
+    }
+   ],
+   "name": "Shower"
+  },
+  {
+   "items": [
+    {
+     "id": "radiator",
+     "options": {
+      "metal": "brass"
+     },
+     "product": "mexen-hades-1200x400",
+     "quantity": 1,
+     "use": "by the door"
+    },
+    {
+     "id": "valves",
+     "product": "radiator-valves-pair-bottom",
+     "quantity": 1,
+     "use": "the radiator's connections"
+    },
+    {
+     "id": "mirror",
+     "product": "mirror-led-600x800",
+     "quantity": 1,
+     "use": "over the basin"
+    }
+   ],
+   "name": "Radiator and mirror"
+  },
+  {
+   "items": [
+    {
+     "id": "wallTiles",
+     "product": "paradyz-authority-graphite",
+     "quantity": {
+      "allowance": "rate.tileReserve",
+      "of": ["tiles.walls"],
+      "up": 2
+     },
+     "spec": "format 1198 × 598",
+     "use": "the walls and the casing, 73 tiles laid (10 whole); + 10%"
+    },
+    {
+     "id": "floorTiles",
+     "product": "paradyz-authority-grey",
+     "quantity": {
+      "allowance": "rate.tileReserve",
+      "of": ["tiles.floor"],
+      "up": 2
+     },
+     "spec": "format 898 × 898",
+     "use": "the floor, 9 tiles; + 10%"
+    }
+   ],
+   "name": "Tiles"
+  },
+  {
+   "items": [
+    {
+     "id": "plasterboard",
+     "product": "norgips-gkbi-12-5",
+     "quantity": {
+      "of": ["rate.casingSheets"]
+     },
+     "use": "the WC casing and its niche (by the owner)"
+    },
+    {
+     "id": "profiles",
+     "product": "budmat-cd60",
+     "quantity": 4,
+     "use": "the casing's frame"
+    },
+    {
+     "id": "tracks",
+     "product": "budmat-ud27",
+     "quantity": 3,
+     "use": "the casing's frame"
+    }
+   ],
+   "name": "The casing"
+  }
+ ],
+ "cutList": {
+  "note": "Sizes: length × width, the longer side first; fronts width × height.\nEdge: how many finished edges run along the size beside it (0, 1, 2), as on the wholesaler's order form; in a wet room PUR glue.\nTotals: banding = the length of the banded edges × the quantity; cuts = (length + width) × the quantity.",
+  "title": "Cut list – the vanity of the bathroom on Ground (sizes in mm)"
  },
- "cutting": "m-hm-board-cutting",
- "extras": [
+ "fronts": [
   {
-   "product": "catalano-plug-5poslns-nero",
-   "quantity": 1,
-   "use": "the basin's drain"
-  },
-  {
-   "product": "geberit-siphon-space-saving",
-   "quantity": 1,
-   "use": "flat, under the top, into the wall"
-  },
-  {
-   "product": "epdm-gasket-3-black",
-   "quantity": 1,
-   "use": "under the basin's foot, no silicone"
-  },
-  {
-   "product": "ikea-utrusta-hinge-110",
-   "quantity": 1,
-   "use": "the wall cabinet's glass door, its two hinges"
-  },
-  {
-   "product": "radiator-valves-pair-bottom",
-   "quantity": 1,
-   "use": "the radiator's connections"
-  },
-  {
-   "product": "norgips-gkbi-12-5",
-   "quantity": 3,
-   "use": "the WC casing and its niche (by the owner)"
-  },
-  {
-   "product": "budmat-cd60",
-   "quantity": 4,
-   "use": "the casing's frame"
-  },
-  {
-   "product": "budmat-ud27",
-   "quantity": 3,
-   "use": "the casing's frame"
+   "name": "drawer front",
+   "type": "drawer"
   }
  ],
  "notes": [
   {
-   "name": "Design",
+   "name": "DESIGN",
    "notes": [
     {
+     "assumed": "two carcasses side by side; the kitchen's drawers",
      "description": "Hung on hidden hangers, drawers push to open; carcasses, fronts and the top of one decor board.",
      "topic": "The vanity"
     },
     {
-     "description": "One layer of the same board, banded all round (a wet room); the basin's hole from its template once it is bought.",
-     "references": ["catalano-green-lux-60x40"],
+     "assumed": "no bought worktop",
+     "description": "One layer of the same board, banded all round (a wet room); the basin's holes from its template once it is bought.",
      "topic": "The top"
     },
     {
+     "assumed": "the prototype's tiles and formats",
+     "topic": "The tiles"
+    },
+    {
+     "assumed": "the prototype's sizes",
      "description": "Plasterboard on a frame, by the owner: over the WC frame and the riser, with a niche for the wall cabinet; tiled like the walls.",
-     "references": ["wc-frame-geberit-duofix", "ikea-hejsta-40x80-anthracite"],
      "topic": "The WC casing"
     }
    ]
   }
  ],
+ "page": {
+  "excluded": ["Labour, transport, glue, grout, silicone, the installations in the walls."],
+  "heading": "Estimate of materials – the bathroom on Ground (room 7, graphite)",
+  "info": "PLN gross, online shop prices of October 2026 where known (a product marked \"to check\" or \"to choose\" has no price yet), materials only (we build it ourselves). The shaded fields may be changed to try other prices (until the page is reloaded). The quantities are counted from the bathroom's design."
+ },
+ "params": {
+  "reserve": 0.05,
+  "sheet": 5.796,
+  "sheetLabel": "Board sheet 2800×2070 [m²]",
+  "waste": 0.15
+ },
  "rates": {
-  "confirmats": {
-   "per": 12,
-   "product": "confirmat-6-4x50"
-  },
-  "drawerOpeners": {
-   "per": 1,
-   "product": "blum-tip-on-blumotion-l1"
-  },
-  "drawerScrews": {
-   "per": 12,
-   "product": "standers-screw-4x16"
-  },
-  "hangers": {
-   "per": 1,
-   "product": "camar-807-hangers"
-  }
+  "casingSheets": 3,
+  "confirmatsPerCarcass": 12,
+  "edgeAllowance": 0.1,
+  "screwsPerDrawer": 12,
+  "tileReserve": 0.1
  }
 }

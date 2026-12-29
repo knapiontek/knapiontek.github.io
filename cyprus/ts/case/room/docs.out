@@ -1,54 +1,62 @@
 room/docs
 
-The cut list: a block for each kind or board, its code, its sums
-  the blocks: fronts, the carcasses' board, the drawers', the top [FR fronts, KO carcass, SZ drawerBox, BL worktops]  ✓
-  the carcasses: their board, pieces, m², banding m, cutting m [egger-h1180-st37, 10, 1.745, 4.724, 9.35]  ✓
+The docs file read: its format, its version, every field of its kind
+  wardrobe 3's: its blocks, its categories, its sections of notes [[KO, SZ, PL, CO], 3, 2]  ✓
+  a quantity counted: the file's terms         { of: [carcass.m2], allowance: waste, per: sheet, up: 0 }  ✓
+  its faults: none                             []  ✓
 
-A row: the same pieces together, the longer side first, where each stands
-  the sides: 450 × 418, four, two in each carcass [[450, 418], 4, [V1 ×2, V2 ×2]]  ✓
-  their finished edge: one, along the width    [[front, 418, 1]]  ✓
-  a front: by what it does, width × height     [drawer, [796, 414], 2]  ✓
-  the top: each basin's two holes, its drain's Ø60 and its tap's Ø35 [[[400, 300], 60], [[400, 95], 35], [[1200, 300], 60], [[1200, 95], 35]]  ✓
+The Cut list: the title, the file's note, the legend; a block a kind or a board
+  the sheets                                   [Estimate, Cut list, Notes]  ✓
+  its title                                    [Cut list – walk-in wardrobe 3 (sizes in mm)]  ✓
+  the legend: the labels, the notation (no cut-outs here) [Label, Notation]  ✓
+  the kitchen's legend: its cut-outs, the sink's first [Label, CS, CH, Notation]  ✓
+  a block: its title (the file's), the heads   [[CARCASSES – every part of White melamine chipboard 18 mm 18: cut + banding on the edges seen], [Label, Part, Length [mm], Edge, Width [mm], Edge, m², Qty, Banding [m], Cuts [m], Cut-outs, Where]]  ✓
 
-Every product standing in the room counted, where each stands
-  the drawers, the basins, the taps, the lamps, the mirror [blum-tandembox-antaro-d-400 2, catalano-green-lux-60x40 2, downlight-gu10-70 2, hansgrohe-tecturis-e-110 2, mirror-led-600x800 1]  ✓
-  where: the room, its nodes                   [bath_1/downlight1, bath_1/downlight2]  ✓
-  counted, not placed: nowhere                 []  ✓
+A row: the same parts, the longer side first, its edges along each, its sums
+  KO-01: 6 shelves 762 × 377, one edge banded along the length: m², banding, cuts [KO-01, Adjustable shelf, 762, 1, 377, 0, 1.723644 =C9*E9*H9/1000000, 6, 4.572 =762*H9/1000, 6.834 =(C9+E9)*H9/1000]  ✓
+  a side lying the other way: turned, its edge along its width [KO-19, Side, 397, 0, 340, 1]  ✓
+  where they stand: a carcass, ×2 for two there P3U ×2  ✓
+  the block's sums: formulas of its rows       [21.564843 =SUM(G9:G32), 73 =SUM(H9:H32), 61.319 =SUM(I9:I32), 86.8 =SUM(J9:J32)]  ✓
+  backs: not banded, cut                       [undefined, 2.156 =(C50+E50)*H50/1000]  ✓
+  the kitchen's fronts: by what they do (the file's names), width × height [FR-08, door, drawers behind it, 594, 2, 517, 2]  ✓
+  a worktop's cut-outs: a line each, its corner from the left end and the back CH 560×490 @ 429x54
+CS 680×420 @ 1805x110  ✓
 
-A carcass more: its pieces, its front, its drawer follow
-  the carcasses' pieces: 10, then 14           [10, 14]  ✓
-  the fronts: 2, then 3                        [2, 3]  ✓
-  the drawers: 2, then 3                       [2, 3]  ✓
-  the drawers' screws: 12 a drawer, of 2 then of 3 [[bath_1: assumed: 12 a thing × 2 drawers, 35 a pack], [bath_1: assumed: 12 a thing × 3 drawers, 35 a pack]]  ✓
+The Estimate: the parameters, a category a row, a thing a row
+  the waste and the sheet: the cells the formulas refer to ($C$3, $C$4) [[Board waste allowance, undefined, 0.15], [Board sheet 2800×2070 [m²], undefined, 5.796]]  ✓
+  a category: its sum                          [undefined, Boards, undefined, undefined, undefined, undefined, undefined, 1921.99 =SUM(H8:H10)]  ✓
+  a thing: its number, name, spec, use, how many, unit, price, value [1, Carcass board, White melamine chipboard 18 mm 18, sheet 2800 × 2070, sides, bottoms, tops, shelves; + 15% waste, 5 =ROUNDUP('Cut list'!$G$33*(1+$C$3)/$C$4,0), sheet, 220.13, 1100.65 =ROUND(E8*G8,2)]  ✓
+  its shops' links                             castorama.pl  ✓
 
-The estimate: each thing bought, how many, counted from what, its price
-  its groups, as the library's                 [boards, building, fasteners, hardware, lighting, sanitary, services]  ✓
-  the decor board: the fronts', the carcasses', the top's m², a sheet's [bath_1: cut list FR, KO, BL: 3.17 m² / 5.8 m² a sheet]  ✓
-  bought whole: a sheet, its value             [1, sheet, 667.18]  ✓
-  the banding: every board's banded edges, in m [15.08, [bath_1: cut list FR, KO, SZ, BL: 15.08 m banded]]  ✓
-  the cutting: the sheets' cuts                [bath_1: cut list FR, KO, BL: 13.85 m cut]  ✓
-  the plasterboard: as bought, 2 boards        [2, pc]  ✓
-  the basins: placed in the model              [2, [bath_1: the model: 2 placed]]  ✓
-  the hangers: one a carcass, assumed          [bath_1: assumed: 1 a thing × 2 carcasses hung]  ✓
-  the plugs: not in the model, from the docs file, what for [2, the basins' drains, [bath_1: the docs file]]  ✓
+A quantity counted: its value and its formula from the same terms
+  the cuts of three blocks: the Cut list's sums 171.9008 ='Cut list'!$J$33+'Cut list'!$J$46+'Cut list'!$J$57  ✓
+  their banding + 10%                          120.56946 =('Cut list'!$I$33+'Cut list'!$I$46)*(1+0.1)  ✓
+  the runners of each length (the drawers of board) [8 =8, 8 =8]  ✓
+  shelf pins in packs of 100                   1 =ROUNDUP(40/100,0)  ✓
+  confirmats: 16 a carcass, in packs of 1000   1 =ROUNDUP(13*16/1000,0)  ✓
+  brackets: 2 a carcass, as counted            26 =13*2  ✓
+  a number given: no formula (the kitchen's connecting screws) { value: 1 }  ✓
 
-Two rooms in one estimate: the boards together, then whole; what else is bought
-  the decor board: 3.17 m² twice, 1.09 sheets, 2 bought; not 1 + 1 counted apart [2, 2]  ✓
-  the lamps: in both rooms, where              [bath_1/downlight1, bath_1/downlight2, bath_2/downlight1, bath_2/downlight2]  ✓
-  the plugs: each room's two and one as listed [5, as listed: 1]  ✓
+The sums: furniture, appliances, the reserve, the total; what is not included
+  the furniture: its categories; no appliances [4529.32 =H7+H11+H14, 0 =0]  ✓
+  the reserve: 5% of the furniture             [0.05, 226.47 =ROUND(H24*G26,2)]  ✓
+  the total                                    [TOTAL GROSS, undefined, undefined, undefined, undefined, undefined, 4755.79 =H24+H25+H26]  ✓
+  then what is not included, the way to the notes [[undefined, • Labour, transport.], [undefined, • Questions and assumptions: see the sheet Notes.]]  ✓
 
-A price not known: no value, out of the sums; the total of the sums
-  no price: no value, counted                  [1, 1, true]  ✓
-  a sum: its items' values                     true  ✓
-  the total: the sums'                         true  ✓
-  the total                                    8993.93  ✓
+The Notes: a section lettered, a note numbered on through them
+  the heads                                    [No., Topic, Description, Assumed in the estimate, To decide]  ✓
+  the sections                                 [A. CONSTRUCTION, B. PRICES AND SCOPE]  ✓
+  the first of B: number 7                     [7, The board]  ✓
+  nothing in the Estimate refers to a note     false  ✓
+  the kitchen's oven: its own links, with the text 3  ✓
 
-The notes: plain text, each thing it refers to found in the room or not
-  the vanity: its topic, its carcasses found   [The vanity, [{ id: V1, found: true }, { id: V2, found: true }]]  ✓
-  a carcass not in the room: not found (the note marked), a product found [{ id: K25, found: false }, { id: catalano-green-lux-60x40, found: true }]  ✓
-  their check: what is not found, with its room and note [Notes: what they refer to, [bath: The tall unit: K25]]  ✓
+A docs file naming what the room has not: a fault each, the sheets still made
+  its faults                                   [blocks: shelves: not a kind of part, nor a use of the design, Boards: pins: rate.pinsPerShelf: not a source of the room]  ✓
+  the quantity not counted: NaN, its formula NA() NaN =40+NA()  ✓
+  a file of another format read as a docs file throws  ✓
 
-No cabinets, no docs file: no cut list; the products in it still counted
-  no blocks; the lamps and the mirror          [0, [downlight-gu10-70, mirror-led-600x800]]  ✓
+The check of the rooms' docs files: each fault, its room
+  wardrobe 3, the kitchen: none                []  ✓
+  a room's fault, with its room                [wardrobe_3: Boards: pins: rate.pinsPerShelf: not a source of the room]  ✓
 
 every operation of the contract in a story  ✓

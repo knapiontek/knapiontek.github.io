@@ -2,56 +2,55 @@
 
 Each operation of the contract with the calls of the prototype it stands for: file:line and the
 line as it is. An operation with no call is not in the contract. Lines cut at 110 characters.
-The prototype's room/docs.js makes the cut list, the estimate and the notes as it writes the
-sheets (its docs file's formulas and placeholders: {nodes:hinge}, {n:drawersD}); the contract
-gives them as data, counted, for the views' sheets (app/docs), the room's and the house's.
-
-## roomDocs.cutList
-
-- `room/docs.js:53` `export function cutList(parts) {`
-- `room/docs.js:181` `const blockRows = (/** @type {string} */ id) => {`
-- `room/docs.js:172` `const longFirst = (/** @type {CutRow[]} */ rows) => rows.map(row => (row.a >= row.b ? row : { ...row, a: row.b`
-- `room/docs.js:175` `const frontFunction = (/** @type {Front} */ f) => COST.labels.fronts.find((/** @type {any} */ e) => e.type ===`
-- `room/docs.js:197` `function blockTotals() {`
 
 ## roomDocs.read
 
+- `room/docs.js:25` `export const DOCS = 1;   // of the format docs`
 - `room/docs.js:109` `const docs = await readFormat(new URL(`${room.id}.docs.json`, import.meta.url), 'docs', DOCS, `room: ${room.id`
 
-## roomDocs.estimate
+## roomDocs.sheets
 
+- `room/docs.js:106` `export async function roomSheets(room, catalog, assembled, laid = []) {`
 - `room/docs.js:118` `export function docsOf({ cabinets, file, docs, catalog, laid }) {`
-- `room/docs.js:136` `const ITEMS = COST.categories.flatMap(c => c.items).map(item => {`
-- `room/docs.js:138` `return { ...item, id: /** @type {string} */ (item.id), qty: item.qty, use: item.use, refs: item.refs, name: it`
-- `room/docs.js:245` `if (prefix === 'nodes') return counts.fittings[rest] || 0;`
-
-## roomDocs.notes
-
-- `room/docs.js:143` `const NOTES = COST.notes.flatMap(section => section.notes);`
+- `room/docs.js:53` `export function cutList(parts) {`
+- `room/docs.js:181` `const blockRows = (/** @type {string} */ id) => {`
+- `room/docs.js:172` `const longFirst = (/** @type {CutRow[]} */ rows) => rows.map(row => (row.a >= row.b ? row : { ...row, a: row.b`
+- `room/docs.js:173` `const sortRows = (/** @type {CutRow[]} */ rows) => rows.sort((x, y) => x.name.localeCompare(y.name) || y.a - x`
+- `room/docs.js:175` `const frontFunction = (/** @type {Front} */ f) => COST.labels.fronts.find((/** @type {any} */ e) => e.type ===`
+- `room/docs.js:164` `const edgeCounts = (/** @type {CutRow} */ row) => {`
+- `room/docs.js:152` `const cutoutLines = (/** @type {CutRow} */ row) => [...new Set(row.drillings.flatMap(({ drilling }) => drillin`
+- `room/docs.js:154` `function cutoutLegend() {`
+- `room/docs.js:197` `function blockTotals() {`
+- `room/docs.js:73` `function cutListSheet(spec) {`
+- `room/docs.js:267` `function evalQty(expr, totals, quantities) {`
+- `room/docs.js:310` `const toExcel = (/** @type {string} */ expr, /** @type {import('../core/estimate.js').EstimateRef} */ ref) => `
+- `room/docs.js:315` `const E = estimate({ title: COST.page.heading, info: fill(COST.page.info),`
+- `core/estimate.js:45` `export function estimate(spec) {`
 - `room/docs.js:301` `COST.notes.forEach((section, i) => {`
 
 ## roomDocs.check
 
-- none: the prototype's notes are text with placeholders, nothing to check
+- `app/app.js:151` `catch (e) { checks.push({ name: 'Documents: the room\'s files', about: 'Its docs\' file read and its sheets ma`
 
 ## Not as in the prototype, on purpose
 
-- Every piece in a block: the blocks by the pieces' kinds and boards, their codes and order the
-  module's (FR, LI, CO, PA, PS, KO, SZ, PL, BL, PK, GK); the prototype's from its docs file
-  (room/docs.js:182: a block it does not list leaves its pieces out).
-- A front's name by what it does (door, drawer, dummy front, front on an appliance door …),
-  from how it opens; the prototype's from its docs file's words (room/docs.js:175).
-- Every product standing in the room counted, with its options, where each stands; the
-  prototype counts what its docs file names, by role or node ({nodes:…}, {n:…}).
-- The docs file v3: plain data (the banding of each board, the cutting, the rules' products
-  and how many a thing, the extras, the notes in plain text with their references); no formula, no
-  placeholder, no waste, no reserve, no edge allowance (room/docs.js:194, 308: the prototype's
-  quantities are formulas of its sheets, with waste 15% and an edge allowance 10%).
-- A thing bought whole: a sheet, a piece, a pack; a measure (m, m²) as counted; the boards of
-  several rooms together, then whole (the house's estimate). The prototype rounds each item of
-  each room up (ROUNDUP, room/docs.js:40).
-- The cutting: every sheet's cuts; the prototype's the carcasses' and the drawers' only.
-- A note's references checked (a carcass, a place, a node, a product): not found, marked; the
-  prototype's notes are text with placeholders of the model's numbers.
-- A row's m², banding and cutting counted here (to 0.001), every row's cutting too; the
-  prototype's are formulas of the sheet, cutting only where its docs file says (block.cut).
+- The docs file in its version 4: its texts plain (the prototype's placeholders {m:carcass},
+  {s:strip.depth}, {=…} filled once, with the values of the day, by the prototype's fill); the
+  designer keeps them true to the design.
+- A quantity: one shape (Quantity: of, times, allowance, per, up), its terms the room's
+  sources by name; no formula in the file, no parser (the prototype's evalQty: its formula as
+  JavaScript, room/docs.js:267). Its value and its formula from the same terms: the same
+  value, the formula's text in its own shape where it differs (17924*0.001 for 17924/1000; a
+  plasterboard's sheet 3.12 for (1200*2600/1000000); ROUNDUP(…,2) for ROUNDUP(…*100,0)/100).
+- The counts by the module's names (count.drawers.drawer for {n:drawersD}, count.placed.hinge
+  for {nodes:hinge}, count.placed.fridgeFreezer for {nodes:fridge}); the runners by length from
+  the drawers of board (count.runners.350).
+- A fault of the file (a block, a source, a rate, a product the room has not): listed, the
+  sheets still made, its cell NaN (–); the prototype threw on some.
+- The notes stand on their own: no id, nothing refers to them (the prototype's 'see note N'
+  of an item, its note's appliance), they refer to nothing of the file; a reference not kept
+  true is lost (the prototype's 'see note undefined'). An appliance's links copied into its
+  note's own once.
+- The cut-outs' legend in a fixed order (sink, hob, basin), the prototype's its design's.
+- No cell to change on the page (the workbook's): the parameters, the prices, a quantity given
+  are numbers of the XLSX.

@@ -21,6 +21,11 @@ A kind's shape stands for the room's call of the prototype's shapeOf, through it
 - `room/finish.js:38` `return catalog.products('boards').filter(j => {`
 - `app/finish.js:28` `const products = catalog.products('tiles').map(k => ({ k, name: /** @type {any} */ (catalog.product(k)).name }`
 
+## catalog.variants
+
+- `library/catalog.js:56` `for (const [field, options] of Object.entries(products[key].options || {})) for (const [value, o] of Object.en`
+- the house's Products sheet (house/docs): a row each as bought; the prototype's has none.
+
 ## catalog.materialKeys
 
 - `app/view2d.js:44` `const materials = Object.fromEntries(catalog.materials().map(k => [k, catalog.material(k)]));`

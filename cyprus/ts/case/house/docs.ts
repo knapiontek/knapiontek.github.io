@@ -1,13 +1,14 @@
 // ts/case/house/docs.ts: the use cases of house/docs, as the house's Documents use it, on the
-// house's own model, rooms, docs files and library: the rooms and their areas against archon's,
-// a floor summed; the tiles laid with their prices; the inner doors as bought; the house's
-// estimate (its rooms' together, its doors); the notes.
+// house's own model, rooms and library: the rooms' docs files read; the house's sheets: the
+// rooms and their areas against archon's (a floor summed by a formula), the tiles laid (a value
+// a formula of its area and price), the inner doors as bought, the products of the library (a
+// row each as bought), the notes.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/house/docs.ts > ts/case/house/docs.out
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
-import type { EstimateItem } from '../../api/room/docs';
+import type { Cell, Sheet } from '../../api/core/sheet';
 import { houses } from '../../src/house/assembly';
 import { houseDocs as implemented } from '../../src/house/docs';
 import { catalogs } from '../../src/library/catalog';
@@ -28,79 +29,85 @@ const catalog = await catalogs.open(new URL('library/', DATA));
 const model = await houses.read(new URL('house/model.json', DATA));
 const house = houses.assemble(model, await houses.readRooms(model, new URL('room/', DATA)),
   catalog);
-const floors = docs.rooms(model);
-const laid = docs.tiles(model, house, catalog);
-const doors = docs.doors(model, catalog);
 const files = await docs.readDocs(model, new URL('room/', DATA));
-const priced = docs.estimate(model, house, files, catalog);
-const items = priced.categories.flatMap(category => category.items);
-const item = (key: string): EstimateItem | undefined =>
-  items.find(each => each.product.key === key);
-const cents = (value: number): number => Math.round(value * 100) / 100;
+const sheets = docs.sheets(model, house, catalog);
 
-story('The rooms: a floor a block, the model\'s area against archon\'s, summed', () => {
-  // prototype: house/docs.js:24 (roomsSheet)
-  show('the floors', floors.map(floor => floor.floor), ['Ground', 'Upper']);
-  const kitchen = floors.flatMap(floor => floor.rooms).find(room => room.number === 356);
-  show('a room: its number and name, the model\'s area (its rectangles), archon\'s', kitchen,
-    { id: 'room_356', number: 356, name: 'Room', model: 50.74, archon: 50.55 });
-  show('a floor\'s sums: its rooms\' areas, counted here', floors.map(floor =>
-    [floor.model, floor.archon]), [[91.57, 91.22], [90.43, 88]]);
+/** a cell as the page reads it: a text, a number counted with its formula */
+function seen(cell: Cell): unknown {
+  if (cell === undefined || typeof cell === 'string' || typeof cell === 'number') return cell;
+  if ('value' in cell) {
+    return cell.formula === undefined ? cell.value
+      : `${Math.round(cell.value * 100) / 100} =${cell.formula}`;
+  }
+  if ('mark' in cell) return cell.text;
+  return [cell.text, ...cell.links.map(link => link.text)].join(' · ');
+}
+const sheet = (name: string): Sheet | undefined => sheets.find(each => each.name === name);
+/** a sheet's row, from 1 */
+const row = (of: Sheet | undefined, at: number): readonly unknown[] =>
+  (of?.rows[at - 1]?.cells ?? []).map(seen);
+
+story('The rooms\' docs files: each room the model gives one', () => {
+  // prototype: room/docs.js:109 (each room's, read as its sheets are made)
+  show('the rooms', Object.keys(files).sort(), ['bathroom_5', 'bathroom_7', 'bedroom_6',
+    'room_356', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']);
 });
 
-story('The tiles as laid: each room\'s floor and walls, the area, its price, the value', () => {
-  // prototype: house/docs.js:47 (tilesSheet)
-  const by = (key: string): number => laid.filter(each => each.product.key === key).length;
-  show('every floor and wall tiled (15): graphite, grey (the bathrooms), oak (Upper\'s rooms)',
-    [by('paradyz-authority-graphite'), by('paradyz-authority-grey'),
-      by('atlas-log-icon-oak-forest')], [5, 3, 7]);
-  const kitchen = laid.find(each => each.room.id === 'room_356');
-  show('the kitchen\'s floor: how many tiles, the area, the value', [kitchen?.where,
-    kitchen?.count, kitchen?.value],
-  ['floor', { area: 50.77, tiles: 76, whole: 43, cut: 33 }, 6088.34]);
-  show('each value: the area × the price, to 0.01', laid.every(each => {
-    const price = each.product.price?.amount;
-    return price === undefined ? each.value === undefined
-      : each.value === cents(each.count.area * price);
-  }), true);
-  show('a price not known (the oak\'s): no value, never 0', laid.find(each =>
-    each.room.id === 'bedroom_2')?.value, undefined);
+story('The house\'s sheets', () => {
+  // prototype: house/docs.js:96 (houseSheets)
+  show('their names', sheets.map(each => each.name),
+    ['Rooms', 'Tiles', 'Doors', 'Products', 'Notes']);
 });
 
-story('The inner doors as bought: each its product and its extras, its floor', () => {
-  // prototype: house/docs.js:73 (doorsSheet)
-  const wc = doors.find(door => door.id === 'door_hall_3_bathroom_7');
-  show('a WC door: its label, its floor, its set and its handle', [wc?.label, wc?.floor,
-    wc?.products.map(product => product.name)], ['900/2070', 'Ground', [
-    'Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock',
-    'WC handle with rosette, in the fittings\' colour']]);
-  show('eleven doors, two with a WC handle', [doors.length, doors.filter(door =>
-    door.products.length > 1).length], [11, 2]);
+story('Rooms: a floor a block, the model\'s area against archon\'s, a sum a floor', () => {
+  // prototype: house/docs.js:26 (roomsSheet)
+  const rooms = sheet('Rooms');
+  show('the heads, the first floor', [row(rooms, 2), row(rooms, 3)],
+    [['Room', 'Model [m²]', 'Archon [m²]'], ['Ground']]);
+  show('the kitchen: its number and name, its areas', row(rooms, 6), ['356. Room', 50.74, 50.55]);
+  show('Ground\'s sums: formulas of its rooms', row(rooms, 9),
+    ['Total', '91.57 =SUM(B4:B8)', '91.22 =SUM(C4:C8)']);
 });
 
-story('The house\'s estimate: every room\'s together, its doors; the boards bought whole once',
-  () => {
-    // prototype: house/docs.js:54, 83 (the house's estimate: the rooms', the doors)
-    show('the rooms\' docs files: the seven rooms with cabinets', Object.keys(files).sort(), [
-      'bathroom_5', 'bathroom_7', 'bedroom_6', 'room_356', 'wardrobe_3', 'wardrobe_4',
-      'wardrobe_8']);
-    const white = item('white-melamine-18');
-    show('the white carcass board: four rooms\' 76.46 m², 13.18 sheets, and 1 for bathroom 5\'s'
-      + ' casing: 15 (room by room, whole: 16)', [white?.quantity, white?.basis.length],
-    [15, 5]);
-    show('a door\'s set: as listed, what for', item('porta-hide-wc-80')?.use?.split('; ')[0],
-      'the door 900/2070, Ground');
-    show('the oak floor: rooms with no docs file, their tiles still counted',
-      item('atlas-log-icon-oak-forest')?.basis.length, 7);
-    show('the total: its sums', Math.abs(priced.total - priced.categories.reduce((total,
-      category) => total + category.sum, 0)) < 0.01, true);
-  });
+story('Tiles: each room\'s floor, then its walls, as laid; the value its area × its price', () => {
+  // prototype: house/docs.js:46 (tilesSheet)
+  const tiles = sheet('Tiles');
+  show('the kitchen\'s floor', row(tiles, 5).slice(1, 7), ['356. Room', 'floor',
+    '76 tiles: 43 whole, 33 cut', 50.77, 119.92, '6088.34 =E5*F5']);
+  show('a tile with its shop\'s link', row(tiles, 5)[0],
+    'Paradyż My Way Authority Graphite · abcplytki.pl');
+  const total = tiles?.rows.find(each => each.kind === 'sum')?.cells.map(seen);
+  show('the sums: area, value', [total?.[4], total?.[6]],
+    ['230.49 =SUM(E3:E17)', '18283.91 =SUM(G3:G17)']);
+});
 
-story('The notes under their source', () => {
-  // prototype: house/docs.js:103 (notesSheet)
-  const notes = docs.notes(model);
-  show('the source', notes.source.startsWith('Geometry from the archon.pl plans'), true);
-  show('every note', notes.notes.length, model.house.notes.length);
+story('Doors: each inner door, what is bought for it, its price', () => {
+  // prototype: house/docs.js:70 (doorsSheet)
+  const doors = sheet('Doors');
+  show('the first: its label and its rooms, its floor, its product, its price', row(doors, 3),
+    ['900/2070 hall 3 bathroom 7', 'Ground',
+      'Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock', 1745]);
+  show('its extra: no price yet, an empty cell', row(doors, 4)[3], undefined);
+  show('the sum', doors?.rows.at(-1)?.cells.map(seen)[3], '17413.84 =SUM(D3:D15)');
+});
+
+story('Products: the library, a group a category, each product as bought a row', () => {
+  // prototype: none (the prototype's Products: an estimate's items only)
+  const products = sheet('Products');
+  show('the categories: the library\'s groups', products?.rows.filter(each =>
+    each.kind === 'category').map(each => String(each.cells[0])), [...catalog.groups()]);
+  const runners = products?.rows.filter(each => seen(each.cells[1]) === undefined
+    && String(seen(each.cells[0])).startsWith('GTV H45 PRO')).length;
+  show('a runner in its lengths: a row each', runners,
+    catalog.variants('gtv-pk-pro-h45').length);
+});
+
+story('Notes: the model\'s, under its source', () => {
+  // prototype: house/docs.js:92 (notesSheet)
+  const notes = sheet('Notes');
+  show('the source, the heads', [row(notes, 1), row(notes, 2)], [[model.house.source],
+    ['Notes']]);
+  show('a note a row', (notes?.rows.length ?? 0) - 2, model.house.notes.length);
 });
 
 told();

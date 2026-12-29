@@ -1,199 +1,20 @@
 // ts/src/app/docs.ts: app/docs, implemented. Its contract: api/app/docs.d.ts.
 //
-// In sections: the pieces; the house's sheets; the cut list; the estimate; the products; the
-// notes; the elements; the test; the book; the XLSX; the screen; the module.
+// In sections: the elements; the test; the book; the XLSX; the screen; the module.
 
-import type { TreeNode, Check } from '../../api/core/hierarchy.js';
+import type { CellObject, WorkSheet } from 'xlsx';
+import type { AppDocs, Docs, Scope } from '../../api/app/docs.js';
+import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type {
-  AppDocs, Book, Cell, Column, Docs, MarkCell, Row, Sheet, SheetLink, Scope
-} from '../../api/app/docs.js';
-import type { House, ModelFile, RoomPlace } from '../../api/house/assembly.js';
-import type { Catalog, Product } from '../../api/library/catalog.js';
-import type { CutBlock, DocsFile, Estimate, NoteGroup, EstimateRoom } from '../../api/room/docs.js';
+  Book, Cell, Column, LinkCell, MarkCell, Row, Sheet, SheetLink
+} from '../../api/core/sheet.js';
+import type { Catalog } from '../../api/library/catalog.js';
 import type { AlpineComponent } from 'alpinejs';
+import { sheets } from '../core/sheet.js';
 import { ui } from '../core/ui.js';
 import { houseDocs } from '../house/docs.js';
 import { cabinets } from '../room/cabinets.js';
 import { roomDocs } from '../room/docs.js';
-
-/* ================= THE PIECES ================= */
-
-/** money as a spreadsheet writes it */
-const MONEY = '#,##0.00';
-/** to 0.01 */
-const cents = (value: number): number => Math.round(value * 100) / 100;
-/** the sum of a column's numbers, to 0.01: its empty cells out */
-const sumOf = (rows: readonly Row[], column: number): number => cents(rows.reduce((sum, row) => {
-  const cell = row.cells[column];
-  return typeof cell === 'number' ? sum + cell : sum;
-}, 0));
-const mark = (ok: boolean, text: string): MarkCell => ({ text, mark: ok ? '✓' : '✗' });
-
-/** a product's name (with its spec), with its pages and its shop's when it has any */
-function named(product: Product, spec = true): Cell {
-  const links = [...product.links, ...product.price?.shop?.links ?? []].flatMap(link =>
-    (link.url === undefined ? [] : [{ text: link.name, href: link.url }]));
-  const text = !spec || product.spec === undefined ? product.name
-    : `${product.name}, ${product.spec}`;
-  return links.length ? { text, links } : text;
-}
-const roomName = (room: RoomPlace): string => `${room.number}. ${room.name ?? room.id}`;
-/** every room of the model, its name */
-const namesOf = (model: ModelFile): ReadonlyMap<string, string> =>
-  new Map(model.house.floors.flatMap(floor => floor.rooms).map(room => [room.id, roomName(room)]));
-
-/* ================= THE HOUSE'S SHEETS ================= */
-
-function roomsSheet(model: ModelFile): Sheet {
-  const columns: readonly Column[] = [{ width: 34, share: 2, max: 40 },
-    { width: 14, digits: 2, fix: 9 }, { width: 14, digits: 2, fix: 9 }];
-  const rows: Row[] = [{ kind: 'title', cells: [model.house.name ?? model.house.id] },
-    { kind: 'head', cells: ['Room', 'Model [m²]', 'Archon [m²]'] }];
-  for (const floor of houseDocs.rooms(model)) {
-    rows.push({ kind: 'category', cells: [floor.floor] },
-      ...floor.rooms.map((room): Row => ({ cells: [`${room.number}. ${room.name ?? room.id}`,
-        room.model, room.archon] })),
-      { kind: 'sum', cells: ['Total', floor.model, floor.archon] });
-  }
-  rows.push({ cells: ['The model at the blocks\' faces; archon after plaster.'] });
-  return { name: 'Rooms', columns, rows };
-}
-
-function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
-  const columns: readonly Column[] = [{ width: 40, share: 3 }, { width: 24, share: 2 },
-    { width: 10, share: 1 }, { width: 34, share: 2 },
-    { width: 12, digits: 2, fix: 9, format: MONEY },
-    { width: 14, digits: 2, fix: 10, format: MONEY },
-    { width: 14, digits: 2, fix: 10, format: MONEY }];
-  const laid = houseDocs.tiles(model, house, catalog);
-  const rows = laid.map((each): Row => ({ cells: [named(each.product),
-    `${each.room.number}. ${each.room.name ?? each.room.id}`, each.where,
-    `${each.count.tiles} tiles: ${each.count.whole} whole, ${each.count.cut} cut`,
-    each.count.area, each.product.price?.amount, each.value] }));
-  return { name: 'Tiles', columns, rows: [{ kind: 'title', cells: ['Tiles'] }, { kind: 'head',
-    cells: ['Tile', 'Room', 'Where', 'Laid', 'Area [m²]', 'Price [zł/m²]', 'Value [zł]'] },
-  ...rows, { kind: 'sum', cells: ['Total', undefined, undefined, undefined, sumOf(rows, 4),
-    undefined, sumOf(rows, 6)] },
-  { cells: ['As laid by the rooms\' scenes (3D); the glue, the grout, the silicone and the work'
-    + ' not counted.'] }] };
-}
-
-function doorsSheet(model: ModelFile, catalog: Catalog): Sheet {
-  const columns: readonly Column[] = [{ width: 34, share: 2 }, { width: 14, share: 1 },
-    { width: 50, share: 4 }, { width: 12, digits: 2, fix: 10, format: MONEY }];
-  const rows = houseDocs.doors(model, catalog).flatMap(door => door.products.map((product):
-    Row => ({ cells: [`${door.label} ${door.id.replace(/^door_/, '').replace(/_/g, ' ')}`,
-    door.floor, named(product), product.price?.amount] })));
-  return { name: 'Doors', columns, rows: [{ kind: 'title', cells: ['Inner doors'] },
-    { kind: 'head', cells: ['Door', 'Floor', 'Bought', 'Price [zł]'] }, ...rows,
-    { kind: 'sum', cells: ['Total', undefined, undefined, sumOf(rows, 3)] }] };
-}
-
-/* ================= THE CUT LIST ================= */
-
-const edgesText = (row: CutBlock['rows'][number]): string => row.edges
-  .map(edge => `${edge.side} ${edge.length}`).join(' + ');
-
-function cutListSheet(title: string, blocks: readonly CutBlock[], catalog: Catalog): Sheet {
-  const columns: readonly Column[] = [{ width: 8 }, { width: 26, share: 2 },
-    { width: 14 }, { width: 30, share: 2 }, { width: 6, fix: 4 }, { width: 24, share: 2 },
-    { width: 22, share: 1 }, { width: 10, digits: 3, fix: 6 }, { width: 10, digits: 2, fix: 6 },
-    { width: 10, digits: 2, fix: 6 }];
-  const rows: Row[] = [{ kind: 'title', cells: [`Cut list – ${title}`] }, { kind: 'head',
-    cells: ['Code', 'Piece', 'Size [mm]', 'Finished edges', 'Pcs', 'Where', 'Cut-outs',
-      'Area [m²]', 'Banding [m]', 'Cutting [m]'] }];
-  for (const block of blocks) {
-    const board = block.board === undefined ? undefined : catalog.product(block.board);
-    rows.push({ kind: 'category', cells: [block.code, board === undefined ? block.id
-      : named(board)] });
-    block.rows.forEach((row, i) => rows.push({ cells: [
-      `${block.code}-${String(i + 1).padStart(2, '0')}`,
-      row.board === undefined || row.board === block.board ? row.name
-        : `${row.name} (${catalog.product(row.board).name})`,
-      `${row.size[0]} × ${row.size[1]}`,
-      [edgesText(row), row.lacquer ? `lacquered ${row.lacquer.sides.join(', ')}` : '']
-        .filter(Boolean).join('; ') || undefined,
-      row.count, row.where.join(', '),
-      row.cutouts.map(cutout => `${cutout.purpose} ${cutout.size[0]} × ${cutout.size[1]}`)
-        .join(', ') || undefined,
-      row.area, row.banding, row.cutting] }));
-    rows.push({ kind: 'sum', cells: ['', 'Total', undefined, undefined, block.count, undefined,
-      undefined, block.area, block.banding, block.cutting] });
-  }
-  rows.push({ cells: ['Sizes: the longer side first (a front: width × height). Banding: the'
-    + ' finished edges\' length × the pieces; cutting: (length + width) × the pieces.'] });
-  return { name: 'Cut list', columns, rows };
-}
-
-/* ================= THE ESTIMATE ================= */
-
-function estimateSheet(title: string, estimate: Estimate): Sheet {
-  const columns: readonly Column[] = [{ width: 44, share: 3 }, { width: 30, share: 2 },
-    { width: 10, digits: 2, fix: 7 }, { width: 7 }, { width: 12, digits: 2, fix: 9,
-      format: MONEY }, { width: 14, digits: 2, fix: 10, format: MONEY },
-    { width: 44, share: 3 }, { width: 30, share: 2 }];
-  const rows: Row[] = [{ kind: 'title', cells: [`Estimate – ${title}`] }, { kind: 'head',
-    cells: ['Item', 'What for', 'Qty', 'Unit', 'Price [zł]', 'Value [zł]', 'Counted',
-      'Where'] }];
-  for (const category of estimate.categories) {
-    rows.push({ kind: 'category', cells: [category.name] },
-      ...category.items.map((item): Row => ({ cells: [named(item.product), item.use,
-        item.quantity, item.unit, item.price, item.value, item.basis.join('; '),
-        item.where.join(', ') || undefined] })),
-      { kind: 'sum', cells: ['Sum', undefined, undefined, undefined, undefined, category.sum] });
-  }
-  rows.push({ kind: 'sum', cells: ['Total', undefined, undefined, undefined, undefined,
-    estimate.total] },
-  { cells: [estimate.unpriced ? `${estimate.unpriced} items with no price known: their value`
-    + ' empty, out of the sums.' : 'Every item priced.'] },
-  { cells: ['A thing bought whole (a sheet, a piece, a pack), a measure (m, m²) as counted; no'
-    + ' waste, no reserve. Gross prices, materials only.'] });
-  return { name: 'Estimate', columns, rows };
-}
-
-/* ================= THE PRODUCTS ================= */
-
-function productsSheet(estimate: Estimate): Sheet {
-  const columns: readonly Column[] = [{ width: 40, share: 3 }, { width: 14 }, { width: 22 },
-    { width: 16 }, { width: 40, share: 3 }, { width: 40, share: 3 }, { width: 30, share: 2 },
-    { width: 12, digits: 2, fix: 9, format: MONEY }, { width: 7 }, { width: 22 }, { width: 9 }];
-  const rows: Row[] = [{ kind: 'title', cells: ['Products: as their makers give them'] },
-    { kind: 'head', cells: ['Product', 'Code', 'Decor', 'Maker', 'Spec', 'Sizes read from',
-      'Note', 'Price [zł]', 'Unit', 'Shop', 'Checked'] }];
-  for (const category of estimate.categories) {
-    rows.push({ kind: 'category', cells: [category.name] },
-      ...category.items.map(({ product }): Row => ({ cells: [named(product, false),
-        product.code, product.decor, product.maker, product.spec, product.source, product.note,
-        product.price?.amount, product.unit, product.price?.shop?.name,
-        product.price?.checked] })));
-  }
-  return { name: 'Products', columns, rows };
-}
-
-/* ================= THE NOTES ================= */
-
-/** a group's notes, each its references marked: every one found ✓, else ✗ and those not */
-function noteRows(groups: readonly NoteGroup[], within?: string): Row[] {
-  return groups.flatMap((group): Row[] => [
-    { kind: 'category', cells: [within === undefined ? group.name : `${within}: ${group.name}`] },
-    ...group.notes.map((note): Row => {
-      const lost = note.references.filter(reference => !reference.found)
-        .map(reference => reference.id);
-      const ids = note.references.map(reference => reference.id).join(', ');
-      return { cells: [note.topic, note.description, note.assumed, note.decide,
-        note.references.length === 0 ? undefined
-          : mark(lost.length === 0, lost.length ? `${ids} (not found: ${lost.join(', ')})`
-            : ids)] };
-    })]);
-}
-
-function notesSheet(title: string, rows: readonly Row[]): Sheet {
-  const columns: readonly Column[] = [{ width: 30, share: 2 }, { width: 70, share: 5 },
-    { width: 40, share: 3 }, { width: 40, share: 3 }, { width: 30, share: 2 }];
-  return { name: 'Notes', columns, rows: [{ kind: 'title', cells: [`Notes – ${title}`] },
-    { kind: 'head', cells: ['Topic', 'What to know', 'Assumed', 'To decide', 'About'] },
-    ...rows] };
-}
 
 /* ================= THE ELEMENTS ================= */
 
@@ -204,7 +25,7 @@ const mm = (value: number): number => Math.round(value * 10) / 10;
 
 function elementsSheet(title: string, nodes: readonly TreeNode<object>[]): Sheet {
   const columns: readonly Column[] = [{ width: 44, share: 3 }, { width: 40, share: 2 },
-    ...Array.from({ length: 6 }, (): Column => ({ width: 9, digits: 1, fix: 6 }))];
+    ...Array.from({ length: 6 }, (): Column => ({ width: 9, fix: 7 }))];
   const rows: Row[] = [{ kind: 'title', cells: [title] }, { kind: 'head',
     cells: ['Node', 'Path', 'x', 'y', 'h', 'Size x', 'Size y', 'Size h'] }];
   const walk = (node: TreeNode<object>, above: string, level: number): void => {
@@ -222,6 +43,8 @@ function elementsSheet(title: string, nodes: readonly TreeNode<object>[]): Sheet
 }
 
 /* ================= THE TEST ================= */
+
+const mark = (ok: boolean, text: string): MarkCell => ({ text, mark: ok ? '✓' : '✗' });
 
 function testSheet(title: string, checks: readonly Check[]): Sheet {
   const columns: readonly Column[] = [{ width: 44, share: 2 }, { width: 70, share: 4 },
@@ -241,40 +64,30 @@ function testSheet(title: string, checks: readonly Check[]): Sheet {
 /* ================= THE BOOK ================= */
 
 function roomBook(scope: Extract<Scope, { readonly kind: 'room' }>, catalog: Catalog): Book {
-  const entry: EstimateRoom = scope.docs === undefined ? { id: scope.id, room: scope.room }
-    : { id: scope.id, room: scope.room, docs: scope.docs };
-  const estimate = roomDocs.estimate([entry], [], catalog);
-  const notes = scope.docs === undefined ? [] : roomDocs.notes(scope.room, scope.docs, estimate);
-  const blocks = roomDocs.cutList(scope.room);
-  return { title: scope.name, sheets: [estimateSheet(scope.name, estimate),
-    ...(blocks.length ? [cutListSheet(scope.name, blocks, catalog)] : []),
-    productsSheet(estimate), notesSheet(scope.name, noteRows(notes)),
+  const { design, docs } = scope;
+  const own = design === undefined || docs === undefined ? undefined
+    : roomDocs.sheets(scope.room, design, docs, catalog);
+  return { title: scope.name, sheets: [...own?.sheets ?? [],
     elementsSheet(scope.name, scope.room.nodes),
     testSheet(scope.name, [...scope.checks,
       cabinets.check([{ id: scope.id, issues: scope.room.issues }]),
-      roomDocs.check([{ id: scope.id, notes }])])] };
+      roomDocs.check(own === undefined ? [] : [{ id: scope.id, faults: own.faults }])])] };
 }
 
 function houseBook(scope: Extract<Scope, { readonly kind: 'house' }>, catalog: Catalog): Book {
-  const { model, house, docs } = scope;
+  const { model, house, docs, files } = scope;
   const title = model.house.name ?? model.house.id;
-  const names = namesOf(model);
-  const estimate = houseDocs.estimate(model, house, docs, catalog);
-  const roomNotes = house.rooms.flatMap(({ id, room }) => {
-    const file: DocsFile | undefined = docs[id];
-    /* each room's notes against its own estimate: a product of another room is not its */
-    return file === undefined ? [] : [{ id, notes: roomDocs.notes(room, file,
-      roomDocs.estimate([{ id, room, docs: file }], [], catalog)) }];
+  /* each room's docs file against its room as assembled */
+  const faults = house.rooms.flatMap(({ id, room }) => {
+    const file = docs[id];
+    const design = files[id]?.cabinets;
+    return file === undefined || design === undefined ? []
+      : [{ id, faults: roomDocs.sheets(room, design, file, catalog).faults }];
   });
-  const own = houseDocs.notes(model);
-  const notes: Row[] = [{ kind: 'category', cells: [own.source] },
-    ...own.notes.map((note): Row => ({ cells: [undefined, note] })),
-    ...roomNotes.flatMap(each => noteRows(each.notes, names.get(each.id) ?? each.id))];
-  return { title, sheets: [roomsSheet(model), tilesSheet(model, house, catalog),
-    doorsSheet(model, catalog), estimateSheet(title, estimate), productsSheet(estimate),
-    notesSheet(title, notes), elementsSheet(title, [house.tree]),
+  return { title, sheets: [...houseDocs.sheets(model, house, catalog),
+    elementsSheet(title, [house.tree]),
     testSheet(title, [...scope.checks, cabinets.check(house.rooms.map(({ id, room }) =>
-      ({ id, issues: room.issues }))), roomDocs.check(roomNotes)])] };
+      ({ id, issues: room.issues }))), roomDocs.check(faults)])] };
 }
 
 const bookOf = (scope: Scope, catalog: Catalog): Book =>
@@ -282,27 +95,50 @@ const bookOf = (scope: Scope, catalog: Catalog): Book =>
 
 /* ================= THE XLSX ================= */
 
-/** a cell as the workbook holds it: a number with its column's format, a text; a link's text
-    with its first link */
-function cellOf(cell: Cell, column: Column | undefined): object | undefined {
-  if (cell === undefined) return undefined;
-  if (typeof cell === 'number') {
-    return { t: 'n', v: cell, ...(column?.format === undefined ? {} : { z: column.format }) };
-  }
+/** what a link shows: its name, or for a bare address its site */
+const linkText = (link: SheetLink): string => (link.text && link.text !== link.href ? link.text
+  : /^\w+:\/\/(?:www\.)?([^/?#]+)/.exec(link.href)?.[1] ?? link.href);
+/** a text with links as one text: the text, then its links' texts */
+const linkCellText = (cell: LinkCell): string => [cell.text, cell.links.map(linkText)
+  .join(' · ')].filter(Boolean).join('\n');
+
+/** a cell as the workbook holds it: a number with its format (a percentage's: 0%), counted
+    with its formula; a text; a text with links: its first link the cell's; a mark: its text */
+function cellOf(cell: Cell, column: Column | undefined): CellObject | undefined {
+  if (cell === undefined || cell === '') return undefined;
+  const format = column?.format;
+  if (typeof cell === 'number') return { t: 'n', v: cell, ...(format ? { z: format } : {}) };
   if (typeof cell === 'string') return { t: 's', v: cell };
   if ('mark' in cell) return { t: 's', v: cell.text };
+  if ('value' in cell) {
+    const z = cell.percent ? '0%' : format;
+    return { t: 'n', v: cell.value, ...(cell.formula === undefined ? {} : { f: cell.formula }),
+      ...(z ? { z } : {}) };
+  }
   const [first] = cell.links;
-  return { t: 's', v: cell.text, ...(first === undefined ? {} : { l: { Target: first.href } }) };
+  return { t: 's', v: linkCellText(cell), ...(first ? { l: { Target: first.href } } : {}) };
 }
 
 async function saveXlsx(book: Book, file: string): Promise<void> {
   const xlsx = await import('xlsx');
   const workbook = xlsx.utils.book_new();
   for (const sheet of book.sheets) {
-    const cells = sheet.rows.map(row => row.cells.map((cell, c) =>
-      cellOf(cell, sheet.columns[c])));
-    const worksheet = xlsx.utils.aoa_to_sheet(cells);
+    const worksheet: WorkSheet = {};
+    let width = sheet.columns.length;
+    sheet.rows.forEach((row, r) => row.cells.forEach((cell, c) => {
+      const its = cellOf(cell, sheet.columns[c]);
+      if (its === undefined) return;
+      worksheet[`${sheets.letter(c)}${r + 1}`] = its;
+      width = Math.max(width, c + 1);
+    }));
+    worksheet['!ref'] = `A1:${sheets.letter(Math.max(0, width - 1))}${Math.max(1,
+      sheet.rows.length)}`;
     worksheet['!cols'] = sheet.columns.map(column => ({ wch: column.width }));
+    /* a tree's outline */
+    if (sheet.rows.some(row => row.level !== undefined)) {
+      worksheet['!rows'] = sheet.rows.map(row => (row.level ? { level: Math.min(row.level, 7) }
+        : {}));
+    }
     /* Excel's limit on a sheet's name: 31 characters */
     xlsx.utils.book_append_sheet(workbook, worksheet, sheet.name.slice(0, 31));
   }
@@ -314,20 +150,21 @@ async function saveXlsx(book: Book, file: string): Promise<void> {
 const escaped = (value: string): string => value.replace(/[&<>"]/g, character =>
   (character === '&' ? '&amp;' : character === '<' ? '&lt;' : character === '>' ? '&gt;'
     : '&quot;'));
-/** what a link shows: its name, or for a bare address its site */
-const linkText = (link: SheetLink): string => (link.text && link.text !== link.href ? link.text
-  : /^\w+:\/\/(?:www\.)?([^/?#]+)/.exec(link.href)?.[1] ?? link.href);
-const anchor = (link: SheetLink): string => `<a href="${escaped(link.href)}"`
-  + ` title="${escaped(link.href)}" target="_blank" rel="noopener">`
-  + `${escaped(linkText(link))}</a>`;
+/** a link into the book: its sheet, its row ('#\'Notes\'!A12'); none: another place */
+const target = (href: string): readonly [string, number] | undefined => {
+  const found = /^#'?([^'!]+)'?!\$?[A-Z]+\$?(\d+)$/.exec(href);
+  return found?.[1] === undefined ? undefined : [found[1], Number(found[2])];
+};
+/** a link as HTML: one into the book carries its sheet and its row */
+const anchor = (link: SheetLink): string => {
+  const to = target(link.href);
+  return `<a href="${escaped(link.href)}" title="${escaped(link.href)}"${to
+    ? ` data-sheet="${escaped(to[0])}" data-row="${to[1]}"` : ' target="_blank" rel="noopener"'}>`
+    + `${escaped(linkText(link))}</a>`;
+};
 /** a text as HTML, an address in it a link with its site's name */
 const linked = (text: string): string => text.split(/(https?:\/\/[^\s)]+)/)
   .map((part, k) => (k % 2 ? anchor({ text: '', href: part }) : escaped(part))).join('');
-/** a number as shown: its column's digits (none: up to three), en-GB */
-const shown = (value: number, digits: number | undefined): string =>
-  (!Number.isFinite(value) ? '–' : value.toLocaleString('en-GB', digits === undefined
-    ? { maximumFractionDigits: 3 } : { minimumFractionDigits: digits,
-      maximumFractionDigits: digits }));
 const foldHtml = (row: number, open: boolean): string => `<button class="fold"`
   + ` data-fold="${row}" title="${open ? 'Close' : 'Open'}">${open ? '−' : '+'}</button>`;
 
@@ -337,6 +174,7 @@ interface GridCell {
   span: number | false;
   style: string;
   html: string;
+  title?: string;
   gone?: true;
 }
 /** a row as the table shows it: its number, its kind, hidden (a closed parent), its parents,
@@ -370,8 +208,13 @@ function grid(sheet: Sheet, open: ReadonlySet<number>): GridRow[] {
       const td: GridCell = { cls: '', span: false, style: '', html: '' };
       if (typeof cell === 'number') {
         td.cls = 'n';
-        td.html = escaped(shown(cell, sheet.columns[ci]?.digits));
+        td.html = escaped(sheets.shown(cell, sheet.columns[ci]?.digits));
       } else if (typeof cell === 'string') td.html = linked(cell);
+      else if (cell && 'value' in cell) {
+        td.cls = 'n';
+        td.html = escaped(sheets.shown(cell.value, sheet.columns[ci]?.digits, cell.percent));
+        if (cell.formula !== undefined) td.title = `=${cell.formula}`;
+      }
       else if (cell && 'mark' in cell) {
         td.cls = `mark ${cell.mark === '✓' ? 'ok' : 'fail'}`;
         td.html = escaped(cell.text);
@@ -390,24 +233,29 @@ function grid(sheet: Sheet, open: ReadonlySet<number>): GridRow[] {
     const [only] = cells;
     if (cells.length === 1 && only) only.span = sheet.columns.length;
     else spanText(row.cells, cells, sheet.columns.length);
-    return { i: ri, kind: row.kind ?? '', hidden, parents,
+    return { i: ri, kind: row.kind === 'category' ? 'cat' : row.kind ?? '', hidden, parents,
       ...(fold === undefined ? {} : { fold }), cells: cells.filter(td => !td.gone) };
   });
 }
-/** as in a spreadsheet, a text runs on over the empty cells after it to the end of the row */
+/** as in a spreadsheet, a text runs on over the empty cells after it: to the end of the row,
+    or, from the first column, to a number given (a label before its value) */
 function spanText(cells: readonly Cell[], tds: GridCell[], count: number): void {
   for (let i = cells.length - 1; i >= 0; i--) {
     const cell = cells[i];
     if (typeof cell !== 'string' || !cell) continue;
     let j = i + 1;
     while (j < cells.length && (cells[j] === undefined || cells[j] === '')) j++;
-    if (j < cells.length || count - i < 2) continue;
-    for (let k = i + 1; k < cells.length; k++) {
+    const next = cells[j];
+    const label = i === 0 && typeof next === 'object' && 'value' in next
+      && next.formula === undefined;
+    const end = j >= cells.length ? count : j;
+    if (end - i < 2 || (j < cells.length && !label)) continue;
+    for (let k = i + 1; k < Math.min(j, cells.length); k++) {
       const td = tds[k];
       if (td) td.gone = true;
     }
     const td = tds[i];
-    if (td) td.span = count - i;
+    if (td) td.span = end - i;
   }
 }
 
@@ -428,7 +276,8 @@ ui.part('sheet', '<h1 x-text="title"></h1><p class="sub" x-show="subtitle" x-tex
   + ' x-for="row in rows" :key="row.i">\n'
   + '        <tr :class="row.kind" :hidden="row.hidden"><template x-for="(c, ci) in row.cells"'
   + ' :key="ci">\n'
-  + '          <td :class="c.cls" :colspan="c.span" :style="c.style" x-html="c.html"></td>'
+  + '          <td :class="c.cls" :colspan="c.span" :title="c.title" :style="c.style"'
+  + ' x-html="c.html"></td>'
   + '</template></tr></template></table></div></div>\n'
   + '  </div>');
 
@@ -447,6 +296,7 @@ function sheetView(docs: Docs): AlpineComponent<{
   draw(): void;
   pick(i: number): void;
   click(event: MouseEvent): void;
+  go(sheet: string, row: number): void;
   set(book: Book, title: string, subtitle: string): void;
 }> {
   let book = docs.book;
@@ -506,10 +356,17 @@ function sheetView(docs: Docs): AlpineComponent<{
       this.current = i;
       this.draw();
     },
-    /** a row opens or closes its children; the view stays where it is */
+    /** a row opens or closes its children, the view where it is; a link into the book opens
+        its sheet, its row in view and flashed */
     click(event) {
-      const { target } = event;
-      const button = target instanceof Element ? target.closest('[data-fold]') : null;
+      const clicked = event.target;
+      const link = clicked instanceof Element ? clicked.closest('a[data-sheet]') : null;
+      if (link instanceof HTMLElement) {
+        event.preventDefault();
+        this.go(link.dataset.sheet ?? '', Number(link.dataset.row));
+        return;
+      }
+      const button = clicked instanceof Element ? clicked.closest('[data-fold]') : null;
       const sheet = book.sheets[this.current];
       if (!(button instanceof HTMLElement) || !sheet) return;
       const ri = Number(button.dataset.fold);
@@ -525,6 +382,21 @@ function sheetView(docs: Docs): AlpineComponent<{
             foldHtml(ri, open.has(ri)));
         }
       }
+    },
+    go(name, row) {
+      const i = book.sheets.findIndex(sheet => sheet.name === name);
+      if (i < 0) return;
+      this.current = i;
+      this.draw();
+      void this.$nextTick(() => {
+        const { table } = this.$refs;
+        const tr = table instanceof HTMLTableElement ? table.rows[row - 1] : undefined;
+        if (!tr) return;
+        tr.scrollIntoView({ block: 'center' });
+        tr.classList.remove('flash');
+        void tr.offsetWidth;
+        tr.classList.add('flash');
+      });
     },
     /** a new book (what is shown changed), its title: the same tab stays open */
     set(next, title, subtitle) {
