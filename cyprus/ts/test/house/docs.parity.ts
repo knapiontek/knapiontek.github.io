@@ -199,7 +199,8 @@ story('Products: the library, a group a category', () => {
   const products = mine.find(sheet => sheet.name === 'Products');
   const rows = products?.rows ?? [];
   show('its categories: the library\'s groups', rows.filter(row => row.kind === 'category')
-    .map(row => String(row.cells[0])), [...catalog.groups()]);
+    .map(row => String(row.cells[0])), catalog.groups().map(group =>
+    group.toUpperCase()));
   show('its products: every one of the library, each as bought', rows.filter(row =>
     row.kind === undefined).length, catalog.groups().reduce((sum, group) => sum
     + catalog.productKeys(group).reduce((count, key) => count + catalog.variants(key).length,

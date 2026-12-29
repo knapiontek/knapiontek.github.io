@@ -11,6 +11,27 @@ import { roomDocs } from '../room/docs.js';
 const nameOf = (node) => ('name' in node.data
     && typeof node.data.name === 'string' ? node.data.name : node.id);
 const mm = (value) => Math.round(value * 10) / 10;
+/** a node's boards: each its name (none: not cut as a piece), its board, its box */
+function boardsOf(node) {
+    const parts = 'parts' in node.data ? node.data.parts : undefined;
+    if (!Array.isArray(parts))
+        return [];
+    return parts.flatMap((part) => {
+        if (typeof part !== 'object' || part === null || !('form' in part) || part.form !== 'board'
+            || !('board' in part) || typeof part.board !== 'string' || !('box' in part))
+            return [];
+        const { box } = part;
+        if (!isBox(box))
+            return [];
+        const name = 'name' in part && typeof part.name === 'string' ? part.name : 'Board';
+        return [{ name, board: part.board, box }];
+    });
+}
+const isRange = (value) => Array.isArray(value)
+    && value.length === 2 && value.every(each => typeof each === 'number');
+const isBox = (value) => typeof value === 'object' && value !== null
+    && 'x' in value && isRange(value.x) && 'y' in value && isRange(value.y) && 'h' in value
+    && isRange(value.h);
 function elementsSheet(title, nodes) {
     const columns = [{ width: 44, share: 3 }, { width: 40, share: 2 },
         ...Array.from({ length: 6 }, () => ({ width: 9, fix: 7 }))];
@@ -22,13 +43,19 @@ function elementsSheet(title, nodes) {
         rows.push({ level, ...(level ? {} : { kind: 'category' }), cells: [nameOf(node), path,
                 ...node.offset.map(mm), ...(extent ? [extent.x, extent.y, extent.h]
                     .map(range => mm(range[1] - range[0])) : [])] });
+        for (const { name, board, box } of boardsOf(node)) {
+            rows.push({ level: level + 1, cells: [name, `board ${board}`,
+                    ...[box.x, box.y, box.h].map(range => mm(range[0])),
+                    ...[box.x, box.y, box.h].map(range => mm(range[1] - range[0]))] });
+        }
         for (const child of node.children ?? [])
             walk(child, path, level + 1);
     };
     for (const node of nodes)
         walk(node, '', 0);
     rows.push({ cells: ['A node at its offset from its parent\'s zero, in its parent\'s axes; its'
-                + ' size: its box\'s (mm).'] });
+                + ' size: its box\'s (mm). Under a node its boards, as the cut list names them: each at its'
+                + ' corner in the node\'s axes, its size.'] });
     return { name: 'Elements', columns, rows };
 }
 /* ================= THE TEST ================= */
@@ -52,7 +79,7 @@ function roomBook(scope, catalog) {
     const own = design === undefined || docs === undefined ? undefined
         : roomDocs.sheets(scope.room, design, docs, catalog);
     return { title: scope.name, sheets: [...own?.sheets ?? [],
-            elementsSheet(scope.name, scope.room.nodes),
+            elementsSheet(scope.name, [scope.tree]),
             testSheet(scope.name, [...scope.checks,
                 cabinets.check([{ id: scope.id, issues: scope.room.issues }]),
                 roomDocs.check(own === undefined ? [] : [{ id: scope.id, faults: own.faults }])])] };
@@ -144,23 +171,27 @@ const linked = (text) => text.split(/(https?:\/\/[^\s)]+)/)
     .map((part, k) => (k % 2 ? anchor({ text: '', href: part }) : escaped(part))).join('');
 const foldHtml = (row, open) => `<button class="fold"`
     + ` data-fold="${row}" title="${open ? 'Close' : 'Open'}">${open ? '−' : '+'}</button>`;
-/** the cells of a sheet as the table shows them, a tree's open rows open */
+/** the rows of a sheet as the table shows them: of a tree only those shown (each parent of
+    theirs open), made now; a row opened, the table made again */
 function grid(sheet, open) {
     const parent = [];
-    return sheet.rows.map((row, ri) => {
-        let parents = [];
-        let hidden = false;
-        let fold;
+    const shown = [];
+    sheet.rows.forEach((row, ri) => {
         const { level } = row;
-        if (level !== undefined) {
-            parent.length = level;
-            hidden = parent.some(each => !open.has(each));
-            parents = parent.slice(0, level);
-            parent[level] = ri;
-            const next = sheet.rows[ri + 1]?.level;
-            if (next !== undefined && next > level)
-                fold = ri;
+        if (level === undefined) {
+            shown.push({ row, ri });
+            return;
         }
+        parent.length = level;
+        const hidden = parent.some(each => !open.has(each));
+        parent[level] = ri;
+        if (hidden)
+            return;
+        const next = sheet.rows[ri + 1]?.level;
+        shown.push({ row, ri, ...(next !== undefined && next > level ? { fold: ri } : {}) });
+    });
+    return shown.map(({ row, ri, fold }) => {
+        const { level } = row;
         const cells = row.cells.map((cell, ci) => {
             const td = { cls: '', span: false, style: '', html: '' };
             if (typeof cell === 'number') {
@@ -196,8 +227,8 @@ function grid(sheet, open) {
             only.span = sheet.columns.length;
         else
             spanText(row.cells, cells, sheet.columns.length);
-        return { i: ri, kind: row.kind === 'category' ? 'cat' : row.kind ?? '', hidden, parents,
-            ...(fold === undefined ? {} : { fold }), cells: cells.filter(td => !td.gone) };
+        return { i: ri, kind: row.kind === 'category' ? 'cat' : row.kind ?? '',
+            cells: cells.filter(td => !td.gone) };
     });
 }
 /** as in a spreadsheet, a text runs on over the empty cells after it: to the end of the row,
@@ -241,7 +272,7 @@ ui.part('sheet', '<h1 x-text="title"></h1><p class="sub" x-show="subtitle" x-tex
     + ' x-show="rows.length">\n'
     + '      <table class="sheet" x-ref="table" @click="click($event)"><template'
     + ' x-for="row in rows" :key="row.i">\n'
-    + '        <tr :class="row.kind" :hidden="row.hidden"><template x-for="(c, ci) in row.cells"'
+    + '        <tr :class="row.kind" :data-row="row.i + 1"><template x-for="(c, ci) in row.cells"'
     + ' :key="ci">\n'
     + '          <td :class="c.cls" :colspan="c.span" :title="c.title" :style="c.style"'
     + ' x-html="c.html"></td>'
@@ -333,13 +364,7 @@ function sheetView(docs) {
                 open.delete(ri);
             else
                 open.add(ri);
-            for (const row of this.rows) {
-                row.hidden = row.parents.some(each => !open.has(each));
-                const first = row.cells[0];
-                if (row.fold === ri && first) {
-                    first.html = first.html.replace(/^<button[^>]*>[^<]*<\/button>/, foldHtml(ri, open.has(ri)));
-                }
-            }
+            this.rows = grid(sheet, open);
         },
         go(name, row) {
             const i = book.sheets.findIndex(sheet => sheet.name === name);
@@ -349,8 +374,9 @@ function sheetView(docs) {
             this.draw();
             void this.$nextTick(() => {
                 const { table } = this.$refs;
-                const tr = table instanceof HTMLTableElement ? table.rows[row - 1] : undefined;
-                if (!tr)
+                const tr = table instanceof HTMLTableElement
+                    ? table.querySelector(`tr[data-row="${row}"]`) : undefined;
+                if (!(tr instanceof HTMLElement))
                     return;
                 tr.scrollIntoView({ block: 'center' });
                 tr.classList.remove('flash');

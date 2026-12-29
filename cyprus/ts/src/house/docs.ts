@@ -141,21 +141,25 @@ function doorsSheet(model: ModelFile, catalog: Catalog): Sheet {
 }
 
 function productsSheet(catalog: Catalog): Sheet {
-  const columns: readonly Column[] = [{ width: 40, share: 3, min: 18 },
-    { width: 14, share: 1, min: 8 }, { width: 22, share: 1, min: 8 },
-    { width: 16, share: 1, min: 8 }, { width: 40, share: 3, min: 14 },
-    { width: 40, share: 3, min: 14 }, { width: 30, share: 2, min: 10 },
-    { width: 12, digits: 2, fix: 9, format: MONEY }, { width: 7, fix: 5 },
-    { width: 22, share: 1, min: 8 }, { width: 9, fix: 8 }];
+  const columns: readonly Column[] = [{ width: 36, share: 3, min: 16 }, { width: 14, fix: 12 },
+    { width: 44, share: 3, min: 16 }, { width: 12, digits: 2, fix: 10, format: MONEY },
+    { width: 7, fix: 5 }, { width: 18, share: 1, min: 10 }, { width: 34, share: 2, min: 16 },
+    { width: 44, share: 3, min: 16 }, { width: 30, share: 2, min: 10 }];
   const rows: Row[] = [{ kind: 'title', cells: ['Products: the library, as their makers give'
-    + ' them'] }, { kind: 'head', cells: ['Product', 'Code', 'Decor', 'Maker', 'Spec',
-    'Sizes read from', 'Note', 'Price [zł]', 'Unit', 'Shop', 'Checked'] }];
+    + ' them'] }, { kind: 'head', cells: ['Product', 'Code', 'Maker, decor, spec', 'Price [zł]',
+    'Unit', 'Shop, checked', 'Links', 'Sizes read from', 'Note'] }];
   for (const group of catalog.groups()) {
-    rows.push({ kind: 'category', cells: [group] }, ...catalog.productKeys(group).flatMap(key =>
-      catalog.variants(key).map(options => catalog.product(key, options))).map((product): Row =>
-      ({ cells: [named(product), product.code,
-      product.decor, product.maker, product.spec, product.source, product.note,
-      priceOf(product), product.unit, product.price?.shop?.name, product.price?.checked] })));
+    rows.push({ kind: 'category', cells: [group.toUpperCase()] },
+      ...catalog.productKeys(group).flatMap(key => catalog.variants(key).map(options =>
+        catalog.product(key, options))).map((product): Row => {
+        const links = linksOf(product);
+        const spec = [product.maker, product.decor, product.spec].filter(Boolean).join('; ');
+        const shop = [product.price?.shop?.name, product.price?.checked].filter(Boolean)
+          .join(', ');
+        return { cells: [product.name, product.code, spec || undefined, priceOf(product),
+          product.unit, shop || undefined, links.length ? { text: '', links } : undefined,
+          product.source, product.note] };
+      }));
   }
   return { name: 'Products', columns, rows };
 }

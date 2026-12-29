@@ -153,6 +153,15 @@ function showDrafts(id: string, files: RoomFiles | undefined): string {
   if (MODEL) PLOT.show(MODEL, '', { keep: true, around: 'house' });
   return '';
 }
+/** a node of a tree by its id; none: not in it */
+function treeNode<Data>(node: TreeNode<Data>, id: string): TreeNode<Data> | undefined {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const found = treeNode(child, id);
+    if (found) return found;
+  }
+  return undefined;
+}
 /** a room as assembled; none: no scene (an empty room) */
 const roomOf = (id: string): Room => HOUSE?.rooms.find(each => each.id === id)?.room
   ?? { nodes: [], laid: [], issues: [] };
@@ -337,8 +346,9 @@ ui.page<SketchState, {
     const room = this.room;
     const files = room ? DRAFTS.get(room.id) ?? FILES[room.id] : undefined;
     const roomDocs = room ? DOCS[room.id] : undefined;
-    const book = room
-      ? appDocs.bookOf({ kind: 'room', id: room.id, name: this.title, room: roomOf(room.id),
+    const tree = room ? treeNode(house.tree, room.id) : undefined;
+    const book = room && tree
+      ? appDocs.bookOf({ kind: 'room', id: room.id, name: this.title, room: roomOf(room.id), tree,
         ...(files?.cabinets ? { design: files.cabinets } : {}),
         ...(roomDocs ? { docs: roomDocs } : {}),
         checks: [rooms.check(roomOf(room.id)),

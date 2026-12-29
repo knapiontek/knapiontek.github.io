@@ -9,6 +9,7 @@
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import type { TreeNode } from '../../api/core/hierarchy';
 import type { Cell, Sheet } from '../../api/core/sheet';
 import { appDocs as implemented } from '../../src/app/docs';
 import { houses } from '../../src/house/assembly';
@@ -36,16 +37,30 @@ const house = houses.assemble(model, files, catalog);
 const docsFiles = await houseDocs.readDocs(model, new URL('room/', DATA));
 const houseBook = docs.bookOf({ kind: 'house', model, files, house, docs: docsFiles,
   checks: [houseShapes.check(house, houseShapes.shapes(model))] }, catalog);
+/** a node of the house's tree by its id */
+function treeNode<Data>(node: TreeNode<Data>, id: string): TreeNode<Data> | undefined {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const found = treeNode(child, id);
+    if (found) return found;
+  }
+  return undefined;
+}
 const kitchen = house.rooms.find(each => each.id === 'room_356')?.room;
+const kitchenTree = treeNode(house.tree, 'room_356');
+const hallTree = treeNode(house.tree, 'hall_1');
 const design = files.room_356?.cabinets;
 const kitchenDocs = docsFiles.room_356;
-const roomBook = kitchen === undefined || kitchenDocs === undefined ? undefined
+const roomBook = kitchen === undefined || kitchenDocs === undefined
+  || kitchenTree === undefined ? undefined
   : docs.bookOf({ kind: 'room', id: 'room_356', name: '356. Kitchen', room: kitchen,
+    tree: kitchenTree,
     ...(design ? { design } : {}), docs: kitchenDocs, checks: [rooms.check(kitchen)] },
   catalog);
 const hall = house.rooms.find(each => each.id === 'hall_1')?.room;
-const hallBook = hall === undefined ? undefined : docs.bookOf({ kind: 'room', id: 'hall_1',
-  name: '1. Hall', room: hall, checks: [] }, catalog);
+const hallBook = hall === undefined || hallTree === undefined ? undefined
+  : docs.bookOf({ kind: 'room', id: 'hall_1', name: '1. Hall', room: hall, tree: hallTree,
+    checks: [] }, catalog);
 
 const text = (cell: Cell): string => (cell === undefined ? ''
   : typeof cell !== 'object' ? String(cell) : 'value' in cell ? String(cell.value) : cell.text);
@@ -84,6 +99,16 @@ story('The elements: the tree of what is shown, a node a row', () => {
     elements?.rows[2]?.level], ['Site', 0]);
   show('every node of the house', (elements?.rows.length ?? 0) > 100, true);
   show('mm as they are, no decimals added', elements?.columns[2], { width: 9, fix: 7 });
+  const kitchenElements = sheetOf('Elements');
+  show('a room\'s: from the room\'s own node, as in the house\'s tree',
+    [text(kitchenElements?.rows[2]?.cells[0]), text(kitchenElements?.rows[2]?.cells[1])],
+    ['Room', 'room_356']);
+  const at = kitchenElements?.rows.findIndex(row =>
+    text(row.cells[1]) === 'room_356/g1/worktop/K11/drawer_1') ?? -1;
+  show('a drawer, under it its boards as the cut list names them', kitchenElements?.rows
+    .slice(at + 1, at + 3).map(row => [text(row.cells[0]), text(row.cells[1]), row.level]),
+  [['Drawer bottom', 'board egger-u708-st9-16', 5], ['Drawer back D', 'board egger-u708-st9-16',
+    5]]);
 });
 
 const file = `${tmpdir()}/kitchen.xlsx`;

@@ -22,8 +22,10 @@ Doors: each inner door, what is bought for it, its price
   the sum                                      17413.84 =SUM(D3:D15)  ✓
 
 Products: the library, a group a category, each product as bought a row
-  the categories: the library's groups         [appliances, boards, building, fasteners, hardware, lighting, sanitary, services, tiles]  ✓
+  the heads                                    [Product, Code, Maker, decor, spec, Price [zł], Unit, Shop, checked, Links, Sizes read from, Note]  ✓
+  the categories: the library's groups, in capitals [APPLIANCES, BOARDS, BUILDING, FASTENERS, HARDWARE, LIGHTING, SANITARY, SERVICES, TILES]  ✓
   a runner in its lengths: a row each          11  ✓
+  its links in their own column, its name alone [GTV H45 PRO ball runners, object]  ✓
 
 Notes: the model's, under its source
   the source, the heads                        [[Geometry from the archon.pl plans (±23 mm), with the build changes.], [Notes]]  ✓

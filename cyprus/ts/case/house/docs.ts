@@ -94,12 +94,17 @@ story('Doors: each inner door, what is bought for it, its price', () => {
 story('Products: the library, a group a category, each product as bought a row', () => {
   // prototype: none (the prototype's Products: an estimate's items only)
   const products = sheet('Products');
-  show('the categories: the library\'s groups', products?.rows.filter(each =>
-    each.kind === 'category').map(each => String(each.cells[0])), [...catalog.groups()]);
-  const runners = products?.rows.filter(each => seen(each.cells[1]) === undefined
-    && String(seen(each.cells[0])).startsWith('GTV H45 PRO')).length;
-  show('a runner in its lengths: a row each', runners,
+  show('the heads', row(products, 2), ['Product', 'Code', 'Maker, decor, spec', 'Price [zł]',
+    'Unit', 'Shop, checked', 'Links', 'Sizes read from', 'Note']);
+  show('the categories: the library\'s groups, in capitals', products?.rows.filter(each =>
+    each.kind === 'category').map(each => String(each.cells[0])),
+  catalog.groups().map(group => group.toUpperCase()));
+  const runners = products?.rows.filter(each =>
+    String(seen(each.cells[0])).startsWith('GTV H45 PRO'));
+  show('a runner in its lengths: a row each', runners?.length,
     catalog.variants('gtv-pk-pro-h45').length);
+  show('its links in their own column, its name alone', [runners?.[0]?.cells[0],
+    typeof runners?.[0]?.cells[6]], ['GTV H45 PRO ball runners', 'object']);
 });
 
 story('Notes: the model\'s, under its source', () => {

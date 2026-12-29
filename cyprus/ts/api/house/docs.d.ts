@@ -12,9 +12,10 @@
 //     reserve, no glue, no grout.
 //   - Doors: each inner door, floor by floor: what is bought for it (its product, its extras),
 //     the price; to choose: none yet; the sum.
-//   - Products: the whole library, a group a category (in catalog.json's order), each product
-//     as its maker gives it: its name (its links), code, decor, maker, spec, what its sizes are
-//     read from, its note, its price, unit, shop, when checked.
+//   - Products: the whole library, a group a category (in catalog.json's order, its name in
+//     capitals), each product as bought a row, as its maker gives it: its name, code, maker,
+//     decor and spec, price, unit, shop and when checked, its links, what its sizes are read
+//     from, its note.
 //   - Notes: the model's notes, under its source.
 //
 // Rules:

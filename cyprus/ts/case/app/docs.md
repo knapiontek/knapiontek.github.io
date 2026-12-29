@@ -44,3 +44,6 @@ The pieces docs and sheet and the part sheetView run in the browser only: here t
 - The screen read only: no cell to type into; to try other numbers, the XLSX; no Restore data
   (app/docs.js:235, app/app.js:200): nothing to restore. A link into the book opens its sheet
   at its row (app/docs.js:226 go).
+- Elements: a room's from its node in the house's tree (the prototype's the same); under each
+  node its boards (each as the cut list names it, its board, its corner and size in the node's
+  axes), the prototype's none. A tree's rows made as they are opened, not made once and hidden.

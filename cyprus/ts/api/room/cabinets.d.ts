@@ -341,11 +341,13 @@ export type NodeKind =
   | 'frontPanel' | 'islandBackPanel' | 'carcass' | 'module' | 'front' | 'drawer' | 'bay'
   | 'product';
 
-/** a board as drawn: its box in its node's axes, its board (a product of the library), its
-    decor's grain (along x or up), its faces finished (banded, lacquered, the maker's), each
-    the way it faces (none: not cut as a piece, no bare edge) */
+/** a board as drawn: its name as the cut list has it (none: not cut as a piece), its box in
+    its node's axes, its board (a product of the library), its decor's grain (along x or up),
+    its faces finished (banded, lacquered, the maker's), each the way it faces (none: not cut as
+    a piece, no bare edge) */
 export interface BoardPart {
   readonly form: 'board';
+  readonly name?: string;
   readonly box: Box;
   readonly board: string;
   readonly layer: string;

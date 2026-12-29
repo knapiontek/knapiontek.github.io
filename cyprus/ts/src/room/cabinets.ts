@@ -2188,8 +2188,8 @@ function nodeOf(each: Draft, parent: Vec3): TreeNode<CabinetNode> {
       return { form: 'box', box: own(body.box), material: body.material, layer: body.layer };
     }
     return {
-      form: 'board', box: own(body.box), board: body.board, layer: body.layer,
-      ...(body.grain ? { grain: body.grain } : {}),
+      form: 'board', ...(body.piece ? { name: body.piece.name } : {}), box: own(body.box),
+      board: body.board, layer: body.layer, ...(body.grain ? { grain: body.grain } : {}),
       ...(body.piece ? { finished: finishedOf(body.box, body.piece) } : {})
     };
   });

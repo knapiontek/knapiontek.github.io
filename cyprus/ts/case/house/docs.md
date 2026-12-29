@@ -17,8 +17,9 @@ line as it is. An operation with no call is not in the contract. Lines cut at 11
 
 ## Not as in the prototype, on purpose
 
-- Products: the whole library, a group a category, each product as bought a row (its options
-  each in turn: catalog.variants); the prototype has none.
+- Products: the whole library, a group a category (in capitals), each product as bought a row
+  (its options each in turn: catalog.variants), its links in a column of their own; the
+  prototype has none.
 - Rooms without the Note column (no room has a note).
 - A tile, a door's thing with no price: no value, out of the sums (the prototype's formula
   gives 0).

@@ -8,5 +8,5 @@ the house's sheets as the prototype's, row by row
   Notes: rows the same                         9 of 9  ✓
 
 Products: the library, a group a category
-  its categories: the library's groups         [appliances, boards, building, fasteners, hardware, lighting, sanitary, services, tiles]  ✓
+  its categories: the library's groups         [APPLIANCES, BOARDS, BUILDING, FASTENERS, HARDWARE, LIGHTING, SANITARY, SERVICES, TILES]  ✓
   its products: every one of the library, each as bought 140  ✓
