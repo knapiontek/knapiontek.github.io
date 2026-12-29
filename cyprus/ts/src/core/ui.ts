@@ -419,9 +419,14 @@ function setColumns(table: HTMLTableElement, columns: readonly ColumnRoom[], roo
     group = document.createElement('colgroup');
     table.prepend(group);
   }
-  group.innerHTML = widths.map(width => `<col style="width:${Math.floor(width)}px">`).join('');
+  /* a table that fills its room: as wide as it, its last text column not held taking what is
+     left (a room narrowed later, a scrollbar come, a pixel rounded: no slider) */
+  const flex = open.at(-1);
+  group.innerHTML = widths.map((width, i) => (i === flex ? '<col>'
+    : `<col style="width:${Math.floor(width)}px">`)).join('');
   table.style.tableLayout = 'fixed';
-  table.style.width = `${widths.reduce((a, b) => a + Math.floor(b), 0)}px`;
+  table.style.width = flex === undefined ? `${widths.reduce((a, b) => a + Math.floor(b), 0)}px`
+    : '100%';
 }
 
 /* ================= THE PIECES ================= */

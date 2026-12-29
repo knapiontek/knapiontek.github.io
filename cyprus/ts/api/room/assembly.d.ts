@@ -7,7 +7,7 @@
 // tells a room its shell: its floor, its walls and their openings, its ceiling, the roof's
 // slopes over it, its doorways. Assembled, a room is its nodes (under its own node, in its axes),
 // its cabinets (assembled once: the documents take them), its tiles laid and counted, and the
-// problems found.
+// issues found.
 //
 // A room's axes: right-handed, h up, zero at its floor's corner as the house gives it. A thing's
 // offset: from the room's zero; its turn: quarter turns by the way it faces (Facing).
@@ -19,7 +19,7 @@
 //   - mm. A scene's sizes as written.
 //   - a fault in the scene (a product not in the library or not of its kind, a surface tiled
 //     that the room has not or one not given its point, a group placed that the design has not)
-//     throws, saying where. A fault in the cabinets' components is a problem (room/cabinets).
+//     throws, saying where. A fault in the cabinets' components is an issue (room/cabinets).
 //     A group of the design the scene does not place is not drawn.
 //   - every operation has a caller: an operation the project does not call is not here.
 
@@ -27,7 +27,7 @@ import type { Box, LocalAxes, Solid, Vec2, Vec3 } from '../core/geometry';
 import type { Check, TreeNode } from '../core/hierarchy';
 import type { Catalog, ProductRef, Product } from '../library/catalog';
 import type { Hand, Part, Shape, Size, TileLook } from '../library/shapes';
-import type { CabinetNode, Cabinets, CabinetsFile, Problem } from './cabinets';
+import type { CabinetNode, Cabinets, CabinetsFile, Issue } from './cabinets';
 import type { EdgeCuts, Pattern, TileCount, TileRoom } from './tiles';
 
 /* ================= WHAT THE HOUSE TELLS A ROOM ================= */
@@ -184,13 +184,13 @@ export interface TileLaying {
 }
 
 /** a room assembled: its nodes (under its own node, in its axes), its metal, its cabinets
-    (assembled once), its tiles laid, the problems found (its cabinets' components') */
+    (assembled once), its tiles laid, the issues found (its cabinets') */
 export interface Room {
   readonly nodes: readonly TreeNode<RoomNode>[];
   readonly metal?: string;
   readonly cabinets?: Cabinets;
   readonly laid: readonly TileLaying[];
-  readonly problems: readonly Problem[];
+  readonly issues: readonly Issue[];
 }
 
 /* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */

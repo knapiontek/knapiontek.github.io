@@ -338,7 +338,7 @@ function boardOrNone(catalog, key) {
 }
 /** what stops the assembly: the materials, the settings, the products, the groups */
 function stops(design, catalog) {
-    const problems = [];
+    const faults = [];
     const { materials, settings } = design;
     const has = featuresOf(design);
     for (const use of USES) {
@@ -347,18 +347,18 @@ function stops(design, catalog) {
             continue;
         const board = boardOrNone(catalog, key);
         if (board === undefined) {
-            problems.push(`materials.${use}: no board ${key} in the library.`);
+            faults.push(`materials.${use}: no board ${key} in the library.`);
             continue;
         }
         if (!(board.thickness > 0))
-            problems.push(`materials.${use}: ${key} has no thickness.`);
+            faults.push(`materials.${use}: ${key} has no thickness.`);
         if (DEPTH_USES.includes(use) && !((board.depth ?? 0) > 0)) {
-            problems.push(`materials.${use}: ${key} needs a depth (or a sheet's width).`);
+            faults.push(`materials.${use}: ${key} needs a depth (or a sheet's width).`);
         }
     }
     for (const use of usesNeeded(design, has)) {
         if (materials[use] === undefined)
-            problems.push(`materials: none for ${use}.`);
+            faults.push(`materials: none for ${use}.`);
     }
     const fronts = new Set(FRONT_USES.flatMap(use => {
         const key = materials[use];
@@ -366,12 +366,12 @@ function stops(design, catalog) {
         return board ? [board.thickness] : [];
     }));
     if (fronts.size > 1) {
-        problems.push('materials: the fronts (cabinet, drawer) need one thickness: the plane of the '
+        faults.push('materials: the fronts (cabinet, drawer) need one thickness: the plane of the '
             + 'fronts.');
     }
     for (const [need, path, there] of REQUIRED_SETTINGS) {
         if (need(has) && !there(settings))
-            problems.push(`settings: ${path} missing.`);
+            faults.push(`settings: ${path} missing.`);
     }
     for (const [need, where, role, kind] of REQUIRED_PRODUCTS) {
         if (!need(has))
@@ -380,15 +380,15 @@ function stops(design, catalog) {
             : applianceRef(settings, role);
         const at = `settings.${where}.${role}`;
         if (ref === undefined) {
-            problems.push(`${at}: none.`);
+            faults.push(`${at}: none.`);
             continue;
         }
-        problems.push(...productFaults(at, ref, kind, catalog));
+        faults.push(...productFaults(at, ref, kind, catalog));
     }
     for (const group of design.groups) {
         const runner = group.carcass?.runner;
         if (runner) {
-            problems.push(...productFaults(`groups: group ${group.group}: carcass.runner`, runner, 'ballRunners', catalog));
+            faults.push(...productFaults(`groups: group ${group.group}: carcass.runner`, runner, 'ballRunners', catalog));
         }
     }
     const table = settings.shelf.perDoor;
@@ -396,28 +396,28 @@ function stops(design, catalog) {
         : (row.frontUpTo ?? 0) > 0);
     if (table !== undefined && !(table.length
         && table.every((row, i) => rowFits(row, i === table.length - 1)))) {
-        problems.push('settings: shelf.perDoor must be [{frontUpTo, count}, …, {count}].');
+        faults.push('settings: shelf.perDoor must be [{frontUpTo, count}, …, {count}].');
     }
     const seen = new Set();
     for (const group of design.groups) {
         if (!(isWhole(group.group) && group.group >= 1)) {
-            problems.push('groups: every group needs a number (an integer ≥ 1).');
+            faults.push('groups: every group needs a number (an integer ≥ 1).');
             continue;
         }
         if (seen.has(group.group))
-            problems.push(`groups: group ${group.group} twice.`);
+            faults.push(`groups: group ${group.group} twice.`);
         seen.add(group.group);
         const back = group.carcass?.backFromWall ?? settings.carcass.backFromWall;
         const depth = group.carcass?.depth ?? settings.carcass.depth;
         if (back === undefined || !isWhole(back)) {
-            problems.push(`groups: group ${group.group}: the carcasses' back from the wall `
+            faults.push(`groups: group ${group.group}: the carcasses' back from the wall `
                 + '(carcass.backFromWall, of the group or the settings) must be whole mm.');
         }
         if (!(isWhole(depth) && depth > 0)) {
-            problems.push(`groups: group ${group.group}: the carcasses' depth must be whole mm > 0.`);
+            faults.push(`groups: group ${group.group}: the carcasses' depth must be whole mm > 0.`);
         }
     }
-    return problems;
+    return faults;
 }
 function hardwareRef(settings, role) {
     const hardware = wordOf(HARDWARE_ROLES, role);
@@ -449,6 +449,8 @@ function openingOf(item) {
     return 'door';
 }
 /** the components read: what cannot be placed skipped, what is wrong told */
+/** a list in a message: each item on a line of its own, after a dash */
+const listed = (items) => items.map(item => `\n– ${item}`).join('');
 function itemsOf(design, warn) {
     const groups = new Set(design.groups.map(group => group.group));
     const items = [];
@@ -457,45 +459,44 @@ function itemsOf(design, warn) {
         const { known: tags, unknown } = tagsOf(component.tags ?? []);
         const type = wordOf(TYPES, component.type);
         if (!groups.has(component.group)) {
-            warn(`${at}: no group ${component.group} - skipped.`, index, true);
+            warn(at, `No group ${component.group} - skipped.`, index, true);
             return;
         }
         if (!isWhole(component.height)) {
-            warn(`${at}: the height "${component.height}" must be whole mm - skipped.`, index, true);
+            warn(at, `The height "${component.height}" must be whole mm - skipped.`, index, true);
             return;
         }
         if (type === undefined) {
-            const what = component.type.trim() ? `unknown type "${component.type}"` : 'no type';
-            warn(`${at}: ${what}; one of: ${TYPES.join(', ')} - skipped.`, index, true);
+            const what = component.type.trim() ? `Unknown type "${component.type}"` : 'No type';
+            warn(at, `${what} - skipped; one of:${listed(TYPES)}`, index, true);
             return;
         }
         for (const set of EXCLUSIVE_TAGS) {
             if (set.filter(tag => tags.includes(tag)).length > 1) {
-                warn(`${at}: the tags ${set.join(', ')} exclude each other.`, index);
+                warn(at, `These tags exclude each other:${listed(set)}`, index);
             }
         }
         for (const tag of tags) {
             if (!TAGS[tag].includes(type))
-                warn(`${at}: the tag ${tag} is only for `
-                    + `${TAGS[tag].join(', ')}.`, index);
+                warn(at, `The tag ${tag} is only for:${listed(TAGS[tag])}`, index);
         }
         if (unknown.length)
-            warn(`${at}: unknown tag ${unknown.join(', ')}.`, index);
+            warn(at, `Unknown tags:${listed(unknown)}`, index);
         const open = tags.includes('open');
         const isFront = FRONT_TYPES.includes(type) && !open;
         const handleText = component.handle ?? '';
         const hingeText = component.hinge ?? '';
         if (open && (handleText || hingeText)) {
-            warn(`${at}: an open ${type} has no front: no handle, no hinges.`, index);
+            warn(at, `An open ${type} has no front: no handle, no hinges.`, index);
         }
         if (handleText && !isFront)
-            warn(`${at}: a ${type} has no handle.`, index);
+            warn(at, `A ${type} has no handle.`, index);
         else if (handleText && wordOf(SIDES, handleText) === undefined) {
-            warn(`${at}: the handle "${handleText}" must be one of ${SIDES.join(', ')}.`, index);
+            warn(at, `The handle "${handleText}" must be one of:${listed(SIDES)}`, index);
         }
         const carcass = (component.carcass ?? '').trim();
         if (tags.includes('dishwasher') && carcass) {
-            warn(`${at}: a dishwasher has no carcass: no name ${carcass}.`, index);
+            warn(at, `A dishwasher has no carcass: no name ${carcass}.`, index);
         }
         let gaps;
         const draft = {
@@ -510,23 +511,23 @@ function itemsOf(design, warn) {
             const bottom = given?.bottom;
             if (left === undefined || right === undefined || top === undefined || bottom === undefined
                 || ![left, right, top, bottom].every(Number.isFinite)) {
-                warn(`${at}: a ${type} needs 4 gaps (left, right, top, bottom) - drawn without.`, index);
+                warn(at, `A ${type} needs 4 gaps (left, right, top, bottom) - drawn without.`, index);
                 gaps = { left: 0, right: 0, top: 0, bottom: 0 };
             }
             else {
                 if (![left, right, top, bottom].every(isWhole))
-                    warn(`${at}: the gaps must be whole mm.`, index);
+                    warn(at, `The gaps must be whole mm.`, index);
                 gaps = { left, right, top, bottom };
             }
             const hinged = HINGED.includes(openingOf(draft));
             if (hinged && wordOf(HANDS, hingeText) === undefined) {
-                warn(`${at}: a door needs its hinges' side, left or right.`, index);
+                warn(at, `A door needs its hinges' side, left or right.`, index);
             }
             else if (hinged && hingeText === handleText) {
-                warn(`${at}: the hinges and the handle on one side.`, index);
+                warn(at, `The hinges and the handle on one side.`, index);
             }
             if (!hinged && hingeText)
-                warn(`${at}: only a door has a hinges' side.`, index);
+                warn(at, `Only a door has a hinges' side.`, index);
         }
         const handle = wordOf(SIDES, handleText);
         const hinge = wordOf(HANDS, hingeText);
@@ -613,12 +614,12 @@ function layoutOf(design, items, boards, warn) {
         const widths = group.columns;
         widths.forEach((width, i) => {
             if (!isWhole(width))
-                warn(`${placeLabel(group.group, i + 1, 1)}: the width "${width}" must `
+                warn(placeLabel(group.group, i + 1, 1), `The width "${width}" must `
                     + `be whole mm.`);
         });
         const { placed, skipped, columnX } = stack(widths, items.filter(item => item.group === group.group));
         for (const { item, why } of skipped) {
-            warn(`${placeOf(item)}: the ${item.type} ${why} - skipped.`, item.index, true);
+            warn(placeOf(item), `The ${item.type} ${why} - skipped.`, item.index, true);
         }
         const island = placed.some(item => item.type === 'worktop' && hasTag(item, 'island'));
         const carcassBack = group.carcass?.backFromWall ?? settings.carcass.backFromWall ?? 0;
@@ -645,7 +646,7 @@ function layoutOf(design, items, boards, warn) {
             const first = itemAt(members, 0);
             const other = names.get(name);
             if (other !== undefined) {
-                warn(`Carcass ${name} in group ${other} and in group ${group.group}: one group only.`, first.index);
+                warn(name, `In group ${other} and in group ${group.group}: one group only.`, first.index);
                 continue;
             }
             names.set(name, group.group);
@@ -667,7 +668,7 @@ function layoutOf(design, items, boards, warn) {
             const flags = CARCASS_FLAGS.filter(([, tags]) => boxes.some(item => hasTag(item, ...tags)))
                 .map(([flag]) => flag);
             if (flags.includes('sink') && flags.includes('hob')) {
-                warn(`${name}: a sink and a hob in one carcass exclude each other.`, first.index);
+                warn(name, `A sink and a hob in one carcass exclude each other.`, first.index);
             }
             carcasses.push({
                 name, group: group.group, column, span, x, h, boxes, members, floor, base, hung,
@@ -680,7 +681,7 @@ function layoutOf(design, items, boards, warn) {
         for (const item of placed) {
             if (BOX_TYPES.includes(item.type) && item.carcass === undefined
                 && !hasTag(item, 'dishwasher')) {
-                warn(`${placeOf(item)}: the ${item.type} has no carcass name.`, item.index);
+                warn(placeOf(item), `The ${item.type} has no carcass name.`, item.index);
             }
         }
         groups.push({
@@ -743,7 +744,7 @@ function holeIn(piece, hole) {
  * in a side or a post where a board lying flat in its carcass meets it (once a purpose and
  * carcass): what to say of each.
  */
-function holeProblems(pieces) {
+function holeIssues(pieces) {
     const out = [];
     const met = new Set();
     for (const piece of pieces.filter(each => each.holes.length)) {
@@ -755,8 +756,9 @@ function holeProblems(pieces) {
         const hit = piece.carcass === undefined ? undefined : piece.holes.find(hits);
         if (hit && !met.has(`${piece.carcass}|${hit.purpose}`)) {
             met.add(`${piece.carcass}|${hit.purpose}`);
-            out.push(`${piece.carcass}: ${piece.name.toLowerCase()} - a ${hit.purpose} hole hits a board `
-                + `lying flat (${hit.on[0]} from the front, ${Math.round(hit.on[1])} from the bottom).`);
+            out.push({ where: `${piece.carcass}`, text: `${piece.name} - a ${hit.purpose} hole hits a`
+                    + ` board lying flat (${hit.on[0]} from the front, ${Math.round(hit.on[1])} from the`
+                    + ' bottom).' });
         }
         const pairs = new Set();
         piece.holes.forEach((hole, i) => {
@@ -769,9 +771,9 @@ function holeProblems(pieces) {
                 if (pairs.has(`${hole.purpose}|${other.purpose}`))
                     continue;
                 pairs.add(`${hole.purpose}|${other.purpose}`);
-                out.push(`${piece.carcass ?? piece.place}: ${piece.name.toLowerCase()} - a ${hole.purpose} `
-                    + `hole and a ${other.purpose} hole in one place (${hole.on[0]} from the `
-                    + `${piece.holesFrom?.x}, ${Math.round(hole.on[1])} from the bottom).`);
+                out.push({ where: `${piece.carcass ?? piece.place}`, text: `${piece.name} - a`
+                        + ` ${hole.purpose} hole and a ${other.purpose} hole in one place (${hole.on[0]} from`
+                        + ` the ${piece.holesFrom?.x}, ${Math.round(hole.on[1])} from the bottom).` });
             }
         });
     }
@@ -992,7 +994,7 @@ function assembleGroup(G, context, warn) {
             const body = fridgeProduct.kind('appliance').body.height;
             const top = h0 + t + body + t;
             if (top > h1 - t) {
-                warn(`${carcass.name}: the fridge ${body} does not fit the carcass (inside `
+                warn(carcass.name, `The fridge ${body} does not fit the carcass (inside `
                     + `${h1 - h0 - 2 * t}).`);
             }
             else
@@ -1032,7 +1034,7 @@ function assembleGroup(G, context, warn) {
             let s0 = innerX0;
             let s1 = innerX1;
             if (!(door.hinge === 'left' ? door.x[0] === x0 : door.x[1] === x1)) {
-                warn(`${placeOf(door)}: a pull-out shelf: the door must reach the carcass's side on its `
+                warn(placeOf(door), `A pull-out shelf: the door must reach the carcass's side on its `
                     + `hinges' side.`, door.index);
             }
             else {
@@ -1070,7 +1072,7 @@ function assembleGroup(G, context, warn) {
                 }
             }
             if (!isWhole((h1 - grid.from) / grid.pitch)) {
-                warn(`${carcass.name}: the top ${h1} is not on the shelf grid (${grid.from} + k × `
+                warn(carcass.name, `The top ${h1} is not on the shelf grid (${grid.from} + k × `
                     + `${grid.pitch}).`);
             }
         }
@@ -1088,7 +1090,7 @@ function assembleGroup(G, context, warn) {
                 const row = (shelf.perDoor ?? []).find(each => each.frontUpTo === undefined
                     || frontHeight <= each.frontUpTo);
                 if (!row) {
-                    warn(`${placeOf(item)}: the front's height ${frontHeight} is over the last row of `
+                    warn(placeOf(item), `The front's height ${frontHeight} is over the last row of `
                         + `settings.shelf.perDoor.`, item.index);
                     continue;
                 }
@@ -1139,7 +1141,7 @@ function assembleGroup(G, context, warn) {
         fronts.push(made);
         frontOf.set(item, made);
         if (x[1] - x[0] <= 0 || h[1] - h[0] <= 0)
-            warn(`${placeOf(item)}: the gaps leave no front.`, item.index);
+            warn(placeOf(item), `The gaps leave no front.`, item.index);
         if (open)
             return;
         const use = item.type === 'cabinet' ? 'cabinet' : 'drawer';
@@ -1191,7 +1193,7 @@ function assembleGroup(G, context, warn) {
         const tb = boards.thickness('drawerBox');
         const right = item.hinge === 'right';
         if (!(right ? item.x[1] === carcass.x[1] : item.x[0] === carcass.x[0])) {
-            warn(`${placeOf(item)}: drawers behind the door: the door must reach the carcass's side on `
+            warn(placeOf(item), `Drawers behind the door: the door must reach the carcass's side on `
                 + `its hinges' side.`, item.index);
             return;
         }
@@ -1199,7 +1201,7 @@ function assembleGroup(G, context, warn) {
         const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
         const y1 = carcassFront - requiredProduct(context, 'hinge').kind('hinge').post;
         if (runners.length > y1 - carcassBack) {
-            warn(`${placeOf(item)}: the runner ${ref.product} ${runners.length} does not fit in `
+            warn(placeOf(item), `The runner ${ref.product} ${runners.length} does not fit in `
                 + `${y1 - carcassBack}.`, item.index);
             return;
         }
@@ -1223,7 +1225,7 @@ function assembleGroup(G, context, warn) {
             const top = h + tb + S.sideHeight;
             const next = j + 1 < S.count ? Math.round(low + S.lift + (j + 1) * pitch) : high;
             if (top > next) {
-                warn(`${placeOf(item)}: the drawer behind the door ${j + 1} (${tb + S.sideHeight}) does `
+                warn(placeOf(item), `The drawer behind the door ${j + 1} (${tb + S.sideHeight}) does `
                     + `not fit under the next board.`, item.index);
             }
             const box = draft('drawer', 'Drawer behind the door', 'drawer', boxOf([x0, x1], fromWall(y0, y1), [h, top]));
@@ -1248,7 +1250,7 @@ function assembleGroup(G, context, warn) {
         const ref = runnerOf(context, G.group);
         const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
         if (runners.length > depth - B.setback - B.backClearance) {
-            warn(`${placeOf(item)}: the runner ${ref.product} ${runners.length} does not fit in `
+            warn(placeOf(item), `The runner ${ref.product} ${runners.length} does not fit in `
                 + `${depth - B.setback - B.backClearance}.`, item.index);
             return;
         }
@@ -1259,7 +1261,7 @@ function assembleGroup(G, context, warn) {
         const h = item.h[0] + (item.h[0] === carcass.h[0] ? t : 0) + B.lift;
         const top = h + tb + B.sideHeight;
         if (item.clear && top > item.clear.top) {
-            warn(`${placeOf(item)}: the drawer's box reaches ${top}, over the board above it.`, item.index);
+            warn(placeOf(item), `The drawer's box reaches ${top}, over the board above it.`, item.index);
         }
         slides(to, runners.extension);
         made.drawer = {
@@ -1298,7 +1300,7 @@ function assembleGroup(G, context, warn) {
                 .map(fromFront => pin.hole(fromFront, shelf.h[0])));
             const hinges = hinge.heights(made.h, carcassMade.shelves.map(shelf => (shelf.h[0] + shelf.h[1]) / 2), t, pins);
             if (hinges === undefined) {
-                warn(`${placeOf(item)}: the front's height ${made.h[1] - made.h[0]} is over the last row `
+                warn(placeOf(item), `The front's height ${made.h[1] - made.h[0]} is over the last row `
                     + `of the hinge's perDoor (${settings.hardware.hinge?.product}).`, item.index);
                 return;
             }
@@ -1437,7 +1439,7 @@ function assembleGroup(G, context, warn) {
         G.worktop = { fromWall: [0, reach], h: topItem.h, use };
         const has = boards.depth(use);
         if (reach > has)
-            warn(`Group ${G.group}: the worktop is ${reach} deep, its board `
+            warn(`G${G.group}`, `The worktop is ${reach} deep, its board `
                 + `${boards.key(use)} ${has}.`);
     }
     const worktop = G.worktop;
@@ -1450,7 +1452,7 @@ function assembleGroup(G, context, warn) {
                 const of = productOfRole(context, purpose);
                 const middle = (carcass.x[0] + carcass.x[1]) / 2;
                 if (!at || !of) {
-                    warn(`${carcass.name}: no ${purpose} (settings.appliances.${purpose}) or no `
+                    warn(carcass.name, `No ${purpose} (settings.appliances.${purpose}) or no `
                         + `settings.cutouts.${purpose}.fromBack.`);
                     continue;
                 }
@@ -1539,7 +1541,7 @@ function assembleGroup(G, context, warn) {
         }
         else if (item.type === 'endPanel') {
             if (!worktop || !worktopSettings) {
-                warn(`Group ${G.group}: an end panel with no worktop on it.`, item.index);
+                warn(`G${G.group}`, 'An end panel with no worktop on it.', item.index);
                 continue;
             }
             const y0 = worktop.fromWall[0] + (G.island ? worktopSettings.endPanelOverhang : 0);
@@ -1736,7 +1738,7 @@ function assembleGroup(G, context, warn) {
             const layout = trap.layout(y);
             const drain = requiredProduct(context, 'sink').kind('sink').drain;
             if (!layout)
-                warn(`${carcass.name}: the sink's drain is ${y} from the wall: too near for `
+                warn(carcass.name, `The sink's drain is ${y} from the wall: too near for `
                     + `the trap.`);
             else {
                 node.children.push(appliance('trap', [x + drain[0], -y + drain[1], top + drain[2]], 'trap', of => of.kind('trap').shape(layout)));
@@ -1752,7 +1754,7 @@ function assembleGroup(G, context, warn) {
             node.children.push(appliance('basin', at, 'basin', of => of.kind('basin').shape()));
             const top = topPieces.find(each => each.box.x[0] <= middle && each.box.x[1] >= middle);
             if (!top)
-                warn(`${carcass.name}: no top over it for the basin's holes.`);
+                warn(carcass.name, `No top over it for the basin's holes.`);
             else {
                 for (const hole of basin.holes.filter(each => each.diameter)) {
                     top.cutouts.push({
@@ -1796,7 +1798,7 @@ function assembleGroup(G, context, warn) {
             const heights = requiredProduct(context, 'dishwasher').kind('appliance').heights(feet);
             item.appliance = heightsAt(heights, feet);
             if (worktop && topItem && machine.box.h[1] !== topItem.h[0]) {
-                warn(`${placeOf(item)}: the dishwasher on its feet is ${machine.box.h[1]}, the worktop's `
+                warn(placeOf(item), `The dishwasher on its feet is ${machine.box.h[1]}, the worktop's `
                     + `underside ${topItem.h[0]}.`, item.index);
             }
             bay.children.push(machine);
@@ -1836,8 +1838,8 @@ function assembleGroup(G, context, warn) {
                 holeIn(into, hole);
         }
     }
-    for (const text of holeProblems(pieces))
-        warn(text);
+    for (const { where, text } of holeIssues(pieces))
+        warn(where, text);
     return { node: nodeOf(group, [0, 0, 0]), pieces, fronts, counts };
 }
 /** ids unique among siblings: the kind, numbered when more */
@@ -1934,10 +1936,11 @@ function countsOf(groups, pieces, fronts, partial) {
 function assemble(design, catalog, ceilingHeight) {
     const stop = stops(design, catalog);
     if (stop.length)
-        throw new Error(`cabinets: ${stop.join(' ')}`);
-    const problems = [];
-    const warn = (text, index, skipped = false) => {
-        problems.push({ ...(index !== undefined ? { index } : {}), text, skipped });
+        throw new Error(`cabinets:${listed(stop)}`);
+    const issues = [];
+    const warn = (where, text, index, skipped = false) => {
+        issues.push({ ...(index !== undefined ? { index } : {}), ...(where ? { where } : {}), text,
+            skipped });
     };
     const boards = boardsOf(design, catalog);
     const frontThickness = design.materials.cabinet !== undefined ? boards.thickness('cabinet')
@@ -1995,14 +1998,15 @@ function assemble(design, catalog, ceilingHeight) {
         model: assembled.map(each => each.node),
         making: { pieces, fronts,
             counts: countsOf(groups, pieceWorks, frontWorks, assembled.map(each => each.counts)) },
-        problems
+        issues
     };
 }
 /* ================= THE CHECK ================= */
 function check(rooms) {
     return { name: 'Cabinets: what is wrong in their files', about: 'A fault in a component of'
             + ' a cabinets file: built without it (skipped) or as it could be.',
-        items: rooms.flatMap(({ id, problems }) => problems.map(problem => `${id}: ${problem.text}${problem.skipped ? ' (skipped)' : ''}`)) };
+        items: rooms.flatMap(({ id, issues }) => issues.map(issue => `${id}: ${issue.where ? `${issue.where}: ` : ''}${issue.text}`
+            + `${issue.skipped ? ' (skipped)' : ''}`)) };
 }
 export const cabinets = {
     vocabulary, read, stringify, assemble, placeLabel, check

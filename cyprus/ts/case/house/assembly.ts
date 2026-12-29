@@ -125,7 +125,7 @@ story('The house assembled: its tree, its rooms, their problems', () => {
   show('every room with a scene assembled', house.rooms.length, 13);
   show('the kitchen\'s groups under it', find(house.tree, 'room_356')?.children
     ?.filter(node => /^g\d$/.test(node.id)).map(node => node.id), ['g1', 'g2', 'g3']);
-  show('no problems', house.problems, []);
+  show('no issues', house.issues, []);
   const window = find(house.tree, 'window_bathroom_7')?.data;
   show('an opening: on its layer', window?.kind === 'opening' && window.layer, 'windows');
 });

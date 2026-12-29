@@ -159,7 +159,8 @@ export interface Ui {
     spec: Own & ThisType<Screen<State> & Own>): void;
   /** the sun kept in the browser: one for every page */
   sunStore(start: Sun): Kept<Sun>;
-  /** a table's columns fitted to the room it has (px) */
+  /** a table's columns fitted to the room it has (px); one that fills it as wide as the room,
+      its last text column taking what is left */
   setColumns(table: HTMLTableElement, columns: readonly ColumnRoom[], room: number): void;
   /** a text saved as a file by the browser, its MIME type */
   download(text: string, type: string, file: string): void;

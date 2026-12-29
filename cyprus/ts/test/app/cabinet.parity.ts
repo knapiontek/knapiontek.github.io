@@ -79,7 +79,8 @@ for (const room of ROOMS) {
     const design = cabinetTables.designOf(file, rows, catalog, 2600);
     const theirDesign = prototype.designOf(theirFile, their, theirCatalog);
     show('the fronts drawn: the same SVG', design.svg === theirDesign.svg, true);
-    show('what is wrong', design.warnings, warningsOf(theirDesign.warnings));
+    show('what is wrong', design.issues.map(each => each.text),
+      warningsOf(theirDesign.warnings));
     show('the tables back as the file: the file as read',
       cabinets.stringify(cabinetTables.fileOf(file, rows).file) === cabinets.stringify(file), true);
   });

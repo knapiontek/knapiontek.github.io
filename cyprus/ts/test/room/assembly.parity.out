@@ -6,7 +6,7 @@ vestibule_1
   floorTiles: each face                        [{ points: [[-200, 0, 0], [-200, 1600, 0], [0, 0, 0], [0, 1600, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 1800, 0] }, { points: [[0, 0, 0], [0, 1920, 0], [2610, 0, 0], [2610, 1920, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 1800, 0] }, { points: [[1210, -20, 0], [1210, 0, 0], [310, -20, 0], [310, 0, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 1800, 0] }, { points: [[1235, 1920, 0], [1235, 1940, 0], [335, 1920, 0], [335, 1940, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 1800, 0] }, { points: [[2610, 1260, 0], [2610, 360, 0], [2830, 1260, 0], [2830, 360, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 1800, 0] }]  ✓
   the floor tiles laid                         { count: { area: 5.57, tiles: 15, whole: 3, cut: 12 }, surfaces: [{ id: f, name: Floor, from: [7150, 1800], cuts: [148, 180, 18, 20] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 garage_2
@@ -16,7 +16,7 @@ garage_2
   floorTiles: each face                        [{ points: [[0, 0, 0], [0, 3670, 0], [6220, 0, 0], [6220, 3670, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [8050, -240, 0] }, { points: [[1235, -100, 0], [1235, 0, 0], [2135, -100, 0], [2135, 0, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [8050, -240, 0] }, { points: [[6220, 3670, 0], [6220, 910, 0], [6340, 3670, 0], [6340, 910, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [8050, -240, 0] }, { points: [[6340, 1140, 0], [6340, 3670, 0], [7290, 1140, 0], [7290, 3670, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [8050, -240, 0] }]  ✓
   the floor tiles laid                         { count: { area: 25.65, tiles: 43, whole: 19, cut: 24 }, surfaces: [{ id: f, name: Floor, from: [8050, -240], cuts: [848, 140, 100, 310] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 room_356
@@ -35,7 +35,7 @@ room_356
   group g1: where, turned                      [[5617, 0, 0], 2]  ✓
   group g2: where, turned                      [[1790, 0, 0], 1]  ✓
   group g3: where, turned                      [[3374, 2518, 0], 0]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    brass  ✓
 
 bathroom_7
@@ -64,7 +64,7 @@ bathroom_7
   the floor tiles laid                         { count: { area: 4.63, tiles: 9, whole: 2, cut: 7 }, surfaces: [{ id: f, name: Floor, from: [0, 0], cuts: [60, 280, 60, 100] }] }  ✓
   the walls tiles laid                         { count: { area: 23.85, tiles: 73, whole: 10, cut: 63 }, surfaces: [{ id: w1, name: Wall 1 · along x at y 0, from: [840, 2720], cuts: [980, 190, 318, 318] }, { id: w2, name: Wall 2 · along x at y 2390, from: [2510, 2720], cuts: [350, 418, 318, 598] }, { id: w3, name: Wall 3 · along y at x 840, from: [1000, 2720], cuts: [1198, 190, 318, 598] }, { id: w4, name: Wall 4 · along y at x 2510, from: [850, 2720], cuts: [1198, 340, 318, 598] }, { id: w5, name: Wall 5 · along x at y 0, from: [0, 2720], cuts: [820, 20, 318, 318] }, { id: w6, name: Wall 6 · along x at y 1000, from: [0, 2720], cuts: [840, 840, 318, 598] }, { id: w7, name: Wall 7 · along y at x 0, from: [0, 2720], cuts: [1000, 1000, 318, 598] }, { id: b1s1, name: Casing 1 · face y+, from: [2510, 2720], cuts: [278, 278, 318, 598] }, { id: b1s2, name: Casing 1 · face x−, from: [0, 2720], cuts: [385, 65, 318, 598] }, { id: b1c1s0, name: Casing 1 · niche 1 · side y−, from: [2380, 2000], cuts: [148, 148, 198, 598] }, { id: b1c1s1, name: Casing 1 · niche 1 · side y+, from: [2380, 2000], cuts: [148, 148, 198, 598] }, { id: b1c1s3, name: Casing 1 · niche 1 · side x+, from: [385, 2000], cuts: [400, 400, 198, 598] }, { id: b1c1f, name: Casing 1 · niche 1 · floor, from: [2380, 385], cuts: [148, 148, 400, 400] }, { id: b1c1t, name: Casing 1 · niche 1 · top, from: [2380, 385], cuts: [148, 148, 400, 400] }] }  ✓
   group g1: where, turned                      [[2510, 2190, 0], 3]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    brass  ✓
 
 boiler_8
@@ -74,7 +74,7 @@ boiler_8
   floorTiles: each face                        [{ points: [[-200, 1250, 0], [-200, 2050, 0], [0, 1250, 0], [0, 2050, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 4310, 0] }, { points: [[0, 0, 0], [0, 1120, 0], [1890, 0, 0], [1890, 1120, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 4310, 0] }, { points: [[0, 1120, 0], [0, 2390, 0], [2610, 1120, 0], [2610, 2390, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 4310, 0] }, { points: [[1210, 2390, 0], [1210, 2490, 0], [310, 2390, 0], [310, 2490, 0]], normal: [0, 0, 1], size: [898, 898], joint: 2, shift: 0, along: x, grout: #ffffff, from: [7150, 4310, 0] }]  ✓
   the floor tiles laid                         { count: { area: 5.68, tiles: 11, whole: 1, cut: 10 }, surfaces: [{ id: f, name: Floor, from: [7150, 4310], cuts: [148, 860, 708, 100] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 hall_1
@@ -84,7 +84,7 @@ hall_1
   floorTiles: each face                        [{ points: [[-20, 1140, 0], [-20, 2040, 0], [0, 1140, 0], [0, 2040, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[-20, 60, 0], [-20, 960, 0], [0, 60, 0], [0, 960, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[0, 0, 0], [0, 2120, 0], [2590, 0, 0], [2590, 2120, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[1640, 2120, 0], [1640, 2800, 0], [2590, 2120, 0], [2590, 2800, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[1870, -20, 0], [1870, 0, 0], [2590, -20, 0], [2590, 0, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[2590, -20, 0], [2590, 0, 0], [2770, -20, 0], [2770, 0, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[2590, 0, 0], [2590, 1180, 0], [3540, 0, 0], [3540, 1180, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }, { points: [[3540, 45, 0], [3540, 945, 0], [3560, 45, 0], [3560, 945, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [4300, 1180, 0] }]  ✓
   the floor tiles laid                         { count: { area: 7.33, tiles: 31, whole: 9, cut: 22 }, surfaces: [{ id: f, name: Floor, from: [4300, 1180], cuts: [20, 20, 20, 110] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 bedroom_2
@@ -94,7 +94,7 @@ bedroom_2
   floorTiles: each face                        [{ points: [[-100, 3175, 0], [-100, 4075, 0], [0, 3175, 0], [0, 4075, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[0, 3130, 0], [0, 4310, 0], [640, 3130, 0], [640, 4310, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[1515, 4750, 0], [1515, 4770, 0], [715, 4750, 0], [715, 4770, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[1540, 3110, 0], [1540, 3130, 0], [740, 3110, 0], [740, 3130, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[1590, 3130, 0], [1590, 4750, 0], [1710, 3130, 0], [1710, 4750, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[1590, 3130, 0], [1590, 4750, 0], [640, 3130, 0], [640, 4750, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }, { points: [[1710, 0, 0], [1710, 8220, 0], [4910, 0, 0], [4910, 8220, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [640, 4310, 0] }]  ✓
   the floor tiles laid                         { count: { area: 28.91, tiles: 110, whole: 48, cut: 62 }, surfaces: [{ id: f, name: Floor, from: [640, 4310], cuts: [100, 263, 80, 286] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 wardrobe_3
@@ -106,7 +106,7 @@ wardrobe_3
   the walls tiles laid                         undefined  ✓
   group g1: where, turned                      [[1590, 3350, 0], 3]  ✓
   group g2: where, turned                      [[0, 200, 0], 1]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    nickel  ✓
 
 wardrobe_4
@@ -118,7 +118,7 @@ wardrobe_4
   the walls tiles laid                         undefined  ✓
   group g1: where, turned                      [[1590, 2210, 0], 3]  ✓
   group g2: where, turned                      [[0, 0, 0], 1]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    nickel  ✓
 
 bathroom_5
@@ -147,7 +147,7 @@ bathroom_5
   the floor tiles laid                         { count: { area: 7.75, tiles: 16, whole: 6, cut: 10 }, surfaces: [{ id: f, name: Floor, from: [0, 0], cuts: [60, 30, 898, 100] }] }  ✓
   the walls tiles laid                         { count: { area: 23.75, tiles: 56, whole: 11, cut: 45 }, surfaces: [{ id: w1, name: Wall 1 · along x at y 0, from: [250, 1200], cuts: [1198, 80, 598, 598] }, { id: w2, name: Wall 2 · along x at y 3010, from: [0, 2850], cuts: [1060, 330, 448, 598] }, { id: w3, name: Wall 3 · along y at x 0, from: [2014, 2850], cuts: [996, 996, 448, 598] }, { id: w4, name: Wall 4 · along y at x 2730, from: [0, 2850], cuts: [1198, 610, 448, 598] }, { id: b1s1, name: Casing 1 · face y+, from: [0, 2850], cuts: [250, 250, 448, 598] }, { id: b1s3, name: Casing 1 · face x+, from: [0, 2850], cuts: [1198, 814, 448, 598] }] }  ✓
   group g1: where, turned                      [[2730, 2810, 0], 3]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    nickel  ✓
 
 bedroom_6
@@ -158,7 +158,7 @@ bedroom_6
   the floor tiles laid                         { count: { area: 17.52, tiles: 68, whole: 37, cut: 31 }, surfaces: [{ id: f, name: Floor, from: [8050, 4310], cuts: [35, 397, 80, 122] }] }  ✓
   the walls tiles laid                         undefined  ✓
   group g1: where, turned                      [[4440, 3010, 0], 3]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    nickel  ✓
 
 bedroom_7
@@ -168,7 +168,7 @@ bedroom_7
   floorTiles: each face                        [{ points: [[0, 0, 0], [0, 3970, 0], [3630, 0, 0], [3630, 3970, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [8050, 60, 0] }, { points: [[3630, 1820, 0], [3630, 2620, 0], [3650, 1820, 0], [3650, 2620, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [8050, 60, 0] }, { points: [[3630, 20, 0], [3630, 920, 0], [3730, 20, 0], [3730, 920, 0]], normal: [0, 0, 1], size: [1200, 300], joint: 2, shift: 0.3, along: x, grout: #000000, from: [8050, 60, 0] }]  ✓
   the floor tiles laid                         { count: { area: 14.52, tiles: 58, whole: 26, cut: 32 }, surfaces: [{ id: f, name: Floor, from: [8050, 60], cuts: [35, 87, 58, 286] }] }  ✓
   the walls tiles laid                         undefined  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    undefined  ✓
 
 wardrobe_8
@@ -180,5 +180,5 @@ wardrobe_8
   the walls tiles laid                         undefined  ✓
   group g1: where, turned                      [[1520, 2850, 0], 3]  ✓
   group g2: where, turned                      [[0, 1560, 0], 1]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
   its metal                                    nickel  ✓

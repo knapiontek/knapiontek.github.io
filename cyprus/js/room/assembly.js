@@ -282,12 +282,12 @@ function assemble(shell, scene, design, catalog) {
     if (assembled) {
         nodes.push(...inScene(`${file}: cabinets`, () => placedGroups(assembled, placements)));
     }
-    const problems = assembled?.problems ?? [];
+    const issues = assembled?.issues ?? [];
     return {
         nodes,
         ...(scene.metal === undefined ? {} : { metal: scene.metal }),
         ...(assembled === undefined ? {} : { cabinets: assembled }),
-        laid, problems
+        laid, issues
     };
 }
 /* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */

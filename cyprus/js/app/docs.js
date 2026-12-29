@@ -211,7 +211,7 @@ function roomBook(scope, catalog) {
             productsSheet(estimate), notesSheet(scope.name, noteRows(notes)),
             elementsSheet(scope.name, scope.room.nodes),
             testSheet(scope.name, [...scope.checks,
-                cabinets.check([{ id: scope.id, problems: scope.room.problems }]),
+                cabinets.check([{ id: scope.id, issues: scope.room.issues }]),
                 roomDocs.check([{ id: scope.id, notes }])])] };
 }
 function houseBook(scope, catalog) {
@@ -231,7 +231,7 @@ function houseBook(scope, catalog) {
     return { title, sheets: [roomsSheet(model), tilesSheet(model, house, catalog),
             doorsSheet(model, catalog), estimateSheet(title, estimate), productsSheet(estimate),
             notesSheet(title, notes), elementsSheet(title, [house.tree]),
-            testSheet(title, [...scope.checks, cabinets.check(house.rooms.map(({ id, room }) => ({ id, problems: room.problems }))), roomDocs.check(roomNotes)])] };
+            testSheet(title, [...scope.checks, cabinets.check(house.rooms.map(({ id, room }) => ({ id, issues: room.issues }))), roomDocs.check(roomNotes)])] };
 }
 const bookOf = (scope, catalog) => (scope.kind === 'house' ? houseBook(scope, catalog) : roomBook(scope, catalog));
 /* ================= THE XLSX ================= */

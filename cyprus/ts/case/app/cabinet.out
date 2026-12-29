@@ -7,16 +7,26 @@ The kitchen's file as tables, and back
 
 A cell changed: the file as the tables say; a row empty or wrong left out, said
   the first component 120 high                 120  ✓
-  a column of no group: flagged, said          [invalid, [Columns, row 37: a group of the table Groups, the width whole mm ≥ 0.]]  ✓
+  a column of no group: flagged, said          [invalid, [{ where: Columns, skipped: true, text: A group of the table Groups, the width whole mm ≥ 0. }]]  ✓
   an empty note: left out                      [true, 22]  ✓
   an empty row of each table                   [true, true, true]  ✓
 
 The tables drawn: the fronts; a component the cabinets skip, its row flagged
   drawn, nothing wrong                         [true, []]  ✓
   each part with its facts                     61  ✓
-  a component in no group: skipped by the cabinets, its row flagged [invalid, true]  ✓
+  a component in no group: skipped by the cabinets, its row flagged [invalid, [{ index: 61, where: G7[1], text: No group 7 - skipped., skipped: true }]]  ✓
   a part in words                              G1[2] · K11 · drawer, hob · 800 × 300 · front 796 × 296 · gaps 2:2:2:2 · by the hob  ✓
   a design with no group: nothing to draw        ✓
+
+The issues: the heights off a line, the designer's feedback, nothing more
+  the kitchen: no issue                        []  ✓
+  a drawer 3 higher: the one over it skipped; its top off the line at 570, the line's edges listed [{ index: 8, where: G1[5], text: The drawer overlaps another - skipped., skipped: true }, { where: G1[5], skipped: false, text: The drawer's top at 573: 3 mm off the line at 570 of:
+– G1[9] drawer top
+– G1[9] drawer bottom
+– G3[4] drawer top
+– G3[4] drawer bottom
+– G3[6] drawer top
+– G3[6] drawer bottom }]  ✓
 
 The materials' table: each use's board, its size, colour, lacquer; the thickest first
   as many as the file's uses                   14  ✓

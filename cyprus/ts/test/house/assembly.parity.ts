@@ -188,7 +188,7 @@ story('What stands in each room: its nodes, as the prototype\'s', () => {
   show('the rooms with a scene', ours.rooms.map(room => room.id).sort(),
     [...theirRooms.values()].filter(room => Array.isArray(room.files)
       && room.files.includes('scene')).map(room => room.id).sort());
-  show('the problems', ours.problems.map(problem => `${problem.room}: ${problem.text}`),
+  show('the issues', ours.issues.map(issue => `${issue.room}: ${issue.text}`),
     theirs.problems.map(problem => `${String(problem.room)}: ${String(problem.text)}`));
 });
 

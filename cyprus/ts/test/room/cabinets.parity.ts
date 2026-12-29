@@ -310,7 +310,7 @@ for (const room of ROOMS) {
     compare('pieces', ours.making.pieces.map(pieceOf), theirs.pieces.map(theirPiece));
     compare('fronts', ours.making.fronts.map(frontOf), theirs.fronts.map(theirFront));
     show('counts', plain(countsOf(ours.making.counts)), plain(theirCounts(theirs.counts)));
-    show('problems', ours.problems.map(problem => problem.text),
+    show('issues', ours.issues.map(issue => issue.text),
       theirs.problems.map(problem => problem.text));
     compare('nodes', ours.model.flatMap(node => nodesOf(node, '')),
       theirs.groups.flatMap(node => theirNodes(node, '')));

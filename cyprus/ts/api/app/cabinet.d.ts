@@ -8,11 +8,15 @@
 //
 // Rules:
 //   - a table's row: its cells as typed (text), changed in place by the screen; its id.
-//   - its screen: the piece 'cabinet' and the part cabinetDesign(host), added on import.
+//   - its screen: the piece 'cabinet' and the part cabinetDesign(host), added on import: the
+//     tables edited, under them the issues (a table always there: empty, nothing to say), the
+//     drawing, the notes.
+//   - a component's row moved by its arrows (↑ ↓): swapped with the row before or after it,
+//     nothing of it changed; the design then drawn again, as after any change.
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Catalog, ProductRef } from '../library/catalog';
-import type { Cabinets, CabinetsFile } from '../room/cabinets';
+import type { Cabinets, CabinetsFile, Issue } from '../room/cabinets';
 
 /* ================= THE TABLES ================= */
 
@@ -78,15 +82,16 @@ export interface Flags {
 export interface Tabled {
   readonly file: CabinetsFile;
   readonly flags: Flags;
-  readonly warnings: readonly string[];
+  readonly issues: readonly Issue[];
   readonly rowOf: readonly number[];
 }
-/** the tables drawn: the file (none: none yet), its rows flagged, what is wrong (the tables',
-    the cabinets'), the fronts' SVG ('': nothing to draw) */
+/** the tables drawn: the file (none: none yet), its rows flagged, its issues (the tables', the
+    cabinets', then the heights off a line: the designer's feedback, nothing more), the fronts'
+    SVG ('': nothing to draw) */
 export interface Design {
   readonly file: CabinetsFile | undefined;
   readonly flags: Flags;
-  readonly warnings: readonly string[];
+  readonly issues: readonly Issue[];
   readonly svg: string;
 }
 /** a material of the file for its table: its use, its product, its name, its size, its colour,
@@ -134,7 +139,11 @@ export interface CabinetTables {
       read left out and flagged (empty, invalid), what is wrong said */
   fileOf(base: CabinetsFile, rows: Rows): Tabled;
   /** the tables → the file → the cabinets (under a ceiling so high) → the drawing; what is
-      wrong: the tables', the cabinets' (a component they skip: its row flagged) */
+      wrong: the tables', the cabinets' (a component they skip: its row flagged); then the
+      heights off a line: two heights of the components' bottoms and tops, in all the groups,
+      apart by more than 0 and less than the code's tolerance: an issue for each edge on the
+      side with fewer (a tie: the higher), its place, the line it is off and the edges on it
+      listed */
   designOf(base: CabinetsFile, rows: Rows, catalog: Catalog, ceilingHeight: number): Design;
   /** the fronts of the cabinets, the groups side by side: each part in its material's colour (an
       open module its carcass's), a front with its rail and handle, an oven and a microwave as

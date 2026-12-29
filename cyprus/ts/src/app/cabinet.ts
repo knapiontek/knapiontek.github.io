@@ -8,7 +8,7 @@ import type {
 } from '../../api/app/cabinet.js';
 import type { Catalog, Product } from '../../api/library/catalog.js';
 import type {
-  Cabinets, CabinetsFile, ComponentEntry, GroupEntry, Placement, Tag
+  Cabinets, CabinetsFile, ComponentEntry, GroupEntry, Issue, Placement, Tag
 } from '../../api/room/cabinets.js';
 import type { AlpineComponent } from 'alpinejs';
 import { cabinets } from '../room/cabinets.js';
@@ -97,7 +97,7 @@ function componentOf(row: ComponentRow): ComponentEntry {
 function fileOf(base: CabinetsFile, rows: Rows): Tabled {
   const flags: { groups: Flag[]; columns: Flag[]; components: Flag[] } =
     { groups: [], columns: [], components: [] };
-  const warnings: string[] = [];
+  const issues: Issue[] = [];
   const whole = (value: number, least: number): boolean =>
     Number.isInteger(value) && value >= least;
   const groups: { group: number; name: string; carcass?: NonNullable<GroupEntry['carcass']>;
@@ -114,8 +114,8 @@ function fileOf(base: CabinetsFile, rows: Rows): Tabled {
     if (!whole(group, 1) || (offset !== undefined && !Number.isInteger(offset))
       || (depth !== undefined && !whole(depth, 1)) || groups.some(each => each.group === group)) {
       flags.groups[i] = 'invalid';
-      warnings.push(`Groups, row ${i + 1}: the group a whole number ≥ 1 (each once); the offset`
-        + ' empty or whole mm, the depth empty or whole mm ≥ 1.');
+      issues.push({ where: 'Groups', skipped: true, text: 'The group a whole number'
+        + ' ≥ 1 (each once); the offset empty or whole mm, the depth empty or whole mm ≥ 1.' });
       return;
     }
     const carcass = { ...(depth === undefined ? {} : { depth }),
@@ -134,7 +134,8 @@ function fileOf(base: CabinetsFile, rows: Rows): Tabled {
     const group = groups.find(each => each.group === number(row.group));
     if (!group || !whole(width, 0)) {
       flags.columns[i] = 'invalid';
-      warnings.push(`Columns, row ${i + 1}: a group of the table Groups, the width whole mm ≥ 0.`);
+      issues.push({ where: 'Columns', skipped: true,
+        text: 'A group of the table Groups, the width whole mm ≥ 0.' });
       return;
     }
     group.columns.push(width);
@@ -152,8 +153,8 @@ function fileOf(base: CabinetsFile, rows: Rows): Tabled {
     if (!places.every(place => whole(place, 1)) || !whole(number(row.height), 0)
       || !(blank(...gaps) || gaps.every(gap => whole(number(gap), 0)))) {
       flags.components[i] = 'invalid';
-      warnings.push(`Components, row ${i + 1}: group, column and span whole numbers ≥ 1, the`
-        + ' height whole mm, the gaps empty or all four whole mm.');
+      issues.push({ where: 'Components', skipped: true, text: 'Group, column and span'
+        + ' whole numbers ≥ 1, the height whole mm, the gaps empty or all four whole mm.' });
       return;
     }
     components.push(componentOf(row));
@@ -163,28 +164,72 @@ function fileOf(base: CabinetsFile, rows: Rows): Tabled {
     .map(note => ({ name: note.name, description: note.description, details: note.details }));
   const file: CabinetsFile = { materials: base.materials, settings: base.settings, groups,
     components, ...(notes.length || base.notes ? { notes } : {}) };
-  return { file, flags, warnings, rowOf };
+  return { file, flags, issues, rowOf };
 }
+
+/** two heights nearer than this, and not one, are off a line */
+const OFF_LINE = 5;
+
+/** a component's edge at a height: its place, its type, which edge */
+interface Edge {
+  readonly where: string;
+  readonly type: string;
+  readonly edge: string;
+}
+
+/** the heights off a line: the components' bottoms and tops in all the groups, by height; two
+    heights apart by more than 0 and less than OFF_LINE: an issue for each edge of the side with
+    fewer (a tie: the higher), the line it is off and the edges on that line listed */
+function linesOf(built: Cabinets): readonly Issue[] {
+  const at = new Map<number, Edge[]>();
+  for (const group of built.layout.groups) {
+    for (const placed of group.components) {
+      const where = cabinets.placeLabel(placed.group, placed.column, placed.span);
+      const [bottom, top] = placed.h;
+      const edges: readonly (readonly [number, string])[] = [[bottom, 'bottom'], [top, 'top']];
+      for (const [height, edge] of edges) {
+        at.set(height, [...at.get(height) ?? [],
+          { where, type: ui.words(placed.type), edge }]);
+      }
+    }
+  }
+  const heights = [...at.keys()].sort((a, b) => a - b);
+  return heights.flatMap((low, i) => heights.slice(i + 1)
+    .filter(high => high - low < OFF_LINE)
+    .flatMap(high => {
+      const lows = at.get(low) ?? [];
+      const highs = at.get(high) ?? [];
+      const [off, line, offAt, lineAt] = lows.length < highs.length
+        ? [lows, highs, low, high] : [highs, lows, high, low];
+      const listed = line.map(each => `\n– ${each.where} ${each.type} ${each.edge}`).join('');
+      return off.map((edge): Issue => ({
+        where: edge.where, skipped: false,
+        text: `The ${edge.type}'s ${edge.edge} at ${offAt}: ${Math.abs(offAt - lineAt)} mm off`
+          + ` the line at ${lineAt} of:${listed}`
+      }));
+    }));
+}
+
 
 function designOf(base: CabinetsFile, rows: Rows, catalog: Catalog, ceilingHeight: number):
   Design {
   const tabled = fileOf(base, rows);
   const flags: Flags = { groups: [...tabled.flags.groups], columns: [...tabled.flags.columns],
     components: [...tabled.flags.components] };
-  let warnings = [...tabled.warnings];
+  let issues = [...tabled.issues];
   let svg = '';
   try {
     const built = cabinets.assemble(tabled.file, catalog, ceilingHeight);
-    for (const problem of built.problems) {
-      const row = problem.index === undefined ? undefined : tabled.rowOf[problem.index];
-      if (problem.skipped && row !== undefined) flags.components[row] = 'invalid';
+    for (const issue of built.issues) {
+      const row = issue.index === undefined ? undefined : tabled.rowOf[issue.index];
+      if (issue.skipped && row !== undefined) flags.components[row] = 'invalid';
     }
-    warnings = [...warnings, ...built.problems.map(problem => problem.text)];
+    issues = [...issues, ...built.issues, ...linesOf(built)];
     svg = elevationOf(built, tabled.file, catalog);
   } catch (error) {
-    warnings.push(error instanceof Error ? error.message : String(error));
+    issues.push({ text: error instanceof Error ? error.message : String(error), skipped: true });
   }
-  return { file: tabled.file, flags, warnings, svg };
+  return { file: tabled.file, flags, issues, svg };
 }
 
 /* ================= THE DRAWING: the groups side by side, each part in its colour ======== */
@@ -383,15 +428,21 @@ const COLUMNS: { readonly [table: string]: readonly { readonly fix?: number;
     { share: 2, min: 11 }],
   groups: [{ fix: 5 }, { share: 1, min: 9 }, { fix: 6 }, { fix: 5 }, { fix: 2 }],
   columns: [{ fix: 5 }, { fix: 6 }, { fix: 3 }],
-  components: [{ fix: 5 }, { fix: 4 }, { fix: 4 }, { share: 2, min: 9 }, { share: 2, min: 8 },
+  components: [{ fix: 5 }, { fix: 4 }, { fix: 4 }, { share: 2, min: 8 }, { share: 2, min: 8 },
     { fix: 7 }, { fix: 6 }, { fix: 7 }, { fix: 7 }, { fix: 5 }, { fix: 5 }, { fix: 5 },
-    { fix: 5 }, { share: 3, min: 7 }, { fix: 3 }],
-  notes: [{ share: 1, min: 10, max: 22 }, { share: 2 }, { share: 3 }, { fix: 3 }]
+    { fix: 5 }, { share: 3, min: 4 }, { fix: 3 }],
+  notes: [{ share: 1, min: 10, max: 22 }, { share: 2 }, { share: 3 }, { fix: 3 }],
+  issues: [{ fix: 10 }, { share: 1 }]
 };
 const del = (list: string): string => '<button type="button" class="del" title="Delete the row"'
   + ` aria-label="Delete the row" @click="${list}.splice(i, 1)"></button>`;
 const add = (list: string): string => '<button type="button" class="add"'
   + ` title="Insert a row below (a copy of this one)" @click="insert('${list}', i)">+</button>`;
+/** a component's row moved: before (↑) or after (↓) its neighbour */
+const up = '<button type="button" class="move" title="Move the row up" aria-label="Move the row'
+  + ' up" :disabled="i === 0" @click="move(i, -1)">↑</button>';
+const down = '<button type="button" class="move" title="Move the row down" aria-label="Move the'
+  + ' row down" :disabled="i === components.length - 1" @click="move(i, 1)">↓</button>';
 const num = (field: string, least: number | undefined = 0, placeholder = ''): string =>
   `<td class="n"><input type="number"${least === undefined ? '' : ` min="${least}"`} step="1"`
   + `${placeholder ? ` placeholder="${placeholder}"` : ''} x-model="r.${field}"></td>`;
@@ -465,9 +516,19 @@ ui.part('cabinet', '<div id="design" aria-label="Cabinet" x-show="mode === \'cab
     'The hinges\' side')}</template></td>\n`
   + `        ${num('gapLeft')}${num('gapRight')}${num('gapTop')}${num('gapBottom')}`
   + '<td><input type="text" x-model="r.note"></td>\n'
-  + `        <td class="actions">${add('components')}${del('components')}</td></tr></template>\n`
+  + `        <td class="actions">${up}${down}${add('components')}`
+  + `${del('components')}</td>`
+  + '</tr></template>\n'
   + '    </table></div></div>\n'
   + '  </div>\n'
+  + '  <div class="sheetwrap"><table class="sheet edit" x-ref="issues"><tr class="title">'
+  + '<td colspan="2">Issues</td></tr>\n'
+  + '    <tr class="head"><td>Where</td><td>Issue</td></tr>\n'
+  + '    <template x-for="(m, k) in design.issues" :key="k"><tr>'
+  + '<td x-text="m.where || \'\'"></td><td x-text="m.text"></td>'
+  + '</tr></template>\n'
+  + '    <tr class="empty" x-show="!design.issues.length"><td></td><td>No issues.</td></tr>\n'
+  + '  </table></div>\n'
   + '  <div class="sheetwrap drawing" x-ref="drawing" @mousemove="hover($event)"'
   + ' @mouseleave="tip.show = false"><div class="title">Drawing</div>\n'
   + '    <div x-html="design.svg || \'<p class=&quot;note&quot;>Nothing to draw yet: groups,'
@@ -484,11 +545,6 @@ ui.part('cabinet', '<div id="design" aria-label="Cabinet" x-show="mode === \'cab
   + '</textarea></td>\n'
   + `      <td class="actions">${add('notes')}${del('notes')}</td></tr></template>\n`
   + '  </table></div>\n'
-  + '  <div class="issues" x-show="design.warnings.length" x-cloak><b x-text="'
-  + 'design.warnings.length + (design.warnings.length === 1 ? \' problem\' : \' problems\')'
-  + ' + \' in the data\'"></b>\n'
-  + '    <ul><template x-for="(w, k) in design.warnings" :key="k"><li x-text="w"></li>'
-  + '</template></ul></div>\n'
   + '  <div class="picker" :class="{ one: picker.mode !== \'type\' }" x-show="picker.row"'
   + ' x-cloak :style="\'left:\' + picker.x + \'px; top:\' + picker.y + \'px\'"\n'
   + '       @click.outside="if (!$event.target.closest(\'.pick\')) picker.row = undefined"'
@@ -547,6 +603,7 @@ function cabinetDesign(host: CabinetHost): AlpineComponent<{
   setFile(file: CabinetsFile): void;
   keepEmpty(table: keyof Rows): void;
   insert(table: keyof Rows, i: number): void;
+  move(i: number, step: -1 | 1): void;
   isFront(row: ComponentRow): boolean;
   tagsOf(type: string): readonly Tag[];
   writeTags(row: ComponentRow, tags: readonly string[]): void;
@@ -569,7 +626,7 @@ function cabinetDesign(host: CabinetHost): AlpineComponent<{
     columns: [],
     components: [],
     notes: [],
-    design: { file: undefined, flags: { groups: [], columns: [], components: [] }, warnings: [],
+    design: { file: undefined, flags: { groups: [], columns: [], components: [] }, issues: [],
       svg: '' },
     picker: { row: undefined, mode: 'type', x: 0, y: 0 },
     tip: { show: false, x: 0, y: 0, text: '' },
@@ -658,6 +715,14 @@ function cabinetDesign(host: CabinetHost): AlpineComponent<{
       if (table === 'columns') keep(this.columns, EMPTY.columns, () => ROW.columns());
       if (table === 'components') keep(this.components, EMPTY.components, () => ROW.components());
       if (table === 'notes') keep(this.notes, EMPTY.notes, () => ROW.notes());
+    },
+    /** a component's row swapped with the one before (−1) or after (1) it */
+    move(i, step) {
+      const row = this.components[i];
+      const other = this.components[i + step];
+      if (row === undefined || other === undefined) return;
+      const pair = step < 0 ? [row, other] : [other, row];
+      this.components.splice(Math.min(i, i + step), 2, ...pair);
     },
     /** a new row below: a copy (a component without its note), an empty note */
     insert(table, i) {
@@ -759,19 +824,19 @@ function cabinetDesign(host: CabinetHost): AlpineComponent<{
         return;
       }
       const name = `${this.opened.id}.cabinets.json`;
-      const count = this.design.warnings.length;
+      const count = this.design.issues.length;
       ui.download(cabinets.stringify(this.design.file), 'application/json', name);
-      this.say(`Downloaded ${name}${count ? ` with ${count} ${count === 1 ? 'problem' : 'problems'}`
+      this.say(`Downloaded ${name}${count ? ` with ${count} ${count === 1 ? 'issue' : 'issues'}`
         + ' in the data' : ''}: put it in data/room/ with git.`, count > 0);
     },
     async showIn3d() {
       if (!this.opened || !this.design.file) return;
       const why = await host.show(this.opened.id, this.design.file);
-      const count = this.design.warnings.length;
+      const count = this.design.issues.length;
       if (why) this.say(why, true);
       else {
         this.say(`Shown in 3D until the page is loaded again${count ? ` (${count} ${count === 1
-          ? 'problem' : 'problems'} in the data)` : ''}; Export downloads the file.`, count > 0);
+          ? 'issue' : 'issues'} in the data)` : ''}; Export downloads the file.`, count > 0);
       }
     },
     back() {

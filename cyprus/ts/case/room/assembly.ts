@@ -121,7 +121,7 @@ story('The room\'s nodes: the fixtures, the tiles, the casings, the lamps, the g
     ['mirror', 'door', 'drain', 'floorTiles', 'casing1', 'downlight1', 'pendant1', 'g1']);
   show('its metal', room.metal, 'nickel');
   show('its cabinets assembled once', room.cabinets?.model.length, 1);
-  show('no problems', room.problems, []);
+  show('no issues', room.issues, []);
 });
 
 story('A fixture placed by its anchor, turned the way it faces', () => {

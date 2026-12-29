@@ -207,7 +207,6 @@ td.n{font-family:var(--f-mono);color:var(--muted);text-align:right;padding-right
 .sheetwrap.tall{max-height:360px}
 .sheetwrap.tall tr.head td{position:sticky;top:0;z-index:1}
 table.edit td{vertical-align:middle}
-table.edit input{min-width:3.5em}
 table.sheet input[type=text]{text-align:left}
 table.sheet textarea,.pick{display:block;text-align:left;min-width:0}
 table.sheet textarea{resize:none;overflow:hidden;field-sizing:content}
@@ -216,9 +215,16 @@ table.sheet textarea{resize:none;overflow:hidden;field-sizing:content}
 .pick:empty::before{content:"\00a0"}
 table.edit tr.invalid td{background:color-mix(in srgb,var(--warn) 14%,transparent)}
 table.edit td.c{text-align:center}
-table.edit td.actions{width:52px;text-align:center;white-space:nowrap;padding:0}
+/* a cell to type in: the cell itself, the table's colour; a tint under the pointer, the outline when typed in */
+table.edit td:has(input),table.edit td:has(textarea),table.edit td:has(.pick){padding:0}
+table.edit input,table.edit textarea,table.edit .pick{min-width:0;border:0;border-radius:0;background:transparent;padding:4px 7px}
+table.edit input:hover,table.edit textarea:hover,table.edit .pick:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+table.edit input:focus,table.edit textarea:focus{outline:2px solid var(--accent);outline-offset:-2px;background:transparent}
+table.edit td.actions{text-align:center;white-space:nowrap;padding:0}
 td.actions button{width:24px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:5px 0}
 td.actions button.add:hover{color:var(--accent)}
+td.actions button.move:hover{color:var(--accent)}
+td.actions button:disabled{opacity:.3;cursor:default}
 td.actions button.del:hover{color:var(--warn)}
 td.actions button.del::before{content:"";display:inline-block;width:14px;height:14px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--bin) center/contain no-repeat;mask:var(--bin) center/contain no-repeat}   /* a bin */
 :root{--bin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'/%3E%3C/svg%3E")}

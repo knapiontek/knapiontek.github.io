@@ -75,6 +75,8 @@ Rules:
   - one letter only where a convention gives a reason: the axes `x`, `y`, `h`, a loop's `i`,
     `j`, `k`;
   - one name, one idea in the whole project; a local name does not hide another.
+- A message for the user (an issue, a check's finding): a list in it, however short, an item a
+  line after a dash (`\n– item`), never items after commas.
 - No `any`, no `as`, no `@ts-ignore`, no `null`: nothing is `[]` or `0`, a single thing that may not
   be is `| undefined`. Lines of 100 characters at most; a step a named variable.
 

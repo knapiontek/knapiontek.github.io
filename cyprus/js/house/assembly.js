@@ -414,7 +414,7 @@ function assemble(model, files, catalog) {
     const { elements, rooms: placedRooms } = placed(house);
     const elementNodes = (list) => list.map(element => elementNode(element, house.types));
     const assembled = [];
-    const problems = [];
+    const issues = [];
     const roomNode = (place) => {
         const where = placedRooms.find(each => each.place === place);
         if (where === undefined)
@@ -426,7 +426,7 @@ function assemble(model, files, catalog) {
             return nodeOf(place, data);
         const room = roomAssembly.assemble(shell, own.scene, own.cabinets, catalog);
         assembled.push({ id: place.id, room });
-        problems.push(...room.problems.map(problem => ({ ...problem, room: place.id })));
+        issues.push(...room.issues.map(issue => ({ ...issue, room: place.id })));
         return nodeOf(place, data, room.nodes);
     };
     const elementsGroup = (group) => nodeOf(group, { kind: 'group', name: group.name ?? group.id }, elementNodes(group.elements));
@@ -450,7 +450,7 @@ function assemble(model, files, catalog) {
     const tree = nodeOf(model, {
         kind: 'site', name: model.name ?? model.id, layer: model.layer, floor: model.floor
     }, [houseNode]);
-    return { tree, rooms: assembled, problems };
+    return { tree, rooms: assembled, issues };
 }
 /* ================= THE MENU'S PLACES ================= */
 function places(model) {

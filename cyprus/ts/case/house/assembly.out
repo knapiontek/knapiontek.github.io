@@ -31,7 +31,7 @@ The house assembled: its tree, its rooms, their problems
   the house: its foundation, floors, facade, roof, stair [foundation, ground, upper, facade, roof, stair]  ✓
   every room with a scene assembled            13  ✓
   the kitchen's groups under it                [g1, g2, g3]  ✓
-  no problems                                  []  ✓
+  no issues                                    []  ✓
   an opening: on its layer                     windows  ✓
 
 An editor's draft: a room's files in place of the repo's

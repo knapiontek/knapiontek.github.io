@@ -208,21 +208,23 @@ story('What is wrong in a component: told; it is skipped, or assembled and told'
     { group: 1, column: 2, span: 1, height: 300, type: 'cabinet', tags: ['glass'], carcass: 'K3',
       hinge: 'left', gaps: FRONT_GAPS }
   ];
-  const problems = cabinets.assemble({ ...KITCHEN, components: wrong }, catalog, 2600).problems;
-  show('each, by its row', problems.map(problem => [problem.index, problem.skipped]),
+  const issues = cabinets.assemble({ ...KITCHEN, components: wrong }, catalog, 2600).issues;
+  show('each, by its row', issues.map(issue => [issue.index, issue.skipped]),
     [[4, true], [5, true], [6, false]]);
-  show('what is said', problems.map(problem => problem.text), [
-    'G2[1]: no group 2 - skipped.',
-    'G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, endPanel, '
-      + 'wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped.',
-    'G1[2]: unknown tag glass.'
+  show('where, what is said', issues.map(issue => [issue.where, issue.text]), [
+    ['G2[1]', 'No group 2 - skipped.'],
+    ['G1[1]', 'Unknown type "shelf" - skipped; one of:'
+      + '\n– space\n– plasterboard\n– plinth\n– worktop\n– endPanel\n– wallPanel\n– frontPanel'
+      + '\n– strip\n– cabinet\n– drawer\n– oven\n– microwave'],
+    ['G1[2]', 'Unknown tags:\n– glass']
   ]);
-  const check = cabinets.check([{ id: 'kitchen', problems }, { id: 'bath', problems: [] }]);
+  const check = cabinets.check([{ id: 'kitchen', issues }, { id: 'bath', issues: [] }]);
   show('their check: each said with its room, skipped marked', [check.name, check.items], [
-    'Cabinets: what is wrong in their files', ['kitchen: G2[1]: no group 2 - skipped. (skipped)',
-      'kitchen: G1[1]: unknown type "shelf"; one of: space, plasterboard, plinth, worktop, '
-        + 'endPanel, wallPanel, frontPanel, strip, cabinet, drawer, oven, microwave - skipped.'
-        + ' (skipped)', 'kitchen: G1[2]: unknown tag glass.']]);
+    'Cabinets: what is wrong in their files', ['kitchen: G2[1]: No group 2 - skipped. (skipped)',
+      'kitchen: G1[1]: Unknown type "shelf" - skipped; one of:'
+      + '\n– space\n– plasterboard\n– plinth\n– worktop\n– endPanel\n– wallPanel\n– frontPanel'
+      + '\n– strip\n– cabinet\n– drawer\n– oven\n– microwave (skipped)',
+      'kitchen: G1[2]: Unknown tags:\n– glass']]);
 });
 
 story('What is wrong in the design: it throws', () => {

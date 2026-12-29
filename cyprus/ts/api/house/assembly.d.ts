@@ -27,7 +27,7 @@ import type { Range, Rect, Vec2, Vec3 } from '../core/geometry';
 import type { TreeNode } from '../core/hierarchy';
 import type { Catalog } from '../library/catalog';
 import type { Facing, Room, RoomFiles, RoomNode, RoomShell } from '../room/assembly';
-import type { Problem } from '../room/cabinets';
+import type { Issue } from '../room/cabinets';
 
 /* ================= THE MODEL ================= */
 
@@ -377,17 +377,17 @@ export interface HouseRoom {
   readonly room: Room;
 }
 
-/** a problem of a room's cabinets, with its room */
-export interface RoomProblem extends Problem {
+/** an issue of a room's cabinets, with its room */
+export interface RoomIssue extends Issue {
   readonly room: string;
 }
 
 /** the house assembled: its tree (the site at its root; what stands in a room under it), each
-    room with a scene, the problems of their cabinets */
+    room with a scene, the issues of their cabinets */
 export interface House {
   readonly tree: TreeNode<HouseNode | RoomNode>;
   readonly rooms: readonly HouseRoom[];
-  readonly problems: readonly RoomProblem[];
+  readonly issues: readonly RoomIssue[];
 }
 
 /** the menu's places: a floor, its rooms */

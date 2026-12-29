@@ -11,7 +11,7 @@ The room's nodes: the fixtures, the tiles, the casings, the lamps, the groups
   in that order                                [mirror, door, drain, floorTiles, casing1, downlight1, pendant1, g1]  ✓
   its metal                                    nickel  ✓
   its cabinets assembled once                  1  ✓
-  no problems                                  []  ✓
+  no issues                                    []  ✓
 
 A fixture placed by its anchor, turned the way it faces
   the mirror, facing west: a quarter turn back 3  ✓

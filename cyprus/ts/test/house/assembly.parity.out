@@ -86,7 +86,7 @@ What stands in each room: its nodes, as the prototype's
   the same nodes                               []  ✓
   nodes compared                               878  ✓
   the rooms with a scene                       [bathroom_5, bathroom_7, bedroom_2, bedroom_6, bedroom_7, boiler_8, garage_2, hall_1, room_356, vestibule_1, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
-  the problems                                 []  ✓
+  the issues                                   []  ✓
 
 The menu's places: each floor, its rooms
   as the prototype's                           [{ id: ground, name: Ground, rooms: [vestibule_1, garage_2, room_356, bathroom_7, boiler_8] }, { id: upper, name: Upper, rooms: [hall_1, bedroom_2, wardrobe_3, wardrobe_4, bathroom_5, bedroom_6, bedroom_7, wardrobe_8] }]  ✓

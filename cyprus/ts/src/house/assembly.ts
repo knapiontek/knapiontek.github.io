@@ -11,7 +11,7 @@ import type {
   HouseRoom, Element, ElementType, Elements, Finish, Flight, Floor, FloorPlaces, Frames,
   Window, House, HouseLine, HouseModel, HouseNode, Houses, InnerDoor, Lawn, Leaf, LeafLook,
   ModelFile, ModelNode, OpenRange, Opening, OuterDoor, Roof, RoofWindow,
-  RoomFilesById, RoomPlace, RoomProblem, Side, SiteSurface, Stair, Void
+  RoomFilesById, RoomPlace, RoomIssue, Side, SiteSurface, Stair, Void
 } from '../../api/house/assembly.js';
 import type { Catalog } from '../../api/library/catalog.js';
 import type { Facing, RoomFiles, RoomNode, RoomShell } from '../../api/room/assembly.js';
@@ -491,7 +491,7 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
   const elementNodes = (list: readonly Element[]): readonly HouseTreeNode[] =>
     list.map(element => elementNode(element, house.types));
   const assembled: HouseRoom[] = [];
-  const problems: RoomProblem[] = [];
+  const issues: RoomIssue[] = [];
   const roomNode = (place: RoomPlace): HouseTreeNode => {
     const where = placedRooms.find(each => each.place === place);
     if (where === undefined) throw new Error(`house: ${place.id}: not placed`);
@@ -501,7 +501,7 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
     if (!place.files.includes('scene') || own === undefined) return nodeOf(place, data);
     const room = roomAssembly.assemble(shell, own.scene, own.cabinets, catalog);
     assembled.push({ id: place.id, room });
-    problems.push(...room.problems.map(problem => ({ ...problem, room: place.id })));
+    issues.push(...room.issues.map(issue => ({ ...issue, room: place.id })));
     return nodeOf(place, data, room.nodes);
   };
   const elementsGroup = (group: Elements): HouseTreeNode =>
@@ -530,7 +530,7 @@ function assemble(model: ModelFile, files: RoomFilesById, catalog: Catalog): Hou
   const tree = nodeOf(model, {
     kind: 'site', name: model.name ?? model.id, layer: model.layer, floor: model.floor
   }, [houseNode]);
-  return { tree, rooms: assembled, problems };
+  return { tree, rooms: assembled, issues };
 }
 
 /* ================= THE MENU'S PLACES ================= */

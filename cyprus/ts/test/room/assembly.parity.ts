@@ -292,7 +292,7 @@ for (const room of ROOMS) {
       show(`group ${theirs.id}: where, turned`, mine && [point(mine.offset), mine.turn],
         [point(numbers(theirs.offset)), turnOf(theirs.turn)]);
     }
-    show('the problems', ours.problems.map(problem => problem.text),
+    show('the issues', ours.issues.map(issue => issue.text),
       house.problems.filter(problem => problem.room === room.id).map(problem => problem.text));
     show('its metal', ours.metal, isRecord(room.settings) ? room.settings.metal : undefined);
   });

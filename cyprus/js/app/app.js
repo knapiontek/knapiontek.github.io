@@ -133,7 +133,7 @@ function showDrafts(id, files) {
 }
 /** a room as assembled; none: no scene (an empty room) */
 const roomOf = (id) => HOUSE?.rooms.find(each => each.id === id)?.room
-    ?? { nodes: [], laid: [], problems: [] };
+    ?? { nodes: [], laid: [], issues: [] };
 /** a room's ceiling's height, as its shell says */
 function ceilingOf(id) {
     const find = (node) => {

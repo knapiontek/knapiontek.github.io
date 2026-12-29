@@ -3,8 +3,9 @@
 // lawn and surfaces: its assembly's) and the module's (from data/house/model.json). Their pieces
 // are cut differently (the prototype gives each convex prism, the module a solid of its pieces),
 // so compared: every node drawn, each of its looks (a material; on a mover, with it): its
-// volume and its box in the node's axes; each inner door's hinge. What stands in a room is not the house's; an outer door, drawn by its
-// leaves and windows, has no parts of its own. The prototype is only read.
+// volume and its box in the node's axes; each inner door's hinge. What stands in a room is not
+// the house's; an outer door, drawn by its leaves and windows, has no parts of its own. The
+// prototype is only read.
 // Run: npx tsx ts/test/house/shapes.parity.ts > ts/test/house/shapes.parity.out
 
 /// <reference types="node" />

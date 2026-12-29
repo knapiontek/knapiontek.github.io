@@ -46,6 +46,14 @@ The screen (the piece cabinet, the part cabinetDesign) runs in the browser only:
 
 ## Not as in the prototype, on purpose
 
+- The heights off a line (Design.lines; doc/cabinets.md, 9): the user's rule, not the
+  prototype's; said under the tables, never in Documents, Test.
+- A component's row moved up or down by its arrows: the prototype had none.
+- The issues: one table right under the tables edited, always there (empty: nothing to say),
+  an issue a row (where: its place, or the table of a row it cannot read; what it is; a list
+  in it an item a line); the
+  prototype's a list of text under the notes.
+
 - A row: its cells typed per table (GroupRow, ColumnRow, ComponentRow, NoteRow); the
   prototype's any record.
 - The cabinets under the room's ceiling (room/cabinets: assemble asks it): the host gives the

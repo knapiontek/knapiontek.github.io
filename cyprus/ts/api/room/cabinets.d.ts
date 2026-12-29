@@ -7,7 +7,7 @@
 // it gives its views: the layout (2D: the components in their columns, the carcasses), the model
 // (3D: a tree for each group: what runs along it, the carcasses, their modules and fronts, every
 // product placed and drawn by its kind), the making (what to cut, how each front opens, what is
-// counted) and the problems in it. Knows no house and no room but the ceiling's height.
+// counted) and the issues in it. Knows no house and no room but the ceiling's height.
 //
 // A group's axes (right-handed): zero at the wall (an island: the back of its worktop), at its
 // left end as one faces the fronts, on the floor; x along it, h up, y toward the wall: what
@@ -521,10 +521,12 @@ export interface Making {
 
 /* ================= THE BUILD ================= */
 
-/** a fault in a component: its row in the design's components (none: the design's own), what
-    is wrong; skipped: not assembled */
-export interface Problem {
+/** an issue, for the designer: its row in the design's components (none: the design's own),
+    where it is (a component's place, G1[4]; a carcass, K12; a group, G1), what it is (a list in
+    it: an item a line, after a dash); skipped: not assembled */
+export interface Issue {
   readonly index?: number;
+  readonly where?: string;
   readonly text: string;
   readonly skipped: boolean;
 }
@@ -535,7 +537,7 @@ export interface Cabinets {
   /** a tree for each group, its zero the group's */
   readonly model: readonly TreeNode<CabinetNode>[];
   readonly making: Making;
-  readonly problems: readonly Problem[];
+  readonly issues: readonly Issue[];
 }
 
 /** the module: what the implementation gives */
@@ -552,7 +554,7 @@ export interface CabinetsModule {
   assemble(file: CabinetsFile, catalog: Catalog, ceilingHeight: number): Cabinets;
   /** a place as written: G1[4] group 1, column 4; G1[1-3] over columns 1 to 3 */
   placeLabel(group: number, column: number, span: number): string;
-  /** the check of rooms' cabinets (one room, or the house's): each problem in their files,
-      'room: text', '(skipped)' when built without it */
-  check(rooms: readonly { readonly id: string; readonly problems: readonly Problem[] }[]): Check;
+  /** the check of rooms' cabinets (one room, or the house's): each issue in their files,
+      'room: where: text', '(skipped)' when built without it */
+  check(rooms: readonly { readonly id: string; readonly issues: readonly Issue[] }[]): Check;
 }

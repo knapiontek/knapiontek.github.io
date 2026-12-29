@@ -18,7 +18,7 @@ import type {
   RoomNode, RoomShell, Rooms, SceneCasing, SceneFile, SceneFixture, SceneLamp, SceneTiles,
   SurfaceStart, TileFace, Tiling, TilesNode
 } from '../../api/room/assembly.js';
-import type { BoardPart, Cabinets, CabinetsFile, Problem } from '../../api/room/cabinets.js';
+import type { BoardPart, Cabinets, CabinetsFile, Issue } from '../../api/room/cabinets.js';
 import type { Casing, Surface, TileCount, TileRoom } from '../../api/room/tiles.js';
 import { geometry } from '../core/geometry.js';
 import * as v from 'valibot';
@@ -335,13 +335,13 @@ function assemble(shell: RoomShell, scene: SceneFile, design: CabinetsFile | und
   if (assembled) {
     nodes.push(...inScene(`${file}: cabinets`, () => placedGroups(assembled, placements)));
   }
-  const problems: readonly Problem[] = assembled?.problems ?? [];
+  const issues: readonly Issue[] = assembled?.issues ?? [];
 
   return {
     nodes,
     ...(scene.metal === undefined ? {} : { metal: scene.metal }),
     ...(assembled === undefined ? {} : { cabinets: assembled }),
-    laid, problems
+    laid, issues
   };
 }
 
