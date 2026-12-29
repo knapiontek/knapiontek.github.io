@@ -88,11 +88,9 @@ const SLIDING = [
     'drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'doorDrawerFront', 'doorDrawerBottom',
     'doorDrawerSide', 'doorDrawerBack', 'pullOutShelf'
 ];
-/** the cabinets' own rules of measure, mm: a shaker front framed when its panel inside the
-    frame is wider and higher than this, else one board; a machine on a pull-out shelf this far
-    behind the shelf's front; a plinth's grille at most so wide that it keeps this far from
-    each of its carcass's sides */
-const FRAMED_PANEL_LEAST = 20;
+/** the cabinets' own rules of measure, mm: a machine on a pull-out shelf this far behind the
+    shelf's front; a plinth's grille at most so wide that it keeps this far from each of its
+    carcass's sides */
 const MACHINE_SETBACK = 20;
 const GRILLE_FROM_SIDE = 40;
 /** the axis a side of a box faces along */
@@ -1166,22 +1164,9 @@ function assembleGroup(G, context, warn) {
         else if (opening === 'dishwasher')
             node.moves = 'door';
         to.children.push(node);
-        const frame = boards.frameWidth(use);
-        const panel = (part) => { board(node, use, part, 'doorsAndDrawers'); };
-        const framed = frame > 0 && x[1] - x[0] > 2 * frame + FRAMED_PANEL_LEAST
-            && h[1] - h[0] > 2 * frame + FRAMED_PANEL_LEAST;
-        if (!framed)
-            panel(box);
-        else {
-            panel(boxOf(x, y, [h[1] - frame, h[1]]));
-            panel(boxOf(x, y, [h[0], h[0] + frame]));
-            panel(boxOf([x[0], x[0] + frame], y, [h[0] + frame, h[1] - frame]));
-            panel(boxOf([x[1] - frame, x[1]], y, [h[0] + frame, h[1] - frame]));
-            panel(boxOf([x[0] + frame, x[1] - frame], [(y[0] + y[1]) / 2, y[1]], [h[0] + frame, h[1] - frame]));
-        }
-        for (const body of node.bodies)
-            if (body.form === 'board')
-                body.grain = 'h';
+        /* one piece, one board: its frame and panel its board's to draw */
+        node.bodies.push({ form: 'board', box, board: boards.key(use), layer: 'doorsAndDrawers',
+            grain: 'h', piece: cut });
         handle(node, item, x, h);
     };
     /** drawers behind a door: a spacer on the hinges' side, boxes of drawerBox board on ball
@@ -1419,7 +1404,9 @@ function assembleGroup(G, context, warn) {
             && openingOf(other) !== 'fixed' && by[side](other)));
     };
     /** a front panel's piece: banded where it is seen, a lacquered one lacquered there */
-    const frontPanel = (box, item) => {
+    /** a front panel: its board, one piece */
+    const frontPanel = (to, item) => {
+        const { box } = to;
         const sides = seenSides(item);
         const made = piece('frontPanel', box, {
             kind: 'frontPanel', name: `Front panel ${boards.thickness('frontPanel')}`, item, edges: sides
@@ -1429,6 +1416,8 @@ function assembleGroup(G, context, warn) {
             lacquer(made, made.size[0] >= made.size[1] ? { long: n(0), short: n(1) }
                 : { long: n(1), short: n(0) }, sides);
         }
+        to.bodies.push({ form: 'board', box, board: boards.key('frontPanel'),
+            layer: to.layer ?? LAYER.frontPanel ?? 'boards', piece: made });
     };
     const alongs = [];
     const topItem = G.items.find(item => item.type === 'worktop');
@@ -1465,24 +1454,12 @@ function assembleGroup(G, context, warn) {
             }
         }
     }
-    /** a worktop as boxes round its cut-outs */
-    const worktopBoards = (to, use) => {
-        const { x: [x0, x1], y: [py0, py1], h } = to.box;
-        const holes = cutouts.filter(cut => cut.x[0] >= x0 && cut.x[1] <= x1);
-        const ends = [x0, x1, ...holes.flatMap(cut => [cut.x[0], cut.x[1]])];
-        const xs = [...new Set(ends)].sort((a, b) => a - b);
-        for (let k = 0; k + 1 < xs.length; k++) {
-            const a = itemAt(xs, k);
-            const b = itemAt(xs, k + 1);
-            let y = py1;
-            const over = holes.filter(cut => cut.x[0] <= a && cut.x[1] >= b)
-                .sort((p, q) => p.fromWall[0] - q.fromWall[0]);
-            for (const hole of over) {
-                board(to, use, boxOf([a, b], [-hole.fromWall[0], y], h));
-                y = -hole.fromWall[1];
-            }
-            board(to, use, boxOf([a, b], [py0, y], h));
-        }
+    /** a worktop: one board, its cut-outs through it */
+    const worktopBoard = (to, use, made) => {
+        const { x: [x0, x1], h } = to.box;
+        to.bodies.push({ form: 'board', box: to.box, board: boards.key(use),
+            layer: to.layer ?? LAYER[use] ?? 'boards', grain: 'x', piece: made,
+            cutouts: cutouts.filter(cut => cut.x[0] >= x0 && cut.x[1] <= x1).map(cut => boxOf(cut.x, [-cut.fromWall[1], -cut.fromWall[0]], h)) });
     };
     /* a worktop's and an end panel's edges the room sees: the front; an island's back; a
        worktop's end over an end panel, or banded all round; less what its maker finishes */
@@ -1521,13 +1498,7 @@ function assembleGroup(G, context, warn) {
             const use = worktop.use;
             const node = draft('worktop', 'Worktop', 'worktop', boxOf(item.x, fromWall(worktop.fromWall[0], worktop.fromWall[1]), item.h), item);
             const made = topPiece(use, node.box, item);
-            worktopBoards(node, use);
-            for (const body of node.bodies) {
-                if (body.form === 'board') {
-                    body.piece = made;
-                    body.grain = 'x';
-                }
-            }
+            worktopBoard(node, use, made);
             made.holesFrom = { x: 'left', y: 'back' };
             for (const cut of cutouts.filter(each => each.x[0] >= x0 && each.x[1] <= x1)) {
                 made.cutouts.push({
@@ -1608,8 +1579,7 @@ function assembleGroup(G, context, warn) {
         }
         else if (item.type === 'frontPanel' && item.carcass === undefined) {
             const node = draft('frontPanel', 'Front panel', 'frontPanel', boxOf(item.x, fromWall(frontFace - boards.thickness('frontPanel'), frontFace), item.h), item);
-            whole(node, 'frontPanel');
-            frontPanel(node.box, item);
+            frontPanel(node, item);
             alongs.push(node);
         }
     }
@@ -1705,8 +1675,7 @@ function assembleGroup(G, context, warn) {
             }
             else if (member.type === 'frontPanel') {
                 const panel = draft('frontPanel', 'Front panel', 'frontPanel', boxOf(member.x, fromWall(carcassFront, panelFace), member.h), member);
-                whole(panel, 'frontPanel');
-                frontPanel(panel.box, member);
+                frontPanel(panel, member);
                 node.children.push(panel);
             }
         }
@@ -1840,7 +1809,9 @@ function assembleGroup(G, context, warn) {
     }
     for (const { where, text } of holeIssues(pieces))
         warn(where, text);
-    return { node: nodeOf(group, [0, 0, 0]), pieces, fronts, counts };
+    /** a board as its kind draws it, in its node's axes */
+    const draw = (board, box, finished, grain, cutouts) => context.catalog.product(board).kind('board').solids(box, finished, grain, cutouts);
+    return { node: nodeOf(group, [0, 0, 0], draw), pieces, fronts, counts };
 }
 /** ids unique among siblings: the kind, numbered when more */
 function named(list) {
@@ -1861,17 +1832,20 @@ function named(list) {
 /* ================= THE MODEL: DRAFTS AS NODES ================= */
 /** a draft as a node: its zero (its left, its back, its bottom) from its parent's; its extent and
     its bodies from its zero */
-function nodeOf(each, parent) {
+function nodeOf(each, parent, draw) {
     const zero = [each.box.x[0], each.box.y[1], each.box.h[0]];
     const own = (box) => boxOf([box.x[0] - zero[0], box.x[1] - zero[0]], [box.y[0] - zero[1], box.y[1] - zero[1]], [box.h[0] - zero[2], box.h[1] - zero[2]]);
     const parts = each.bodies.map(body => {
         if (body.form === 'box') {
             return { form: 'box', box: own(body.box), material: body.material, layer: body.layer };
         }
+        const box = own(body.box);
+        const finished = body.piece ? finishedOf(body.box, body.piece) : undefined;
         return {
-            form: 'board', ...(body.piece ? { name: body.piece.name } : {}), box: own(body.box),
+            form: 'board', ...(body.piece ? { name: body.piece.name } : {}), box,
             board: body.board, layer: body.layer, ...(body.grain ? { grain: body.grain } : {}),
-            ...(body.piece ? { finished: finishedOf(body.box, body.piece) } : {})
+            ...(finished ? { finished } : {}),
+            solids: draw(body.board, box, finished, body.grain, (body.cutouts ?? []).map(own))
         };
     });
     const data = {
@@ -1882,7 +1856,7 @@ function nodeOf(each, parent) {
     };
     return {
         id: each.id, offset: [zero[0] - parent[0], zero[1] - parent[1], zero[2] - parent[2]], turn: 0,
-        extent: own(each.box), data, children: each.children.map(child => nodeOf(child, zero))
+        extent: own(each.box), data, children: each.children.map(child => nodeOf(child, zero, draw))
     };
 }
 /* ================= WHAT LEAVES THE BUILD ================= */

@@ -57,6 +57,32 @@ const HINGE: HingeDimensions = {
   }
 };
 
+story('A board cut to size: plain, a worktop round its cut-outs, a shaker front', () => {
+  // prototype: room/cabinets.js:657 (the front's frame and panel); 733 (worktopBoards)
+  const boxes = (parts: readonly { readonly solid: Parameters<typeof geometry.solid.bounds>[0]
+  }[]): readonly unknown[] => parts.map(part => geometry.solid.bounds(part.solid));
+  const side = shapes.board({ x: [0, 18], y: [-550, 0], h: [0, 720] }, { board: 'carcass' }, 0,
+    []);
+  show('a side: one box', boxes(side), [{ x: [0, 18], y: [-550, 0], h: [0, 720] }]);
+  const top = shapes.board({ x: [0, 1000], y: [-600, 0], h: [0, 38] },
+    { board: 'worktop', finished: [[0, -1, 0]] }, 0, [{ x: [200, 700], y: [-500, -100],
+      h: [0, 38] }]);
+  show('a worktop round a sink\'s cut-out: four boxes', boxes(top), [
+    { x: [0, 200], y: [-600, 0], h: [0, 38] }, { x: [200, 700], y: [-100, 0], h: [0, 38] },
+    { x: [200, 700], y: [-600, -500], h: [0, 38] }, { x: [700, 1000], y: [-600, 0], h: [0, 38] }]);
+  show('its front edge finished where it is the worktop\'s, the cut-out\'s bare',
+    top.map(part => (typeof part.look === 'object' && 'board' in part.look
+      ? part.look.finished?.length : undefined)), [1, 0, 1, 1]);
+  const door = shapes.board({ x: [0, 244], y: [-18, 0], h: [0, 717] }, { board: 'front' }, 50,
+    []);
+  show('a shaker door: its frame round, its panel set back 9', boxes(door), [
+    { x: [0, 244], y: [-18, 0], h: [667, 717] }, { x: [0, 244], y: [-18, 0], h: [0, 50] },
+    { x: [0, 50], y: [-18, 0], h: [50, 667] }, { x: [194, 244], y: [-18, 0], h: [50, 667] },
+    { x: [50, 194], y: [-9, 0], h: [50, 667] }]);
+  show('too small for a frame: one box', shapes.board({ x: [0, 100], y: [-18, 0],
+    h: [0, 100] }, { board: 'front' }, 50, []).length, 1);
+});
+
 story('A hinge on a door, left and right', () => {
   // prototype: library/shapes.js:907 (hinge); room/cabinets.js:497, 498 (shapeOf, holesOf)
   const left = shapes.hinge(HINGE, 'left', 2, 0);

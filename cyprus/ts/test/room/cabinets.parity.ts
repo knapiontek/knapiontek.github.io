@@ -3,14 +3,16 @@
 // room/cabinets.js builds of its room/<room>.cabinets.json, each put as the prototype writes it:
 // the layout (each component placed, each carcass, each group's depths and worktop), the pieces
 // to cut, the fronts, the counts, the problems, and the tree (each node: where it is, its size,
-// its boards, its product, how it moves). A hood's chimney: the prototype's reaches the ceiling
+// its boards as drawn (their board's solids: a box each), its product, how it moves). A front's
+// and a front panel's finished faces left out (the module's its piece's, the prototype's none).
+// A hood's chimney: the prototype's reaches the ceiling
 // only once its room places it, so its height is left out, and the height of a group with a
 // hood in it; it stands 2 mm over its zero, ours on it. The prototype is only read.
 // Run: npx tsx ts/test/room/cabinets.parity.ts > ts/test/room/cabinets.parity.out
 
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
-import type { Box } from '../../api/core/geometry';
+import type { Box, Geometry } from '../../api/core/geometry';
 import type { TreeNode } from '../../api/core/hierarchy';
 import type { ApplianceHeights, Catalogs } from '../../api/library/catalog';
 import type {
@@ -28,6 +30,8 @@ const { cabinets }: { readonly cabinets: CabinetsModule } =
   await import(new URL('room/cabinets.js', JS).href);
 const { catalogs }: { readonly catalogs: Catalogs } =
   await import(new URL('library/catalog.js', JS).href);
+const { geometry }: { readonly geometry: Geometry } =
+  await import(new URL('core/geometry.js', JS).href);
 
 /** what the prototype's modules give, as they give it */
 interface PrototypeCabinets {
@@ -229,19 +233,26 @@ function nodesOf(node: TreeNode<CabinetNode>, path: string): unknown[] {
     && node.id === 'hood';
   const size = extent ? [extent.x[1] - extent.x[0], extent.y[0] - extent.y[1],
     hood ? undefined : extent.h[1] - extent.h[0]] : undefined;
-  const parts = data.parts.map(part => {
+  /* a front's, a front panel's finished faces: the module's its piece's, the prototype's none */
+  const unbanded = kind === 'front' || kind === 'frontPanel';
+  const parts = data.parts.flatMap((part): unknown[] => {
     if (part.form === 'board') {
-      return {
-        form: 'box', box: six(part.box), product: part.board,
-        layer: part.layer === data.layer ? undefined : part.layer, grain: part.grain,
-        banded: part.finished
-      };
+      return part.solids.map(each => {
+        const box = geometry.solid.bounds(each.solid);
+        const look = typeof each.look === 'object' && 'board' in each.look ? each.look
+          : undefined;
+        return {
+          form: 'box', box: box ? six(box) : [], product: part.board,
+          layer: part.layer === data.layer ? undefined : part.layer, grain: part.grain,
+          banded: unbanded ? undefined : look?.finished
+        };
+      });
     }
     if (part.form === 'box') {
-      return { ...part, box: six(part.box), layer: part.layer === data.layer ? undefined
-        : part.layer };
+      return [{ ...part, box: six(part.box), layer: part.layer === data.layer ? undefined
+        : part.layer }];
     }
-    return part;
+    return [part];
   });
   const movers = data.movers.map(mover => ('direction' in mover ? {
     id: mover.id, pivot: [0, 0, 0], axis: [0, 1, 0], sign: -1, travel: mover.distance,

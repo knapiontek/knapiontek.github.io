@@ -14,7 +14,7 @@
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Box, Range, Vec2, Vec3 } from '../core/geometry';
-import type { Hand, Shape, Size } from './shapes';
+import type { Hand, Shape, Size, SolidPart } from './shapes';
 
 /* ================= A PRODUCT ================= */
 
@@ -97,6 +97,10 @@ export interface Board {
   readonly frameWidth: number;
   readonly lacquered: boolean;
   readonly factoryEdges: readonly string[];
+  /** a piece of it cut to a box (in its node's axes), its faces finished and its grain, its
+      cut-outs through it: as drawn (library/shapes: board; framed by its frame width) */
+  solids(box: Box, finished: readonly Vec3[] | undefined, grain: 'x' | 'h' | undefined,
+    cutouts: readonly Box[]): readonly SolidPart[];
 }
 
 /** a tile's module: its length (the longer side), its width, its joint */

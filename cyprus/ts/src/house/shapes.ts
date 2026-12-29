@@ -558,15 +558,12 @@ const housePart = (part: HousePart): Model3dPart => ({
 /** a room's parts, the fittings in its metal */
 function roomParts(parts: readonly (BoardPart | Part)[], metal: string | undefined,
   where: string): readonly Model3dPart[] {
-  return parts.map((part): Model3dPart => {
-    if (part.form === 'board') {
-      return { form: 'solid', solid: solid.of(part.box), layer: part.layer,
-        look: { board: part.board, ...(part.finished ? { finished: part.finished } : {}),
-          ...(part.grain ? { grain: part.grain } : {}) } };
-    }
-    if (part.material !== 'metal') return part;
+  return parts.flatMap((part): readonly Model3dPart[] => {
+    /* a board as its board draws it */
+    if (part.form === 'board') return part.solids.map(each => ({ ...each, layer: part.layer }));
+    if (part.material !== 'metal') return [part];
     if (metal === undefined) throw new Error(`${where}: a part in the fittings' metal, no metal`);
-    return { ...part, material: metal };
+    return [{ ...part, material: metal }];
   });
 }
 

@@ -6,7 +6,9 @@
 // the same shape, each with its own dimensions. Only library/catalog draws them: a room asks
 // its product's kind for its shape and gives what it knows of where it stands (the side, the
 // gap, the room it fits in); the catalog gives the product's dimensions. A view draws the parts;
-// a room places the shape by its anchor.
+// a room places the shape by its anchor. A board too is drawn here, cut to the size the room
+// gives (a carcass's side, a worktop with its cut-outs, a shaker front): its board's kind draws
+// it (library/catalog: Board.solids).
 //
 // A model in 3D: what a view shows (app/view3d, app/view2d), whatever it is of (a house, its
 // rooms): a tree of nodes, each with its parts (a form of a shape, a solid already made, tiles
@@ -602,6 +604,12 @@ export interface RiserDimensions {
     room gives of where it stands. A fitting is drawn round its anchor, its zero at its left,
     its back, its bottom. Drawn by library/catalog only: a room asks its product's kind */
 export interface Shapes {
+  /** a board cut to a box (in its node's axes), as drawn, with the board's look: one solid less
+      its cut-outs (each a box through it: a sink's, a hob's, a basin's holes); framed (frame:
+      its board's frame width, the panel inside it at least 20 each way): the frame and the
+      panel in it, set back half the board's thickness from the front */
+  board(box: Box, look: BoardLook, frame: number, cutouts: readonly Box[]):
+    readonly SolidPart[];
   /** the solid a part fills, in its axes: a box; an extrusion along x (a casing under a slope, a
       hood's body). None: a part round or flat (a cylinder, a ring, a rectangle, a tube, a text,
       a mesh), or an extrusion along another axis: not a solid a check looks at */

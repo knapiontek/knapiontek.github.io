@@ -13,6 +13,13 @@ room asks its product's kind (ts/case/library/catalog.md):
 - `room/assembly.js:200` `const A = catalog.product(f.product, f.chosen), size = bodyOf(A, { width: f.length, depth: f.depth, height: f.`
 - `room/assembly.js:201` `const offset = zeroAt(f.offset, shapeOf(A, size, options).anchor, FRONT[f.front]);   // the scene's point its `
 
+## shapes.board
+
+- `room/cabinets.js:657` `const w = C.frameWidth(i.type), part = (/** @type {Box} */ b) => board(d, i.type, b, 'doorsAndDrawers');`
+- `room/cabinets.js:733` `const worktopBoards = (d, use) => {`
+- the prototype's cabinets draw a shaker front's frame and panel, a worktop's boxes round its
+  cut-outs; here the library draws a board cut to size (its board's kind: Board.solids).
+
 ## shapes.hinge
 
 - `library/shapes.js:925` `case 'hinge': return hinge(A, options);`

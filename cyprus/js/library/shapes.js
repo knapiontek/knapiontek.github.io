@@ -1126,7 +1126,57 @@ function solidOf(part) {
     const outline = part.outline.map((point) => [point[0] + part.at[1], point[1] + part.at[2]]);
     return geometry.solid.sweep(FACING_X, geometry.region.ofPolygon(outline), [part.at[0], part.at[0] + part.length]);
 }
+/* ================= A BOARD CUT TO SIZE ================= */
+/** a framed board's panel: at least so much wider and higher than its frame, each way */
+const FRAMED_PANEL_LEAST = 20;
+/** a box of a board round its cut-outs: its look, its faces finished only where they are the
+    board's own (a cut-out's faces bare, as cut) */
+function boardBox(of, whole, look) {
+    const RANGES = ['x', 'y', 'h'];
+    const own = look.finished?.filter(way => RANGES.every((key, k) => {
+        const sign = way[k] ?? 0;
+        return sign === 0 || Math.abs(of[key][sign < 0 ? 0 : 1] - whole[key][sign < 0 ? 0 : 1])
+            < 1e-6;
+    }));
+    return { form: 'solid', solid: geometry.solid.of(of),
+        look: { ...look, ...(own ? { finished: own } : {}) } };
+}
+function boardShape(box, look, frame, cutouts) {
+    const { x, y, h } = box;
+    const framed = frame > 0 && x[1] - x[0] > 2 * frame + FRAMED_PANEL_LEAST
+        && h[1] - h[0] > 2 * frame + FRAMED_PANEL_LEAST;
+    if (framed) {
+        /* its frame round, its panel set back half the board */
+        const inner = [h[0] + frame, h[1] - frame];
+        const parts = [{ x, y, h: [h[1] - frame, h[1]] },
+            { x, y, h: [h[0], h[0] + frame] }, { x: [x[0], x[0] + frame], y, h: inner },
+            { x: [x[1] - frame, x[1]], y, h: inner },
+            { x: [x[0] + frame, x[1] - frame], y: [(y[0] + y[1]) / 2, y[1]], h: inner }];
+        return parts.map((part) => ({ form: 'solid', solid: geometry.solid.of(part),
+            look }));
+    }
+    /* round its cut-outs: a strip between each two of their ends along x, its boxes from the
+       back between the holes over it */
+    const ends = [...new Set([x[0], x[1], ...cutouts.flatMap(cut => cut.x)])]
+        .filter(at => at >= x[0] && at <= x[1]).sort((a, b) => a - b);
+    const parts = [];
+    for (let k = 0; k + 1 < ends.length; k++) {
+        const a = ends[k] ?? x[0];
+        const b = ends[k + 1] ?? x[1];
+        let to = y[1];
+        for (const cut of cutouts.filter(each => each.x[0] <= a && each.x[1] >= b)
+            .sort((p, q) => q.y[1] - p.y[1])) {
+            if (cut.y[1] < to)
+                parts.push({ x: [a, b], y: [cut.y[1], to], h });
+            to = Math.min(to, cut.y[0]);
+        }
+        if (to > y[0])
+            parts.push({ x: [a, b], y: [y[0], to], h });
+    }
+    return parts.map(part => boardBox(part, box, look));
+}
 export const shapes = {
+    board: boardShape,
     solid: solidOf,
     hinge: hingeShape,
     bumper: bumperShape,

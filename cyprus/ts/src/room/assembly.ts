@@ -366,11 +366,14 @@ function solids(room: Room, axes: LocalAxes, path: string): readonly RoomSolid[]
     const its = ('layer' in data ? data.layer : undefined) ?? layer;
     const product = data.kind === 'fixture' || 'product' in data && data.product ? at : undefined;
     for (const part of partsOf(data)) {
-      const solid = part.form === 'board' ? geometry.solid.of(part.box) : shapes.solid(part);
-      if (solid === undefined || geometry.solid.isEmpty(solid)) continue;
-      const placedLayer = part.layer ?? its;
-      found.push({ what: `${at} ${placedLayer}`, layer: placedLayer,
-        solid: geometry.solid.place(own, solid), ...(product ? { product } : {}) });
+      const all = part.form === 'board' ? part.solids.map(each => each.solid)
+        : [shapes.solid(part)];
+      for (const solid of all) {
+        if (solid === undefined || geometry.solid.isEmpty(solid)) continue;
+        const placedLayer = part.layer ?? its;
+        found.push({ what: `${at} ${placedLayer}`, layer: placedLayer,
+          solid: geometry.solid.place(own, solid), ...(product ? { product } : {}) });
+      }
     }
     for (const child of node.children ?? []) walk(child, own, at, its);
   };

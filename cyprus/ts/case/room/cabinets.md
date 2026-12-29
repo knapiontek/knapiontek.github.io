@@ -37,3 +37,7 @@ assemble stands for cabinetsOf; its views for what the callers read of its resul
 
 - The check of the cabinets' files: here, beside what finds the problems (assemble); the
   prototype writes it in the view (app/docs.js:57).
+- A piece of board is one board of the tree, once (its name the cut list's): a shaker front
+  one board, a worktop one board with its cut-outs; its board draws it (library/shapes: board,
+  by Board.solids), the prototype's cabinets as five boards (room/cabinets.js:657) and as boxes
+  round the cut-outs (room/cabinets.js:733).

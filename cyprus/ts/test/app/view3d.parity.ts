@@ -4,10 +4,12 @@
 // pieces differently, so compared: what is drawn of each group (its layer, floor, group of
 // cabinets, room) and look: its meshes and their area; the edges of each layer and floor: their
 // length, within 6% (a line where two pieces meet split or not); the kitchen's moving parts: what
-// each does; what covers each room from above. The lamps and the hood are drawn in the library's
-// own forms (library/shapes: a visualization, not the prototype's): not compared. three.js from its
-// package for both (the prototype's from its CDN: here the same, by a hook on the import). The
-// prototype is only read.
+// each does; what covers each room from above. A front panel's edges the cut list does not
+// lacquer: the module's bare, as cut (the prototype's lacquered): compared in its board's look.
+// The lamps and the hood are drawn in the library's own forms (library/shapes: a
+// visualization, not the prototype's): not compared. three.js from its package for both (the
+// prototype's from its CDN: here the same, by a hook on the import). The prototype is only
+// read.
 // Run: npx tsx ts/test/app/view3d.parity.ts > ts/test/app/view3d.parity.out
 
 /// <reference types="node" />
@@ -193,6 +195,19 @@ const OWN_FORMS: readonly string[] = ['downlights', 'pendants', 'hood'];
 const compared = <Value>(totals: Map<string, Value>): Map<string, Value> =>
   new Map([...totals].filter(([key]) => !OWN_FORMS.includes(key.split('|')[0] ?? '')));
 
+/** a front panel's faces as the prototype draws them: its bare edges (the module's: those
+    the cut list does not lacquer, as cut) in its board's look */
+function lacquered(totals: Map<string, { meshes: number; area: number }>):
+  Map<string, { meshes: number; area: number }> {
+  const out = new Map<string, { meshes: number; area: number }>();
+  for (const [key, total] of totals) {
+    const as = key.startsWith('frontPanels|') && key.endsWith(' bare') ? key.slice(0, -5) : key;
+    const known = out.get(as);
+    out.set(as, known ? { meshes: known.meshes, area: known.area + total.area } : total);
+  }
+  return out;
+}
+
 /** each key of either: the ours and the prototype's, where they differ (more than a hundredth) */
 function differences<Value>(mine: Map<string, Value>, their: Map<string, Value>,
   same: (first: Value | undefined, second: Value | undefined) => boolean): readonly string[] {
@@ -212,9 +227,10 @@ const sameTotal = (first: { meshes: number; area: number } | undefined,
 for (const path of ['', 'house/ground/room_356', 'house/upper/bathroom_5']) {
   story(`${path || 'the site'}: what is drawn, by group and look; the edges, by group`, () => {
     const { meshes, lines, theirMeshes, theirLines } = drawn(path);
-    show('groups and looks drawn', compared(meshes).size, compared(theirMeshes).size);
+    show('groups and looks drawn', compared(lacquered(meshes)).size,
+      compared(lacquered(theirMeshes)).size);
     show('their area (m²): each the prototype\'s',
-      differences(compared(meshes), compared(theirMeshes), sameTotal), []);
+      differences(compared(lacquered(meshes)), compared(lacquered(theirMeshes)), sameTotal), []);
     show('edges: each layer\'s and floor\'s length (m) the prototype\'s',
       differences(compared(lines), compared(theirLines), within), []);
     show('nothing left undrawn', ours.count().skipped, theirs.count().skipped);

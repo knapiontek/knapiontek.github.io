@@ -7,10 +7,12 @@ The library opened: its groups, its materials
 
 The kitchen's boards: as the cabinets cut them, as the views show them
   the carcass board: 18 thick, a sheet 2070 wide { thickness: 18, depth: 2070, length: 2800, frameWidth: 0, lacquered: false, factoryEdges: [] }  ✓
+  a side cut of it: one box as drawn, in its look [{ board: egger-u708-st9-18 }]  ✓
   it looks: grey, its core chipboard           { finish: matt, color: #9a9d9c, core: { color: #cdbb94, surface: chipboard } }  ✓
   the worktop: 650 deep, its front edge finished [650, [front]]  ✓
   it looks: the oak decor                      decor  ✓
   the shaker fronts: a frame 50 wide           50  ✓
+  a door cut of them: its frame and its panel  5  ✓
   they look lacquered, their core fibre        { finish: lacquer, color: #3a4868, core: { color: #b89d76, surface: fibre } }  ✓
   drawer parts: no depth given                 undefined  ✓
 

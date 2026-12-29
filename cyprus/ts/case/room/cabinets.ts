@@ -189,6 +189,24 @@ story('The model: a tree for the group, its products placed by their kinds', () 
     ['hafele-axilo-h150', [0, 100]]);
 });
 
+story('Each piece to cut a board of the tree, once: the same parts as the cut list\'s', () => {
+  // prototype: room/cabinets.js:657 (a front: five boards), 733 (a worktop: boxes round its
+  //   cut-outs)
+  const boards = tree.flatMap(([, node]) => node.data.parts.flatMap(part =>
+    (part.form === 'board' ? [part] : [])));
+  const cut = kitchen.making.pieces.filter(piece => piece.board !== undefined);
+  show('as many boards in the tree as pieces of board', boards.length, cut.length);
+  show('each named as the cut list names it', boards.filter(part => part.name === undefined)
+    .length, 0);
+  show('the same names, as many each', [...new Set(cut.map(piece => piece.name))].sort()
+    .filter(name => boards.filter(part => part.name === name).length
+      !== cut.filter(piece => piece.name === name).length), []);
+  const front = tree.find(([, node]) => node.data.kind === 'front')?.[1];
+  const door = front?.data.parts.find(part => part.form === 'board');
+  show('a front: one board, drawn by its board as its frame and panel', [front?.data.parts.length,
+    door?.form === 'board' ? door.solids.length : 0], [1, 5]);
+});
+
 story('What the cabinets hold, counted', () => {
   // prototype: room/cabinets.js:419 (countsOf); room/docs.js:132 (counts)
   const { counts } = kitchen.making;

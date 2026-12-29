@@ -431,17 +431,15 @@ const housePart = (part) => ({
 });
 /** a room's parts, the fittings in its metal */
 function roomParts(parts, metal, where) {
-    return parts.map((part) => {
-        if (part.form === 'board') {
-            return { form: 'solid', solid: solid.of(part.box), layer: part.layer,
-                look: { board: part.board, ...(part.finished ? { finished: part.finished } : {}),
-                    ...(part.grain ? { grain: part.grain } : {}) } };
-        }
+    return parts.flatMap((part) => {
+        /* a board as its board draws it */
+        if (part.form === 'board')
+            return part.solids.map(each => ({ ...each, layer: part.layer }));
         if (part.material !== 'metal')
-            return part;
+            return [part];
         if (metal === undefined)
             throw new Error(`${where}: a part in the fittings' metal, no metal`);
-        return { ...part, material: metal };
+        return [{ ...part, material: metal }];
     });
 }
 /** what a room's node is drawn with */

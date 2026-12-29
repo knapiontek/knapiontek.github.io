@@ -26,7 +26,9 @@ import type { Check, TreeNode } from '../core/hierarchy';
 import type {
   ApplianceHeights, Catalog, ProductRef, Product
 } from '../library/catalog';
-import type { Hand, HolePurpose, Mover, Part, Shape, Slide } from '../library/shapes';
+import type {
+  Hand, HolePurpose, Mover, Part, Shape, Slide, SolidPart
+} from '../library/shapes';
 
 /* ================= THE VOCABULARY ================= */
 
@@ -341,10 +343,11 @@ export type NodeKind =
   | 'frontPanel' | 'islandBackPanel' | 'carcass' | 'module' | 'front' | 'drawer' | 'bay'
   | 'product';
 
-/** a board as drawn: its name as the cut list has it (none: not cut as a piece), its box in
-    its node's axes, its board (a product of the library), its decor's grain (along x or up),
-    its faces finished (banded, lacquered, the maker's), each the way it faces (none: not cut as
-    a piece, no bare edge) */
+/** a board of a node: a piece of the cut list once (its name as the cut list has it; none:
+    not cut as a piece), its box in its node's axes, its board (a product of the library), its
+    decor's grain (along x or up), its faces finished (banded, lacquered, the maker's), each the
+    way it faces (none: not cut as a piece, no bare edge); as its board draws it (Board.solids:
+    a worktop less its cut-outs, a shaker front's frame and panel) */
 export interface BoardPart {
   readonly form: 'board';
   readonly name?: string;
@@ -353,6 +356,7 @@ export interface BoardPart {
   readonly layer: string;
   readonly grain?: 'x' | 'h';
   readonly finished?: readonly Vec3[];
+  readonly solids: readonly SolidPart[];
 }
 
 /** a node's data: what it is, its name, its layer; its boards and other parts, in its own axes;

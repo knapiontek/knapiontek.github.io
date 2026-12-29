@@ -652,13 +652,16 @@ function lookOf(kind: KindEntry): Look | undefined {
 
 /* ================= KINDS ================= */
 
-const boardOf = (board: BoardEntry): Board => ({
+const boardOf = (key: string, board: BoardEntry): Board => ({
   thickness: board.thickness,
   ...(board.depth === undefined ? {} : { depth: board.depth }),
   ...(board.length === undefined ? {} : { length: board.length }),
   frameWidth: board.frameWidth ?? 0,
   lacquered: board.lacquered ?? false,
-  factoryEdges: board.factoryEdges ?? []
+  factoryEdges: board.factoryEdges ?? [],
+  solids: (box, finished, grain, cutouts) => shapes.board(box, { board: key,
+    ...(finished ? { finished } : {}), ...(grain ? { grain } : {}) }, board.frameWidth ?? 0,
+  cutouts)
 });
 
 /** the sizes a tile is made in, the same either way round */
@@ -815,7 +818,7 @@ const fixture = (draw: (size: Size) => Shape, body: Size): Fixture =>
 
 /** what a room may ask a product as, by its kind */
 function kindsOf(key: string, kind: KindEntry): Partial<ProductKinds> {
-  if (kind.kind === 'board') return { board: boardOf(kind.entry) };
+  if (kind.kind === 'board') return { board: boardOf(key, kind.entry) };
   if (kind.kind === 'tile') return { tile: tileOf(key, kind.entry) };
   if (kind.kind === 'hinge') return { hinge: hingeOf(kind.entry) };
   if (kind.kind === 'drawerSystem') return { drawerSystem: drawerSystemOf(key, kind.entry) };

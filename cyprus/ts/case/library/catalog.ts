@@ -175,9 +175,13 @@ story('The kitchen\'s boards: as the cabinets cut them, as the views show them',
   // prototype: room/cabinets.js:219, 220, 316, 401, 470, 750 (boardOf, lacquered, factoryEdges);
   //   app/view3d.js:250, 438 (lookOf)
   const carcass = product('egger-u708-st9-18');
-  show('the carcass board: 18 thick, a sheet 2070 wide', carcass.kind('board'),
+  const { solids, ...board } = carcass.kind('board');
+  show('the carcass board: 18 thick, a sheet 2070 wide', board,
     { thickness: 18, depth: 2070, length: 2800, frameWidth: 0, lacquered: false,
       factoryEdges: [] });
+  show('a side cut of it: one box as drawn, in its look', solids({ x: [0, 18], y: [-550, 0],
+    h: [0, 720] }, undefined, undefined, []).map(each => each.look),
+  [{ board: 'egger-u708-st9-18' }]);
   show('it looks: grey, its core chipboard', carcass.look,
     { finish: 'matt', color: '#9a9d9c', core: { color: '#cdbb94', surface: 'chipboard' } });
   const worktop = product('egger-h1180-st37-38x650');
@@ -186,6 +190,8 @@ story('The kitchen\'s boards: as the cabinets cut them, as the views show them',
   show('it looks: the oak decor', worktop.look?.finish, 'decor');
   const front = product('shaker-english-navy-18');
   show('the shaker fronts: a frame 50 wide', front.kind('board').frameWidth, 50);
+  show('a door cut of them: its frame and its panel', front.kind('board').solids({ x: [0, 244],
+    y: [-18, 0], h: [0, 717] }, undefined, 'h', []).length, 5);
   show('they look lacquered, their core fibre', front.look,
     { finish: 'lacquer', color: '#3a4868', core: { color: '#b89d76', surface: 'fibre' } });
   show('drawer parts: no depth given', product('board-16-drawer-parts').kind('board').depth,

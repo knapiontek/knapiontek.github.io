@@ -46,6 +46,12 @@ The model: a tree for the group, its products placed by their kinds
   its boards                                   7  ✓
   a leg: a product, drawn as tall as the plinth [hafele-axilo-h150, [0, 100]]  ✓
 
+Each piece to cut a board of the tree, once: the same parts as the cut list's
+  as many boards in the tree as pieces of board 18  ✓
+  each named as the cut list names it          0  ✓
+  the same names, as many each                 []  ✓
+  a front: one board, drawn by its board as its frame and panel [1, 5]  ✓
+
 What the cabinets hold, counted
   carcasses, those hung                        [2, 0]  ✓
   drawers by system                            { drawer: 1, drawerM: 0, board: 0 }  ✓
