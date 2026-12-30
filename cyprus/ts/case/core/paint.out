@@ -1,0 +1,21 @@
+core/paint
+
+Plaster over part of a wall's face: the face cut, the part under it plastered
+  its outer face: plastered 3000 wide, bare beyond (m²) [7.8, 5.2]  ✓
+  the plaster: the facade's layer, the insulation its bare under it [facade, insulation]  ✓
+  its other faces as they were: none coated    true  ✓
+
+Two coats where both lie: the later over the earlier
+  white over all of it, the plinth over its foot (m²) [10.5, 2.5]  ✓
+
+Tiles laid from their corner: their pattern starts there
+  a point of the face: its place in the pattern, from the corner (x, h) [750, 800]  ✓
+  no offset: the face's own pattern            [1000, 2000]  ✓
+
+A face out of the coat's plane, or facing the other way in it: as it was
+  nothing coated                               true  ✓
+
+A face against another solid: coated still, seen while that one is hidden
+  the EPS behind the lawn: plastered, covered by the lawn [true, true]  ✓
+
+every operation of the contract in a story  ✓
