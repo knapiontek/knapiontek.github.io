@@ -158,6 +158,24 @@ story('The drawer: of the system, its box\'s boards, out by its runners', () => 
       .map(piece => piece.name), ['Drawer bottom', 'Drawer back D']);
 });
 
+const WARDROBE = await cabinets.read(new URL('room/wardrobe_3.cabinets.json', DATA));
+const wardrobe = cabinets.assemble(WARDROBE, catalog, 2600);
+
+story('An inset drawer front: in its carcass\'s opening, 2 short all round; its box behind',
+  () => {
+  // prototype: room/cabinets.js:520 (a front over its module; none inset)
+  const fronts = wardrobe.making.fronts.filter(front => front.carcass === 'P1');
+  show('carcass P1, 800 wide (sides 18): the drawers\' fronts, x and h',
+    fronts.map(front => [front.x, front.h]), [[[20, 780], [70, 366]], [[20, 780], [370, 666]]]);
+  const pieces = wardrobe.making.pieces.filter(piece => piece.carcass === 'P1');
+  const front = pieces.find(piece => piece.kind === 'front');
+  const side = pieces.find(piece => piece.kind === 'side');
+  show('the front: flush with the carcass\'s side (at 10 + 397 from the wall), 16 thick',
+    [front?.box.y, side?.box.y[0]], [[-407, -391], -407]);
+  const ends = pieces.filter(piece => piece.kind === 'drawerEnd').map(piece => piece.box.y[0]);
+  show('the boxes: their fronts against the fronts\' backs', Math.min(...ends), -391);
+});
+
 story('The pieces to cut: each with its edges, its holes', () => {
   // prototype: room/cabinets.js:478 (piece), 967 (holeIn); room/docs.js:119 (pieces)
   const { pieces } = kitchen.making;

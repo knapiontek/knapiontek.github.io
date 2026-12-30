@@ -33,6 +33,11 @@ The drawer: of the system, its box's boards, out by its runners
   all of it slides out toward the front        [{ id: drawer, direction: [0, -1, 0], distance: 500 }]  ✓
   its boards: a bottom and a back              [Drawer bottom, Drawer back D]  ✓
 
+An inset drawer front: in its carcass's opening, 2 short all round; its box behind
+  carcass P1, 800 wide (sides 18): the drawers' fronts, x and h [[[20, 780], [70, 366]], [[20, 780], [370, 666]]]  ✓
+  the front: flush with the carcass's side (at 10 + 397 from the wall), 16 thick [[-407, -391], -407]  ✓
+  the boxes: their fronts against the fronts' backs -391  ✓
+
 The pieces to cut: each with its edges, its holes
   how many                                     18  ✓
   the door's side: its sizes, its front edge banded [[550, 720], [front]]  ✓

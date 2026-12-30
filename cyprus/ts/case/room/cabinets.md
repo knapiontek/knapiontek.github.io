@@ -41,3 +41,5 @@ assemble stands for cabinetsOf; its views for what the callers read of its resul
   one board, a worktop one board with its cut-outs; its board draws it (library/shapes: board,
   by Board.solids), the prototype's cabinets as five boards (room/cabinets.js:657) and as boxes
   round the cut-outs (room/cabinets.js:733).
+- An inset front (tag inset, a drawer's): in its carcass's opening, 2 short all round, its
+  box against it; the prototype's fronts lie over their modules only.

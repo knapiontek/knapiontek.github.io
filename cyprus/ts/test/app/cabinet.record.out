@@ -44,7 +44,7 @@ wardrobe_3: the tables, the materials, the fronts, what is wrong
   wardrobe_3: columns: each row's cells        8 items  ✓
   wardrobe_3: components: each row's cells     31 items  ✓
   wardrobe_3: notes: each row's cells          6 items  ✓
-  wardrobe_3: the materials' table             4 items  ✓
+  wardrobe_3: the materials' table             5 items  ✓
   wardrobe_3: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
   wardrobe_3: what is wrong                    0 items  ✓
   the tables back as the file: the file as read true  ✓
@@ -54,7 +54,7 @@ wardrobe_4: the tables, the materials, the fronts, what is wrong
   wardrobe_4: columns: each row's cells        7 items  ✓
   wardrobe_4: components: each row's cells     26 items  ✓
   wardrobe_4: notes: each row's cells          6 items  ✓
-  wardrobe_4: the materials' table             4 items  ✓
+  wardrobe_4: the materials' table             5 items  ✓
   wardrobe_4: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
   wardrobe_4: what is wrong                    0 items  ✓
   the tables back as the file: the file as read true  ✓
@@ -64,7 +64,7 @@ wardrobe_8: the tables, the materials, the fronts, what is wrong
   wardrobe_8: columns: each row's cells        6 items  ✓
   wardrobe_8: components: each row's cells     22 items  ✓
   wardrobe_8: notes: each row's cells          6 items  ✓
-  wardrobe_8: the materials' table             4 items  ✓
+  wardrobe_8: the materials' table             5 items  ✓
   wardrobe_8: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
   wardrobe_8: what is wrong                    0 items  ✓
   the tables back as the file: the file as read true  ✓

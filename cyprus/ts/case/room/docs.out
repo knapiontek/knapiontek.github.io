@@ -1,7 +1,7 @@
 room/docs
 
 The docs file read: its format, its version, every field of its kind
-  wardrobe 3's: its blocks, its categories, its sections of notes [[KO, SZ, PL, CO], 3, 2]  ✓
+  wardrobe 3's: its blocks, its categories, its sections of notes [[KO, SZ, FR, PL, CO], 3, 2]  ✓
   a quantity counted: the file's terms         { of: [carcass.m2], allowance: waste, per: sheet, up: 0 }  ✓
   its faults: none                             []  ✓
 
@@ -17,7 +17,8 @@ A row: the same parts, the longer side first, its edges along each, its sums
   a side lying the other way: turned, its edge along its width [KO-19, Side, 397, 0, 340, 1]  ✓
   where they stand: a carcass, ×2 for two there P3U ×2  ✓
   the block's sums: formulas of its rows       [21.564843 =SUM(G9:G32), 73 =SUM(H9:H32), 61.319 =SUM(I9:I32), 86.8 =SUM(J9:J32)]  ✓
-  backs: not banded, cut                       [undefined, 2.156 =(C50+E50)*H50/1000]  ✓
+  the drawers' inset fronts: the opening less 2 all round, banded all round [FR-01, drawer front, 760, 2, 296, 2]  ✓
+  backs: not banded, cut                       [undefined, 2.156 =(C57+E57)*H57/1000]  ✓
   the kitchen's fronts: by what they do (the file's names), width × height [FR-08, door, drawers behind it, 594, 2, 517, 2]  ✓
   a worktop's cut-outs: a line each, its corner from the left end and the back CH 560×490 @ 429x54
 CS 680×420 @ 1805x110  ✓
@@ -29,8 +30,8 @@ The Estimate: the parameters, a category a row, a thing a row
   its shops' links                             castorama.pl  ✓
 
 A quantity counted: its value and its formula from the same terms
-  the cuts of three blocks: the Cut list's sums 171.9008 ='Cut list'!$J$33+'Cut list'!$J$46+'Cut list'!$J$57  ✓
-  their banding + 10%                          120.56946 =('Cut list'!$I$33+'Cut list'!$I$46)*(1+0.1)  ✓
+  the cuts of four blocks: the Cut list's sums 187.3968 ='Cut list'!$J$33+'Cut list'!$J$46+'Cut list'!$J$64+'Cut list'!$J$53  ✓
+  their banding + 10%                          133.9085 =('Cut list'!$I$33+'Cut list'!$I$46+'Cut list'!$I$53)*(1+0.1)  ✓
   the runners of each length (the drawers of board) [8 =8, 8 =8]  ✓
   shelf pins in packs of 100                   1 =ROUNDUP(40/100,0)  ✓
   confirmats: 16 a carcass, in packs of 1000   1 =ROUNDUP(13*16/1000,0)  ✓
@@ -38,9 +39,9 @@ A quantity counted: its value and its formula from the same terms
   a number given: no formula (the kitchen's connecting screws) { value: 1 }  ✓
 
 The sums: furniture, appliances, the reserve, the total; what is not included
-  the furniture: its categories; no appliances [4529.32 =H7+H11+H14, 0 =0]  ✓
-  the reserve: 5% of the furniture             [0.05, 226.47 =ROUND(H24*G26,2)]  ✓
-  the total                                    [TOTAL GROSS, undefined, undefined, undefined, undefined, undefined, 4755.79 =H24+H25+H26]  ✓
+  the furniture: its categories; no appliances [4686.83 =H7+H11+H14, 0 =0]  ✓
+  the reserve: 5% of the furniture             [0.05, 234.34 =ROUND(H24*G26,2)]  ✓
+  the total                                    [TOTAL GROSS, undefined, undefined, undefined, undefined, undefined, 4921.17 =H24+H25+H26]  ✓
   then what is not included, the way to the notes [[undefined, • Labour, transport.], [undefined, • Questions and assumptions: see the sheet Notes.]]  ✓
 
 The Notes: a section lettered, a note numbered on through them

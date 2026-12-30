@@ -1,11 +1,11 @@
 // ts/case/room/docs.ts: the use cases of room/docs, as the Documents use it, on the house's own
 // rooms, as assembled from data/: wardrobe 3 (two runs of carcasses, drawers of board on ball
-// runners) and the kitchen (fronts by what they do, the worktop's cut-outs, notes with an
-// appliance's links). Its docs file read; the Cut list (a block a kind or a board, a row the
-// same parts, its sums); the Estimate (the parameters, a quantity counted: its value and its
-// formula from the same terms, a value, the sums, the reserve, the total); the Notes (lettered,
-// numbered, each on its own: nothing refers to them); a docs file naming what the room has not:
-// its faults; the check.
+// runners, their inset fronts) and the kitchen (fronts by what they do, the worktop's cut-outs,
+// notes with an appliance's links). Its docs file read; the Cut list (a block a kind or a board, a
+// row the same parts, its sums); the Estimate (the parameters, a quantity counted: its value and
+// its formula from the same terms, a value, the sums, the reserve, the total); the Notes (lettered,
+// numbered, each on its own: nothing refers to them); a docs file naming what the room has not: its
+// faults; the check.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/docs.ts > ts/case/room/docs.out
 
@@ -70,7 +70,7 @@ story('The docs file read: its format, its version, every field of its kind', ()
   // prototype: room/docs.js:109 (readFormat … 'docs')
   show('wardrobe 3\'s: its blocks, its categories, its sections of notes',
     [wardrobe.file.blocks.map(block => block.code), wardrobe.file.categories.length,
-      wardrobe.file.notes.length], [['KO', 'SZ', 'PL', 'CO'], 3, 2]);
+      wardrobe.file.notes.length], [['KO', 'SZ', 'FR', 'PL', 'CO'], 3, 2]);
   show('a quantity counted: the file\'s terms',
     wardrobe.file.categories[0]?.items[0]?.quantity,
     { of: ['carcass.m2'], allowance: 'waste', per: 'sheet', up: 0 });
@@ -104,8 +104,11 @@ story('A row: the same parts, the longer side first, its edges along each, its s
   show('the block\'s sums: formulas of its rows', row(cut, 33).slice(6, 10),
     ['21.564843 =SUM(G9:G32)', '73 =SUM(H9:H32)', '61.319 =SUM(I9:I32)',
       '86.8 =SUM(J9:J32)']);
-  show('backs: not banded, cut', row(cut, 50).slice(8, 10), [undefined,
-    '2.156 =(C50+E50)*H50/1000']);
+  show('the drawers\' inset fronts: the opening less 2 all round, banded all round',
+    rowOf(cut, cells => cells[0] === 'FR-01')?.cells.slice(0, 6).map(seen),
+    ['FR-01', 'drawer front', 760, 2, 296, 2]);
+  show('backs: not banded, cut', rowOf(cut, cells => cells[0] === 'PL-01')?.cells.slice(8, 10)
+    .map(seen), [undefined, '2.156 =(C57+E57)*H57/1000']);
   const fronts = sheet(kitchen, 'Cut list');
   show('the kitchen\'s fronts: by what they do (the file\'s names), width × height',
     rowOf(fronts, cells => cells[0] === 'FR-08')?.cells.slice(0, 6).map(seen),
@@ -135,10 +138,10 @@ story('A quantity counted: its value and its formula from the same terms', () =>
   // prototype: room/docs.js:267 (evalQty); 310 (toExcel)
   const estimate = sheet(wardrobe, 'Estimate');
   const quantity = (id: number): unknown => row(estimate, id)[4];
-  show('the cuts of three blocks: the Cut list\'s sums', quantity(12),
-    '171.9008 =\'Cut list\'!$J$33+\'Cut list\'!$J$46+\'Cut list\'!$J$57');
-  show('their banding + 10%', quantity(13), '120.56946 =(\'Cut list\'!$I$33+\'Cut list\'!$I$46)'
-    + '*(1+0.1)');
+  show('the cuts of four blocks: the Cut list\'s sums', quantity(12),
+    '187.3968 =\'Cut list\'!$J$33+\'Cut list\'!$J$46+\'Cut list\'!$J$64+\'Cut list\'!$J$53');
+  show('their banding + 10%', quantity(13), '133.9085 =(\'Cut list\'!$I$33+\'Cut list\'!$I$46'
+    + '+\'Cut list\'!$I$53)*(1+0.1)');
   show('the runners of each length (the drawers of board)', [quantity(15), quantity(16)],
     ['8 =8', '8 =8']);
   show('shelf pins in packs of 100', quantity(19), '1 =ROUNDUP(40/100,0)');
@@ -154,11 +157,11 @@ story('The sums: furniture, appliances, the reserve, the total; what is not incl
   // prototype: core/estimate.js:76 (totals, reserve, grand)
   const estimate = sheet(wardrobe, 'Estimate');
   show('the furniture: its categories; no appliances', [row(estimate, 24)[7],
-    row(estimate, 25)[7]], ['4529.32 =H7+H11+H14', '0 =0']);
+    row(estimate, 25)[7]], ['4686.83 =H7+H11+H14', '0 =0']);
   show('the reserve: 5% of the furniture', row(estimate, 26).slice(6, 8),
-    [0.05, '226.47 =ROUND(H24*G26,2)']);
+    [0.05, '234.34 =ROUND(H24*G26,2)']);
   show('the total', row(estimate, 27).slice(1, 8), ['TOTAL GROSS', undefined, undefined,
-    undefined, undefined, undefined, '4755.79 =H24+H25+H26']);
+    undefined, undefined, undefined, '4921.17 =H24+H25+H26']);
   show('then what is not included, the way to the notes', [row(estimate, 30), row(estimate, 31)],
     [[undefined, '• Labour, transport.'], [undefined,
       '• Questions and assumptions: see the sheet Notes.']]);

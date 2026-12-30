@@ -40,10 +40,11 @@ Every component has exactly one **type**, which decides what is made. **Tags** a
 | dishwasher | cabinet | the front on the appliance's door, no carcass |
 | island | worktop | a worktop of the island's material, the island's back panel; the island stands free (no wall) |
 | open | cabinet, drawer | no front: open shelves (no door, no hinges), or a drawer whose box is seen; the back runs behind it |
+| inset | drawer | its front in the carcass's opening, a set gap short all round, flush with the carcass's front, of the drawers' front board; the box behind it, screwed to it |
 | basin | cabinet, drawer | a basin stands on the top over it: the top has its tap's and its waste's round holes |
 | banded | worktop | a top banded all round (a vanity's top of board in a wet room) |
 
-A component has at most one of fridge, freezer, dishwasher. These exclude each other too: dummy with bins, dummy with an inner drawer, a coffee machine, an air fryer and board drawers, open with dummy, open with an appliance, a coffee machine, an air fryer or board drawers, and in one carcass a sink with a hob.
+A component has at most one of fridge, freezer, dishwasher. These exclude each other too: dummy with bins, dummy with an inner drawer, a coffee machine, an air fryer and board drawers, open with dummy, inset with open, dummy, bins or an inner drawer, open with an appliance, a coffee machine, an air fryer or board drawers, and in one carcass a sink with a hob.
 
 ## 3. The carcass
 
@@ -127,7 +128,7 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 - A carcass has one width; a run that does not fit ends with one shorter carcass, or two, at the low wall. Nothing stands before a passage or by a door.
 - **The carcass** is a box: two sides the whole height, a bottom and a top board between them, a back of hardboard nailed on. Under the roof's slope each carcass is lower (the run steps down): its top stands a set distance under the lowest point of the ceiling over it. It stands on adjustable legs, levelled, with a waterproof plinth set back at the front, and is fixed to the wall with brackets under its top board.
 - **Inside:** two drawers at the bottom, in two rows of one height: boxes of board on full-extension ball-bearing runners, of the length chosen for the carcass's depth (a group's own, or the settings'), opened by pressing. Over them a fixed shelf, and over that shelves on one grid of heights, the same in every carcass of the room, so the shelves of carcasses side by side are in one line and the carcass's top falls on a line of the grid. Fixed shelves stiffen the carcass; the others are loose on supports, shallower than the carcass, with play on both sides.
-- In the walk-in wardrobes there are no fronts: the shelves are open. A niche with fronts (bedroom 6): fronts of the decor's board, laid on the carcass, drawers' fronts and doors over them, on hinges, opened by pressing.
+- In the walk-in wardrobes the shelves are open, the drawers' fronts inset (in the carcass's opening, of white board 16, the drawer's box screwed to them, pressed to open). A niche with fronts (bedroom 6): fronts of the decor's board, laid on the carcass, drawers' fronts and doors over them, on hinges, opened by pressing.
 - **Edges:** only those that show: the front edges of sides, top and bottom boards and shelves, the top edges of the drawers' walls; fronts all round, in their decor. No banding on backs and drawer bottoms.
 
 ## 8. The cut list and the estimate

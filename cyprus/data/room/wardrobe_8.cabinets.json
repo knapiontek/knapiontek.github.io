@@ -15,7 +15,7 @@
    "group": 1,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -24,7 +24,7 @@
    "group": 1,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -42,7 +42,7 @@
    "group": 1,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -51,7 +51,7 @@
    "group": 1,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -69,7 +69,7 @@
    "group": 1,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -78,7 +78,7 @@
    "group": 1,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -105,7 +105,7 @@
    "group": 1,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -114,7 +114,7 @@
    "group": 1,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -148,7 +148,7 @@
    "group": 2,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -157,7 +157,7 @@
    "group": 2,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -175,7 +175,7 @@
    "group": 2,
    "height": 318,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -184,7 +184,7 @@
    "group": 2,
    "height": 309,
    "span": 1,
-   "tags": ["open"],
+   "tags": ["inset"],
    "type": "drawer"
   },
   {
@@ -225,6 +225,7 @@
  "materials": {
   "backPanel": "hdf-white-3",
   "carcass": "white-melamine-18",
+  "drawer": "white-melamine-16",
   "drawerBox": "white-melamine-16",
   "plinth": "plinth-pvc-50-white"
  },
@@ -272,7 +273,7 @@
   },
   "drawers": {
    "board": {
-    "backClearance": 40,
+    "backClearance": 30,
     "lift": 10,
     "setback": 2,
     "sideHeight": 264

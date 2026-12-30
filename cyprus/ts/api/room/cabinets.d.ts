@@ -37,10 +37,11 @@ export type ComponentType =
   | 'space' | 'plasterboard' | 'plinth' | 'worktop' | 'endPanel' | 'wallPanel' | 'frontPanel'
   | 'strip' | 'cabinet' | 'drawer' | 'oven' | 'microwave';
 
-/** what a component has or holds, beyond its type */
+/** what a component has or holds, beyond its type (inset: a drawer's front in its carcass's
+    opening, flush with it, its box behind it) */
 export type Tag =
   | 'dummy' | 'hob' | 'sink' | 'basin' | 'banded' | 'bins' | 'innerDrawer' | 'island' | 'coffee'
-  | 'airfryer' | 'doorDrawers' | 'fridge' | 'freezer' | 'dishwasher' | 'open';
+  | 'airfryer' | 'doorDrawers' | 'fridge' | 'freezer' | 'dishwasher' | 'open' | 'inset';
 
 /** what a cut-out in a top is for */
 export type CutoutPurpose = 'sink' | 'hob' | 'basin';

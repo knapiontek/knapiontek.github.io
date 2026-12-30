@@ -15,6 +15,13 @@
    "title": "DRAWERS – every part of White melamine chipboard 16 mm 16: the boxes on ball runners, the top edges banded"
   },
   {
+   "code": "FR",
+   "cut": true,
+   "heads": ["Function", "Width", "Height", "Qty"],
+   "id": "fronts",
+   "title": "FRONTS – White melamine chipboard 16 mm, in the carcass's opening, 2 mm short all round, banded all round; the drawer's box screwed on behind; push to open"
+  },
+  {
    "code": "PL",
    "cut": true,
    "id": "backPanel",
@@ -48,12 +55,12 @@
      "name": "Drawer board",
      "quantity": {
       "allowance": "waste",
-      "of": ["drawerBox.m2"],
+      "of": ["drawerBox.m2", "fronts.m2"],
       "per": "sheet",
       "up": 0
      },
      "spec": "White melamine chipboard 16 mm 16, sheet 2800 × 2070",
-     "use": "the drawer boxes"
+     "use": "the drawer boxes and their fronts (cut list: DRAWERS, FRONTS)"
     },
     {
      "id": "backBoard",
@@ -77,7 +84,7 @@
      "id": "cutting",
      "product": "m-hm-board-cutting",
      "quantity": {
-      "of": ["carcass.cut", "drawerBox.cut", "backPanel.cut"]
+      "of": ["carcass.cut", "drawerBox.cut", "backPanel.cut", "fronts.cut"]
      },
      "use": "every part, by the cut list"
     },
@@ -86,9 +93,9 @@
      "product": "edge-banding-white-22",
      "quantity": {
       "allowance": "rate.edgeAllowance",
-      "of": ["carcass.edge", "drawerBox.edge"]
+      "of": ["carcass.edge", "drawerBox.edge", "fronts.edge"]
      },
-     "use": "the edges seen of the carcasses and the drawers, by the cut list + 10%"
+     "use": "the edges seen of the carcasses and the drawers, the fronts all round, by the cut list + 10%"
     }
    ],
    "name": "Cutting and banding"
@@ -184,7 +191,12 @@
   "note": "Sizes: length × width, the longer side first.\nEdge: how many finished edges run along the size beside it (0, 1, 2), as on the wholesaler's order form.\nTotals: banding = the length of the banded edges × the quantity; cuts = (length + width) × the quantity.\nCarcass: the sides' depth 297 (group 1), 397 (group 2), the back (3) behind, against the wall; inside = width − 2 × 18.\nShelves on the grid 686 + k × 340: fixed on every 2nd line, the full depth; adjustable = inside − 2 × 1, depth − 20.\nDrawers: the box = inside − 2 × 12.7 (the runners) × the runner's length; the bottom under the sides, the front and the back between them, 264 high.\nBanding: only the edges seen (the front edges of the carcass, the shelves, the top edges of the drawer boxes; an open drawer also the front ends of its sides and bottom); the side of every edge in the Assembly sheet.",
   "title": "Cut list – walk-in wardrobe 4 (sizes in mm)"
  },
- "fronts": [],
+ "fronts": [
+  {
+   "name": "drawer front",
+   "type": "drawer"
+  }
+ ],
  "notes": [
   {
    "name": "CONSTRUCTION",

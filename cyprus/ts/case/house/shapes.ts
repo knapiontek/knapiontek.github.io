@@ -207,7 +207,7 @@ story('The house\'s own check: no solid of the house in another, nor in what sta
       ['House: no solid in another', []]);
     show('what it looked at: the house\'s own solids, those in its rooms',
       check.about.slice(0, check.about.indexOf(') against') + 1),
-      'Every solid of the house (309 of its own, 1808 in its rooms)');
+      'Every solid of the house (309 of its own, 1850 in its rooms)');
   });
 
 story('The house in 3D: each node with what is drawn of it, its layer and floor as it lies', () => {

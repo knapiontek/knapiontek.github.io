@@ -67,10 +67,10 @@ function testSheet(title, checks) {
         { kind: 'head', cells: ['Test', 'Details: what it checks', 'Result'] }];
     for (const check of checks) {
         rows.push({ level: 0, cells: [check.name, check.about, check.items.length
-                    ? mark(false, `✗ ${check.items.length}`) : mark(true, '✓')] }, ...check.items.map((item) => ({ level: 1, cells: [item] })));
+                    ? mark(false, `✗ ${check.items.length}`) : mark(true, '✓')] }, ...check.items.map((item) => ({ level: 1, cells: [item, '', mark(false, '✗')] })));
     }
-    rows.push({ cells: ['Result: ✓ nothing to correct; ✗ and how many to correct (listed under'
-                + ' it).'] });
+    rows.push({ cells: ['Result: ✓ nothing to correct; ✗ and how many to correct, each listed'
+                + ' under it with its own ✗.'] });
     return { name: 'Test', columns, rows, tree: 'open' };
 }
 /* ================= THE BOOK ================= */
