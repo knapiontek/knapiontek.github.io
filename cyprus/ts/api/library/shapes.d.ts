@@ -20,7 +20,7 @@
 //     and typed; nothing is guessed for the room.
 //   - every type is a type a caller reads: a part's form not drawn here is not here.
 
-import type { Box, Range, Solid, Vec2, Vec3 } from '../core/geometry';
+import type { Box, Face, Range, Solid, Vec2, Vec3 } from '../core/geometry';
 import type { TreeNode } from '../core/hierarchy';
 
 /* ================= PARTS ================= */
@@ -207,10 +207,8 @@ export interface SideLook {
 
 /** a solid already made, in its node's axes, and how it looks: a material's key, a board's, by
     side; the material of its cut faces (a plan's); its own layer and floor (none: its node's);
-    under a finish, its raw material and the layer of the finish (the raw shows with that layer
-    off); drawn without its edges (glass); the moving part it moves with; where its texture
-    starts (none: its axes' zero); the piece it is of (a board's solids: of one piece, no edge
-    between them; none: of its node's) */
+    drawn without its edges (glass); the moving part it moves with; the piece it is of (a
+    board's solids: of one piece, no edge between them; none: of its node's) */
 export interface SolidPart {
   readonly form: 'solid';
   readonly solid: Solid;
@@ -218,27 +216,24 @@ export interface SolidPart {
   readonly cap?: string;
   readonly layer?: string;
   readonly floor?: string;
-  readonly raw?: string;
-  readonly finish?: string;
   readonly edges?: false;
   readonly mover?: string;
-  readonly uvAt?: Vec3;
   readonly piece?: number;
 }
 
-/** tiles on a face (they have no thickness): its outline and the way it faces, in its node's
-    axes; how they look; their layer (with it off, what they lie on shows its own) */
-export interface TilesPart {
-  readonly form: 'tiles';
-  readonly points: readonly Vec3[];
-  readonly normal: Vec3;
-  readonly look: TileLook;
+/** a coat on a face (core/paint: no thickness): the face it covers (its outline, the way it
+    faces), in its node's axes; how it looks (a material's key, or tiles: their pattern starts
+    where they are laid from); its layer (with it off, what it lies on shows its own) */
+export interface CoatPart {
+  readonly form: 'coat';
+  readonly face: Face;
+  readonly look: string | TileLook;
   readonly layer: string;
 }
 
 /** a part of a model: a form of a shape (its material never 'metal': the metal given), a solid,
-    tiles */
-export type Model3dPart = Part | SolidPart | TilesPart;
+    a coat */
+export type Model3dPart = Part | SolidPart | CoatPart;
 
 /** a node of a model: its name; its layer and its floor (none: on none); a group of cabinets
     (what is under it shows and hides with it); a room's furniture (shown with that room picked,

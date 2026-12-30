@@ -169,7 +169,7 @@ At each end the long walls run on past the gable as wings, 640 wide (EPS 200 + b
 
 ### 8.5 Facade finish
 
-Read from the elevations (image, not dimension). Covers the EPS facing the air; a later row wins. Not listed: white plaster (the portal: wings, heads, roof ends; the long walls).
+Read from the elevations (image, not dimension). Covers the EPS facing the air: each element's outer sides (`outer`, read from the plans: its face, its ends seen from outside) and the reveals of the openings through them; a later row wins. Not listed: white plaster (the portal: wings, heads, roof ends; the long walls).
 
 | Side of the EPS facing the air | Region | Finish |
 |---|---|---|

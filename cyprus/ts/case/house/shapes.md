@@ -57,5 +57,9 @@ for the house's check of its solids.
 - A glazed frame's inner outline: the outline inset by the frame's width all round
   (core/geometry: inset), every opening having a sill (the prototype's types: glazed.sill true
   on both, house/shapes.js:170).
-- A part's raw under a facade finish: its type's raw; the finish's layer (the prototype's
-  finish: 'facade', house/shapes.js:119) is no part's: the view's.
+- The facade's finish: coats on an element's faces (core/paint), the element itself its raw
+  (an EPS: insulation), one solid a floor; the prototype split the solid by the finishes
+  (house/shapes.js:110) and bared what touched another solid. A face is coated on the
+  element's outer sides (`outer`, a list: its face, its ends seen from outside) and on the
+  reveals of the openings through them, as the elevation of that side has it; every other face
+  bare.

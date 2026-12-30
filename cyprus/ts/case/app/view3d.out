@@ -1,9 +1,9 @@
 app/view3d
 
-Two blocks side by side: of one layer welded; of two, each against the other raw
+Two blocks side by side: of one layer welded; of two, each face kept; a coat
   one layer: the faces between them gone (10 of 12) 10  ✓
   two layers: the faces between them kept, each a piece 12  ✓
-  the finished block: its look, and where it lies against the other its raw [concrete, graphite, insulation]  ✓
+  the coated block: its own look, the coat's on the face it covers [concrete, graphite, insulation]  ✓
   the facade off: the finished block raw all over [#dcc35e, #dcc35e]  ✓
   the facade on: its finish again              [#45494d, #dcc35e]  ✓
   the edges: none on the seam of one layer, its outline true  ✓

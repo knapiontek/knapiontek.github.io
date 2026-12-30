@@ -31,8 +31,8 @@ import type { Issue } from '../room/cabinets';
 
 /* ================= THE MODEL ================= */
 
-/** a side of the house: a compass side, or under it */
-export type Side = Facing | 'down';
+/** a side of the house: a compass side, over it or under it */
+export type Side = Facing | 'up' | 'down';
 
 /** a line over y, h (a wall's top under the roof, a finish's edge): at y it is h high, rising
     the roof's pitch toward +y (1) or −y (−1) */
@@ -74,8 +74,9 @@ export type ElementTypes = { readonly [key: string]: ElementType };
 
 /** an element: its type (a key of the element types); its top under the roof; its section over
     y, h (none: its box's); the lines its top is under; what it is cut by (ids of elements or
-    voids); the side it faces out (an element of the facade); its floor (none: its type's); its
-    openings */
+    voids); the sides of its box it faces out on (its faces there finished as the facade's
+    elevations have them, and its openings' reveals; none or empty: no face finished); its floor
+    (none: its type's); its openings */
 export interface Element extends ModelNode {
   readonly type: string;
   readonly floor?: string;
@@ -83,7 +84,7 @@ export interface Element extends ModelNode {
   readonly section?: readonly Vec2[];
   readonly below?: readonly HouseLine[];
   readonly cuts?: readonly string[];
-  readonly outer?: Side;
+  readonly outer?: readonly Side[];
   readonly openings?: readonly Opening[];
 }
 

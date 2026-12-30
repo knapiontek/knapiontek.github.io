@@ -5,7 +5,7 @@
 // is drawn; the site; the house in 3D; its check: no solid in another.
 
 import type {
-  Box, LocalAxes, HalfPlane, HalfSpace, Plane, Range, Rect, Region, Slope, Solid, Vec2, Vec3
+  Box, Face, LocalAxes, HalfPlane, HalfSpace, Plane, Range, Rect, Region, Slope, Solid, Vec2, Vec3
 } from '../../api/core/geometry.js';
 import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type {
@@ -16,21 +16,22 @@ import type {
   HousePart, HouseShape, HouseShapes, ShapesById
 } from '../../api/house/shapes.js';
 import type {
-  Light, Model3d, Model3dNode, Model3dPart, Mover, Part, Slide
+  CoatPart, Light, Model3d, Model3dNode, Model3dPart, Mover, Part, Slide
 } from '../../api/library/shapes.js';
 import type { BoardPart, CabinetNode } from '../../api/room/cabinets.js';
 import type { Facing, RoomNode, RoomSolid } from '../../api/room/assembly.js';
 import { geometry } from '../core/geometry.js';
 import { rooms as roomAssembly } from '../room/assembly.js';
 
-const { region, slope, solid } = geometry;
+const { plane, region, slope, solid, vector } = geometry;
 /* ================= THE SIDES ================= */
 
 /** a compass side: the axis it faces along (x East, y North), the way */
 interface Way { readonly axis: 'x' | 'y' | 'h'; readonly sign: 1 | -1 }
 const SIDE: { readonly [side in Side]: Way } = {
   E: { axis: 'x', sign: 1 }, W: { axis: 'x', sign: -1 },
-  N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, down: { axis: 'h', sign: -1 }
+  N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, up: { axis: 'h', sign: 1 },
+  down: { axis: 'h', sign: -1 }
 };
 
 /* ================= THE HOUSE PLACED ================= */
@@ -217,30 +218,93 @@ function houseShapesOf(house: HouseModel): ShapesById {
   const openingPrisms = openings.map(openingPrism);
 
   /* ---------- the elements: cut, split between the floors, finished ---------- */
-  const finishesOf = (each: PlacedElement): readonly Finish[] => house.finishes.filter(rule =>
-    (rule.elements ? rule.elements.includes(each.element.id)
-      : !!each.type.facade && (!rule.side || rule.side === each.element.outer)));
   const finishCuts = (rule: Finish): readonly HalfSpace[] => [
     ...limits(rule.x, 0), ...limits(rule.y, 1), ...limits(rule.h, 2),
     ...(rule.below ?? []).map(line => slope.under(slopeOf(line, roof)))
   ];
+  /** a side's outward direction */
+  const outward = (side: Side): Vec3 => {
+    const { axis, sign } = SIDE[side];
+    return [axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'h' ? sign : 0];
+  };
+  const SIDES: readonly Side[] = ['N', 'S', 'E', 'W', 'up', 'down'];
+  /** a point in a box (a millimetre's give) */
+  const within = (box: Box, point: Vec3): boolean => point[0] > box.x[0] - 1
+    && point[0] < box.x[1] + 1 && point[1] > box.y[0] - 1 && point[1] < box.y[1] + 1
+    && point[2] > box.h[0] - 1 && point[2] < box.h[1] + 1;
+  /** a box's bound on a side (its x, y or h there) */
+  const boundOf = (box: Box, side: Side): number => {
+    const { axis, sign } = SIDE[side];
+    const range = axis === 'x' ? box.x : axis === 'y' ? box.y : box.h;
+    return sign > 0 ? range[1] : range[0];
+  };
+  /* the facade's finish: coats on the faces (core/paint), the element as it is under them.
+     A face of the element's box on one of its outer sides is finished, as the elevation of
+     that side has it; a reveal of an opening through it (a face in the opening's box), as the
+     elevation of the opening's side; every other face bare. An elevation: the element's own
+     finish (an EPS's), the rules of that side (or of none, or naming the element) over it, a
+     later over an earlier. A face takes the field the material behind it is in: a field's
+     bound in the face's plane counts it in only when the field runs on behind it */
+  const coatsOf = (each: PlacedElement, of: Solid): readonly CoatPart[] => {
+    const { type, element, box } = each;
+    const outer = element.outer ?? [];
+    if (!outer.length) return [];
+    const through = openings.flatMap(opening => ('outer' in opening.opening
+      && outer.includes(opening.opening.outer) ? [{ box: opening.box,
+        side: opening.opening.outer }] : [])).filter(opening => opening.box.x[0] < box.x[1]
+      && opening.box.x[1] > box.x[0]
+      && opening.box.y[0] < box.y[1] && opening.box.y[1] > box.y[0]
+      && opening.box.h[0] < box.h[1] && opening.box.h[1] > box.h[0]);
+    /* the elevation a face is finished as: its side's, if outer; an opening's it is a reveal of */
+    const elevationOf = (face: Face): Side | undefined => {
+      const on = SIDES.find(side => vector.dot(face.normal, outward(side)) > 1 - 1e-9
+        && face.points.every(point => {
+          const { axis } = SIDE[side];
+          return Math.abs(point[axis === 'x' ? 0 : axis === 'y' ? 1 : 2] - boundOf(box, side)) < 1;
+        }));
+      if (on) return outer.includes(on) ? on : undefined;
+      return through.find(opening => face.points.every(point => within(opening.box, point)))
+        ?.side;
+    };
+    return solid.faces(of).flatMap(face => {
+      const side = elevationOf(face);
+      if (!side) return [];
+      const at = plane.of(face);
+      const whole = plane.region(at, face);
+      /* a field's bounds on the face: across it, cut; along it (parallel), in or out whole */
+      const fieldOf = (rule: Finish): Region => {
+        const cuts = finishCuts(rule);
+        const inside = cuts.every(cut => {
+          if (Math.abs(Math.abs(vector.dot(cut.normal, face.normal)) - 1) > 1e-9) return true;
+          const gap = cut.offset - vector.dot(cut.normal, face.points[0] ?? [0, 0, 0]);
+          return gap > 1e-6 || (gap > -1e-6 && vector.dot(cut.normal, face.normal) > 0);
+        });
+        return inside ? region.clip(whole, cuts.filter(cut =>
+          Math.abs(Math.abs(vector.dot(cut.normal, face.normal)) - 1) > 1e-9)
+          .map(cut => plane.cut(at, cut))) : region.ofRect({ x: [0, 0], y: [0, 0] });
+      };
+      const rules = house.finishes.filter(rule => (rule.elements
+        ? rule.elements.includes(element.id) : !!type.facade)
+        && (!rule.side || rule.side === side));
+      const looks: readonly { readonly look: string; readonly area: Region }[] = [
+        ...(type.facade ? [{ look: type.material, area: whole }] : []),
+        ...rules.map(rule => ({ look: rule.material, area: fieldOf(rule) }))];
+      return looks.flatMap(({ look, area }) => region.polygons(area).map((polygon): CoatPart =>
+        ({ form: 'coat', face: { points: polygon.map(point => plane.unproject(at, point)),
+          normal: face.normal }, look, layer: 'facade' })));
+    });
+  };
   for (const each of elements) {
     const { element, type } = each;
     let cut = lessAll(elementPrism(each), (element.cuts ?? []).flatMap(cutPrisms));
     if (type.opened) cut = lessAll(cut, openingPrisms);
     const halves = solid.split(cut, house.split);
-    const pieces = finishesOf(each).reduce<readonly { solid: Solid; material: string }[]>(
-      (sofar, rule) => sofar.flatMap(piece => {
-        const inner = solid.cut(piece.solid, finishCuts(rule));
-        return [{ solid: inner, material: rule.material },
-          { solid: solid.minus(piece.solid, inner), material: piece.material }];
-      }),
-      [halves.below, halves.above].map(half => ({ solid: half, material: type.material })));
-    for (const piece of pieces) {
+    for (const half of [halves.below, halves.above]) {
+      const coats = coatsOf(each, half);
       give(element.id, each.zero, {
-        solid: piece.solid, material: piece.material, cap: type.cap,
-        floor: element.floor ?? type.floor ?? floorOf(middleOf(piece.solid)),
-        ...(type.facade ? { raw: type.facade.raw } : {})
+        solid: half, material: type.facade ? type.facade.raw : type.material, cap: type.cap,
+        floor: element.floor ?? type.floor ?? floorOf(middleOf(half)),
+        ...(coats.length ? { coats } : {})
       });
     }
   }
@@ -492,6 +556,8 @@ function houseShapesOf(house: HouseModel): ShapesById {
   for (const { id, zero, part } of given) {
     const offset: Vec3 = [-zero[0], -zero[1], -zero[2]];
     const moved: HousePart = { ...part, solid: solid.place({ offset, turn: 0 }, part.solid),
+      ...(part.coats === undefined ? {} : { coats: part.coats.map(coat => ({ ...coat,
+        face: { ...coat.face, points: coat.face.points.map(point => plus(point, offset)) } })) }),
       ...(part.eaves === undefined ? {} : { eaves: [part.eaves[0] - zero[1],
         part.eaves[1] - zero[1]] }) };
     drawn.get(id)?.parts.push(moved);
@@ -544,16 +610,15 @@ interface Drawn {
 }
 const NOTHING: Drawn = { parts: [], lights: [], movers: [] };
 
-/** a part of the house as a model's: its look a material's or, a roof's, by side; under a
-    finish of the facade, its raw material, the facade's layer the finish's */
-const housePart = (part: HousePart): Model3dPart => ({
+/** a part of the house as a model's: its look a material's or, a roof's, by side; its coats
+    after it (the facade's finish on its faces) */
+const housePart = (part: HousePart): readonly Model3dPart[] => [{
   form: 'solid', solid: part.solid, cap: part.cap, floor: part.floor,
   look: part.faces && part.eaves ? { ...part.faces, eavesAt: part.eaves } : part.material,
   ...(part.layer === undefined ? {} : { layer: part.layer }),
-  ...(part.raw === undefined ? {} : { raw: part.raw, finish: 'facade' }),
   ...(part.edges === false ? { edges: false } : {}),
   ...(part.mover === undefined ? {} : { mover: part.mover })
-});
+}, ...part.coats ?? []];
 
 /** a room's parts, the fittings in its metal */
 function roomParts(parts: readonly (BoardPart | Part)[], metal: string | undefined,
@@ -578,8 +643,9 @@ function roomDrawn(data: RoomNode, metal: string | undefined, where: string): Dr
     case 'casing':
       return { ...NOTHING, parts: roomParts(data.parts, metal, where) };
     case 'tiles':
-      return { ...NOTHING, parts: data.faces.map((face): Model3dPart => ({ form: 'tiles',
-        points: face.points, normal: face.normal, look: face.look, layer: data.layer })) };
+      return { ...NOTHING, parts: data.faces.map((face): Model3dPart => ({ form: 'coat',
+        face: { points: face.points, normal: face.normal }, look: face.look,
+        layer: data.layer })) };
     default: {
       const cabinet: CabinetNode = data;
       return { parts: roomParts([...cabinet.parts, ...cabinet.shape?.parts ?? []], metal, where),
@@ -621,7 +687,7 @@ function model3d(house: House, shapes: ShapesById): Model3d {
     const inRoom = roomNodeOf(data);
     const shape = inRoom ? undefined : shapes[node.id];
     const drawn: Drawn = inRoom ? roomDrawn(inRoom, metals.get(above.room ?? ''), path)
-      : shape ? { ...NOTHING, parts: shape.parts.map(housePart), movers: shape.movers }
+      : shape ? { ...NOTHING, parts: shape.parts.flatMap(housePart), movers: shape.movers }
       : NOTHING;
     const parts = new Set(shape?.parts.map(part => part.floor));
     const [only] = parts;

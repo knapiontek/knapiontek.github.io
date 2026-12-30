@@ -1,8 +1,8 @@
 // ts/api/core/surfaces.d.ts: the contract of core/surfaces: the surfaces of solids, ready to
 // draw: welded points (a point within a millimetre of one made is that one: two faces that
 // meet share their points), the faces of the solids, the visible pieces (a face loses what an
-// opposite face of its own group covers; what another group covers is a contact piece, its raw
-// material, seen while that group is hidden), every welded point on an edge a vertex of it (no
+// opposite face of its own group covers; what another group covers is a contact piece, seen
+// while that group is hidden), every welded point on an edge a vertex of it (no
 // crack, no T-junction). Knows no project and no browser: the 3D view (app/view3d) gives the
 // cells and draws the pieces.
 //
@@ -20,11 +20,10 @@ export interface Point {
 }
 /** a solid as drawn: the solid; what shows and hides it together (its layer and floor); its
     material (none: materialOf gives each face's, by its normal and its corners: a board's
-    banded edges, a roof's eaves); its edges drawn; its bare material, where it lies against
-    another solid and with its finish off, the layer of its finish; what it is a part of (two
+    banded edges, a roof's eaves); its edges drawn; under a coat (core/paint), its bare
+    material and the coat's layer (with it off, the bare shows); what it is a part of (two
     parts meeting in a plane keep their joint's line); the piece it is of (the joints: each
-    piece's own outline; a board's solids one piece, a node's own parts one); where its texture
-    starts (a tile's corner) */
+    piece's own outline; a board's solids one piece, a node's own parts one) */
 export interface Cell {
   readonly solid: Solid;
   readonly group: string;
@@ -35,7 +34,6 @@ export interface Cell {
   readonly finish?: string;
   readonly part?: string;
   readonly piece?: string;
-  readonly uvAt?: Vec3;
 }
 /** a visible piece of a face: its points (counter-clockwise seen from outside), its normal, a
     point's texture coordinates, its cell, its group, its material; the group of the solid it

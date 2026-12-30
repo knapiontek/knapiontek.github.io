@@ -7,10 +7,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { geometry } from '../core/geometry.js';
+import { paints } from '../core/paint.js';
 import { surfaces } from '../core/surfaces.js';
 import { walks } from '../core/walk.js';
 import { shapes } from '../library/shapes.js';
-const { axes, region, solid, vector } = geometry;
+const { axes, plane, solid, vector } = geometry;
 const MM = 1;
 const MM_IN_M = 0.001;
 const DEG = Math.PI / 180;
@@ -455,8 +456,7 @@ function create(options) {
     let MOVERS = new Map();
     /** a mesh's moving part, for what the hand points at */
     let MOVED = new Map();
-    let TILED = [];
-    let current;
+    let COATS = [];
     let on = () => true;
     /** the room picked (its path): only its furniture shown; none: all of it */
     let picked;
@@ -515,8 +515,7 @@ function create(options) {
         drawnNode = branch;
         around = choice.around;
         const made = surfaces.create();
-        current = made;
-        TILED = [];
+        COATS = [];
         const still = [];
         /** the solids of each moving part, apart: they turn on their own */
         const moving = new Map();
@@ -575,12 +574,17 @@ function create(options) {
                 ...(cabinets === undefined ? {} : { cabinets }),
                 ...(room === undefined ? {} : { room }) });
             data.parts.forEach(part => {
-                if (part.form === 'tiles') {
-                    TILED.push({ points: part.points.map(point => axes.place(at, point)),
-                        normal: axes.rotate(at, part.normal), uvAt: axes.place(at, part.look.from),
-                        look: keyOf({ product: part.look.product, tile: { size: part.look.size,
-                                joint: part.look.joint, shift: part.look.shift, lengthAlong: part.look.lengthAlong },
-                            color: part.look.grout }), layer: part.layer });
+                if (part.form === 'coat') {
+                    const face = { points: part.face.points.map(point => axes.place(at, point)),
+                        normal: axes.rotate(at, part.face.normal) };
+                    const where = plane.of(face);
+                    const { look } = part;
+                    COATS.push({ plane: where, region: plane.region(where, face), layer: part.layer,
+                        ...(typeof look === 'string' ? { look: keyOf({ material: look }) } : {
+                            look: keyOf({ product: look.product, tile: { size: look.size, joint: look.joint,
+                                    shift: look.shift, lengthAlong: look.lengthAlong }, color: look.grout }),
+                            offset: axes.place(at, look.from)
+                        }) });
                     return;
                 }
                 const group = groupFor(part.layer ?? data.layer, (part.form === 'solid' ? part.floor
@@ -615,7 +619,7 @@ function create(options) {
         };
         collect(branch);
         /* the tiles' pieces welded to their neighbours: where they meet a seam, no edge */
-        const stillDrawn = made.conform(tiled(made.pieces(still)));
+        const stillDrawn = made.conform(paints.paint(made, made.pieces(still), COATS));
         draw(stillDrawn);
         if (edgeLook)
             outlines(made, still, stillDrawn, edgeLook);
@@ -670,17 +674,14 @@ function create(options) {
             redraw();
     }
     /** a solid as drawn: its look (a material's; a board's faces; a roof's by side), its edges,
-        the part it is of, where its texture starts, its raw material under a finish */
+        the part it is of */
     function cellOf(part, own, placed, at, group, of) {
         const base = { solid: placed, group, ...(of ? { part: of } : {}) };
         if (part.form !== 'solid') {
             return { ...base, edges: true, material: keyOf({ material: part.material }) };
         }
         const { look } = part;
-        const raw = part.raw ? { raw: keyOf({ material: part.raw }),
-            ...(part.finish ? { finish: part.finish } : {}) } : {};
-        const shared = { ...base, edges: part.edges !== false, ...raw,
-            ...(part.uvAt ? { uvAt: axes.place(at, part.uvAt) } : {}) };
+        const shared = { ...base, edges: part.edges !== false };
         if (typeof look === 'string')
             return { ...shared, material: keyOf({ material: look }) };
         if ('board' in look) {
@@ -745,62 +746,6 @@ function create(options) {
                     ? look.eaves : look.reveals;
         return keyOf({ material: side });
     }
-    /* the tiles: a texture on what they cover, as a facade on its EPS: a face in a tile's plane
-       takes, where the tile lies, the tile's look from where it is laid; with the tiles' layer off
-       its own (raw) */
-    function tiled(pieces) {
-        if (!TILED.length || !current)
-            return pieces;
-        const welding = current;
-        const out = [];
-        for (const piece of pieces) {
-            const facing = mainAxis(piece.normal);
-            const first = piece.points[0];
-            if (!first)
-                continue;
-            const depth = first.position[facing];
-            const lying = TILED.filter(tiles => vector.dot(tiles.normal, piece.normal) > 1 - 1e-9
-                && Math.abs((tiles.points[0]?.[facing] ?? Infinity) - depth) < MM);
-            if (!lying.length) {
-                out.push(piece);
-                continue;
-            }
-            const [a, b] = UV_AXES[facing] ?? [0, 1];
-            const to2 = (point) => [point[a], point[b]];
-            const to3 = (point) => {
-                const values = [0, 0, 0];
-                values[a] = point[0];
-                values[b] = point[1];
-                values[facing] = depth;
-                return welding.weld([values[0] ?? 0, values[1] ?? 0, values[2] ?? 0]);
-            };
-            let rest = region.ofPolygon(piece.points.map(point => to2(point.position)));
-            for (const tiles of lying) {
-                const area = region.ofPolygon(tiles.points.map(to2));
-                const from = to2(tiles.uvAt);
-                const common = region.intersect(rest, area);
-                for (const polygon of region.polygons(common)) {
-                    out.push({ points: polygon.map(to3), normal: piece.normal, group: piece.group,
-                        ...(piece.cover === undefined ? {} : { cover: piece.cover }),
-                        uv: point => {
-                            const flat = to2(point);
-                            return [flat[0] - from[0], flat[1] - from[1]];
-                        },
-                        material: tiles.look,
-                        cell: { ...piece.cell, finish: tiles.layer, raw: piece.material } });
-                }
-                rest = region.minus(rest, area);
-            }
-            for (const polygon of region.polygons(rest)) {
-                out.push({ ...pieceFields(piece), points: polygon.map(to3) });
-            }
-        }
-        return out;
-    }
-    /** a piece's fields, as given */
-    const pieceFields = (piece) => ({ points: piece.points, normal: piece.normal,
-        uv: point => piece.uv(point), cell: piece.cell, group: piece.group, material: piece.material,
-        ...(piece.cover === undefined ? {} : { cover: piece.cover }) });
     /** the pieces as meshes (one per group, material, finish) and their edges */
     function draw(pieces) {
         pieceCount += pieces.length;

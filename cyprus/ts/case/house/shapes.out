@@ -7,7 +7,8 @@ The elements: cut by the roof and the openings, split between the floors
   the garden wall beside its window: floor to slab [[0, 2720]]  ✓
   the wall between the flights, its own section: 2720 to y 6568, falling under the upper flight to 2110 at the landing (y 7665): 2113 at 7660 [2720, 2113]  ✓
   the EPS split at 2720: Ground below, Upper above [ground, upper]  ✓
-  the EPS: its raw under the finish, insulation true  ✓
+  the EPS: itself insulation, one solid a floor, the facade's finish coats on it [[insulation, insulation], true]  ✓
+  its coats: never on its face against the house (facing S), its outer face (N) coated [false, true]  ✓
 
 The roof: two slopes, their own layer, their faces by side
   two slopes                                   2  ✓
@@ -31,7 +32,7 @@ The site: its lawn round the house's footprint, its surfaces on the lawn
   the surfaces: from the lawn's top up to their own, no edges [[woodHorizontal 30000,31500,15200,23700,200,500, false], [woodHorizontal 29000,30000,15540,23360,200,500, false], [paving 14800,16700,15540,19450,200,500, false], [paving 11800,15800,19500,23360,200,400, false], [paving 11800,14800,18020,19220,200,400, false]]  ✓
 
 Every look the library's
-  every material, every cap, every raw, the roof's faces: in materials.json []  ✓
+  every material, every cap, every coat, the roof's faces: in materials.json []  ✓
 
 A node's shape by its id: the roof's two slopes, an inner door on its hinge
   its parts, its moving parts                  [[2, 0], [12, 1]]  ✓
@@ -39,15 +40,15 @@ A node's shape by its id: the roof's two slopes, an inner door on its hinge
 
 The house's own check: no solid of the house in another, nor in what stands in a room
   its name, what it found: nothing             [House: no solid in another, []]  ✓
-  what it looked at: the house's own solids, those in its rooms Every solid of the house (339 of its own, 1808 in its rooms)  ✓
+  what it looked at: the house's own solids, those in its rooms Every solid of the house (309 of its own, 1808 in its rooms)  ✓
 
 The house in 3D: each node with what is drawn of it, its layer and floor as it lies
   the roof: its two slopes, solids with their faces by side, on the attic [2, true, attic]  ✓
-  an EPS wall: its finish over its raw, the facade's layer the finish's true  ✓
+  an EPS wall: a solid of insulation, its finish coats on it in the facade's layer [true, true]  ✓
   a group of the kitchen's cabinets: its furniture, a group of cabinets, on the ground [true, true, ground]  ✓
   its boards: solids in their board's look     true  ✓
   no part in the fittings' metal left: the room's given false  ✓
   its lamps: lit, none of its furniture        [6, true]  ✓
-  its floor's tiles: tiles on its faces        true  ✓
+  its floor's tiles: coats of tiles on its faces true  ✓
 
 every operation of the contract in a story  ✓

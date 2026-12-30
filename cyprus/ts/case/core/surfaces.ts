@@ -1,6 +1,6 @@
 // ts/case/core/surfaces.ts: the use cases of core/surfaces, as the 3D view uses it, on solids
 // written here: a wall of two blocks (one group) with its insulation against it (another), a
-// board drawn by its faces (its edge banded), a tile's texture from its corner.
+// board drawn by its faces (its edge banded), pieces cut again (no T-junction).
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/core/surfaces.ts > ts/case/core/surfaces.out
 
@@ -33,26 +33,24 @@ story('Two blocks of one group meet: their joint is gone; a point welded once', 
     [3000, 0, 0]);
 });
 
-story('Against another group: a contact piece, its bare material, seen while that is hidden',
-  () => {
-    // prototype: core/surfaces.js:83, 104 (contact pieces, raw); app/view3d.js:398 (raw, finish)
-    const pieces = surfaces.create().pieces([cell({ x: [0, 5000], y: [0, 240], h: [0, 2600] },
-      'blocks', 'block', { raw: 'blockRaw' }), cell({ x: [0, 5000], y: [-150, 0], h: [0, 2600] },
-      'eps', 'eps')]);
-    const against = facing(pieces, [0, -1, 0], 'blocks');
-    show('the block\'s face against the EPS: covered by it, bare', against.map(piece =>
-      [piece.cover, piece.material]), [['eps', 'blockRaw']]);
-  });
+story('Against another group: a contact piece, as it is, seen while that is hidden', () => {
+  // prototype: core/surfaces.js:83, 104 (contact pieces)
+  const pieces = surfaces.create().pieces([cell({ x: [0, 5000], y: [0, 240], h: [0, 2600] },
+    'blocks', 'block'), cell({ x: [0, 5000], y: [-150, 0], h: [0, 2600] }, 'eps', 'eps')]);
+  const against = facing(pieces, [0, -1, 0], 'blocks');
+  show('the block\'s face against the EPS: covered by it, its own material', against.map(piece =>
+    [piece.cover, piece.material]), [['eps', 'block']]);
+});
 
-story('A face\'s material by its normal; a texture from where it starts', () => {
-  // prototype: app/view3d.js:396, 395 (faceMaterial, uvAt); core/surfaces.js:62 (cellFaces)
+story('A face\'s material by its normal; its texture along x and up', () => {
+  // prototype: app/view3d.js:396 (faceMaterial); core/surfaces.js:62 (cellFaces)
   const board = cell({ x: [0, 600], y: [0, 18], h: [0, 720] }, 'carcass', 'oak', {
-    materialOf: normal => (normal[2] !== 0 ? 'core' : 'oak'), uvAt: [100, 0, 50] });
+    materialOf: normal => (normal[2] !== 0 ? 'core' : 'oak') });
   const pieces = surfaces.create().pieces([board]);
   show('its top bare, its sides of the decor', [facing(pieces, [0, 0, 1])[0]?.material,
     facing(pieces, [0, -1, 0])[0]?.material], ['core', 'oak']);
-  show('the texture\'s zero at its start, along x and up', facing(pieces, [0, -1, 0])[0]
-    ?.uv([400, 0, 350]), [300, 300]);
+  show('the texture along x and up, from the axes\' zero', facing(pieces, [0, -1, 0])[0]
+    ?.uv([400, 0, 350]), [400, 350]);
 });
 
 story('Pieces cut again (tiles): every point on an edge a vertex of it', () => {

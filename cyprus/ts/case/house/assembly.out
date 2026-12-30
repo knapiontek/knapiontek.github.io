@@ -43,6 +43,6 @@ Wrong models: each fault throws, saying where
   a type not named                             house: model.json: wall3: type block100: not named  ✓
   a cut naming nothing                         house: model.json: slab: cut chimny: names nothing  ✓
   an inner door whose product is not the library's house: door_hall_3_bathroom_7: library: no product porta-hide-x  ✓
-  a file of another version                    house: model.json: house 1, the code reads house 2  ✓
+  a file of another version                    house: model.json: house 1, the code reads house 3  ✓
 
 every operation of the contract in a story  ✓

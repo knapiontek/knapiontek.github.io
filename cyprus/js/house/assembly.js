@@ -9,7 +9,7 @@ import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
 /* ================= THE MODEL FILE ================= */
 const FORMAT = 'house';
-const VERSION = 2;
+const VERSION = 3;
 const number = v.number();
 const text = v.string();
 const flag = v.boolean();
@@ -19,7 +19,7 @@ const { range } = json;
 const optional = v.exactOptional;
 const texts = v.array(text);
 const FACING = v.picklist(['S', 'E', 'N', 'W']);
-const SIDE = v.picklist(['S', 'E', 'N', 'W', 'down']);
+const SIDE = v.picklist(['S', 'E', 'N', 'W', 'up', 'down']);
 const RECT = v.strictObject({ x: range, y: range });
 const RECTS = v.array(RECT);
 /** up the roof's pitch toward +y (1) or −y (−1) */
@@ -54,7 +54,8 @@ const INNER_DOOR = v.strictObject({
 const OPENING = v.variant('kind', [GLAZED, OUTER_DOOR, INNER_DOOR]);
 const ELEMENT = v.strictObject({
     ...NODE, type: text, floor: optional(text), top: optional(v.picklist(['roof'])),
-    section: optional(v.array(vec2)), below: LINES, cuts: optional(texts), outer: optional(SIDE),
+    section: optional(v.array(vec2)), below: LINES, cuts: optional(texts),
+    outer: optional(v.array(SIDE)),
     openings: optional(v.array(OPENING))
 });
 const ELEMENTS = v.strictObject({ ...NODE, elements: v.array(ELEMENT) });
@@ -209,7 +210,8 @@ function placed(house) {
 }
 const WAYS = {
     E: { axis: 'x', sign: 1 }, W: { axis: 'x', sign: -1 },
-    N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, down: { axis: 'h', sign: -1 }
+    N: { axis: 'y', sign: 1 }, S: { axis: 'y', sign: -1 }, up: { axis: 'h', sign: 1 },
+    down: { axis: 'h', sign: -1 }
 };
 /* a passage's door line, across its wall (y on a wall along x, x on one along y): where its
    leaf (a glass door: its frame) stands; the rooms on its two sides end there (room/tiles: a

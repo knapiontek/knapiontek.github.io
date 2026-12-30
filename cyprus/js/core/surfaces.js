@@ -19,24 +19,15 @@ function edgesOf(items) {
     });
     return edges;
 }
-/** a face's texture coordinates: along x and up its slope (facing along x: along y and up),
-    from where the texture starts */
-function uvOf(normal, start) {
+/** a face's texture coordinates: along x and up its slope (facing along x: along y and up) */
+function uvOf(normal) {
     const [nx, ny, nz] = normal.map(Math.abs);
     const ends = nx !== undefined && ny !== undefined && nz !== undefined && nx >= ny && nx >= nz;
     /* up the slope: across the face, square to x; flat: towards +y */
     const across = ends ? X : vector.cross(normal, X);
     const up = ends ? X : across[2] < -1e-6 || (Math.abs(across[2]) <= 1e-6 && across[1] < 0)
         ? vector.scale(vector.unit(across), -1) : vector.unit(across);
-    const raw = (point) => (ends ? [point[1], point[2]]
-        : [point[0], vector.dot(point, up)]);
-    if (start === undefined)
-        return raw;
-    const zero = raw(start);
-    return point => {
-        const [u, v] = raw(point);
-        return [u - zero[0], v - zero[1]];
-    };
+    return point => (ends ? [point[1], point[2]] : [point[0], vector.dot(point, up)]);
 }
 /** a plane's key: its normal and offset, rounded */
 const planeKey = (normal, offset) => `${normal.map(value => Math.round(value * 1e4)).join(',')}|${Math.round(offset * 1000)}`;
@@ -66,13 +57,13 @@ function create() {
     const facesOf = (cell) => solid.faces(cell.solid).map(face => {
         const at = plane.of(face);
         return { plane: at, piece: { points: noRepeats(face.points.map(weld)), normal: face.normal,
-                uv: uvOf(face.normal, cell.uvAt), cell, group: cell.group,
+                uv: uvOf(face.normal), cell, group: cell.group,
                 material: cell.materialOf ? cell.materialOf(face.normal, face.points)
                     : cell.material ?? '' } };
     });
     /* a face loses, by exact subtraction, what an opposite face of its own group covers in its
        plane; what another group covers is a contact piece: drawn, seen only while that group is
-       hidden (it faces into that solid), in its bare material */
+       hidden (it faces into that solid) */
     function visible(faces) {
         const byPlane = new Map();
         for (const face of faces) {
@@ -102,14 +93,12 @@ function create() {
                     contacts.push({ region: met, cover: other.piece.group });
                 left = region.minus(left, theirs);
             }
-            /* block → EPS → facade: a piece against another solid is the bare material */
             const keep = (shape, cover) => {
                 for (const polygon of region.polygons(shape)) {
                     const points = noRepeats(polygon.map(q => weld(plane.unproject(at, q))));
                     if (points.length < 3)
                         continue;
-                    out.push({ ...piece, points, ...(cover === undefined ? {} : { cover,
-                            material: piece.cell.raw ?? piece.material }) });
+                    out.push({ ...piece, points, ...(cover === undefined ? {} : { cover }) });
                 }
             };
             keep(left);

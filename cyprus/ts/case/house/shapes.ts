@@ -100,8 +100,13 @@ story('The elements: cut by the roof and the openings, split between the floors'
   [2720, 2113]);
   show('the EPS split at 2720: Ground below, Upper above',
     [...new Set(partsOf('epsLeft').map(part => part.floor))].sort(), ['ground', 'upper']);
-  show('the EPS: its raw under the finish, insulation',
-    partsOf('epsLeft').every(part => part.raw === 'insulation'), true);
+  show('the EPS: itself insulation, one solid a floor, the facade\'s finish coats on it',
+    [partsOf('epsLeft').map(part => part.material), partsOf('epsLeft').every(part =>
+      (part.coats ?? []).length > 0 && (part.coats ?? []).every(coat => coat.layer === 'facade'))],
+    [['insulation', 'insulation'], true]);
+  const outer = (partsOf('epsLeft')[0]?.coats ?? []).map(coat => coat.face.normal.join());
+  show('its coats: never on its face against the house (facing S), its outer face (N) coated',
+    [outer.includes('0,-1,0'), outer.includes('0,1,0')], [false, true]);
 });
 
 story('The roof: two slopes, their own layer, their faces by side', () => {
@@ -172,8 +177,9 @@ story('The site: its lawn round the house\'s footprint, its surfaces on the lawn
 story('Every look the library\'s', () => {
   // prototype: house/shapes.js:265 (each node its parts); test/house/assembly.js:124 (materials)
   const looks = Object.values(drawn).flatMap(node => node.parts.flatMap(part =>
-    [part.material, part.cap, part.raw ?? part.material, ...Object.values(part.faces ?? {})]));
-  show('every material, every cap, every raw, the roof\'s faces: in materials.json',
+    [part.material, part.cap, ...(part.coats ?? []).flatMap(coat =>
+      (typeof coat.look === 'string' ? [coat.look] : [])), ...Object.values(part.faces ?? {})]));
+  show('every material, every cap, every coat, the roof\'s faces: in materials.json',
     [...new Set(looks)].filter(look => !known.has(look)), []);
 });
 
@@ -201,7 +207,7 @@ story('The house\'s own check: no solid of the house in another, nor in what sta
       ['House: no solid in another', []]);
     show('what it looked at: the house\'s own solids, those in its rooms',
       check.about.slice(0, check.about.indexOf(') against') + 1),
-      'Every solid of the house (339 of its own, 1808 in its rooms)');
+      'Every solid of the house (309 of its own, 1808 in its rooms)');
   });
 
 story('The house in 3D: each node with what is drawn of it, its layer and floor as it lies', () => {
@@ -215,9 +221,9 @@ story('The house in 3D: each node with what is drawn of it, its layer and floor 
     [roof?.parts.length, roof?.parts.every(part => part.form === 'solid'
       && typeof part.look !== 'string'), roof?.floor], [2, true, 'attic']);
   const eps = find('house/facade')?.children?.find(child => child.data.layer === 'eps')?.data;
-  show('an EPS wall: its finish over its raw, the facade\'s layer the finish\'s',
-    eps?.parts.some(part => part.form === 'solid' && part.raw === 'insulation'
-      && part.finish === 'facade'), true);
+  show('an EPS wall: a solid of insulation, its finish coats on it in the facade\'s layer',
+    [eps?.parts.some(part => part.form === 'solid' && part.look === 'insulation'),
+      eps?.parts.some(part => part.form === 'coat' && part.layer === 'facade')], [true, true]);
   const kitchen = find('house/ground/room_356');
   const group = kitchen?.children?.find(child => child.id === 'g1');
   show('a group of the kitchen\'s cabinets: its furniture, a group of cabinets, on the ground',
@@ -227,7 +233,7 @@ story('The house in 3D: each node with what is drawn of it, its layer and floor 
     + (node?.children ?? []).reduce((sum, child) => sum + boards(child), 0);
   show('its boards: solids in their board\'s look', boards(group) > 50, true);
   const metal = (node: Model3d | undefined): readonly string[] => [...(node?.data.parts ?? [])
-    .flatMap(part => (part.form === 'solid' || part.form === 'tiles' ? [] : [part.material])),
+    .flatMap(part => (part.form === 'solid' || part.form === 'coat' ? [] : [part.material])),
   ...(node?.children ?? []).flatMap(metal)];
   show('no part in the fittings\' metal left: the room\'s given',
     metal(kitchen).includes('metal'), false);
@@ -236,8 +242,8 @@ story('The house in 3D: each node with what is drawn of it, its layer and floor 
   show('its lamps: lit, none of its furniture', [lamps?.length, lamps?.every(lamp =>
     lamp.data.lights.length > 0 && !lamp.data.furniture)], [6, true]);
   const tiles = kitchen?.children?.find(child => child.data.layer === 'floorTiles')?.data;
-  show('its floor\'s tiles: tiles on its faces', tiles?.parts.every(part => part.form === 'tiles'),
-    true);
+  show('its floor\'s tiles: coats of tiles on its faces', tiles?.parts.every(part =>
+    part.form === 'coat' && typeof part.look === 'object'), true);
 });
 
 told();

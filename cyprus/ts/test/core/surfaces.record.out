@@ -1,7 +1,7 @@
 core/surfaces record
 
 The visible pieces: each plane's area by its group, material, cover
-  the planes                                   35 items  ✓
+  the planes                                   33 items  ✓
 
 A piece's texture: along x and up its slope
   the roof's top at a point                    2 items  ✓

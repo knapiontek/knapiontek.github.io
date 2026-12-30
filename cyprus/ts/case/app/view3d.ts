@@ -1,6 +1,6 @@
 // ts/case/app/view3d.ts: the use cases of app/view3d, as the app uses it, without a canvas (the
-// scene only): two blocks drawn (of one layer: welded, no line on the seam; of two: what lies
-// against the other its raw material); a board in a run by the East wall (a turned node); the
+// scene only): two blocks drawn (of one layer: welded, no line on the seam; of two: each face
+// kept, a coat on one, off with its layer); a board in a run by the East wall (a turned node); the
 // house drawn from its model in 3D; the panel switching layers, floors, the facade's finish,
 // edges, a group of cabinets, a room picked; the menu's cameras; the kitchen's moving parts;
 // the walk; what covers a room; the view closed.
@@ -69,17 +69,19 @@ const allShown = (meshes: readonly ViewMesh[]): boolean =>
 const allHidden = (meshes: readonly ViewMesh[]): boolean =>
   meshes.length > 0 && meshes.every(each => !each.mesh.visible);
 
-story('Two blocks side by side: of one layer welded; of two, each against the other raw', () => {
+story('Two blocks side by side: of one layer welded; of two, each face kept; a coat', () => {
   // prototype: test/app/view3d.js:34 (two blocks); app/view3d.js:330 (show), 488 (draw)
   const same = hierarchy.create(site([node('one', [0, 0, 0], 'a', CUBE),
     node('two', [1000, 0, 0], 'a', CUBE)]));
   view.show(same, '');
   show('one layer: the faces between them gone (10 of 12)', view.count().pieces, 10);
   const finished: Model3d = node('two', [1000, 0, 0], 'b', CUBE, { parts: [{ form: 'solid',
-    solid: geometry.solid.of(CUBE), look: 'graphite', raw: 'insulation', finish: 'facade' }] });
+    solid: geometry.solid.of(CUBE), look: 'insulation' }, { form: 'coat', layer: 'facade',
+    look: 'graphite', face: { normal: [1, 0, 0], points: [[1000, 0, 0], [1000, 1000, 0],
+      [1000, 1000, 1000], [1000, 0, 1000]] } }] });
   view.show(hierarchy.create(site([node('one', [0, 0, 0], 'a', CUBE), finished])), '');
   show('two layers: the faces between them kept, each a piece', view.count().pieces, 12);
-  show('the finished block: its look, and where it lies against the other its raw',
+  show('the coated block: its own look, the coat\'s on the face it covers',
     view.meshes().map(each => each.look.material).sort(), ['concrete', 'graphite', 'insulation']);
   view.visible(key => key !== 'facade');
   show('the facade off: the finished block raw all over', of('b', 'ground').map(colour),
@@ -151,7 +153,8 @@ story('The panel switches layers, floors, the attic, the facade, the edges', () 
   show('the edges off: no line shown', view.lines().some(each => each.lines.visible), false);
   view.edges(true, false);
   show('the edges on: lines shown, no joints', [view.lines().some(each =>
-    each.lines.visible), view.lines().some(each => each.surface === undefined && each.lines.visible)],
+    each.lines.visible), view.lines().some(each => each.surface === undefined
+    && each.lines.visible)],
   [true, false]);
   view.edges(true, true);
   const allOf = (layer: string): number => view.lines().filter(each => each.surface === undefined

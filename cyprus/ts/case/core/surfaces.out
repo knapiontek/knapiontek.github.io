@@ -5,12 +5,12 @@ Two blocks of one group meet: their joint is gone; a point welded once
   their corner at x 3000 one point, in both tops true  ✓
   a point within a millimetre is the one made  [3000, 0, 0]  ✓
 
-Against another group: a contact piece, its bare material, seen while that is hidden
-  the block's face against the EPS: covered by it, bare [[eps, blockRaw]]  ✓
+Against another group: a contact piece, as it is, seen while that is hidden
+  the block's face against the EPS: covered by it, its own material [[eps, block]]  ✓
 
-A face's material by its normal; a texture from where it starts
+A face's material by its normal; its texture along x and up
   its top bare, its sides of the decor         [core, oak]  ✓
-  the texture's zero at its start, along x and up [300, 300]  ✓
+  the texture along x and up, from the axes' zero [400, 350]  ✓
 
 Pieces cut again (tiles): every point on an edge a vertex of it
   the lower face's top edge: the point at x 1000 on it true  ✓

@@ -40,7 +40,7 @@ const OUT = {
 };
 /** a solid of a part, in the root's axes; none: not a box or an extrusion along x */
 function solidIn(part, at) {
-    if (part.form === 'tiles')
+    if (part.form === 'coat')
         return undefined;
     const own = part.form === 'solid' ? part.solid : shapes.solid(part);
     return own && solid.place(at, own);
@@ -459,7 +459,7 @@ function furnitureOf(model, room) {
         const span = (of) => [Math.min(...boxes.map(box => of(box)[0])), Math.max(...boxes.map(box => of(box)[1]))];
         return { x: span(box => box.x), y: span(box => box.y), h: span(box => box.h) };
     };
-    const looksGlass = (part) => (part.form === 'solid' ? part.look === 'glass' : part.form !== 'tiles'
+    const looksGlass = (part) => (part.form === 'solid' ? part.look === 'glass' : part.form !== 'coat'
         && part.material === 'glass');
     const walk = (node) => {
         const { data } = node;

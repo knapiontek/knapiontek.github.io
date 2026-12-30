@@ -1,6 +1,6 @@
 // ts/test/project/layers.ts: the direction of the project's dependencies. The modules stand in
-// layers, the lowest first: core (geometry, hierarchy, json, plan, surfaces, walk, ui), library
-// (catalog, shapes), room (its assembly, cabinets, tiles, docs, finish), house (its assembly,
+// layers, the lowest first: core (geometry, hierarchy, json, paint, plan, surfaces, walk, ui),
+// library (catalog, shapes), room (its assembly, cabinets, tiles, docs, finish), house (its assembly,
 // shapes, docs), app (the views). A module may use one of a lower layer or of its own, never
 // one above it: a room knows no house, the library no room, core no project. What is read:
 // every import of every file of api/ and src/ (import, import type, export … from, import()),

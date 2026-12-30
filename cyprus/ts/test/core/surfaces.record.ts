@@ -1,8 +1,8 @@
 // ts/test/core/surfaces.record.ts: core/surfaces against its record (surfaces.record.json,
 // made when it agreed with the prototype's proto/core/surfaces.js): a wall of blocks with its
 // insulation and its facade (three groups lying against each other), a slab under them, two
-// blocks of one group meeting (their joint gone), a sloping roof over it all, one block with a
-// raw material; their visible pieces, each plane's area by its group, its material and what
+// blocks of one group meeting (their joint gone), a sloping roof over it all; their visible
+// pieces, each plane's area by its group, its material and what
 // covers it, and a piece's texture coordinates at its points.
 // Run: npx tsx ts/test/core/surfaces.record.ts > ts/test/core/surfaces.record.out
 
@@ -32,9 +32,8 @@ const prism = (x1: number, x2: number, y: readonly [number, number],
   h: readonly [number, number]): Prism => ({ x1, x2, poly: [[y[0], h[0]], [y[1], h[0]],
   [y[1], h[1]], [y[0], h[1]]] });
 const CELLS: readonly { readonly S: Prism; readonly group: string; readonly material: string;
-  readonly raw?: string; readonly edges: boolean }[] = [
-  { S: prism(0, 3000, [0, 240], [0, 2600]), group: 'blocks', material: 'block', raw: 'blockRaw',
-    edges: true },
+  readonly edges: boolean }[] = [
+  { S: prism(0, 3000, [0, 240], [0, 2600]), group: 'blocks', material: 'block', edges: true },
   { S: prism(3000, 5000, [0, 240], [0, 2600]), group: 'blocks', material: 'block', edges: true },
   { S: prism(0, 5000, [-150, 0], [0, 2600]), group: 'eps', material: 'eps', edges: true },
   { S: prism(0, 5000, [-170, -150], [0, 2600]), group: 'facade', material: 'render',
@@ -47,8 +46,7 @@ const CELLS: readonly { readonly S: Prism; readonly group: string; readonly mate
 const OURS: readonly Cell[] = CELLS.map(cell => ({
   solid: geometry.solid.sweep({ normal: [1, 0, 0], offset: 0 },
     geometry.region.ofPolygon(cell.S.poly), [cell.S.x1, cell.S.x2]),
-  group: cell.group, material: cell.material, edges: cell.edges,
-  ...(cell.raw === undefined ? {} : { raw: cell.raw }) }));
+  group: cell.group, material: cell.material, edges: cell.edges }));
 
 const ours = surfaces.create().pieces(OURS);
 

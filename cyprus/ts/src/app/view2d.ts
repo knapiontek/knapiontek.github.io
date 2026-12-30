@@ -60,7 +60,7 @@ const OUT: { readonly [side in Facing]: { readonly axis: 0 | 1; readonly sign: 1
 
 /** a solid of a part, in the root's axes; none: not a box or an extrusion along x */
 function solidIn(part: Model3dPart, at: LocalAxes): Solid | undefined {
-  if (part.form === 'tiles') return undefined;
+  if (part.form === 'coat') return undefined;
   const own = part.form === 'solid' ? part.solid : shapes.solid(part);
   return own && solid.place(at, own);
 }
@@ -495,7 +495,7 @@ function furnitureOf(model: Hierarchy<Model3dNode>, room: Node<Model3dNode>): re
     return { x: span(box => box.x), y: span(box => box.y), h: span(box => box.h) };
   };
   const looksGlass = (part: Model3dPart): boolean =>
-    (part.form === 'solid' ? part.look === 'glass' : part.form !== 'tiles'
+    (part.form === 'solid' ? part.look === 'glass' : part.form !== 'coat'
       && part.material === 'glass');
   const walk = (node: Node<Model3dNode>): void => {
     const { data } = node;

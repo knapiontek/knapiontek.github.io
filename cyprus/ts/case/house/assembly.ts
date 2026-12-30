@@ -162,7 +162,7 @@ const faults = [
   await said(text => text.replace('"type": "block120"', '"type": "block100"')),
   await said(text => text.replace('"cuts": ["stairVoid", "chimney"]',
     '"cuts": ["stairVoid", "chimny"]')),
-  await said(text => text.replace('"version": 2', '"version": 1'))
+  await said(text => text.replace('"version": 3', '"version": 1'))
 ];
 
 story('Wrong models: each fault throws, saying where', () => {
@@ -185,7 +185,7 @@ story('Wrong models: each fault throws, saying where', () => {
     }
   })(), 'house: door_hall_3_bathroom_7: library: no product porta-hide-x');
   show('a file of another version', faults[3],
-    'house: model.json: house 1, the code reads house 2');
+    'house: model.json: house 1, the code reads house 3');
 });
 
 told();

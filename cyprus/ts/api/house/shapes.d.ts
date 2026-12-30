@@ -24,21 +24,21 @@
 
 import type { Range, Solid } from '../core/geometry';
 import type { Check } from '../core/hierarchy';
-import type { Model3d, Mover } from '../library/shapes';
+import type { CoatPart, Model3d, Mover } from '../library/shapes';
 import type { House, ModelFile, RoofFaces } from './assembly';
 
 /** a part of the house drawn: its solid, in its node's axes; its look (a material's key), its
-    cut faces' look, the floor it is drawn with; its layer (none: its node's); under a finish of
-    the facade, its raw material (the finish shown or not, the raw under it); drawn without its
-    edges (glass, a frame's bars); the moving part it moves with; the roof's: its faces' looks by
-    side, its eaves (y, its axes) */
+    cut faces' look, the floor it is drawn with; its layer (none: its node's); the facade's
+    finish on its faces (coats: the EPS facing the air, a finished element's own; none: none);
+    drawn without its edges (glass, a frame's bars); the moving part it moves with; the roof's:
+    its faces' looks by side, its eaves (y, its axes) */
 export interface HousePart {
   readonly solid: Solid;
   readonly material: string;
   readonly cap: string;
   readonly floor: string;
   readonly layer?: string;
-  readonly raw?: string;
+  readonly coats?: readonly CoatPart[];
   readonly edges?: false;
   readonly mover?: string;
   readonly faces?: RoofFaces;
