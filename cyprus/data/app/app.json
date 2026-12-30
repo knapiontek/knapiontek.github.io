@@ -1,6 +1,6 @@
 {
  "format": "app",
- "version": 2,
+ "version": 3,
  "layers": {
   "floors": {
    "name": "Floors",
@@ -150,7 +150,7 @@
     "edges": {
      "name": "Edges",
      "layers": {
-      "allEdges": "All edges"
+      "joints": "Joints"
      }
     }
    }

@@ -43,7 +43,7 @@ story('The app\'s file: the panel\'s blocks of layers, the views\' settings', ()
   show('the plan\'s cuts; the walker\'s eye', [file.view.plan.cut, file.view.walk.eye],
     [{ ground: 1500, upper: 800 }, 1600]);
   show('a version 1 file: said', old,
-    'app: app.json: app 1, the code reads app 2');
+    'app: app.json: app 1, the code reads app 3');
 });
 
 const catalog = await catalogs.open(new URL('library/', DATA));

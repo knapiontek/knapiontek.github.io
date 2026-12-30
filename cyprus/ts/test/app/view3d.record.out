@@ -1,4 +1,4 @@
-(node:17774) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+(node:28128) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
@@ -6,21 +6,21 @@ the site: what is drawn, by group and look; the edges, by group
   the site: meshes by group and look           335 fields  ✓
   the site: their area (m²)                    335 fields  ✓
   the site: edges: each layer's and floor's length (m) 60 fields  ✓
-  the site: all edges: each layer's and floor's length (m) 15 fields  ✓
+  the site: joints: each layer's and floor's length (m) 60 fields  ✓
   the site: nothing left undrawn               0  ✓
 
 house/ground/room_356: what is drawn, by group and look; the edges, by group
   house/ground/room_356: meshes by group and look 123 fields  ✓
   house/ground/room_356: their area (m²)       123 fields  ✓
   house/ground/room_356: edges: each layer's and floor's length (m) 23 fields  ✓
-  house/ground/room_356: all edges: each layer's and floor's length (m) 4 fields  ✓
+  house/ground/room_356: joints: each layer's and floor's length (m) 23 fields  ✓
   house/ground/room_356: nothing left undrawn  0  ✓
 
 house/upper/bathroom_5: what is drawn, by group and look; the edges, by group
   house/upper/bathroom_5: meshes by group and look 34 fields  ✓
   house/upper/bathroom_5: their area (m²)      34 fields  ✓
   house/upper/bathroom_5: edges: each layer's and floor's length (m) 11 fields  ✓
-  house/upper/bathroom_5: all edges: each layer's and floor's length (m) 2 fields  ✓
+  house/upper/bathroom_5: joints: each layer's and floor's length (m) 11 fields  ✓
   house/upper/bathroom_5: nothing left undrawn 0  ✓
 
 The kitchen's moving parts: each by its key, what it does

@@ -2,7 +2,7 @@
 // agreed with the prototype's proto/app/view3d.js): the site drawn in 3D (the house's model in
 // 3D, house/shapes), without a canvas: what is drawn of each group (its layer, floor, group of
 // cabinets, room) and look: its meshes and their area; the edges of each layer and floor: their
-// length, and those of all edges (two pieces in one plane); the kitchen's moving parts: what
+// length, and those of the joints (each piece's outline); the kitchen's moving parts: what
 // each does; what covers each room from above. three.js from its package.
 // Run: npx tsx ts/test/app/view3d.record.ts > ts/test/app/view3d.record.out
 
@@ -103,11 +103,11 @@ for (const path of ['', 'house/ground/room_356', 'house/upper/bathroom_5']) {
       [`${groupKey(each.group)} ${lookKey(each.look)}`, areaOf(each.mesh.geometry)])));
     const lines = ours.lines();
     rec.check(`${at}: edges: each layer's and floor's length (m)`, sums(lines
-      .filter(each => each.all === undefined).map(each =>
+      .filter(each => each.surface).map(each =>
         [`${textOf(each.group.layer)}|${textOf(each.group.floor)}`,
           lengthOf(each.lines.geometry)])));
-    rec.check(`${at}: all edges: each layer's and floor's length (m)`, sums(lines
-      .filter(each => each.all !== undefined).map(each =>
+    rec.check(`${at}: joints: each layer's and floor's length (m)`, sums(lines
+      .filter(each => each.surface === undefined).map(each =>
         [`${textOf(each.group.layer)}|${textOf(each.group.floor)}`,
           lengthOf(each.lines.geometry)])));
     rec.check(`${at}: nothing left undrawn`, ours.count().skipped);

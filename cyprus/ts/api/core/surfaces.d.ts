@@ -22,9 +22,9 @@ export interface Point {
     material (none: materialOf gives each face's, by its normal and its corners: a board's
     banded edges, a roof's eaves); its edges drawn; its bare material, where it lies against
     another solid and with its finish off, the layer of its finish; what it is a part of (two
-    parts meeting in a plane keep their joint's line); the piece it is of (two pieces meeting
-    in a plane: a line of all edges; one piece's solids: none; a node's own parts: one); where its texture starts (a
-    tile's corner) */
+    parts meeting in a plane keep their joint's line); the piece it is of (the joints: each
+    piece's own outline; a board's solids one piece, a node's own parts one); where its texture
+    starts (a tile's corner) */
 export interface Cell {
   readonly solid: Solid;
   readonly group: string;

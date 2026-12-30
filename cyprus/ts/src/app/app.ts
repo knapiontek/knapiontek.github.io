@@ -42,7 +42,7 @@ import { views3d } from './view3d.js';
 /* ================= THE APP'S FILE ================= */
 
 const FORMAT = 'app';
-const VERSION = 2;
+const VERSION = 3;
 const text = v.string();
 const number = v.number();
 const optional = <T>(schema: Schema<T>) => v.exactOptional(schema);
@@ -233,8 +233,8 @@ ui.page<SketchState, {
   onMode(mode: string): void;
 }>('sketch', {
   key: 'cyprus-sketch',
-  /* all edges off at first */
-  fresh: () => ({ mode: '3d', tab: 'view', layers: { allEdges: false }, open: {} }),
+  /* the joints off at first */
+  fresh: () => ({ mode: '3d', tab: 'view', layers: { joints: false }, open: {} }),
   valid: validState,
   modes: ['3d', '2d', 'documents', 'cabinets'],
   modeNames: { '3d': '3D', '2d': '2D', documents: 'Documents', cabinets: 'Cabinet' },
@@ -494,7 +494,7 @@ ui.page<SketchState, {
   onLayers() {
     if (!PLOT) return;
     PLOT.visible(key => this.on(key));
-    PLOT.edges(this.on('edges'), this.on('allEdges'));
+    PLOT.edges(this.on('edges'), this.on('joints'));
   },
   onMode(mode) {
     if (mode === '3d') {

@@ -517,7 +517,7 @@ function create(options: {
   let around: string | undefined;
   let MESHES: Drawn[] = [];
   let LINES: (ViewLines & { readonly hideBy: readonly (readonly string[])[];
-    readonly key: string; readonly all?: true })[] = [];
+    readonly key: string; readonly surface?: true })[] = [];
   /** each group's layer, floor, group of cabinets and room, by its key */
   let GROUPS = new Map<string, ViewGroup>();
   /** the lamps' lights, each of one group: lit at night, while its group shows */
@@ -525,7 +525,7 @@ function create(options: {
     readonly group: ViewGroup }[] = [];
   let showEdges = true;
   /** the lines between two pieces in one plane too (two boards side by side) */
-  let showAll = false;
+  let showJoints = false;
   let skipped = 0;
   let pieceCount = 0;
   let night = false;
@@ -687,7 +687,9 @@ function create(options: {
     };
     collect(branch);
     /* the tiles' pieces welded to their neighbours: where they meet a seam, no edge */
-    draw(made.conform(tiled(made.pieces(still))));
+    const stillDrawn = made.conform(tiled(made.pieces(still)));
+    draw(stillDrawn);
+    if (edgeLook) outlines(made, still, stillDrawn, edgeLook);
     /* the moving parts: each a pivot on its axis (in the branch's axes), what moves with it in
        it, closed; one inside another's node in that one's group (it moves with it) */
     for (const each of MOVERS.values()) {
@@ -720,7 +722,9 @@ function create(options: {
         }
       }
       into = each.inner;
-      draw(made.pieces(moving.get(each.key) ?? []));
+      const movingDrawn = made.pieces(moving.get(each.key) ?? []);
+      draw(movingDrawn);
+      if (edgeLook) outlines(made, moving.get(each.key) ?? [], movingDrawn, edgeLook);
       for (const other of movingOther.get(each.key) ?? []) {
         drawOther(other.part, other.look, other.at, other.group);
       }
@@ -907,8 +911,7 @@ function create(options: {
       });
     }
     const same = (m: Vec3, n: Vec3): boolean => vector.dot(m, n) > 1 - 1e-9;
-    const out = new Map<string, { group: string; hideWhen: string[][]; points: number[];
-      all?: true }>();
+    const out = new Map<string, { group: string; hideWhen: string[][]; points: number[] }>();
     for (const segment of segments.values()) {
       const groups = new Map<string, Piece[]>();
       for (const piece of segment.on) {
@@ -916,19 +919,9 @@ function create(options: {
       }
       for (const [group, on] of groups) {
         const [first, second] = on;
-        /* a seam: within one piece, none; between two, a line of all edges */
+        /* a seam: no line */
         if (on.length === 2 && first && second && same(first.normal, second.normal)
-          && first.cell.part === second.cell.part) {
-          if (first.cell.piece === second.cell.piece) continue;
-          const key = `${group}!all`;
-          let line = out.get(key);
-          if (!line) {
-            line = { group, hideWhen: [], points: [], all: true };
-            out.set(key, line);
-          }
-          line.points.push(...segment.a.position, ...segment.b.position);
-          continue;
-        }
+          && first.cell.part === second.cell.part) continue;
         const outside = on.filter(piece => !piece.cover);
         const covers = [...new Set(on.flatMap(piece => (piece.cover ? [piece.cover] : [])))];
         /** the face of another group that continues a plane of this group on the segment */
@@ -968,14 +961,149 @@ function create(options: {
       }
     }
     for (const line of out.values()) {
-      const made = new THREE.BufferGeometry();
-      made.setAttribute('position', new THREE.Float32BufferAttribute(line.points, 3));
-      const segmentsDrawn = new THREE.LineSegments(made, look);
-      into.add(segmentsDrawn);
-      LINES.push({ lines: segmentsDrawn, group: groupAt(line.group), key: line.group,
-        hideWhen: line.hideWhen.map(sets => sets.map(groupAt)), hideBy: line.hideWhen,
-        ...(line.all ? { all: true } : {}) });
+      segmentsOf(line.group, line.hideWhen, line.points, look, true);
     }
+  }
+  /** lines drawn: their group, each set of groups that, all shown, hides them, their ends; the
+      surface's (without the joints) or not (the pieces' outlines) */
+  function segmentsOf(group: string, hideWhen: string[][], points: readonly number[],
+    look: THREE.LineBasicMaterial, surface?: true): void {
+    const made = new THREE.BufferGeometry();
+    made.setAttribute('position', new THREE.Float32BufferAttribute([...points], 3));
+    const segmentsDrawn = new THREE.LineSegments(made, look);
+    into.add(segmentsDrawn);
+    LINES.push({ lines: segmentsDrawn, group: groupAt(group), key: group,
+      hideWhen: hideWhen.map(sets => sets.map(groupAt)), hideBy: hideWhen,
+      ...(surface ? { surface } : {}) });
+  }
+  /* The joints: each piece alone, its outline: every edge of its faces but those its own faces
+     share in one plane (one piece's solids: one outline); then what the drawn surface does not
+     show: an edge on no piece drawn (inside), or only on pieces against another solid (hidden
+     while what covers them shows). What lies behind a face, the depth hides. */
+  function outlines(made: Surface, cells: readonly Cell[], drawn: readonly Piece[],
+    look: THREE.LineBasicMaterial): void {
+    const byPiece = new Map<string, Cell[]>();
+    for (const cell of cells) {
+      if (!cell.edges) continue;
+      const key = cell.piece ?? '';
+      byPiece.set(key, [...byPiece.get(key) ?? [], cell]);
+    }
+    const flat = (m: Vec3, n: Vec3): boolean => Math.abs(vector.dot(m, n)) > 1 - 1e-9;
+    const onSurface = surfaceAt(drawn);
+    const byGroup = new Map<string, { group: string; hideWhen: string[][]; points: number[];
+      drawn: Set<string> }>();
+    for (const own of byPiece.values()) {
+      const segments = new Map<string, { a: Point; b: Point; on: Piece[] }>();
+      for (const piece of made.conform(made.pieces(own))) {
+        piece.points.forEach((a, i) => {
+          const b = piece.points[(i + 1) % piece.points.length];
+          if (!b) return;
+          const key = `${Math.min(a.id, b.id)}-${Math.max(a.id, b.id)}`;
+          const segment = segments.get(key) ?? { a, b, on: [] };
+          segment.on.push(piece);
+          segments.set(key, segment);
+        });
+      }
+      for (const { a, b, on } of segments.values()) {
+        const [first] = on;
+        /* flat there (every face on it in one plane, either way: a floor's top under the next
+           floor's bottom too): no edge */
+        if (!first || on.length > 1 && on.every(piece => flat(piece.normal, first.normal))) {
+          continue;
+        }
+        /* each stretch of the edge between the drawn pieces' outlines, on its own: on none,
+           none; else shown, or hidden while what covers it shows */
+        const near = onSurface(a.position, b.position);
+        const at = (t: number): Vec3 => vector.add(a.position,
+          vector.scale(vector.subtract(b.position, a.position), t));
+        const cuts = [...new Set([0, 1, ...near.flatMap(piece => crossings(piece, a.position,
+          b.position))])].sort((m, n) => m - n);
+        cuts.slice(1).forEach((to, i) => {
+          const from = cuts[i] ?? 0;
+          if (to - from < 1e-6) return;
+          const middle = at((from + to) / 2);
+          const under = near.filter(piece => within(piece, middle));
+          if (!under.length) return;
+          const covers = under.every(piece => piece.cover) ? [...new Set(under.flatMap(piece =>
+            (piece.cover ? [piece.cover] : [])))].sort() : [];
+          const key = `${first.group}!${covers.join('+')}`;
+          const line = byGroup.get(key) ?? { group: first.group,
+            hideWhen: covers.length ? [covers] : [], points: [], drawn: new Set<string>() };
+          /* an edge two pieces share: drawn once */
+          const ends = [at(from), at(to)].map(end => end.map(Math.round).join()).sort().join();
+          if (!line.drawn.has(ends)) line.points.push(...at(from), ...at(to));
+          line.drawn.add(ends);
+          byGroup.set(key, line);
+        });
+      }
+    }
+    for (const line of byGroup.values()) {
+      segmentsOf(line.group, line.hideWhen, line.points, look);
+    }
+  }
+  /** the pieces drawn whose plane holds an edge (both its ends, within a millimetre); found
+      by plane */
+  function surfaceAt(drawn: readonly Piece[]): (a: Vec3, b: Vec3) => readonly Piece[] {
+    const planes = new Map<string, Piece[]>();
+    const keyOf = (normal: Vec3, offset: number): string =>
+      `${normal.map(n => Math.round(n * 1e4)).join()}|${Math.round(offset)}`;
+    const first = (piece: Piece): Vec3 => piece.points[0]?.position ?? [0, 0, 0];
+    for (const piece of drawn) {
+      const key = keyOf(piece.normal, vector.dot(piece.normal, first(piece)));
+      planes.set(key, [...planes.get(key) ?? [], piece]);
+    }
+    const normals = [...new Map(drawn.map(piece =>
+      [piece.normal.map(n => Math.round(n * 1e4)).join(), piece.normal])).values()];
+    const inPlane = (piece: Piece, point: Vec3): boolean =>
+      Math.abs(vector.dot(piece.normal, vector.subtract(point, first(piece)))) < 1;
+    return (a, b) => normals.flatMap(normal => {
+      const offset = vector.dot(normal, a);
+      return [-1, 0, 1].flatMap(step => planes.get(keyOf(normal, Math.round(offset) + step))
+        ?? []);
+    }).filter(piece => inPlane(piece, a) && inPlane(piece, b));
+  }
+  /** a point of a piece's plane in two dimensions: the axis the plane faces most dropped */
+  function flatOf(piece: Piece): (point: Vec3) => Vec2 {
+    const n = piece.normal.map(Math.abs);
+    const drop = (n[0] ?? 0) >= (n[1] ?? 0) && (n[0] ?? 0) >= (n[2] ?? 0) ? 0
+      : (n[1] ?? 0) >= (n[2] ?? 0) ? 1 : 2;
+    const [u, v] = [0, 1, 2].filter(k => k !== drop);
+    return point => [point[u ?? 0] ?? 0, point[v ?? 1] ?? 0];
+  }
+  /** where an edge in a piece's plane crosses the piece's outline: each place along it (0 at
+      its start, 1 at its end) */
+  function crossings(piece: Piece, a: Vec3, b: Vec3): number[] {
+    const flat = flatOf(piece);
+    const [ax, ay] = flat(a);
+    const [bx, by] = flat(b);
+    const corners = piece.points.map(each => flat(each.position));
+    return corners.flatMap((p, i) => {
+      const [px, py] = p;
+      const [qx, qy] = corners[(i + 1) % corners.length] ?? p;
+      const across = (bx - ax) * (qy - py) - (by - ay) * (qx - px);
+      if (Math.abs(across) < 1e-9) return [];
+      const t = ((px - ax) * (qy - py) - (py - ay) * (qx - px)) / across;
+      const s = ((px - ax) * (by - ay) - (py - ay) * (bx - ax)) / across;
+      return t > 0 && t < 1 && s >= 0 && s <= 1 ? [t] : [];
+    });
+  }
+  /** whether a point in a piece's plane lies in its outline or on it (a millimetre's give) */
+  function within(piece: Piece, point: Vec3): boolean {
+    const flat = flatOf(piece);
+    const [x, y] = flat(point);
+    const corners = piece.points.map(each => flat(each.position));
+    let inside = false;
+    for (let i = 0; i < corners.length; i++) {
+      const [ax, ay] = corners[i] ?? [0, 0];
+      const [bx, by] = corners[(i + 1) % corners.length] ?? [0, 0];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const length2 = dx * dx + dy * dy;
+      const t = length2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length2)) : 0;
+      if ((ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2 < 1) return true;
+      if ((ay > y) !== (by > y) && x < ax + (y - ay) * dx / dy) inside = !inside;
+    }
+    return inside;
   }
   /** another form: a mesh of its own, in its group; made in its node's axes, set in the
       branch's by the node's zero and turn: a cylinder, a ring, a rectangle, a text (facing its
@@ -1118,7 +1246,8 @@ function create(options: {
         : each.finish.off) : each.base;
     }
     for (const each of LINES) {
-      each.lines.visible = showEdges && (!each.all || showAll) && shown(each.group)
+      each.lines.visible = showEdges && (each.surface ? !showJoints : showJoints)
+        && shown(each.group)
         && !each.hideWhen.some(sets => sets.every(shown));
     }
     for (const each of LIGHTS) each.light.visible = night && shown(each.group);
@@ -1126,9 +1255,9 @@ function create(options: {
     if (walking) walking.block = walks.map(SOLIDS.filter(each => shown(groupAt(each.group))));
     redraw();
   }
-  function edgesShown(onOrOff: boolean, all: boolean): void {
+  function edgesShown(onOrOff: boolean, joints: boolean): void {
     showEdges = onOrOff;
-    showAll = all;
+    showJoints = joints;
     visible(on);
   }
   function room(path: string | undefined): void {
@@ -1774,8 +1903,8 @@ function create(options: {
   return {
     show, visible, edges: edgesShown, room, view, sun: setSun, resize, dispose, camera,
     meshes: () => MESHES.map(({ mesh, group, look }) => ({ mesh, group, look })),
-    lines: () => LINES.map(({ lines: drawnLines, group, hideWhen, all }) =>
-      ({ lines: drawnLines, group, hideWhen, ...(all ? { all } : {}) })),
+    lines: () => LINES.map(({ lines: drawnLines, group, hideWhen, surface }) =>
+      ({ lines: drawnLines, group, hideWhen, ...(surface ? { surface } : {}) })),
     count: (): ViewCount => ({ pieces: pieceCount, meshes: MESHES.length, lines: LINES.length,
       skipped }),
     movers: () => [...MOVERS.values()],

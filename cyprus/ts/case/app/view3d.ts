@@ -150,15 +150,20 @@ story('The panel switches layers, floors, the attic, the facade, the edges', () 
   view.edges(false, false);
   show('the edges off: no line shown', view.lines().some(each => each.lines.visible), false);
   view.edges(true, false);
-  show('the edges on: lines shown, none of all edges', [view.lines().some(each =>
-    each.lines.visible), view.lines().some(each => each.all && each.lines.visible)],
+  show('the edges on: lines shown, no joints', [view.lines().some(each =>
+    each.lines.visible), view.lines().some(each => each.surface === undefined && each.lines.visible)],
   [true, false]);
   view.edges(true, true);
-  show('all edges: the lines between two boards side by side too', view.lines()
-    .filter(each => each.all && each.lines.visible).map(each => each.group.layer)
-    .some(layer => layer === 'boards'), true);
-  show('a wall and its chimney: still no line between them (one plastered surface)',
-    view.lines().some(each => each.all && each.group.layer === 'chimney'), false);
+  const allOf = (layer: string): number => view.lines().filter(each => each.surface === undefined
+    && each.lines.visible && each.group.layer === layer)
+    .reduce((sum, each) => sum + each.lines.geometry.getAttribute('position').count / 2, 0);
+  show('the joints on: each piece outlined, the boards and the chimney (its own node) too',
+    [allOf('boards') > 0, allOf('chimney') > 0], [true, true]);
+  show('the joints on: the surface\'s edges in their place, not both', view.lines().some(each =>
+    !each.surface === undefined && each.lines.visible), false);
+  view.edges(true, false);
+  show('the joints off again: none of them shown', view.lines().some(each =>
+    each.surface === undefined && each.lines.visible), false);
 });
 
 story('The menu\'s cameras: from the front, the garden, above; on a room', () => {
