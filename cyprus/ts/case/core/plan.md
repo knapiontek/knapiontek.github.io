@@ -40,3 +40,6 @@ The prototype's core/plan.js is one function, planDrawer, giving its pieces; the
 - A sheet gives its drawing, the prototype's a function drawing it (draw()): drawn at once.
 - Not here: fill, dims and outline (the prototype's planDrawer gives them; no view calls them:
   fill and outline are the drawer's own).
+- Over the cut: a line that runs along one under it, nearer than size.line.along (50), is not
+  drawn, the one under it shows; a fitting of many details is dotted (Seen.fine). The
+  prototype dashes every outline over the cut whole (core/plan.js:63).

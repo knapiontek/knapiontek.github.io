@@ -7,7 +7,7 @@ const SIZE = {
     gap: 4200, margin: 2000, side: 2400, head: 600, foot: 1400,
     hatch: 80, title: 340, titleAt: 200,
     line: { cut: 14, over: 12, dash: '70 50', clear: '100 80', window: '60 50', hole: '60 60',
-        border: '160 50 20 50', thin: 10, label: 8, seen: 6 },
+        border: '160 50 20 50', thin: 10, label: 8, seen: 6, dot: '0 30', dotWidth: 10, along: 50 },
     clear: { font: 180, inset: 60, down: 260 },
     /* fits labels of five digits (6000/3460) */
     label: { push: 450, r: 240, font: 130, bar: 200, up: 40, down: 130 },
@@ -55,12 +55,21 @@ function drawer(materials) {
         const over = things.filter(thing => thing.bottom >= height);
         const figure = (pieces) => pieces.map(piece => `<polygon points="${points(piece)}" fill="${FIGURE}" stroke="none"/>`).join('')
             + outline(pieces).map(([a, b]) => line(a, b, `stroke="${SEEN}" stroke-width="${S.line.seen}"`)).join('');
+        /* the lines under the cut: an over line along one of them is left out there */
+        const shown = under.flatMap(thing => (thing.pieces ? outline(thing.pieces)
+            : edges(thing.polygon)));
+        const hidden = (thing) => {
+            const style = thing.fine
+                ? `stroke="${OVER}" stroke-width="${S.line.dotWidth}" stroke-linecap="round"`
+                    + ` stroke-dasharray="${S.line.dot}"`
+                : `stroke="${OVER}" stroke-width="${S.line.seen}" stroke-dasharray="${S.line.dash}"`;
+            return edges(thing.polygon).flatMap(edge => apart(edge, shown, S.line.along))
+                .map(([a, b]) => line(a, b, style)).join('');
+        };
         return under.map(thing => (thing.pieces ? figure(thing.pieces)
             : `<polygon points="${points(thing.polygon)}" fill="${thing.glass ? 'none' : FIGURE}"`
                 + ` stroke="${thing.glass ? GLASS : SEEN}" stroke-width="${S.line.seen}"/>`)).join('')
-            + over.map(thing => `<polygon points="${points(thing.polygon)}" fill="none"`
-                + ` stroke="${OVER}" stroke-width="${S.line.seen}" stroke-dasharray="${S.line.dash}"/>`)
-                .join('');
+            + over.map(hidden).join('');
     }
     const doors = (list) => list.map(door => {
         const r = Math.hypot(door.free[0] - door.hinge[0], door.free[1] - door.hinge[1]);
@@ -157,6 +166,44 @@ function drawer(materials) {
 /* ================= THE OUTLINE OF A FIGURE ================= */
 /** the outline of rectangles (pieces of a figure, axis-aligned): the edges of the grid's cells
     between covered and not, each a segment */
+/** a polygon's sides */
+function edges(polygon) {
+    return polygon.map((point, i) => [point, polygon[(i + 1) % polygon.length] ?? point]);
+}
+/** what is left of a line where it does not run along any of the lines, nearer than near:
+    parallel to it, its distance from it under near; the parts of it beside them taken out */
+function apart(edge, lines, near) {
+    const [a, b] = edge;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 1e-6)
+        return [];
+    const u = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    const along = (p) => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1];
+    const across = (p) => (p[0] - a[0]) * u[1] - (p[1] - a[1]) * u[0];
+    const out = [];
+    for (const [c, d] of lines) {
+        const dc = across(c);
+        const dd = across(d);
+        if (Math.abs(dc) >= near || Math.abs(dd) >= near || Math.abs(dc - dd) > 1e-3 * length)
+            continue;
+        const [t0, t1] = [along(c), along(d)].sort((p, q) => p - q);
+        if (t0 !== undefined && t1 !== undefined && t1 > 0 && t0 < length) {
+            out.push([Math.max(0, t0), Math.min(length, t1)]);
+        }
+    }
+    out.sort((p, q) => p[0] - q[0]);
+    const kept = [];
+    let from = 0;
+    const at = (t) => [a[0] + u[0] * t, a[1] + u[1] * t];
+    for (const [t0, t1] of out) {
+        if (t0 > from + 1)
+            kept.push([at(from), at(t0)]);
+        from = Math.max(from, t1);
+    }
+    if (length > from + 1)
+        kept.push([at(from), at(length)]);
+    return kept;
+}
 function outline(pieces) {
     const boxes = pieces.map((piece) => {
         const us = piece.map(p => p[0]);

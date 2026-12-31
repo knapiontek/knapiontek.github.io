@@ -24,8 +24,9 @@ const footOf = (box) => rectOf(box.x, box.y);
    front; the tops (worktops, end panels) one figure, no joints (a product in their layer, an
    inspection hatch in a casing, is no top nor built); an appliance its body; a sink, a
    hob, a sanitary fitting the outlines of its details; what is built its own outlines; what is
-   over the cut dashed. Left out: the boards, drawers, hardware, handles, strips, plinths, backs,
-   legs, holes, the installations, the lights, the tiles */
+   over the cut dashed, a fitting of many details dotted. Left out: the boards, drawers,
+   hardware, handles, strips, plinths, backs, legs, holes, the installations, the lights, the
+   tiles */
 /** past a carcass's front or under it: not its outline */
 const NOT_CARCASS = ['handles', 'hardware', 'holes', 'legs'];
 const APPLIANCES = ['hood', 'oven', 'microwave', 'coffee', 'airfryer', 'fridge', 'dishwasher'];
@@ -492,10 +493,14 @@ function furnitureOf(model, room) {
                 out.push(seenOf(box));
         }
         else if (DETAILED.includes(layer) && (data.product || data.parts.length)) {
+            /* a fitting of many details is fine: dotted over the cut */
+            const fine = data.parts.length > 1;
             for (const part of data.parts) {
                 const seen = footprint(part, own);
-                if (seen)
-                    out.push({ ...seen, ...(looksGlass(part) ? { glass: true } : {}) });
+                if (seen) {
+                    out.push({ ...seen, ...(looksGlass(part) ? { glass: true } : {}),
+                        ...(fine ? { fine } : {}) });
+                }
             }
         }
         /* what stands in it or on it: the carcasses under a worktop or in a casing, an appliance */

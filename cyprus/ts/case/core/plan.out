@@ -5,7 +5,9 @@ What the cut meets: each in its material's plan colour, a hatch by its pattern
   insulation: hatched                          true  ✓
 
 Seen from above: under the cut, the higher over the lower; over the cut dashed
-  the worktop drawn, the wall cabinet over the cut dashed [2, true]  ✓
+  the worktop drawn, the wall cabinet over the cut dashed [1, true]  ✓
+  of the wall cabinet only its front: its back and sides run along the worktop's 1  ✓
+  a fitting of many details over the cut: dotted true  ✓
 
 A door open, its label, the room named with its area
   the leaf, its swing an arc                   [1, true]  ✓

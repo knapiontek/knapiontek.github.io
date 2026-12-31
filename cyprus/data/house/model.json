@@ -945,7 +945,7 @@
        {
         "extras": ["porta-wc-handle-rosette"],
         "flush": "N",
-        "hinge": "W",
+        "hinge": "E",
         "id": "door_hall_1_bathroom_5",
         "kind": "door",
         "label": "900/2070",

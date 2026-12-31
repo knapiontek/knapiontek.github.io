@@ -34,6 +34,8 @@ export interface Seen {
   readonly top: number;
   readonly glass?: boolean;
   readonly pieces?: readonly Polygon[];
+  /** a fitting of many small details: dotted over the cut */
+  readonly fine?: boolean;
 }
 /** an opening's label ('width/height'): where, pushed out of its wall (a unit direction) */
 export interface Label {
@@ -81,6 +83,10 @@ export interface PlanSize {
     readonly cut: number; readonly over: number; readonly dash: string; readonly clear: string;
     readonly window: string; readonly hole: string; readonly border: string;
     readonly thin: number; readonly label: number; readonly seen: number;
+    /** dots: their pattern (round), their width */
+    readonly dot: string; readonly dotWidth: number;
+    /** a line over the cut nearer than this to one under it: left out */
+    readonly along: number;
   };
   readonly clear: { readonly font: number; readonly inset: number; readonly down: number };
   readonly label: {
@@ -108,7 +114,9 @@ export interface PlanDrawer {
   floorArea(rects: readonly Rect[]): string;
   /** what the cut meets, each in its material's plan colour or hatch */
   cut(sections: readonly Section[]): string;
-  /** seen from above at the cut's height: under it the lowest first, over it dashed */
+  /** seen from above at the cut's height: under it the lowest first, over it dashed (a fine
+      one dotted); a line over it that runs along one under it, nearer than size.line.along,
+      is not drawn: the one under it shows */
   seen(things: readonly Seen[], height: number): string;
   /** doors open: the leaf, its swing dashed */
   doors(doors: readonly Door[]): string;
