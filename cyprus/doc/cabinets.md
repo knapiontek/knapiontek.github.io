@@ -10,41 +10,29 @@ Rules for the builder, in words, for every room (kitchen, vanities, wardrobes). 
 
 ## 2. Types and tags
 
-Every component has exactly one **type**, which decides what is made. **Tags** add features to a type; each tag fits only the types it names.
+Every component has exactly one **type**, which decides what is made. **Tags** say more about it: each tag answers one question about the place, read with its type (a cabinet with drawers, a drawer inner); a component has at most one tag for each question, and each tag fits only the types it names. No tag: the usual answer.
 
-| Type | What is made |
-|---|---|
-| space | nothing: an empty place; at the end of a carcass (a hidden L corner): an inset panel; a carcass of spaces only (a support under a carcass on the worktop): an inset panel over its whole width |
-| plasterboard | a casing of plasterboard |
-| plinth | a plinth |
-| worktop | a worktop; its thickness is the component's height |
-| end panel (`endPanel`) | an upright board under the end of the worktop, down to the floor; its thickness is the component's width |
-| wall panel (`wallPanel`) | a board on the wall |
-| front panel (`frontPanel`) | a board laid flat |
-| front strip (`strip`) | on edge, in the plane of the fronts, between carcasses |
-| cabinet | a place in a carcass with a door |
-| drawer | a place in a carcass with a drawer |
-| oven, microwave | an appliance built into a carcass, without a front |
+| Question | Tag | For | What it changes |
+|---|---|---|---|
+| **its front** (no tag: a front laid over the carcass) | open | cabinet | no front: open shelves, no door, no hinges; the back runs behind it |
+| | inset | drawer | its front in the carcass's opening, a set gap short all round, flush with the carcass's front, of the drawers' front board; the box behind it, screwed to it |
+| | fixed | drawer | a front that does not move, nothing behind it |
+| **what is behind the front** (no tag: a door's shelves, a drawer's one box) | drawers | cabinet | boxes of board on ball-bearing runners behind the door, no loose shelves; a spacer board on the hinge side, so the drawers pass the hinges and the open door |
+| | inner | drawer | a low drawer over the drawer, behind the same front |
+| | bins | drawer | waste bins in the drawer |
+| **its appliance** | fridge, freezer | cabinet | the front on the appliance's door: no hinges, no loose shelves, no back |
+| | dishwasher | cabinet | the front on the appliance's door, no carcass |
+| | coffee machine (`coffee`) | cabinet | a pull-out shelf at the bottom (a spacer board on the hinge side), loose shelves over it; the shelf and the machine slide out together once the door is open |
+| | air fryer (`airfryer`) | cabinet | as a coffee machine, with an air fryer on the shelf |
+| **its top** | sink | cabinet, drawer | rails on edge, no loose shelves, a cut-out in the worktop |
+| | hob | cabinet, drawer | a low front rail on edge, a back rail on edge, a partition under the hob |
+| | basin | cabinet, drawer | a basin stands on the top over it: the top has its tap's and its waste's round holes |
+| **the worktop** | island | worktop | a worktop of the island's material, the island's back panel; the island stands free (no wall) |
+| | banded | worktop | a top banded all round (a vanity's top of board in a wet room) |
 
-| Tag | For | What it changes |
-|---|---|---|
-| dummy | drawer | a fixed front, no drawer |
-| sink | cabinet, drawer | rails on edge, no loose shelves, a cut-out in the worktop |
-| hob | cabinet, drawer | a low front rail on edge, a back rail on edge, a partition under the hob |
-| bins | drawer | waste bins in the drawer |
-| inner drawer (`innerDrawer`) | drawer | a low drawer over the drawer, behind the same front |
-| coffee machine (`coffee`) | cabinet | a pull-out shelf at the bottom (a spacer board on the hinge side), loose shelves over it; the shelf and the machine slide out together once the door is open |
-| air fryer (`airfryer`) | cabinet | as a coffee machine, with an air fryer on the shelf |
-| board drawers (`doorDrawers`) | cabinet | boxes of board on ball-bearing runners behind the door, no loose shelves; a spacer board on the hinge side, so the drawers pass the hinges and the open door |
-| fridge, freezer | cabinet | the front on the appliance's door: no hinges, no loose shelves, no back |
-| dishwasher | cabinet | the front on the appliance's door, no carcass |
-| island | worktop | a worktop of the island's material, the island's back panel; the island stands free (no wall) |
-| open | cabinet, drawer | no front: open shelves (no door, no hinges), or a drawer whose box is seen; the back runs behind it |
-| inset | drawer | its front in the carcass's opening, a set gap short all round, flush with the carcass's front, of the drawers' front board; the box behind it, screwed to it |
-| basin | cabinet, drawer | a basin stands on the top over it: the top has its tap's and its waste's round holes |
-| banded | worktop | a top banded all round (a vanity's top of board in a wet room) |
+What a tag needs: behind a fixed or an open front there is nothing (no drawers, no inner drawer, no bins); an appliance fills its place, behind a front of ours (nothing else behind it, not open); an inset front stands before a box of board, an inner drawer and bins are a system's. In one carcass there is not a sink with a hob.
 
-A component has at most one of fridge, freezer, dishwasher. These exclude each other too: dummy with bins, dummy with an inner drawer, a coffee machine, an air fryer and board drawers, open with dummy, inset with open, dummy, bins or an inner drawer, open with an appliance, a coffee machine, an air fryer or board drawers, and in one carcass a sink with a hob.
+**The drawers' box** is said once for the room (`drawers.box`): a **system**'s, bought (Tandembox), or of **board** on ball-bearing runners. Drawers behind a door are of board in every room.
 
 ## 3. The carcass
 
@@ -71,7 +59,8 @@ A component has at most one of fridge, freezer, dishwasher. These exclude each o
   - the hinges' side is never the handle's side;
   - opposite every hinge is a bumper.
 - **A hinge post** stands on the hinges' side when the door does not reach the carcass's side.
-- **A drawer** is high (D) when its front is over the set height, otherwise low (M).
+- **A drawer** of a system is high (D) when its front is over the set height, otherwise low (M).
+- **A box of board** (a drawer's, or behind a door) fills its place: a set lift over the board under it and as much under the one over it; behind a door the clear height is shared by its drawers, one equal part each.
 
 ## 4. Fronts, strips, front panels, the worktop
 

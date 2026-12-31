@@ -43,3 +43,9 @@ assemble stands for cabinetsOf; its views for what the callers read of its resul
   round the cut-outs (room/cabinets.js:733).
 - An inset front (tag inset, a drawer's): in its carcass's opening, 2 short all round, its
   box against it; the prototype's fronts lie over their modules only.
+- A tag answers one question (its front, what is behind it, its appliance, its top, the
+  worktop), at most one tag each, and says what it needs; the prototype lists pairs of tags
+  that exclude each other (room/cabinets.js:62).
+- One box of board: a board drawer's and those behind a door, each filling its place (a lift
+  under and over it); the prototype makes two, each with its sides' height set
+  (room/cabinets.js:578, :610).

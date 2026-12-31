@@ -57,7 +57,7 @@ const KITCHEN: CabinetsFile = {
       perDoor: [{ frontUpTo: 720, count: 1 }, { count: 3 }]
     },
     crossRails: { depth: 100, hobFront: 50, hobPanelGap: 20 },
-    drawers: { drawerMUpTo: 350 },
+    drawers: { box: 'system', drawerMUpTo: 350 },
     worktop: { overhang: 20, endPanelOverhang: 3 },
     hardwareLayout: {
       handle: { fromEdge: 28, fromBottom: 260 },
@@ -233,6 +233,30 @@ story('What the cabinets hold, counted', () => {
   show('the products placed', counts.placed,
     { shelfPin: 4, hinge: 2, bumper: 2, drawer: 1, handle: 2, leg: 8 });
   show('the components by type', counts.types, { plinth: 1, cabinet: 1, drawer: 1, worktop: 1 });
+});
+
+story('A tag answers one question about its type: one tag a question; what each needs', () => {
+  // prototype: room/cabinets.js:62 (EXCLUSIVE_TAGS)
+  const at = (tags: readonly string[], type = 'drawer'): ComponentEntry => ({
+    group: 1, column: 2, span: 1, height: 720, type, tags, carcass: 'K2', gaps: FRONT_GAPS
+  });
+  const bins = { product: 'amix-rubio-80-3x15' };
+  const said = (component: ComponentEntry): readonly string[] => cabinets.assemble(
+    {
+      ...KITCHEN, components: KITCHEN.components.map((each, i) => (i === 2 ? component : each)),
+      settings: {
+        ...KITCHEN.settings, hardware: { ...KITCHEN.settings.hardware, bins },
+        shelf: { ...KITCHEN.settings.shelf, ventGap: 50 }
+      }
+    }, catalog, 2600)
+    .issues.map(issue => issue.text);
+  show('two fronts: told', said(at(['inset', 'fixed'])),
+    ['One tag tells its front, not more:\n– open\n– inset\n– fixed',
+      'A drawer inset needs a box of board (drawers.box).']);
+  show('a fixed front: nothing behind it', said(at(['fixed', 'bins'])),
+    ['Nothing is behind a front that is fixed: no bins.']);
+  show('an open cabinet: no appliance', said(at(['open', 'fridge'], 'cabinet')),
+    ['The fridge is behind a front: it is not open.']);
 });
 
 story('What is wrong in a component: told; it is skipped, or assembled and told', () => {

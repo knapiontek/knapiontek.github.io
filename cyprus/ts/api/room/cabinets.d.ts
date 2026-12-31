@@ -37,11 +37,30 @@ export type ComponentType =
   | 'space' | 'plasterboard' | 'plinth' | 'worktop' | 'endPanel' | 'wallPanel' | 'frontPanel'
   | 'strip' | 'cabinet' | 'drawer' | 'oven' | 'microwave';
 
-/** what a component has or holds, beyond its type (inset: a drawer's front in its carcass's
-    opening, flush with it, its box behind it) */
-export type Tag =
-  | 'dummy' | 'hob' | 'sink' | 'basin' | 'banded' | 'bins' | 'innerDrawer' | 'island' | 'coffee'
-  | 'airfryer' | 'doorDrawers' | 'fridge' | 'freezer' | 'dishwasher' | 'open' | 'inset';
+/** how its front closes a place (none: a front laid over the carcass): open, no front; inset,
+    a drawer's front in its carcass's opening, flush with it; fixed, a drawer's front that does
+    not move, nothing behind it */
+export type FrontTag = 'open' | 'inset' | 'fixed';
+
+/** what is behind a front (none: a door's shelves, a drawer's one box): drawers behind a door;
+    a drawer's inner drawer behind the same front; its waste bins */
+export type InsideTag = 'drawers' | 'inner' | 'bins';
+
+/** the appliance a cabinet holds: behind our front on its door (fridge, freezer, dishwasher), on
+    a pull-out shelf behind the door (coffee, airfryer) */
+export type ApplianceTag = 'fridge' | 'freezer' | 'dishwasher' | 'coffee' | 'airfryer';
+
+/** what the top over a place holds */
+export type TopTag = 'sink' | 'hob' | 'basin';
+
+/** what a worktop is: an island's, standing free; banded all round */
+export type WorktopTag = 'island' | 'banded';
+
+/** what a component has, beyond its type: a tag answers one question, at most one tag each */
+export type Tag = FrontTag | InsideTag | ApplianceTag | TopTag | WorktopTag;
+
+/** what a drawer's box is: of a system, bought; of drawerBox board on ball runners */
+export type DrawerBox = 'system' | 'board';
 
 /** what a cut-out in a top is for */
 export type CutoutPurpose = 'sink' | 'hob' | 'basin';
@@ -136,17 +155,18 @@ export interface Settings {
     readonly hobFront: number;
     readonly hobPanelGap: number;
   };
-  /** a drawer system's: a front up to drawerMUpTo high takes hardware.drawerM, a higher one
-      hardware.drawer; or drawers of board: their sides' height, their lift over the board under
-      them, their front's setback, the air behind them */
+  /** the drawers: their box; of a system, a front up to drawerMUpTo high takes
+      hardware.drawerM, a higher one hardware.drawer. A box of board (a drawer's, those behind a
+      door): its lift over the board under it, as much under the one over it; a drawer's box's
+      setback behind the carcass's front (behind an inset front: against it), the air behind
+      it; how many boxes behind a door */
   readonly drawers?: {
+    readonly box: DrawerBox;
     readonly drawerMUpTo?: number;
-    readonly board?: {
-      readonly sideHeight: number;
-      readonly lift: number;
-      readonly setback: number;
-      readonly backClearance: number;
-    };
+    readonly lift?: number;
+    readonly setback?: number;
+    readonly backClearance?: number;
+    readonly perDoor?: number;
   };
   /** how far a worktop reaches before the fronts; an end panel back from the worktop's edge */
   readonly worktop?: { readonly overhang: number; readonly endPanelOverhang: number };
@@ -172,12 +192,6 @@ export interface Settings {
     readonly spacerAbove: number;
     readonly machineHeight: number;
     readonly shelvesAbove: number;
-  };
-  /** drawers behind a door: how many, their sides' height, the lowest one's lift */
-  readonly doorDrawers?: {
-    readonly count: number;
-    readonly sideHeight: number;
-    readonly lift: number;
   };
   /** a strip's depth (it stands on its edge) */
   readonly strip?: { readonly depth: number };
@@ -277,7 +291,7 @@ export interface Placement {
 /** what a carcass has: a sink, a basin, a hob, a fridge, a machine on a pull-out shelf,
     drawers behind its door */
 export type CarcassFlag =
-  'sink' | 'basin' | 'hob' | 'fridge' | 'coffee' | 'airfryer' | 'doorDrawers';
+  'sink' | 'basin' | 'hob' | 'fridge' | 'coffee' | 'airfryer' | 'drawers';
 
 /** a carcass: every component with its name, in one group */
 export interface Carcass {
@@ -409,9 +423,9 @@ export interface Cutout {
 export type PieceKind =
   | 'side' | 'bottomBoard' | 'crossRail' | 'topBoard' | 'backPanel' | 'fixedShelf'
   | 'adjustableShelf' | 'insetPanel' | 'hobPanel' | 'hingePost' | 'spacer' | 'pullOutShelf'
-  | 'backStrip' | 'drawerBottom' | 'drawerBack' | 'drawerSide' | 'drawerEnd' | 'doorDrawerFront'
-  | 'doorDrawerBottom' | 'doorDrawerSide' | 'doorDrawerBack' | 'front' | 'strip' | 'plinth'
-  | 'frontPanel' | 'islandBackPanel' | 'wallPanel' | 'worktop' | 'endPanel' | 'plasterboard';
+  | 'backStrip' | 'drawerBottom' | 'drawerBack' | 'drawerSide' | 'drawerEnd' | 'front' | 'strip'
+  | 'plinth' | 'frontPanel' | 'islandBackPanel' | 'wallPanel' | 'worktop' | 'endPanel'
+  | 'plasterboard';
 
 /** a board to cut: what it is, its name as the maker reads it, its use and board (none: a
     plasterboard's), its two sizes (its thickness left out, 0.1 mm), its box in its group's
@@ -469,7 +483,7 @@ export interface DoorDrawers {
   readonly height: number;
 }
 
-/** a front, or an open drawer (no panel): its component, where it is, how it opens, its
+/** a front, or an open place (no panel): its component, where it is, how it opens, its
     hinges' side and heights, its bumpers, what is behind it */
 export interface Front {
   readonly component: Placement;
@@ -478,7 +492,6 @@ export interface Front {
   readonly x: Range;
   readonly h: Range;
   readonly opening: Opening;
-  readonly open: boolean;
   readonly hand?: Hand;
   readonly hinges: readonly number[];
   readonly bumpers: number;

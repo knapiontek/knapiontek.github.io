@@ -1,6 +1,6 @@
 {
  "format": "cabinets",
- "version": 3,
+ "version": 4,
  "components": [
   {
    "column": 1,
@@ -364,12 +364,10 @@
    "legHeight": 4
   },
   "drawers": {
-   "board": {
-    "backClearance": 40,
-    "lift": 10,
-    "setback": 2,
-    "sideHeight": 264
-   }
+   "backClearance": 40,
+   "box": "board",
+   "lift": 10,
+   "setback": 2
   },
   "hardware": {
    "bumper": {

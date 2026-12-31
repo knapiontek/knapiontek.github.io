@@ -14,30 +14,33 @@ import * as v from 'valibot';
 import { json } from '../core/json.js';
 /* ================= THE VOCABULARY ================= */
 const FORMAT = 'cabinets';
-const VERSION = 3;
+const VERSION = 4;
 const TYPES = [
     'space', 'plasterboard', 'plinth', 'worktop', 'endPanel', 'wallPanel', 'frontPanel', 'strip',
     'cabinet', 'drawer', 'oven', 'microwave'
 ];
 /** a tag: the types it is for */
 const TAGS = {
-    dummy: ['drawer'], hob: ['cabinet', 'drawer'], sink: ['cabinet', 'drawer'],
-    basin: ['cabinet', 'drawer'], banded: ['worktop'], bins: ['drawer'], innerDrawer: ['drawer'],
-    island: ['worktop'], coffee: ['cabinet'], airfryer: ['cabinet'], doorDrawers: ['cabinet'],
-    fridge: ['cabinet'], freezer: ['cabinet'], dishwasher: ['cabinet'], open: ['cabinet', 'drawer'],
-    inset: ['drawer']
+    open: ['cabinet'], inset: ['drawer'], fixed: ['drawer'],
+    drawers: ['cabinet'], inner: ['drawer'], bins: ['drawer'],
+    fridge: ['cabinet'], freezer: ['cabinet'], dishwasher: ['cabinet'], coffee: ['cabinet'],
+    airfryer: ['cabinet'],
+    sink: ['cabinet', 'drawer'], hob: ['cabinet', 'drawer'], basin: ['cabinet', 'drawer'],
+    island: ['worktop'], banded: ['worktop']
 };
-const TAG_NAMES = [
-    'dummy', 'hob', 'sink', 'basin', 'banded', 'bins', 'innerDrawer', 'island', 'coffee', 'airfryer',
-    'doorDrawers', 'fridge', 'freezer', 'dishwasher', 'open', 'inset'
+const FRONT_TAGS = ['open', 'inset', 'fixed'];
+const INSIDE_TAGS = ['drawers', 'inner', 'bins'];
+const APPLIANCE_TAGS = [
+    'fridge', 'freezer', 'dishwasher', 'coffee', 'airfryer'
 ];
-/** at most one tag of each set */
-const EXCLUSIVE_TAGS = [
-    ['fridge', 'freezer', 'dishwasher'], ['dummy', 'bins'], ['dummy', 'innerDrawer'],
-    ['coffee', 'airfryer', 'doorDrawers'], ['open', 'dummy'], ['open', 'inset'], ['inset', 'dummy'],
-    ['inset', 'bins'], ['inset', 'innerDrawer'],
-    ['open', 'fridge', 'freezer', 'dishwasher', 'coffee', 'airfryer', 'doorDrawers']
+/** the questions a tag answers, at most one tag each */
+const QUESTIONS = [
+    ['its front', FRONT_TAGS], ['what is behind its front', INSIDE_TAGS],
+    ['its appliance', APPLIANCE_TAGS], ['its top', ['sink', 'hob', 'basin']],
+    ['the worktop', ['island', 'banded']]
 ];
+const TAG_NAMES = QUESTIONS.flatMap(([, tags]) => tags);
+const DRAWER_BOXES = ['system', 'board'];
 /** a machine on a pull-out shelf behind a door: the tag, the appliance's role */
 const PULL_OUT = ['coffee', 'airfryer'];
 /** a front: 4 gaps, a handle */
@@ -64,7 +67,7 @@ const APPLIANCE_ROLES = [
 /** a carcass's flag: one of its modules has one of the tags */
 const CARCASS_FLAGS = [
     ['sink', ['sink']], ['basin', ['basin']], ['hob', ['hob']], ['fridge', ['fridge', 'freezer']],
-    ['coffee', ['coffee']], ['airfryer', ['airfryer']], ['doorDrawers', ['doorDrawers']]
+    ['coffee', ['coffee']], ['airfryer', ['airfryer']], ['drawers', ['drawers']]
 ];
 const SIDES = ['top', 'bottom', 'left', 'right'];
 const CUTOUT_PURPOSES = ['sink', 'hob', 'basin'];
@@ -89,8 +92,7 @@ const LACQUERED = {
 const HORIZONTAL = ['bottomBoard', 'topBoard', 'crossRail', 'fixedShelf', 'hobPanel'];
 /** what slides out: its top edge seen */
 const SLIDING = [
-    'drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'doorDrawerFront', 'doorDrawerBottom',
-    'doorDrawerSide', 'doorDrawerBack', 'pullOutShelf'
+    'drawerBottom', 'drawerBack', 'drawerSide', 'drawerEnd', 'pullOutShelf'
 ];
 /** the cabinets' own rules of measure, mm: a machine on a pull-out shelf this far behind the
     shelf's front; a plinth's grille at most so wide that it keeps this far from each of its
@@ -181,10 +183,8 @@ const SETTINGS = v.strictObject({
     }),
     crossRails: optional(v.strictObject({ depth: number, hobFront: number, hobPanelGap: number })),
     drawers: optional(v.strictObject({
-        drawerMUpTo: optional(number),
-        board: optional(v.strictObject({
-            sideHeight: number, lift: number, setback: number, backClearance: number
-        }))
+        box: v.picklist(DRAWER_BOXES), drawerMUpTo: optional(number), lift: optional(number),
+        setback: optional(number), backClearance: optional(number), perDoor: optional(number)
     })),
     worktop: optional(v.strictObject({ overhang: number, endPanelOverhang: number })),
     cutouts: optional(v.record(v.picklist(CUTOUT_PURPOSES), v.strictObject({ fromBack: number }))),
@@ -197,7 +197,6 @@ const SETTINGS = v.strictObject({
     pullOutShelf: optional(v.strictObject({
         lift: number, spacerAbove: number, machineHeight: number, shelvesAbove: number
     })),
-    doorDrawers: optional(v.strictObject({ count: number, sideHeight: number, lift: number })),
     strip: optional(v.strictObject({ depth: number })),
     plasterboard: optional(v.strictObject({ depth: number, studSpacing: number, layers: number })),
     installation: optional(v.strictObject({
@@ -251,7 +250,7 @@ function featuresOf(design) {
         if (component.type === 'cabinet'
             && !has('open', 'dishwasher', 'fridge', 'freezer'))
             door = true;
-        if (component.type === 'drawer' && !has('dummy'))
+        if (component.type === 'drawer' && !has('fixed'))
             drawer = true;
         if ((component.type === 'cabinet' || component.type === 'drawer') && !has('open')) {
             fronts.add(component.type);
@@ -259,7 +258,7 @@ function featuresOf(design) {
         if (component.handle)
             handle = true;
     }
-    const boardDrawers = design.settings.drawers?.board !== undefined;
+    const boardDrawers = design.settings.drawers?.box === 'board';
     const grid = design.settings.shelf.grid !== undefined;
     return { type, tag, door, drawer, fronts, handle, boardDrawers, grid };
 }
@@ -267,7 +266,7 @@ function featuresOf(design) {
 function usesNeeded(design, has) {
     const island = has.tag.has('island');
     return USES.filter(use => use === 'carcass' || use === 'backPanel'
-        || (use === 'drawerBox' && (has.drawer || has.tag.has('doorDrawers')))
+        || (use === 'drawerBox' && (has.drawer || has.tag.has('drawers')))
         || (use === 'hobPanel' && has.tag.has('hob'))
         || (use === 'cabinet' || use === 'drawer' ? has.fronts.has(use)
             : BOARD_TYPES.includes(use) && has.type.has(use))
@@ -285,9 +284,16 @@ const REQUIRED_SETTINGS = [
         s => s.installation?.sink !== undefined],
     [has => has.tag.has('coffee') || has.tag.has('airfryer'), 'pullOutShelf',
         s => s.pullOutShelf !== undefined],
-    [has => has.tag.has('doorDrawers'), 'doorDrawers', s => s.doorDrawers !== undefined],
+    [has => has.drawer || has.tag.has('drawers'), 'drawers.box', s => s.drawers !== undefined],
     [has => has.drawer && !has.boardDrawers, 'drawers.drawerMUpTo',
         s => s.drawers?.drawerMUpTo !== undefined],
+    [has => (has.drawer && has.boardDrawers) || has.tag.has('drawers'), 'drawers.lift',
+        s => s.drawers?.lift !== undefined],
+    [has => has.drawer && has.boardDrawers, 'drawers.setback',
+        s => s.drawers?.setback !== undefined],
+    [has => has.drawer && has.boardDrawers, 'drawers.backClearance',
+        s => s.drawers?.backClearance !== undefined],
+    [has => has.tag.has('drawers'), 'drawers.perDoor', s => s.drawers?.perDoor !== undefined],
     [has => has.type.has('strip'), 'strip', s => s.strip !== undefined],
     [has => has.type.has('plinth'), 'plinth', s => s.plinth !== undefined],
     [has => has.type.has('plasterboard'), 'plasterboard', s => s.plasterboard !== undefined]
@@ -299,9 +305,9 @@ const REQUIRED_PRODUCTS = [
     [has => has.door, 'hardware', 'bumper', 'bumper'],
     [has => has.drawer && !has.boardDrawers, 'hardware', 'drawer', 'drawerSystem'],
     [has => has.drawer && !has.boardDrawers, 'hardware', 'drawerM', 'drawerSystem'],
-    [has => has.drawer && !has.boardDrawers && has.tag.has('innerDrawer'), 'hardware',
+    [has => has.drawer && !has.boardDrawers && has.tag.has('inner'), 'hardware',
         'innerDrawer', 'drawerSystem'],
-    [has => has.tag.has('doorDrawers') || has.boardDrawers, 'hardware', 'runner', 'ballRunners'],
+    [has => has.tag.has('drawers') || has.boardDrawers, 'hardware', 'runner', 'ballRunners'],
     [has => has.tag.has('coffee') || has.tag.has('airfryer'), 'hardware', 'pullOut',
         'pullOutRunners'],
     [has => has.tag.has('bins'), 'hardware', 'bins', 'bins'],
@@ -440,8 +446,8 @@ const hasTag = (item, ...tags) => tags.some(tag => item.tags.includes(tag));
 const placeOf = (item) => placeLabel(item.group, item.column, item.span);
 function openingOf(item) {
     if (hasTag(item, 'open'))
-        return item.type === 'drawer' ? 'drawer' : 'open';
-    if (hasTag(item, 'dummy'))
+        return 'open';
+    if (hasTag(item, 'fixed'))
         return 'fixed';
     if (item.type === 'drawer')
         return 'drawer';
@@ -474,9 +480,30 @@ function itemsOf(design, warn) {
             warn(at, `${what} - skipped; one of:${listed(TYPES)}`, index, true);
             return;
         }
-        for (const set of EXCLUSIVE_TAGS) {
+        for (const [question, set] of QUESTIONS) {
             if (set.filter(tag => tags.includes(tag)).length > 1) {
-                warn(at, `These tags exclude each other:${listed(set)}`, index);
+                warn(at, `One tag tells ${question}, not more:${listed(set)}`, index);
+            }
+        }
+        const tagOf = (some) => tags.find(tag => some.includes(tag));
+        const inside = tagOf(INSIDE_TAGS);
+        const appliance = tagOf(APPLIANCE_TAGS);
+        const shut = tagOf(['open', 'fixed']);
+        /* behind a front: what moves with it, or opens behind it; an appliance fills its place */
+        if (inside && shut)
+            warn(at, `Nothing is behind a front that is ${shut}: no ${inside}.`, index);
+        if (inside && appliance)
+            warn(at, `The ${appliance} fills its place: no ${inside}.`, index);
+        if (appliance && tags.includes('open')) {
+            warn(at, `The ${appliance} is behind a front: it is not open.`, index);
+        }
+        const box = design.settings.drawers?.box;
+        const needs = [
+            ['inset', 'board'], ['inner', 'system'], ['bins', 'system']
+        ];
+        for (const [tag, kind] of needs) {
+            if (type === 'drawer' && tags.includes(tag) && box !== kind) {
+                warn(at, `A drawer ${tag} needs a box of ${kind} (drawers.box).`, index);
             }
         }
         for (const tag of tags) {
@@ -921,7 +948,7 @@ function assembleGroup(G, context, warn) {
     const carcassBoards = (carcass) => {
         const out = [];
         const half = t / 2;
-        const boardDrawers = settings.drawers?.board !== undefined;
+        const boardDrawers = settings.drawers?.box === 'board';
         const [x0, x1] = carcass.x;
         const [h0, h1] = carcass.h;
         const innerX0 = x0 + t;
@@ -964,7 +991,7 @@ function assembleGroup(G, context, warn) {
         /* the back: behind doors and open shelves, behind drawers of board; one piece a run */
         const runs = [];
         const backs = (item) => (item.type === 'cabinet' && !hasTag(item, 'fridge', 'freezer'))
-            || (item.type === 'drawer' && (hasTag(item, 'open') || boardDrawers));
+            || (item.type === 'drawer' && boardDrawers);
         const backed = carcass.boxes.filter(backs)
             .map((item) => [Math.max(h0, item.h[0]), Math.min(h1, item.h[1])])
             .sort((a, b) => a[0] - b[0]);
@@ -1062,7 +1089,7 @@ function assembleGroup(G, context, warn) {
         if (grid && !sink && !fridge) {
             const placed = new Set();
             for (const item of carcass.boxes) {
-                if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers', ...PULL_OUT))
+                if (item.type !== 'cabinet' || hasTag(item, 'drawers', ...PULL_OUT))
                     continue;
                 const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
                 for (let k = Math.max(1, Math.floor((low - grid.from) / grid.pitch) + 1); grid.from + k * grid.pitch <= high; k++) {
@@ -1083,7 +1110,7 @@ function assembleGroup(G, context, warn) {
         }
         else if (!sink && !fridge) {
             for (const item of carcass.boxes) {
-                if (item.type !== 'cabinet' || hasTag(item, 'doorDrawers'))
+                if (item.type !== 'cabinet' || hasTag(item, 'drawers'))
                     continue;
                 const { bottom: low, top: high } = clearAround(item.h[0], item.h[1]);
                 if (hasTag(item, ...PULL_OUT)) {
@@ -1132,16 +1159,15 @@ function assembleGroup(G, context, warn) {
         the sides and the boards over and under it, INSET_GAP short all round, flush with the
         carcass's front, of the drawer's board; its handle; how it moves */
     const front = (to, item, carcass) => {
-        const open = hasTag(item, 'open');
         const inset = hasTag(item, 'inset');
-        if (!FRONT_TYPES.includes(item.type)
-            || (open ? item.type !== 'drawer' : !inset && !item.gaps))
+        if (!FRONT_TYPES.includes(item.type) || hasTag(item, 'open') || (!inset && !item.gaps)) {
             return;
+        }
         if (inset && !carcass) {
             warn(placeOf(item), `An inset front needs a carcass.`, item.index);
             return;
         }
-        const gaps = open || !item.gaps ? { left: 0, right: 0, top: 0, bottom: 0 } : item.gaps;
+        const gaps = item.gaps ?? { left: 0, right: 0, top: 0, bottom: 0 };
         const opening = openingOf(item);
         const clear = inset ? clearOf(item) : undefined;
         const x = inset && carcass
@@ -1156,14 +1182,12 @@ function assembleGroup(G, context, warn) {
         const hand = HINGED.includes(opening) ? item.hinge : undefined;
         const made = {
             component: item, group: G.group, ...(item.carcass ? { carcass: item.carcass } : {}), x, h,
-            opening, open, ...(hand ? { hand } : {}), hinges: [], bumpers: 0
+            opening, ...(hand ? { hand } : {}), hinges: [], bumpers: 0
         };
         fronts.push(made);
         frontOf.set(item, made);
         if (x[1] - x[0] <= 0 || h[1] - h[0] <= 0)
             warn(placeOf(item), `The gaps leave no front.`, item.index);
-        if (open)
-            return;
         const use = item.type === 'cabinet' ? 'cabinet' : 'drawer';
         const box = boxOf(x, y, h);
         const cut = piece(use, box, {
@@ -1193,10 +1217,46 @@ function assembleGroup(G, context, warn) {
     };
     /** drawers behind a door: a spacer on the hinges' side, boxes of drawerBox board on ball
         runners, as deep as the group's runner, before the hinge's post */
+    /** a box of drawerBox board on the group's ball runner, as long as it, between x, y and h: a
+        bottom over its whole size, the sides on it, a front and a back end between them; its
+        boards named as a drawer's, or as a part of one where it is */
+    const boardBox = (into, carcass, x, y, h, where) => {
+        const named = (part) => (where ? `${part} of ${where}` : `Drawer ${part.toLowerCase()}`);
+        const tb = boards.thickness('drawerBox');
+        const [x0, x1] = x;
+        const [y0, y1] = y;
+        const [h0, top] = h;
+        const ref = runnerOf(context, G.group);
+        board(into, 'drawerBox', boxOf([x0, x1], fromWall(y0, y1), [h0, h0 + tb]), 'drawers', { kind: 'drawerBottom', name: named('Bottom'), carcass });
+        for (const sx of [x0, x1 - tb]) {
+            board(into, 'drawerBox', boxOf([sx, sx + tb], fromWall(y0, y1), [h0 + tb, top]), 'drawers', { kind: 'drawerSide', name: named('Side'), carcass });
+        }
+        const ends = [[y1 - tb, y1], [y0, y0 + tb]];
+        for (const [b0, b1] of ends) {
+            board(into, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(b0, b1), [h0 + tb, top]), 'drawers', { kind: 'drawerEnd', name: named('Front and back'), carcass });
+        }
+        into.children.push(product('runner', 'runner', ref, [x0, -y0, h0], 'hardware', of => of.kind('ballRunners').shape(x1 - x0)));
+    };
+    /** the group's ball runner */
+    const ballRunners = () => {
+        const ref = runnerOf(context, G.group);
+        return context.catalog.product(ref.product, ref.options).kind('ballRunners');
+    };
+    /** the drawers.lift: a box of board's air under it and over it */
+    const liftOf = () => {
+        const lift = settings.drawers?.lift;
+        if (lift === undefined)
+            throw new Error('cabinets: settings.drawers.lift: none');
+        return lift;
+    };
+    /** drawers behind a door: drawers.perDoor boxes of board, each in an equal share of the
+        door's clear height, lift under and over it; a spacer on the hinges' side, so they pass the
+        hinges and the open door */
     const doorDrawers = (carcass, item, to, node) => {
-        const S = settings.doorDrawers;
-        if (S === undefined)
-            throw new Error('cabinets: settings.doorDrawers: none');
+        const count = settings.drawers?.perDoor;
+        if (count === undefined)
+            throw new Error('cabinets: settings.drawers.perDoor: none');
+        const lift = liftOf();
         const tb = boards.thickness('drawerBox');
         const right = item.hinge === 'right';
         if (!(right ? item.x[1] === carcass.x[1] : item.x[0] === carcass.x[0])) {
@@ -1204,12 +1264,11 @@ function assembleGroup(G, context, warn) {
                 + `its hinges' side.`, item.index);
             return;
         }
-        const ref = runnerOf(context, G.group);
-        const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
+        const runners = ballRunners();
         const y1 = carcassFront - requiredProduct(context, 'hinge').kind('hinge').post;
         if (runners.length > y1 - carcassBack) {
-            warn(placeOf(item), `The runner ${ref.product} ${runners.length} does not fit in `
-                + `${y1 - carcassBack}.`, item.index);
+            warn(placeOf(item), `The runner ${runnerOf(context, G.group).product} ${runners.length} `
+                + `does not fit in ${y1 - carcassBack}.`, item.index);
             return;
         }
         const { bottom: low, top: high } = clearOf(item);
@@ -1219,74 +1278,59 @@ function assembleGroup(G, context, warn) {
         const x0 = (right ? carcass.x[0] + t : spacer[1]) + runners.clearance;
         const x1 = (right ? spacer[0] : carcass.x[1] - t) - runners.clearance;
         const y0 = y1 - runners.length;
-        const pitch = (high - low) / S.count;
+        const at = (j) => Math.round(low + j * (high - low) / count);
         const made = frontOf.get(item);
         if (made) {
             made.doorDrawers = {
-                count: S.count, runnerLength: runners.length, width: x1 - x0, height: tb + S.sideHeight
+                count, runnerLength: runners.length, width: x1 - x0, height: at(1) - at(0) - 2 * lift
             };
         }
-        const cut = (kind, name, edges) => ({ kind, name: `${name} of a drawer behind the door`, carcass, ...(edges ? { edges } : {}) });
-        for (let j = 0; j < S.count; j++) {
-            const h = Math.round(low + S.lift + j * pitch);
-            const top = h + tb + S.sideHeight;
-            const next = j + 1 < S.count ? Math.round(low + S.lift + (j + 1) * pitch) : high;
-            if (top > next) {
-                warn(placeOf(item), `The drawer behind the door ${j + 1} (${tb + S.sideHeight}) does `
-                    + `not fit under the next board.`, item.index);
+        for (let j = 0; j < count; j++) {
+            const h = [at(j) + lift, at(j + 1) - lift];
+            if (h[1] - h[0] <= tb) {
+                warn(placeOf(item), `The drawer behind the door ${j + 1} has no height.`, item.index);
+                continue;
             }
-            const box = draft('drawer', 'Drawer behind the door', 'drawer', boxOf([x0, x1], fromWall(y0, y1), [h, top]));
+            const box = draft('drawer', 'Drawer behind the door', 'drawer', boxOf([x0, x1], fromWall(y0, y1), h));
             slides(box, runners.extension, 'door');
-            board(box, 'drawerBox', boxOf([x0, x1], fromWall(y1 - tb, y1), [h, top]), 'drawers', cut('doorDrawerFront', 'Front', ['left', 'right']));
-            board(box, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(y0, y1 - tb), [h, h + tb]), 'drawers', cut('doorDrawerBottom', 'Bottom'));
-            for (const sx of [x0, x1 - tb]) {
-                board(box, 'drawerBox', boxOf([sx, sx + tb], fromWall(y0, y1 - tb), [h, top]), 'drawers', cut('doorDrawerSide', 'Side'));
-            }
-            board(box, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(y0, y0 + tb), [h + tb, top]), 'drawers', cut('doorDrawerBack', 'Back'));
-            box.children.push(product('runner', 'runner', ref, [x0, -y0, h], 'hardware', of => of.kind('ballRunners').shape(x1 - x0)));
+            boardBox(box, carcass, [x0, x1], [y0, y1], h, 'a drawer behind the door');
             to.children.push(box);
         }
     };
-    /** a drawer of board: a box of drawerBox board on the group's runner, as long as it */
+    /** a drawer of board: a box on the group's runner, as long as it, in its own height within
+        the boards over and under it, lift short at the bottom and the top; behind an inset front
+        against it (screwed to it), else drawers.setback behind the carcass's front */
     const boardDrawer = (carcass, item, to, made) => {
-        const B = settings.drawers?.board;
-        if (B === undefined)
-            throw new Error('cabinets: settings.drawers.board: none');
-        const tb = boards.thickness('drawerBox');
+        const D = settings.drawers;
+        if (D?.setback === undefined || D.backClearance === undefined) {
+            throw new Error('cabinets: settings.drawers.setback, backClearance: none');
+        }
+        const lift = liftOf();
         const depth = carcassFront - carcassBack;
-        const ref = runnerOf(context, G.group);
-        const runners = context.catalog.product(ref.product, ref.options).kind('ballRunners');
-        /* behind an inset front the box stands against it (screwed to it), else set back */
-        const setback = hasTag(item, 'inset') ? boards.thickness('drawer') : B.setback;
-        if (runners.length > depth - setback - B.backClearance) {
-            warn(placeOf(item), `The runner ${ref.product} ${runners.length} does not fit in `
-                + `${depth - setback - B.backClearance}.`, item.index);
+        const runners = ballRunners();
+        const setback = hasTag(item, 'inset') ? boards.thickness('drawer') : D.setback;
+        if (runners.length > depth - setback - D.backClearance) {
+            warn(placeOf(item), `The runner ${runnerOf(context, G.group).product} ${runners.length} `
+                + `does not fit in ${depth - setback - D.backClearance}.`, item.index);
             return;
         }
         const x0 = carcass.x[0] + t + runners.clearance;
         const x1 = carcass.x[1] - t - runners.clearance;
         const y1 = carcassFront - setback;
         const y0 = y1 - runners.length;
-        const h = item.h[0] + (item.h[0] === carcass.h[0] ? t : 0) + B.lift;
-        const top = h + tb + B.sideHeight;
-        if (item.clear && top > item.clear.top) {
-            warn(placeOf(item), `The drawer's box reaches ${top}, over the board above it.`, item.index);
+        /* its place: its own height, within the boards over and under it */
+        const { bottom, top } = clearOf(item);
+        const h = [Math.max(item.h[0], bottom) + lift, Math.min(item.h[1], top) - lift];
+        if (h[1] - h[0] <= boards.thickness('drawerBox')) {
+            warn(placeOf(item), `The drawer's box has no height.`, item.index);
+            return;
         }
         slides(to, runners.extension);
         made.drawer = {
             system: 'board', bins: false, inner: false,
-            board: { runnerLength: runners.length, width: x1 - x0, height: tb + B.sideHeight }
+            board: { runnerLength: runners.length, width: x1 - x0, height: h[1] - h[0] }
         };
-        const seen = made.open ? ['front'] : [];
-        board(to, 'drawerBox', boxOf([x0, x1], fromWall(y0, y1), [h, h + tb]), 'drawers', { kind: 'drawerBottom', name: 'Drawer bottom', carcass, edges: seen });
-        for (const sx of [x0, x1 - tb]) {
-            board(to, 'drawerBox', boxOf([sx, sx + tb], fromWall(y0, y1), [h + tb, top]), 'drawers', { kind: 'drawerSide', name: 'Drawer side', carcass, edges: seen });
-        }
-        const ends = [[y1 - tb, y1], [y0, y0 + tb]];
-        for (const [b0, b1] of ends) {
-            board(to, 'drawerBox', boxOf([x0 + tb, x1 - tb], fromWall(b0, b1), [h + tb, top]), 'drawers', { kind: 'drawerEnd', name: 'Drawer front and back', carcass });
-        }
-        to.children.push(product('runner', 'runner', ref, [x0, -y0, h], 'hardware', of => of.kind('ballRunners').shape(x1 - x0)));
+        boardBox(to, carcass, [x0, x1], [y0, y1], h);
     };
     /** what a front has inside its carcass: a door its hinges and the bumpers opposite them,
         drawers behind it; a drawer its box (of a system, or of board), bins, an inner drawer */
@@ -1327,13 +1371,13 @@ function assembleGroup(G, context, warn) {
                     made.bumpers++;
                 }
             }
-            if (hasTag(item, 'doorDrawers'))
+            if (hasTag(item, 'drawers'))
                 doorDrawers(carcass, item, to, node);
             return;
         }
         if (opening !== 'drawer')
             return;
-        if (settings.drawers?.board !== undefined) {
+        if (settings.drawers?.box === 'board') {
             boardDrawer(carcass, item, to, made);
             return;
         }
@@ -1360,13 +1404,13 @@ function assembleGroup(G, context, warn) {
         };
         const onBottom = item.h[0] === carcass.h[0];
         const bottomH = item.h[0] + (onBottom ? t : 0) + system.drawerBox(onBottom, width, tb).lift;
-        made.drawer = { system: role, bins: hasTag(item, 'bins'), inner: hasTag(item, 'innerDrawer') };
+        made.drawer = { system: role, bins: hasTag(item, 'bins'), inner: hasTag(item, 'inner') };
         slides(to, system.extension);
         drawerOf(to, role, system, bottomH);
         if (hasTag(item, 'bins') && settings.hardware.bins) {
             fit(to, 'bins', [innerX0, -carcassBack, bottomH + tb], 'drawers', of => of.kind('bins').shape(width, depth));
         }
-        if (hasTag(item, 'innerDrawer')) {
+        if (hasTag(item, 'inner')) {
             const innerSystem = requiredProduct(context, 'innerDrawer').kind('drawerSystem');
             const h = bottomH + system.innerLift(innerSystem);
             const inner = draft('innerDrawer', 'Inner drawer', 'drawer', boxOf([innerX0, innerX0 + width], fromWall(carcassBack, carcassFront), [h, item.h[1]]));
@@ -1987,7 +2031,7 @@ function assemble(design, catalog, ceilingHeight) {
     const fronts = frontWorks.map(each => ({
         component: placed(each.component), group: each.group,
         ...(each.carcass ? { carcass: each.carcass } : {}), x: each.x, h: each.h, opening: each.opening,
-        open: each.open, ...(each.hand ? { hand: each.hand } : {}), hinges: each.hinges,
+        ...(each.hand ? { hand: each.hand } : {}), hinges: each.hinges,
         bumpers: each.bumpers, ...(each.drawer ? { drawer: each.drawer } : {}),
         ...(each.doorDrawers ? { doorDrawers: each.doorDrawers } : {})
     }));

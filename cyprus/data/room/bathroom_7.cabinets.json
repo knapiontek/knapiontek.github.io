@@ -1,6 +1,6 @@
 {
  "format": "cabinets",
- "version": 3,
+ "version": 4,
  "components": [
   {
    "column": 1,
@@ -129,6 +129,7 @@
    }
   },
   "drawers": {
+   "box": "system",
    "drawerMUpTo": 350
   },
   "hardware": {

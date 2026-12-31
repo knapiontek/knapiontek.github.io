@@ -356,7 +356,7 @@
      "id": "brackets",
      "product": "bracket-20x20x16",
      "quantity": {
-      "of": ["count.tags.dummy"],
+      "of": ["count.tags.fixed"],
       "per": 10,
       "times": ["rate.bracketsPerDummy"],
       "up": 0
@@ -632,7 +632,7 @@
  "fronts": [
   {
    "name": "dummy front",
-   "tags": ["dummy"],
+   "tags": ["fixed"],
    "type": "drawer"
   },
   {
@@ -651,7 +651,7 @@
   },
   {
    "name": "door, drawers behind it",
-   "tags": ["doorDrawers"],
+   "tags": ["drawers"],
    "type": "cabinet"
   },
   {

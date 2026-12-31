@@ -107,7 +107,7 @@ const frontOf = (front: Front): unknown => ({
   item: front.component.index, group: front.group, carcass: front.carcass ?? '',
   x0: front.x[0], x1: front.x[1], h0: front.h[0], h1: front.h[1],
   width: front.x[1] - front.x[0], height: front.h[1] - front.h[0], opening: front.opening,
-  open: front.open, hand: front.hand ?? '', hinges: front.hinges, bumpers: front.bumpers,
+  hand: front.hand ?? '', hinges: front.hinges, bumpers: front.bumpers,
   drawer: front.drawer ? {
     system: front.drawer.system, bins: front.drawer.bins, inner: front.drawer.inner,
     runnerLength: front.drawer.board?.runnerLength, boxWidth: front.drawer.board?.width,

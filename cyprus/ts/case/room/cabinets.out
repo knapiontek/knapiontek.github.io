@@ -63,6 +63,14 @@ What the cabinets hold, counted
   the products placed                          { shelfPin: 4, hinge: 2, bumper: 2, drawer: 1, handle: 2, leg: 8 }  ✓
   the components by type                       { plinth: 1, cabinet: 1, drawer: 1, worktop: 1 }  ✓
 
+A tag answers one question about its type: one tag a question; what each needs
+  two fronts: told                             [One tag tells its front, not more:
+– open
+– inset
+– fixed, A drawer inset needs a box of board (drawers.box).]  ✓
+  a fixed front: nothing behind it             [Nothing is behind a front that is fixed: no bins.]  ✓
+  an open cabinet: no appliance                [The fridge is behind a front: it is not open.]  ✓
+
 What is wrong in a component: told; it is skipped, or assembled and told
   each, by its row                             [[4, true], [5, true], [6, false]]  ✓
   where, what is said                          [[G2[1], No group 2 - skipped.], [G1[1], Unknown type "shelf" - skipped; one of:
