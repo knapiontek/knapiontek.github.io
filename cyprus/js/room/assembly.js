@@ -313,11 +313,13 @@ function solids(room, axes, path) {
         for (const part of partsOf(data)) {
             const all = part.form === 'board' ? part.solids.map(each => each.solid)
                 : [shapes.solid(part)];
+            const name = part.form === 'board' && part.name !== undefined ? part.name
+                : 'name' in data ? data.name : part.layer ?? its;
             for (const solid of all) {
                 if (solid === undefined || geometry.solid.isEmpty(solid))
                     continue;
                 const placedLayer = part.layer ?? its;
-                found.push({ what: `${at} ${placedLayer}`, layer: placedLayer,
+                found.push({ what: `${at}: ${name}`, layer: placedLayer,
                     solid: geometry.solid.place(own, solid), ...(product ? { product } : {}) });
             }
         }
@@ -338,8 +340,8 @@ const AT_ROOM = { offset: [0, 0, 0], turn: 0 };
 function check(room) {
     const found = solids(room, AT_ROOM, '');
     return { name: 'Room: no solid in another', about: `Every solid in the room (${found.length})`
-            + ' against every other: each overlap of 1 mm or more each way listed, the accepted ones too'
-            + ' (two plinths crossing in a corner, a loose shelf at a hinge post). Checked: what is a box'
+            + ' against every other: each overlap of 1 mm or more each way listed by the two it is'
+            + ' between, the accepted ones too. Checked: what is a box'
             + ' or an extrusion (boards, fronts, worktops, casings, the bodies of appliances and'
             + ' fixtures). Not checked: what is round or bent (pipes, legs, hinge cups, taps, lamps, a'
             + ' basin\'s bowl), seen in the 3D view; the tiles (they have no thickness); nor the parts of'

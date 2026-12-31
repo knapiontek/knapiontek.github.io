@@ -196,7 +196,7 @@ export interface Room {
 /* ================= ITS CHECK: NO SOLID IN ANOTHER ================= */
 
 /** a solid where a check looks: what it is (its node's path from where the check looks, its
-    layer), the solid there; the product it is of (none: a board, a casing; a product's parts
+    name: a board's as the cut list names it, else its node's), its layer, the solid there; the product it is of (none: a board, a casing; a product's parts
     meet each other, drawn as one) */
 export interface RoomSolid {
   readonly what: string;

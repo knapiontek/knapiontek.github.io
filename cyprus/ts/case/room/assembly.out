@@ -48,9 +48,9 @@ Wrong scenes: each fault throws, saying where
   groups placed, no design                     room: attic_1.scene.json: cabinets: no design  ✓
 
 No solid in another: what stands in the room as solids, its check
-  the casing, under the slope, less its niche: its solids' layer [casing1 casings]  ✓
+  the casing, under the slope, less its niche: its solids' name [casing1: A casing on the left]  ✓
   where the room is and named from where the check looks: the mirror upper/attic_1/mirror  ✓
   the room's own check: its name, what it found [Room: no solid in another, []]  ✓
-  a casing twice: each of its solids in the other, listed once [casing1 casings × casing1 casings]  ✓
+  a casing twice: each of its solids in the other, listed once [casing1: A casing on the left × casing1: A casing on the left]  ✓
 
 every operation of the contract in a story  ✓

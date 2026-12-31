@@ -223,8 +223,9 @@ story('Wrong scenes: each fault throws, saying where', () => {
 story('No solid in another: what stands in the room as solids, its check', () => {
   // prototype: room/assembly.js:247 (meetings), 278 (roomChecks)
   const all = rooms.solids(room, { offset: [0, 0, 0], turn: 0 }, '');
-  show('the casing, under the slope, less its niche: its solids\' layer', [...new Set(all
-    .filter(each => each.what.startsWith('casing1')).map(each => each.what))], ['casing1 casings']);
+  show('the casing, under the slope, less its niche: its solids\' name', [...new Set(all
+    .filter(each => each.what.startsWith('casing1')).map(each => each.what))],
+    ['casing1: A casing on the left']);
   const moved = rooms.solids(room, { offset: [1000, 2000, 3060], turn: 1 }, 'upper/attic_1');
   show('where the room is and named from where the check looks: the mirror',
     moved.find(each => each.what.startsWith('upper/attic_1/mirror'))?.product,
@@ -235,7 +236,7 @@ story('No solid in another: what stands in the room as solids, its check', () =>
   const bench: Room = { ...room, nodes: [...room.nodes, ...room.nodes.filter(node =>
     node.data.kind === 'casing')] };
   show('a casing twice: each of its solids in the other, listed once',
-    rooms.check(bench).items, ['casing1 casings × casing1 casings']);
+    rooms.check(bench).items, ['casing1: A casing on the left × casing1: A casing on the left']);
 });
 
 told();

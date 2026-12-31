@@ -58,7 +58,7 @@
  "the places": [{"id":"ground","name":"Ground","rooms":["vestibule_1","garage_2","room_356","bathroom_7","boiler_8"]},{"id":"upper","name":"Upper","rooms":["hall_1","bedroom_2","wardrobe_3","wardrobe_4","bathroom_5","bedroom_6","bedroom_7","wardrobe_8"]}],
  "vestibule_1: the room's own": [],
  "garage_2: the room's own": [],
- "room_356: the room's own": ["g1/worktop/K13 shelves × g1/worktop/K13 boards","g1/plinth plinth × g2/plinth plinth"],
+ "room_356: the room's own": ["g1/worktop/K13: Adjustable shelf × g1/worktop/K13: Hinge post","g1/plinth: Plinth × g2/plinth: Plinth"],
  "bathroom_7: the room's own": [],
  "boiler_8: the room's own": [],
  "hall_1: the room's own": [],
