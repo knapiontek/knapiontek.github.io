@@ -133,7 +133,8 @@
      "name": "Installations",
      "layers": {
       "riser": "Riser",
-      "wcFrame": "WC frame"
+      "wcFrame": "WC frame",
+      "manifold": "UFH manifold"
      }
     },
     "lights": {

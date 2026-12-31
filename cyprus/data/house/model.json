@@ -1151,6 +1151,13 @@
       "size": [200, 200, 2850],
       "top": "roof",
       "type": "post"
+     },
+     {
+      "id": "manifoldWardrobe8",
+      "name": "underfloor heating manifold, its box 900 × 150 × 800, its flap to the room",
+      "offset": [4810, 5810, 0],
+      "size": [900, 150, 800],
+      "type": "manifold"
      }
     ],
     "id": "upper",
@@ -1769,6 +1776,12 @@
     "material": "concrete",
     "name": "ground slab",
     "thickness": 360
+   },
+   "manifold": {
+    "cap": "steel",
+    "layer": "manifold",
+    "material": "steel",
+    "name": "underfloor heating manifold in its box"
    },
    "post": {
     "cap": "timber",

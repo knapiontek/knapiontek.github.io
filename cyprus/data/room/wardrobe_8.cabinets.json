@@ -140,9 +140,17 @@
    "column": 4,
    "group": 1,
    "height": 1700,
-   "span": 1,
+   "span": 2,
    "tags": ["open"],
    "type": "cabinet"
+  },
+  {
+   "column": 5,
+   "group": 1,
+   "height": 1026,
+   "note": "free in front of the underfloor heating manifold (the house's): its box, its flap open; the shelf over it hangs on the wall",
+   "span": 1,
+   "type": "space"
   },
   {
    "column": 1,
@@ -220,7 +228,7 @@
    "carcass": {
     "backFromWall": 10
    },
-   "columns": [450, 800, 800, 800],
+   "columns": [450, 800, 800, 400, 400],
    "group": 1,
    "name": "opposite the door"
   },
