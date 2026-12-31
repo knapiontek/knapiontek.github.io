@@ -196,7 +196,7 @@
   "plan": {
    "cut": {
     "ground": 1500,
-    "upper": 800
+    "upper": 1100
    },
    "clearHeights": [1400, 2200],
    "note": "Garden at the top, the front at the bottom. Hatched: EPS."

@@ -3,7 +3,7 @@ app/app
 The app's file: the panel's blocks of layers, the views' settings
   its blocks, in their order                   [floors, groups, construction, interiors, drawing]  ✓
   the floors, from the ground up               [foundation, ground, upper, attic]  ✓
-  the plan's cuts; the walker's eye            [{ ground: 1500, upper: 800 }, 1600]  ✓
+  the plan's cuts; the walker's eye            [{ ground: 1500, upper: 1100 }, 1600]  ✓
   a version 1 file: said                       app: app.json: app 1, the code reads app 3  ✓
 
 A model checked by the app's file: every layer and floor known

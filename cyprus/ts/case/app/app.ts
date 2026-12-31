@@ -41,7 +41,7 @@ story('The app\'s file: the panel\'s blocks of layers, the views\' settings', ()
   show('the floors, from the ground up', Object.keys(file.layers.floors?.layers ?? {}),
     ['foundation', 'ground', 'upper', 'attic']);
   show('the plan\'s cuts; the walker\'s eye', [file.view.plan.cut, file.view.walk.eye],
-    [{ ground: 1500, upper: 800 }, 1600]);
+    [{ ground: 1500, upper: 1100 }, 1600]);
   show('a version 1 file: said', old,
     'app: app.json: app 1, the code reads app 3');
 });

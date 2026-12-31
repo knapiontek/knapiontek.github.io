@@ -318,13 +318,14 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
     }
   });
 
-  /* the stair: a full line under the cut, dashed over it; from the floor above, all of it shows
-     through the hole */
+  /* the stair: one rule for the whole plan: what the cut crosses is its section (drawn with the
+     house's solids), what is under it a full line, what is wholly over it dashed; from the
+     floor above, all of it shows through the hole */
   function planStair(floor: Floor, h: number, holes: readonly Rect[]): string {
     let drawn = '';
     for (const each of STAIR) {
       const box = boxOf(each.solid);
-      if (!box) continue;
+      if (!box || (box.h[0] < h && box.h[1] > h)) continue;
       const top = box.h[1];
       const q = footOf(box);
       const own = top > level(floor) && top <= floorTop(floor) + MM;
