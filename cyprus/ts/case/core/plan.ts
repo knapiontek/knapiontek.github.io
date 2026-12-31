@@ -32,20 +32,18 @@ story('What the cut meets: each in its material\'s plan colour, a hatch by its p
 });
 
 story('Seen from above: under the cut, the higher over the lower; over the cut dashed', () => {
-  // not as in the prototype: a line over the cut along one under it left out; fine dotted
+  // not as in the prototype: a fitting of many details dotted, its dots even
   // prototype: core/plan.js:63 (seen)
   const top: Polygon = [[0, 0], [2400, 0], [2400, 650], [0, 650]];
   const wall: Polygon = [[0, 0], [2400, 0], [2400, 350], [0, 350]];
   const seen = drawer.seen([{ polygon: top, bottom: 0, top: 900 },
     { polygon: wall, bottom: 1400, top: 2100 }], 1200);
   show('the worktop drawn, the wall cabinet over the cut dashed',
-    [count(seen, 'polygon'), seen.includes('stroke-dasharray="70 50"')], [1, true]);
-  show('of the wall cabinet only its front: its back and sides run along the worktop\'s',
-    seen.split('stroke-dasharray="70 50"').length - 1, 1);
+    [count(seen, 'polygon'), seen.includes('stroke-dasharray="70 50"')], [2, true]);
   const head: Polygon = [[1000, 200], [1300, 200], [1300, 500], [1000, 500]];
-  show('a fitting of many details over the cut: dotted',
+  show('a fitting of many details over the cut: dotted, 60 dots round its 1200, evenly',
     drawer.seen([{ polygon: head, bottom: 2000, top: 2010, fine: true }], 1200)
-      .includes('stroke-dasharray="0 30"'), true);
+      .includes('pathLength="120" stroke-dasharray="1 1"'), true);
 });
 
 story('A door open, its label, the room named with its area', () => {

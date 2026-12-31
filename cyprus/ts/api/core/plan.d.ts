@@ -83,10 +83,10 @@ export interface PlanSize {
     readonly cut: number; readonly over: number; readonly dash: string; readonly clear: string;
     readonly window: string; readonly hole: string; readonly border: string;
     readonly thin: number; readonly label: number; readonly seen: number;
-    /** dots: their pattern (round), their width */
-    readonly dot: string; readonly dotWidth: number;
-    /** a line over the cut nearer than this to one under it: left out */
-    readonly along: number;
+    /** a dot: its size, as long as the gap after it (half filled), its line's width */
+    readonly dot: number;
+    /** a dashed line's width, a part of the full line's */
+    readonly dashed: number;
   };
   readonly clear: { readonly font: number; readonly inset: number; readonly down: number };
   readonly label: {
@@ -115,8 +115,7 @@ export interface PlanDrawer {
   /** what the cut meets, each in its material's plan colour or hatch */
   cut(sections: readonly Section[]): string;
   /** seen from above at the cut's height: under it the lowest first, over it dashed (a fine
-      one dotted); a line over it that runs along one under it, nearer than size.line.along,
-      is not drawn: the one under it shows */
+      one dotted, its dots spread evenly round it) */
   seen(things: readonly Seen[], height: number): string;
   /** doors open: the leaf, its swing dashed */
   doors(doors: readonly Door[]): string;

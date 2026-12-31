@@ -13,12 +13,12 @@ The Cut list: the title, the file's note, the legend; a block a kind or a board
   a block: its title (the file's), the heads   [[CARCASSES – every part of White melamine chipboard 18 mm 18: cut + banding on the edges seen], [Label, Part, Length [mm], Edge, Width [mm], Edge, m², Qty, Banding [m], Cuts [m], Cut-outs, Where]]  ✓
 
 A row: the same parts, the longer side first, its edges along each, its sums
-  KO-01: 3 shelves 762 × 377, one edge banded along the length: m², banding, cuts [KO-01, Adjustable shelf, 762, 1, 377, 0, 0.861822 =C9*E9*H9/1000000, 3, 2.286 =762*H9/1000, 3.417 =(C9+E9)*H9/1000]  ✓
-  a side lying the other way: turned, its edge along its width [KO-21, Side, 397, 0, 340, 1]  ✓
+  KO-01: 2 shelves 762 × 377, one edge banded along the length: m², banding, cuts [KO-01, Adjustable shelf, 762, 1, 377, 0, 0.574548 =C9*E9*H9/1000000, 2, 1.524 =762*H9/1000, 2.278 =(C9+E9)*H9/1000]  ✓
+  a side lying the other way: turned, its edge along its width [SZ-10, Drawer side, 264, 0, 250, 1]  ✓
   where they stand: a carcass, ×2 for two there P3U ×2  ✓
-  the block's sums: formulas of its rows       [19.64871 =SUM(G9:G35), 67 =SUM(H9:H35), 55.23 =SUM(I9:I35), 78.949 =SUM(J9:J35)]  ✓
+  the block's sums: formulas of its rows       [19.72184 =SUM(G9:G33), 67 =SUM(H9:H33), 55.24 =SUM(I9:I33), 79.059 =SUM(J9:J33)]  ✓
   the drawers' inset fronts: the opening less 2 all round, banded all round [FR-01, drawer front, 760, 2, 296, 2]  ✓
-  backs: not banded, cut                       [undefined, 2.156 =(C61+E61)*H61/1000]  ✓
+  backs: not banded, cut                       [undefined, 2.496 =(C59+E59)*H59/1000]  ✓
   the kitchen's fronts: by what they do (the file's names), width × height [FR-08, door, drawers behind it, 594, 2, 517, 2]  ✓
   a worktop's cut-outs: a line each, its corner from the left end and the back CH 560×490 @ 429x54
 CS 680×420 @ 1805x110  ✓
@@ -26,22 +26,22 @@ CS 680×420 @ 1805x110  ✓
 The Estimate: the parameters, a category a row, a thing a row
   the waste and the sheet: the cells the formulas refer to ($C$3, $C$4) [[Board waste allowance, undefined, 0.15], [Board sheet 2800×2070 [m²], undefined, 5.796]]  ✓
   a category: its sum                          [undefined, Boards, undefined, undefined, undefined, undefined, undefined, 1578.08 =SUM(H8:H10)]  ✓
-  a thing: its number, name, spec, use, how many, unit, price, value [1, Carcass board, White melamine chipboard 18 mm 18, sheet 2800 × 2070, sides, bottoms, tops, shelves; + 15% waste, 4 =ROUNDUP('Cut list'!$G$36*(1+$C$3)/$C$4,0), sheet, 220.13, 880.52 =ROUND(E8*G8,2)]  ✓
+  a thing: its number, name, spec, use, how many, unit, price, value [1, Carcass board, White melamine chipboard 18 mm 18, sheet 2800 × 2070, sides, bottoms, tops, shelves; + 15% waste, 4 =ROUNDUP('Cut list'!$G$34*(1+$C$3)/$C$4,0), sheet, 220.13, 880.52 =ROUND(E8*G8,2)]  ✓
   its shops' links                             castorama.pl  ✓
 
 A quantity counted: its value and its formula from the same terms
-  the cuts of four blocks: the Cut list's sums 168.8742 ='Cut list'!$J$36+'Cut list'!$J$50+'Cut list'!$J$67+'Cut list'!$J$57  ✓
-  their banding + 10%                          120.1134 =('Cut list'!$I$36+'Cut list'!$I$50+'Cut list'!$I$57)*(1+0.1)  ✓
+  the cuts of four blocks: the Cut list's sums 168.9842 ='Cut list'!$J$34+'Cut list'!$J$48+'Cut list'!$J$65+'Cut list'!$J$55  ✓
+  their banding + 10%                          120.1244 =('Cut list'!$I$34+'Cut list'!$I$48+'Cut list'!$I$55)*(1+0.1)  ✓
   the runners of each length (the drawers of board) [6 =6, 8 =8]  ✓
-  shelf pins in packs of 100                   1 =ROUNDUP(36/100,0)  ✓
+  shelf pins in packs of 100                   1 =ROUNDUP(16/100,0)  ✓
   confirmats: 16 a carcass, in packs of 1000   1 =ROUNDUP(12*16/1000,0)  ✓
   brackets: 2 a carcass, as counted            24 =12*2  ✓
   a number given: no formula (the kitchen's connecting screws) { value: 1 }  ✓
 
 The sums: furniture, appliances, the reserve, the total; what is not included
-  the furniture: its categories; no appliances [4071.36 =H7+H11+H14, 0 =0]  ✓
-  the reserve: 5% of the furniture             [0.05, 203.57 =ROUND(H24*G26,2)]  ✓
-  the total                                    [TOTAL GROSS, undefined, undefined, undefined, undefined, undefined, 4274.93 =H24+H25+H26]  ✓
+  the furniture: its categories; no appliances [4071.98 =H7+H11+H14, 0 =0]  ✓
+  the reserve: 5% of the furniture             [0.05, 203.6 =ROUND(H24*G26,2)]  ✓
+  the total                                    [TOTAL GROSS, undefined, undefined, undefined, undefined, undefined, 4275.58 =H24+H25+H26]  ✓
   then what is not included, the way to the notes [[undefined, • Labour, transport.], [undefined, • Questions and assumptions: see the sheet Notes.]]  ✓
 
 The Notes: a section lettered, a note numbered on through them
@@ -53,7 +53,7 @@ The Notes: a section lettered, a note numbered on through them
 
 A docs file naming what the room has not: a fault each, the sheets still made
   its faults                                   [blocks: shelves: not a kind of part, nor a use of the design, Boards: pins: rate.pinsPerShelf: not a source of the room]  ✓
-  the quantity not counted: NaN, its formula NA() NaN =36+NA()  ✓
+  the quantity not counted: NaN, its formula NA() NaN =16+NA()  ✓
   a file of another format read as a docs file throws  ✓
 
 The check of the rooms' docs files: each fault, its room

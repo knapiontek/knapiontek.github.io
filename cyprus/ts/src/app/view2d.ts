@@ -332,7 +332,8 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
         (q.y[0] + q.y[1]) / 2));
       if (!own && !seen) continue;
       const stroke = top <= h ? `stroke="#5f6a66" stroke-width="${size.line.cut}"`
-        : `stroke="#8a8d88" stroke-width="${size.line.over}" stroke-dasharray="${size.line.dash}"`;
+        : `stroke="#8a8d88" stroke-width="${size.line.over * size.line.dashed}"`
+          + ` stroke-dasharray="${size.line.dash}"`;
       drawn += drawer.rect(q, `fill="none" ${stroke}`);
     }
     return drawn;
@@ -350,7 +351,7 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
         const left = y < roof.width / 2;
         const u = -(zero[1] + y);
         drawn += drawer.line([u, v1], [u, v2], `stroke="#8a8d88" stroke-dasharray=`
-          + `"${size.line.clear}" stroke-width="${size.line.over}"`)
+          + `"${size.line.clear}" stroke-width="${size.line.over * size.line.dashed}"`)
           + drawer.text([u + (left ? -clear.inset : clear.inset), v1 + clear.down],
             String(height), `font-size="${clear.font}" fill="#8a8d88" text-anchor=`
             + `"${left ? 'end' : 'start'}"`);
@@ -358,11 +359,11 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
     }
     for (const window of ROOF_WINDOWS) {
       drawn += drawer.rect(footOf(window), `fill="none" stroke="#3a6f8f" stroke-dasharray=`
-        + `"${size.line.window}" stroke-width="${size.line.cut}"`);
+        + `"${size.line.window}" stroke-width="${size.line.cut * size.line.dashed}"`);
     }
     for (const hole of holes) {
       drawn += drawer.rect(hole, `fill="none" stroke="#a3a7a2" stroke-dasharray=`
-        + `"${size.line.hole}" stroke-width="${size.line.thin}"`);
+        + `"${size.line.hole}" stroke-width="${size.line.thin * size.line.dashed}"`);
     }
     return drawn;
   }

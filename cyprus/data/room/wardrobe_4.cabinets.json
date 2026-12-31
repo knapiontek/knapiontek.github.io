@@ -39,7 +39,7 @@
    "carcass": "L1",
    "column": 2,
    "group": 1,
-   "height": 689,
+   "height": 349,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -48,7 +48,7 @@
    "carcass": "L1U",
    "column": 2,
    "group": 1,
-   "height": 1020,
+   "height": 1360,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -75,7 +75,7 @@
    "carcass": "L2",
    "column": 3,
    "group": 1,
-   "height": 689,
+   "height": 349,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -84,7 +84,7 @@
    "carcass": "L2U",
    "column": 3,
    "group": 1,
-   "height": 340,
+   "height": 680,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -179,7 +179,7 @@
    "carcass": "P3",
    "column": 2,
    "group": 2,
-   "height": 689,
+   "height": 349,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -188,7 +188,7 @@
    "carcass": "P3U",
    "column": 2,
    "group": 2,
-   "height": 340,
+   "height": 680,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -215,7 +215,7 @@
    "carcass": "P2",
    "column": 3,
    "group": 2,
-   "height": 689,
+   "height": 349,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -224,7 +224,7 @@
    "carcass": "P2U",
    "column": 3,
    "group": 2,
-   "height": 1020,
+   "height": 1360,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -259,7 +259,7 @@
    "carcass": "P1",
    "column": 5,
    "group": 2,
-   "height": 689,
+   "height": 349,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"
@@ -268,7 +268,7 @@
    "carcass": "P1U",
    "column": 5,
    "group": 2,
-   "height": 1360,
+   "height": 1700,
    "span": 1,
    "tags": ["open"],
    "type": "cabinet"

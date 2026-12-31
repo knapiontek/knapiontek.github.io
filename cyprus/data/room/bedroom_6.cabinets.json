@@ -54,7 +54,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -69,7 +69,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 1360,
+   "height": 1700,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -84,7 +84,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
@@ -99,7 +99,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 1360,
+   "height": 1700,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
@@ -150,7 +150,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -165,7 +165,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 1020,
+   "height": 1360,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -180,7 +180,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
@@ -195,7 +195,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 1020,
+   "height": 1360,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
@@ -238,7 +238,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -253,7 +253,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 340,
+   "height": 680,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -268,7 +268,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 689,
+   "height": 349,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
@@ -283,7 +283,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 340,
+   "height": 680,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"

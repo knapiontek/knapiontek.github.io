@@ -62,7 +62,7 @@ wardrobe_4: the tables, the materials, the fronts, what is wrong
 wardrobe_8: the tables, the materials, the fronts, what is wrong
   wardrobe_8: groups: each row's cells         2 items  ✓
   wardrobe_8: columns: each row's cells        6 items  ✓
-  wardrobe_8: components: each row's cells     22 items  ✓
+  wardrobe_8: components: each row's cells     24 items  ✓
   wardrobe_8: notes: each row's cells          6 items  ✓
   wardrobe_8: the materials' table             5 items  ✓
   wardrobe_8: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓

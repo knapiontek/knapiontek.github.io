@@ -14,7 +14,7 @@ const SIZE: PlanSize = {
   gap: 4200, margin: 2000, side: 2400, head: 600, foot: 1400,
   hatch: 80, title: 340, titleAt: 200,
   line: { cut: 14, over: 12, dash: '70 50', clear: '100 80', window: '60 50', hole: '60 60',
-    border: '160 50 20 50', thin: 10, label: 8, seen: 6, dot: '0 30', dotWidth: 10, along: 50 },
+    border: '160 50 20 50', thin: 10, label: 8, seen: 6, dot: 10, dashed: 0.75 },
   clear: { font: 180, inset: 60, down: 260 },
   /* fits labels of five digits (6000/3460) */
   label: { push: 450, r: 240, font: 130, bar: 200, up: 40, down: 130 },
@@ -74,16 +74,19 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
       `<polygon points="${points(piece)}" fill="${FIGURE}" stroke="none"/>`).join('')
       + outline(pieces).map(([a, b]) =>
         line(a, b, `stroke="${SEEN}" stroke-width="${S.line.seen}"`)).join('');
-    /* the lines under the cut: an over line along one of them is left out there */
-    const shown = under.flatMap(thing => (thing.pieces ? outline(thing.pieces)
-      : edges(thing.polygon)));
+    /* a fine one dotted: as many dots round it as fit whole, a dot and a gap alike */
     const hidden = (thing: Seen): string => {
+      const round = thing.polygon.reduce((sum, p, i) => {
+        const q = thing.polygon[(i + 1) % thing.polygon.length] ?? p;
+        return sum + Math.hypot(q[0] - p[0], q[1] - p[1]);
+      }, 0);
+      const dots = Math.max(2, Math.round(round / (2 * S.line.dot)));
       const style = thing.fine
-        ? `stroke="${OVER}" stroke-width="${S.line.dotWidth}" stroke-linecap="round"`
-          + ` stroke-dasharray="${S.line.dot}"`
-        : `stroke="${OVER}" stroke-width="${S.line.seen}" stroke-dasharray="${S.line.dash}"`;
-      return edges(thing.polygon).flatMap(edge => apart(edge, shown, S.line.along))
-        .map(([a, b]) => line(a, b, style)).join('');
+        ? `stroke="${OVER}" stroke-width="${S.line.dot * S.line.dashed}"`
+          + ` pathLength="${2 * dots}" stroke-dasharray="1 1"`
+        : `stroke="${OVER}" stroke-width="${S.line.seen * S.line.dashed}"`
+          + ` stroke-dasharray="${S.line.dash}"`;
+      return `<polygon points="${points(thing.polygon)}" fill="none" ${style}/>`;
     };
     return under.map(thing => (thing.pieces ? figure(thing.pieces)
       : `<polygon points="${points(thing.polygon)}" fill="${thing.glass ? 'none' : FIGURE}"`
@@ -96,7 +99,7 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
     return `<polygon points="${points(door.leaf)}" fill="#fff" stroke="#5f6a66"`
       + ` stroke-width="${S.line.thin}"/><path d="M ${r1(door.free[0])},${r1(door.free[1])}`
       + ` A ${r1(r)} ${r1(r)} 0 0 ${door.sweep} ${r1(door.open[0])},${r1(door.open[1])}"`
-      + ` fill="none" stroke="${OVER}" stroke-width="${S.line.thin}"`
+      + ` fill="none" stroke="${OVER}" stroke-width="${S.line.thin * S.line.dashed}"`
       + ` stroke-dasharray="${S.line.dash}"/>`;
   }).join('');
 
@@ -130,7 +133,7 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
   }).join('');
 
   const borders = (lines: readonly (readonly [Vec2, Vec2])[]): string => lines.map(([a, b]) =>
-    line(a, b, `stroke="${OVER}" stroke-width="${S.line.thin}"`
+    line(a, b, `stroke="${OVER}" stroke-width="${S.line.thin * S.line.dashed}"`
       + ` stroke-dasharray="${S.line.border}"`)).join('');
 
   function chain(box: Rect, side: Side, row: number, along: readonly number[]): string {
@@ -197,44 +200,6 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
 
 /** the outline of rectangles (pieces of a figure, axis-aligned): the edges of the grid's cells
     between covered and not, each a segment */
-/** a polygon's sides */
-function edges(polygon: Polygon): readonly (readonly [Vec2, Vec2])[] {
-  return polygon.map((point, i): readonly [Vec2, Vec2] =>
-    [point, polygon[(i + 1) % polygon.length] ?? point]);
-}
-
-/** what is left of a line where it does not run along any of the lines, nearer than near:
-    parallel to it, its distance from it under near; the parts of it beside them taken out */
-function apart(edge: readonly [Vec2, Vec2], lines: readonly (readonly [Vec2, Vec2])[],
-  near: number): readonly (readonly [Vec2, Vec2])[] {
-  const [a, b] = edge;
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  if (length < 1e-6) return [];
-  const u: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
-  const along = (p: Vec2): number => (p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1];
-  const across = (p: Vec2): number => (p[0] - a[0]) * u[1] - (p[1] - a[1]) * u[0];
-  const out: (readonly [number, number])[] = [];
-  for (const [c, d] of lines) {
-    const dc = across(c);
-    const dd = across(d);
-    if (Math.abs(dc) >= near || Math.abs(dd) >= near || Math.abs(dc - dd) > 1e-3 * length) continue;
-    const [t0, t1] = [along(c), along(d)].sort((p, q) => p - q);
-    if (t0 !== undefined && t1 !== undefined && t1 > 0 && t0 < length) {
-      out.push([Math.max(0, t0), Math.min(length, t1)]);
-    }
-  }
-  out.sort((p, q) => p[0] - q[0]);
-  const kept: (readonly [Vec2, Vec2])[] = [];
-  let from = 0;
-  const at = (t: number): Vec2 => [a[0] + u[0] * t, a[1] + u[1] * t];
-  for (const [t0, t1] of out) {
-    if (t0 > from + 1) kept.push([at(from), at(t0)]);
-    from = Math.max(from, t1);
-  }
-  if (length > from + 1) kept.push([at(from), at(length)]);
-  return kept;
-}
-
 function outline(pieces: readonly Polygon[]): readonly (readonly [Vec2, Vec2])[] {
   const boxes = pieces.map((piece): Rect => {
     const us = piece.map(p => p[0]);
