@@ -6,7 +6,14 @@
    "column": 1,
    "group": 1,
    "height": 50,
-   "span": 8,
+   "span": 2,
+   "type": "plinth"
+  },
+  {
+   "column": 4,
+   "group": 1,
+   "height": 50,
+   "span": 6,
    "type": "plinth"
   },
   {
@@ -62,7 +69,7 @@
     "top": 2
    },
    "group": 1,
-   "height": 680,
+   "height": 1360,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
@@ -92,14 +99,22 @@
     "top": 2
    },
    "group": 1,
-   "height": 680,
+   "height": 1360,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
   },
   {
-   "carcass": "W2",
    "column": 3,
+   "group": 1,
+   "height": 2726,
+   "note": "the timber post under the purlin (the house's): nothing built here",
+   "span": 1,
+   "type": "space"
+  },
+  {
+   "carcass": "W2",
+   "column": 4,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -113,7 +128,7 @@
   },
   {
    "carcass": "W2",
-   "column": 3,
+   "column": 4,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -127,7 +142,7 @@
   },
   {
    "carcass": "W2",
-   "column": 3,
+   "column": 4,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -142,7 +157,7 @@
   },
   {
    "carcass": "W2U",
-   "column": 3,
+   "column": 4,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -150,14 +165,14 @@
     "top": 2
    },
    "group": 1,
-   "height": 680,
+   "height": 1020,
    "hinge": "left",
    "span": 1,
    "type": "cabinet"
   },
   {
    "carcass": "W2",
-   "column": 4,
+   "column": 5,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -172,7 +187,7 @@
   },
   {
    "carcass": "W2U",
-   "column": 4,
+   "column": 5,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -180,51 +195,8 @@
     "top": 2
    },
    "group": 1,
-   "height": 680,
+   "height": 1020,
    "hinge": "right",
-   "span": 1,
-   "type": "cabinet"
-  },
-  {
-   "carcass": "W3",
-   "column": 5,
-   "gaps": {
-    "bottom": 2,
-    "left": 2,
-    "right": 2,
-    "top": 2
-   },
-   "group": 1,
-   "height": 318,
-   "span": 2,
-   "type": "drawer"
-  },
-  {
-   "carcass": "W3",
-   "column": 5,
-   "gaps": {
-    "bottom": 2,
-    "left": 2,
-    "right": 2,
-    "top": 2
-   },
-   "group": 1,
-   "height": 309,
-   "span": 2,
-   "type": "drawer"
-  },
-  {
-   "carcass": "W3",
-   "column": 5,
-   "gaps": {
-    "bottom": 2,
-    "left": 2,
-    "right": 2,
-    "top": 2
-   },
-   "group": 1,
-   "height": 689,
-   "hinge": "left",
    "span": 1,
    "type": "cabinet"
   },
@@ -238,14 +210,87 @@
     "top": 2
    },
    "group": 1,
+   "height": 318,
+   "span": 2,
+   "type": "drawer"
+  },
+  {
+   "carcass": "W3",
+   "column": 6,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 309,
+   "span": 2,
+   "type": "drawer"
+  },
+  {
+   "carcass": "W3",
+   "column": 6,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 689,
+   "hinge": "left",
+   "span": 1,
+   "type": "cabinet"
+  },
+  {
+   "carcass": "W3U",
+   "column": 6,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 340,
+   "hinge": "left",
+   "span": 1,
+   "type": "cabinet"
+  },
+  {
+   "carcass": "W3",
+   "column": 7,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
    "height": 689,
    "hinge": "right",
    "span": 1,
    "type": "cabinet"
   },
   {
-   "carcass": "W4",
+   "carcass": "W3U",
    "column": 7,
+   "gaps": {
+    "bottom": 2,
+    "left": 2,
+    "right": 2,
+    "top": 2
+   },
+   "group": 1,
+   "height": 340,
+   "hinge": "right",
+   "span": 1,
+   "type": "cabinet"
+  },
+  {
+   "carcass": "W4",
+   "column": 8,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -259,7 +304,7 @@
   },
   {
    "carcass": "W4",
-   "column": 7,
+   "column": 8,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -273,7 +318,7 @@
   },
   {
    "carcass": "W4",
-   "column": 7,
+   "column": 8,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -288,7 +333,7 @@
   },
   {
    "carcass": "W4",
-   "column": 8,
+   "column": 9,
    "gaps": {
     "bottom": 2,
     "left": 2,
@@ -306,9 +351,9 @@
   {
    "carcass": {
     "backFromWall": 10,
-    "depth": 807
+    "depth": 780
    },
-   "columns": [400, 400, 400, 400, 400, 400, 305, 305],
+   "columns": [330, 330, 200, 358, 358, 358, 359, 358, 359],
    "group": 1,
    "name": "the niche"
   }
@@ -381,7 +426,7 @@
    },
    "runner": {
     "options": {
-     "length": "750"
+     "length": "700"
     },
     "product": "gtv-pk-pro-h45"
    },

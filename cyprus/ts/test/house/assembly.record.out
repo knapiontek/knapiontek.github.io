@@ -1,6 +1,6 @@
 
 Every node of the house: its path, its box in the site
-  each node, its box                           132 fields  ✓
+  each node, its box                           138 fields  ✓
 
 vestibule_1: its shell
   vestibule_1: its ceiling                     2720  ✓
@@ -81,7 +81,7 @@ wardrobe_8: its shell
   wardrobe_8: its doorways                     1 items  ✓
 
 What stands in each room: its nodes
-  the nodes in the rooms                       920 items  ✓
+  the nodes in the rooms                       928 items  ✓
   the rooms with a scene                       13 items  ✓
   the issues                                   0 items  ✓
 

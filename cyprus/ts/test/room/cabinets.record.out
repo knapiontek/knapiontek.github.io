@@ -17,11 +17,11 @@ bathroom_7
 
 bedroom_6
   bedroom_6: groups laid out                   1 items  ✓
-  bedroom_6: pieces                            100 items  ✓
-  bedroom_6: fronts                            20 items  ✓
+  bedroom_6: pieces                            111 items  ✓
+  bedroom_6: fronts                            22 items  ✓
   bedroom_6: counts                            18 fields  ✓
   bedroom_6: issues                            0 items  ✓
-  bedroom_6: nodes                             116 items  ✓
+  bedroom_6: nodes                             134 items  ✓
 
 room_356
   room_356: groups laid out                    3 items  ✓
@@ -33,19 +33,19 @@ room_356
 
 wardrobe_3
   wardrobe_3: groups laid out                  2 items  ✓
-  wardrobe_3: pieces                           184 items  ✓
-  wardrobe_3: fronts                           16 items  ✓
+  wardrobe_3: pieces                           166 items  ✓
+  wardrobe_3: fronts                           14 items  ✓
   wardrobe_3: counts                           18 fields  ✓
   wardrobe_3: issues                           0 items  ✓
-  wardrobe_3: nodes                            150 items  ✓
+  wardrobe_3: nodes                            135 items  ✓
 
 wardrobe_4
   wardrobe_4: groups laid out                  2 items  ✓
-  wardrobe_4: pieces                           153 items  ✓
+  wardrobe_4: pieces                           166 items  ✓
   wardrobe_4: fronts                           14 items  ✓
   wardrobe_4: counts                           18 fields  ✓
   wardrobe_4: issues                           0 items  ✓
-  wardrobe_4: nodes                            130 items  ✓
+  wardrobe_4: nodes                            135 items  ✓
 
 wardrobe_8
   wardrobe_8: groups laid out                  2 items  ✓

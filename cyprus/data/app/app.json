@@ -32,7 +32,8 @@
      "name": "Roof",
      "layers": {
       "roofPlanes": "Roof planes",
-      "roofWindows": "Roof windows"
+      "roofWindows": "Roof windows",
+      "posts": "Posts"
      }
     },
     "openings": {

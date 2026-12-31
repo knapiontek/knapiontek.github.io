@@ -95,20 +95,20 @@ story('The Cut list: the title, the file\'s note, the legend; a block a kind or 
 story('A row: the same parts, the longer side first, its edges along each, its sums', () => {
   // prototype: room/docs.js:53 (cutList); 164 (edgeCounts); 172 (longFirst); 173 (sortRows)
   const cut = sheet(wardrobe, 'Cut list');
-  show('KO-01: 6 shelves 762 × 377, one edge banded along the length: m², banding, cuts',
+  show('KO-01: 3 shelves 762 × 377, one edge banded along the length: m², banding, cuts',
     row(cut, 9).slice(0, 10), ['KO-01', 'Adjustable shelf', 762, 1, 377, 0,
-      '1.723644 =C9*E9*H9/1000000', 6, '4.572 =762*H9/1000', '6.834 =(C9+E9)*H9/1000']);
-  show('a side lying the other way: turned, its edge along its width', row(cut, 27).slice(0, 6),
-    ['KO-19', 'Side', 397, 0, 340, 1]);
-  show('where they stand: a carcass, ×2 for two there', row(cut, 27)[11], 'P3U ×2');
-  show('the block\'s sums: formulas of its rows', row(cut, 33).slice(6, 10),
-    ['21.564843 =SUM(G9:G32)', '73 =SUM(H9:H32)', '61.319 =SUM(I9:I32)',
-      '86.8 =SUM(J9:J32)']);
+      '0.861822 =C9*E9*H9/1000000', 3, '2.286 =762*H9/1000', '3.417 =(C9+E9)*H9/1000']);
+  show('a side lying the other way: turned, its edge along its width', row(cut, 29).slice(0, 6),
+    ['KO-21', 'Side', 397, 0, 340, 1]);
+  show('where they stand: a carcass, ×2 for two there', row(cut, 29)[11], 'P3U ×2');
+  show('the block\'s sums: formulas of its rows', row(cut, 36).slice(6, 10),
+    ['19.64871 =SUM(G9:G35)', '67 =SUM(H9:H35)', '55.23 =SUM(I9:I35)',
+      '78.949 =SUM(J9:J35)']);
   show('the drawers\' inset fronts: the opening less 2 all round, banded all round',
     rowOf(cut, cells => cells[0] === 'FR-01')?.cells.slice(0, 6).map(seen),
     ['FR-01', 'drawer front', 760, 2, 296, 2]);
   show('backs: not banded, cut', rowOf(cut, cells => cells[0] === 'PL-01')?.cells.slice(8, 10)
-    .map(seen), [undefined, '2.156 =(C57+E57)*H57/1000']);
+    .map(seen), [undefined, '2.156 =(C61+E61)*H61/1000']);
   const fronts = sheet(kitchen, 'Cut list');
   show('the kitchen\'s fronts: by what they do (the file\'s names), width × height',
     rowOf(fronts, cells => cells[0] === 'FR-08')?.cells.slice(0, 6).map(seen),
@@ -125,12 +125,12 @@ story('The Estimate: the parameters, a category a row, a thing a row', () => {
     [row(estimate, 3), row(estimate, 4)], [['Board waste allowance', undefined, 0.15],
       ['Board sheet 2800×2070 [m²]', undefined, 5.796]]);
   show('a category: its sum', row(estimate, 7), [undefined, 'Boards', undefined, undefined,
-    undefined, undefined, undefined, '1921.99 =SUM(H8:H10)']);
+    undefined, undefined, undefined, '1578.08 =SUM(H8:H10)']);
   show('a thing: its number, name, spec, use, how many, unit, price, value', row(estimate, 8)
     .slice(0, 8), [1, 'Carcass board', 'White melamine chipboard 18 mm 18, sheet 2800 × 2070',
     'sides, bottoms, tops, shelves; + 15% waste',
-    '5 =ROUNDUP(\'Cut list\'!$G$33*(1+$C$3)/$C$4,0)', 'sheet', 220.13,
-    '1100.65 =ROUND(E8*G8,2)']);
+    '4 =ROUNDUP(\'Cut list\'!$G$36*(1+$C$3)/$C$4,0)', 'sheet', 220.13,
+    '880.52 =ROUND(E8*G8,2)']);
   show('its shops\' links', row(estimate, 8)[8], 'castorama.pl');
 });
 
@@ -139,15 +139,15 @@ story('A quantity counted: its value and its formula from the same terms', () =>
   const estimate = sheet(wardrobe, 'Estimate');
   const quantity = (id: number): unknown => row(estimate, id)[4];
   show('the cuts of four blocks: the Cut list\'s sums', quantity(12),
-    '187.3968 =\'Cut list\'!$J$33+\'Cut list\'!$J$46+\'Cut list\'!$J$64+\'Cut list\'!$J$53');
-  show('their banding + 10%', quantity(13), '133.9085 =(\'Cut list\'!$I$33+\'Cut list\'!$I$46'
-    + '+\'Cut list\'!$I$53)*(1+0.1)');
+    '168.8742 =\'Cut list\'!$J$36+\'Cut list\'!$J$50+\'Cut list\'!$J$67+\'Cut list\'!$J$57');
+  show('their banding + 10%', quantity(13), '120.1134 =(\'Cut list\'!$I$36+\'Cut list\'!$I$50'
+    + '+\'Cut list\'!$I$57)*(1+0.1)');
   show('the runners of each length (the drawers of board)', [quantity(15), quantity(16)],
-    ['8 =8', '8 =8']);
-  show('shelf pins in packs of 100', quantity(19), '1 =ROUNDUP(40/100,0)');
+    ['6 =6', '8 =8']);
+  show('shelf pins in packs of 100', quantity(19), '1 =ROUNDUP(36/100,0)');
   show('confirmats: 16 a carcass, in packs of 1000', quantity(20),
-    '1 =ROUNDUP(13*16/1000,0)');
-  show('brackets: 2 a carcass, as counted', quantity(21), '26 =13*2');
+    '1 =ROUNDUP(12*16/1000,0)');
+  show('brackets: 2 a carcass, as counted', quantity(21), '24 =12*2');
   show('a number given: no formula (the kitchen\'s connecting screws)',
     rowOf(sheet(kitchen, 'Estimate'), cells => cells[1] === 'Connecting screws')?.cells[4],
     { value: 1 });
@@ -157,11 +157,11 @@ story('The sums: furniture, appliances, the reserve, the total; what is not incl
   // prototype: core/estimate.js:76 (totals, reserve, grand)
   const estimate = sheet(wardrobe, 'Estimate');
   show('the furniture: its categories; no appliances', [row(estimate, 24)[7],
-    row(estimate, 25)[7]], ['4686.83 =H7+H11+H14', '0 =0']);
+    row(estimate, 25)[7]], ['4071.36 =H7+H11+H14', '0 =0']);
   show('the reserve: 5% of the furniture', row(estimate, 26).slice(6, 8),
-    [0.05, '234.34 =ROUND(H24*G26,2)']);
+    [0.05, '203.57 =ROUND(H24*G26,2)']);
   show('the total', row(estimate, 27).slice(1, 8), ['TOTAL GROSS', undefined, undefined,
-    undefined, undefined, undefined, '4921.17 =H24+H25+H26']);
+    undefined, undefined, undefined, '4274.93 =H24+H25+H26']);
   show('then what is not included, the way to the notes', [row(estimate, 30), row(estimate, 31)],
     [[undefined, '• Labour, transport.'], [undefined,
       '• Questions and assumptions: see the sheet Notes.']]);
@@ -198,7 +198,7 @@ story('A docs file naming what the room has not: a fault each, the sheets still 
   show('its faults', made.faults, ['blocks: shelves: not a kind of part, nor a use of the design',
     'Boards: pins: rate.pinsPerShelf: not a source of the room']);
   show('the quantity not counted: NaN, its formula NA()', row(made.sheets[0], 8)[4],
-    'NaN =40+NA()');
+    'NaN =36+NA()');
   show('a file of another format read as a docs file', misread, 'throws');
 });
 

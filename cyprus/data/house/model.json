@@ -1103,6 +1103,54 @@
       "offset": [6740, 4750, 0],
       "size": [40, 1620, 1000],
       "type": "balustrade"
+     },
+     {
+      "id": "postWardrobe4West",
+      "name": "timber post 200 × 200",
+      "offset": [7850, 2590, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
+     },
+     {
+      "id": "postWardrobe4East",
+      "name": "timber post 200 × 200",
+      "offset": [9240, 2590, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
+     },
+     {
+      "id": "postWardrobe3West",
+      "name": "timber post 200 × 200",
+      "offset": [7850, 6310, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
+     },
+     {
+      "id": "postWardrobe3East",
+      "name": "timber post 200 × 200",
+      "offset": [9240, 6310, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
+     },
+     {
+      "id": "postWardrobe8",
+      "name": "timber post 200 × 200",
+      "offset": [4190, 6310, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
+     },
+     {
+      "id": "postBedroom6",
+      "name": "timber post 200 × 200",
+      "offset": [4070, 2590, 0],
+      "size": [200, 200, 2850],
+      "top": "roof",
+      "type": "post"
      }
     ],
     "id": "upper",
@@ -1721,6 +1769,12 @@
     "material": "concrete",
     "name": "ground slab",
     "thickness": 360
+   },
+   "post": {
+    "cap": "timber",
+    "layer": "posts",
+    "material": "timber",
+    "name": "timber post 200 × 200 under a purlin"
    },
    "ringBeam": {
     "cap": "concrete",

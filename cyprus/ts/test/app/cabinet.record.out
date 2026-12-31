@@ -21,8 +21,8 @@ bathroom_7: the tables, the materials, the fronts, what is wrong
 
 bedroom_6: the tables, the materials, the fronts, what is wrong
   bedroom_6: groups: each row's cells          1 items  ✓
-  bedroom_6: columns: each row's cells         8 items  ✓
-  bedroom_6: components: each row's cells      21 items  ✓
+  bedroom_6: columns: each row's cells         9 items  ✓
+  bedroom_6: components: each row's cells      25 items  ✓
   bedroom_6: notes: each row's cells           6 items  ✓
   bedroom_6: the materials' table              6 items  ✓
   bedroom_6: the fronts drawn: the SVG         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
@@ -41,8 +41,8 @@ room_356: the tables, the materials, the fronts, what is wrong
 
 wardrobe_3: the tables, the materials, the fronts, what is wrong
   wardrobe_3: groups: each row's cells         2 items  ✓
-  wardrobe_3: columns: each row's cells        8 items  ✓
-  wardrobe_3: components: each row's cells     31 items  ✓
+  wardrobe_3: columns: each row's cells        10 items  ✓
+  wardrobe_3: components: each row's cells     32 items  ✓
   wardrobe_3: notes: each row's cells          6 items  ✓
   wardrobe_3: the materials' table             5 items  ✓
   wardrobe_3: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
@@ -51,8 +51,8 @@ wardrobe_3: the tables, the materials, the fronts, what is wrong
 
 wardrobe_4: the tables, the materials, the fronts, what is wrong
   wardrobe_4: groups: each row's cells         2 items  ✓
-  wardrobe_4: columns: each row's cells        7 items  ✓
-  wardrobe_4: components: each row's cells     26 items  ✓
+  wardrobe_4: columns: each row's cells        9 items  ✓
+  wardrobe_4: components: each row's cells     31 items  ✓
   wardrobe_4: notes: each row's cells          6 items  ✓
   wardrobe_4: the materials' table             5 items  ✓
   wardrobe_4: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
