@@ -295,7 +295,7 @@
       "times": ["rate.confirmatsPerCarcass"],
       "up": 0
      },
-     "use": "screwing the carcasses together, about 18 per carcass (17 carcasses)"
+     "use": "screwing the carcasses together, about 18 per carcass"
     },
     {
      "id": "connectors",
