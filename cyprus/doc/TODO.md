@@ -60,7 +60,8 @@ Not decided: whether, and in what form.
 8. **Kitchen tall units in three levels.**
 9. **Fridge K27**: the fronts stay 720 (the standard). Bosch KIS86AFE0 (flat hinge, the front
    fixed to its door) wants the fronts' joint in its door gap (702–733 over the niche's
-   bottom); at 720 it is at 699–702, the freezer door shows over its front. Another fridge:
-   one with its fronts on slides, whose installation drawing takes a lower front of 720.
+   bottom); at 720 it is at 699–702, the freezer door shows over its front. Another fridge,
+   door-on-door, whose installation drawing takes a lower front of 720 (Liebherr 178 with 3
+   freezer drawers: lower front 695 + 15, to be checked against its drawing).
 10. **Bedroom 6**: the tall upper carcasses split at 1706.
 11. **Upper plan**: the stair void's outline; the clear-height lines over the hole.
