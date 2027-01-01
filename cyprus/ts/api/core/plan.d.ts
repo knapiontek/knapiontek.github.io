@@ -9,9 +9,15 @@
 // Rules:
 //   - mm; a room's area in m², written to 0.01.
 //   - what is drawn: SVG's text, each piece a string; an attribute given: SVG's own text.
+//   - a line is solid or dashed (dotted: a fine one): what is under the cut solid, what is over
+//     it dashed; a dashed line is not drawn where a solid one already is (the same line, to
+//     2 mm).
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Polygon, Rect, Vec2 } from './geometry';
+
+/** a straight line on the plan: its two ends */
+export type Segment = readonly [Vec2, Vec2];
 
 /** a material as a plan colours it (the library's material is one): its colour, its plan
     colour, or hatched: its ground and its lines' colours */
@@ -114,17 +120,23 @@ export interface PlanDrawer {
   floorArea(rects: readonly Rect[]): string;
   /** what the cut meets, each in its material's plan colour or hatch */
   cut(sections: readonly Section[]): string;
+  /** a sheet's solid lines: the sections' edges, the outlines of what is seen under the cut,
+      the edges of the polygons given (drawn solid by their caller) */
+  solid(sections: readonly Section[], things: readonly Seen[], height: number,
+    polygons: readonly Polygon[]): readonly Segment[];
   /** seen from above at the cut's height: under it the lowest first, over it dashed (a fine
-      one dotted, its dots spread evenly round it) */
-  seen(things: readonly Seen[], height: number): string;
+      one dotted, its dots spread evenly along each run), not on the solid lines */
+  seen(things: readonly Seen[], height: number, solid: readonly Segment[]): string;
+  /** a dashed path (closed: a polygon) with SVG's attributes, not on the solid lines */
+  dashed(path: Polygon, closed: boolean, attributes: string, solid: readonly Segment[]): string;
   /** doors open: the leaf, its swing dashed */
   doors(doors: readonly Door[]): string;
   /** the openings' labels: a circle, the width over the height */
   labels(labels: readonly Label[]): string;
   /** each room's number, name and area in its largest rectangle */
   rooms(rooms: readonly PlanRoom[]): string;
-  /** where two rooms meet with no wall: a thin dash-dot line */
-  borders(lines: readonly (readonly [Vec2, Vec2])[]): string;
+  /** where two rooms meet with no wall: a thin dash-dot line, not on the solid lines */
+  borders(lines: readonly Segment[], solid: readonly Segment[]): string;
   /** a chain of dimensions, as in CAD, outside the box on a side (row 0 the nearest), through
       the points along that side (u for top and bottom, v for left and right) */
   chain(box: Rect, side: Side, row: number, points: readonly number[]): string;

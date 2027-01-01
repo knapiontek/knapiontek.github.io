@@ -4,10 +4,14 @@ Each piece drawn
   the rooms' floor                             "<rect x=\"0\" y=\"0\" width=\"4200\" height=\"3600\" fil...  ✓
   what the cut meets: a colour, a hatch        "<polygon points=\"-300,-300 4500,-300 4500,0 -300,0\" fi...  ✓
   seen: under the cut, over it dashed, glass   "<polygon points=\"0,0 2400,0 2400,650 0,650\" fill=\"#fb...  ✓
+  the solid lines: sections, what is under the cut, the polygons given 16 items  ✓
+  over the cut, off the solid lines            "<polygon points=\"-300,-300 4500,-300 4500,0 -300,0\" fi...  ✓
+  a dashed path, off the solid lines; whole    2 items  ✓
   a door open                                  "<polygon points=\"900,0 940,0 940,800 900,800\" fill=\"#...  ✓
   an opening's label                           "<g font-size=\"130\" text-anchor=\"middle\" fill=\"#1f25...  ✓
   a room's number, name, area                  "<text x=\"2100\" y=\"1740\" text-anchor=\"middle\" font-...  ✓
   a border                                     "<line x1=\"0\" y1=\"0\" x2=\"10\" y2=\"20\" stroke=\"#8a...  ✓
+  a border on a solid line: its run off it     "<polyline points=\"-300,0 0,0\" fill=\"none\" stroke=\"#...  ✓
   a rectangle, a line, a text                  3 items  ✓
 
 Chains of dimensions on each side, a sheet's size; sheets side by side

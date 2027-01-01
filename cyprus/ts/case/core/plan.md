@@ -43,3 +43,7 @@ The prototype's core/plan.js is one function, planDrawer, giving its pieces; the
 - Over the cut: a fitting of many details is dotted (Seen.fine), as many dots round it as fit
   whole, a dot as long as its gap; every dashed line 0.75 of its full line's width. The
   prototype dashes every outline over the cut, at the full width (core/plan.js:63).
+- No dashed or dotted line where a solid one already is (the same line, to 2 mm): the solid
+  lines of a sheet are the sections' edges, what is seen under the cut, the stair under it and
+  the doors' leaves (solid); a dashed path is drawn as its runs off them. The prototype draws
+  both, one over the other.

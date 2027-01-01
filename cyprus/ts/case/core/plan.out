@@ -14,6 +14,12 @@ A door open, its label, the room named with its area
   in its largest rectangle: its number, its name, its area (its rectangles') [true, true, true]  ✓
   its floor, where it meets another with no wall [2, 1]  ✓
 
+A dashed line is not drawn where a solid one already is
+  the solid lines: the wall's 4 edges, the worktop's 4 8  ✓
+  the wall cabinet: not along the wall, not on the worktop's end; one run of 2 edges [1, true]  ✓
+  a fine one: dotted along its run off the wall, its dots even (45 on its 900) true  ✓
+  a dashed path on a solid line: not drawn       ✓
+
 A chain of dimensions: each span's size, a slash at each point
   the spans 900 and 3300; three points         [true, true, 7]  ✓
   the pieces a view draws itself: a rectangle, a line, a text [<rect x="0" y="0" width="4200" height="3600" />, <line x1="0" y1="0" x2="1" y2="1" />, <text x="0" y="0" >a</text>]  ✓

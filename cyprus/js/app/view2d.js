@@ -285,8 +285,9 @@ function plan(file, model, catalog, settings) {
     /* the stair: one rule for the whole plan: what the cut crosses is its section (drawn with the
        house's solids), what is under it a full line, what is wholly over it dashed; from the
        floor above, all of it shows through the hole */
-    function planStair(floor, h, holes) {
-        let drawn = '';
+    function stairOf(floor, h, holes) {
+        const under = [];
+        const over = [];
         for (const each of STAIR) {
             const box = boxOf(each.solid);
             if (!box || (box.h[0] < h && box.h[1] > h))
@@ -295,17 +296,18 @@ function plan(file, model, catalog, settings) {
             const q = footOf(box);
             const own = top > level(floor) && top <= floorTop(floor) + MM;
             const seen = top < h && holes.some(hole => inRect(hole, (q.x[0] + q.x[1]) / 2, (q.y[0] + q.y[1]) / 2));
-            if (!own && !seen)
-                continue;
-            const stroke = top <= h ? `stroke="#5f6a66" stroke-width="${size.line.cut}"`
-                : `stroke="#8a8d88" stroke-width="${size.line.over * size.line.dashed}"`
-                    + ` stroke-dasharray="${size.line.dash}"`;
-            drawn += drawer.rect(q, `fill="none" ${stroke}`);
+            if (own || seen)
+                (top <= h ? under : over).push(q);
         }
-        return drawn;
+        return { under, over };
+    }
+    function planStair(stair, solid) {
+        return stair.under.map(q => drawer.rect(q, `fill="none" stroke="#5f6a66" stroke-width=`
+            + `"${size.line.cut}"`)).join('') + stair.over.map(q => drawer.dashed(polygonOf(q), true, `stroke="#8a8d88" stroke-width="${size.line.over * size.line.dashed}" stroke-dasharray=`
+            + `"${size.line.dash}"`, solid)).join('');
     }
     /* under the roof: the clear heights, the roof windows, the stair hole */
-    function planUnderRoof(floor, holes) {
+    function planUnderRoof(floor, holes, solid) {
         const inside = rectsOf(floorNode(floor), floor.inside);
         const v1 = Math.min(...inside.map(q => q.y[0]));
         const v2 = Math.max(...inside.map(q => q.y[1]));
@@ -316,19 +318,19 @@ function plan(file, model, catalog, settings) {
             for (const y of [d, roof.width - d]) {
                 const left = y < roof.width / 2;
                 const u = -(zero[1] + y);
-                drawn += drawer.line([u, v1], [u, v2], `stroke="#8a8d88" stroke-dasharray=`
-                    + `"${size.line.clear}" stroke-width="${size.line.over * size.line.dashed}"`)
+                drawn += drawer.dashed([[u, v1], [u, v2]], false, `stroke="#8a8d88" stroke-dasharray=`
+                    + `"${size.line.clear}" stroke-width="${size.line.over * size.line.dashed}"`, solid)
                     + drawer.text([u + (left ? -clear.inset : clear.inset), v1 + clear.down], String(height), `font-size="${clear.font}" fill="#8a8d88" text-anchor=`
                         + `"${left ? 'end' : 'start'}"`);
             }
         }
         for (const window of ROOF_WINDOWS) {
-            drawn += drawer.rect(footOf(window), `fill="none" stroke="#3a6f8f" stroke-dasharray=`
-                + `"${size.line.window}" stroke-width="${size.line.cut * size.line.dashed}"`);
+            drawn += drawer.dashed(polygonOf(footOf(window)), true, `stroke="#3a6f8f" stroke-dasharray=`
+                + `"${size.line.window}" stroke-width="${size.line.cut * size.line.dashed}"`, solid);
         }
         for (const hole of holes) {
-            drawn += drawer.rect(hole, `fill="none" stroke="#a3a7a2" stroke-dasharray=`
-                + `"${size.line.hole}" stroke-width="${size.line.thin * size.line.dashed}"`);
+            drawn += drawer.dashed(polygonOf(hole), true, `stroke="#a3a7a2" stroke-dasharray=`
+                + `"${size.line.hole}" stroke-width="${size.line.thin * size.line.dashed}"`, solid);
         }
         return drawn;
     }
@@ -407,10 +409,14 @@ function plan(file, model, catalog, settings) {
         const borders = BORDERS.filter(border => border.floor === floor).map(border => border.line);
         const named = rooms.map(room => ({ rects: areaOf(room),
             number: room.place.number, name: room.place.name ?? room.place.id }));
+        /* the sheet's solid lines: no dashed one drawn over them */
+        const stair = stairOf(floor, h, holes);
+        const solid = drawer.solid(sections, furniture, h, [...stair.under.map(polygonOf), ...doors.map(door => door.leaf)]);
         return { extent: box, title: `${floor.name ?? floor.id} · cut ${cutOf(floor)} mm`,
-            drawing: drawer.floorArea(floorRects) + planStair(floor, h, holes) + drawer.cut(sections)
-                + drawer.seen(furniture, h) + (floor === TOP ? planUnderRoof(floor, holes) : '')
-                + drawer.doors(doors) + drawer.labels(labelled) + drawer.borders(borders)
+            drawing: drawer.floorArea(floorRects) + planStair(stair, solid) + drawer.cut(sections)
+                + drawer.seen(furniture, h, solid)
+                + (floor === TOP ? planUnderRoof(floor, holes, solid) : '')
+                + drawer.doors(doors) + drawer.labels(labelled) + drawer.borders(borders, solid)
                 + drawer.rooms(named) + planChains(floor, box) };
     });
     const cuts = FLOORS.map(floor => `${(floor.name ?? floor.id).toLowerCase()} ${cutOf(floor)} mm`);

@@ -1,11 +1,12 @@
 // ts/src/core/plan.ts: core/plan, implemented. Its contract: api/core/plan.d.ts.
 //
-// In sections: the sizes and the inks; the pieces; the drawer; the outline of a figure; the
-// module.
+// In sections: the sizes and the inks; the pieces; the drawer; the outline of a figure; a dashed
+// path off the solid lines; the module.
 
 import type { Polygon, Rect, Vec2 } from '../../api/core/geometry.js';
 import type {
-  Door, Label, PlanColour, PlanDrawer, PlanRoom, PlanSheet, PlanSize, Plans, Section, Seen, Side
+  Door, Label, PlanColour, PlanDrawer, PlanRoom, PlanSheet, PlanSize, Plans, Section, Seen,
+  Segment, Side
 } from '../../api/core/plan.js';
 
 /* ================= THE SIZES AND THE INKS ================= */
@@ -45,6 +46,15 @@ const line = (a: Vec2, b: Vec2, attributes: string): string => `<line x1="${r1(a
   + ` y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" ${attributes}/>`;
 const text = (at: Vec2, content: string, attributes: string): string =>
   `<text x="${r1(at[0])}" y="${r1(at[1])}" ${attributes}>${escaped(content)}</text>`;
+const polyline = (run: Polygon, attributes: string): string =>
+  `<polyline points="${points(run)}" fill="none" ${attributes}/>`;
+/** a polygon's edges */
+const edgesOf = (polygon: Polygon): readonly Segment[] => polygon.map((p, i): Segment =>
+  [p, polygon[(i + 1) % polygon.length] ?? p]);
+const lengthOf = (run: Polygon): number => run.reduce((sum, p, i) => {
+  const q = run[i + 1];
+  return q ? sum + Math.hypot(q[0] - p[0], q[1] - p[1]) : sum;
+}, 0);
 
 /* ================= THE DRAWER ================= */
 
@@ -66,29 +76,49 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
   const cut = (sections: readonly Section[]): string => sections.map(section =>
     `<polygon points="${points(section.polygon)}" fill="${fill(section.material)}"/>`).join('');
 
-  function seen(things: readonly Seen[], height: number): string {
-    const under = things.filter(thing => thing.bottom < height)
-      .sort((a, b) => a.top - b.top);
+  const under = (things: readonly Seen[], height: number): readonly Seen[] => things
+    .filter(thing => thing.bottom < height).sort((a, b) => a.top - b.top);
+  const solid = (sections: readonly Section[], things: readonly Seen[], height: number,
+    polygons: readonly Polygon[]): readonly Segment[] => [
+    ...sections.flatMap(section => edgesOf(section.polygon)),
+    ...under(things, height).flatMap(thing => (thing.pieces ? outline(thing.pieces)
+      : edgesOf(thing.polygon))),
+    ...polygons.flatMap(edgesOf)];
+  /* a dashed path: whole, a polygon; cut by the solid lines, its runs */
+  function dashed(path: Polygon, closed: boolean, attributes: string,
+    lines: readonly Segment[]): string {
+    const apart = runs(path, closed, lines);
+    return apart === undefined
+      ? (closed ? `<polygon points="${points(path)}" fill="none" ${attributes}/>`
+        : polyline(path, attributes))
+      : apart.map(run => polyline(run, attributes)).join('');
+  }
+
+  function seen(things: readonly Seen[], height: number, lines: readonly Segment[]): string {
     const over = things.filter(thing => thing.bottom >= height);
     const figure = (pieces: readonly Polygon[]): string => pieces.map(piece =>
       `<polygon points="${points(piece)}" fill="${FIGURE}" stroke="none"/>`).join('')
       + outline(pieces).map(([a, b]) =>
         line(a, b, `stroke="${SEEN}" stroke-width="${S.line.seen}"`)).join('');
-    /* a fine one dotted: as many dots round it as fit whole, a dot and a gap alike */
-    const hidden = (thing: Seen): string => {
-      const round = thing.polygon.reduce((sum, p, i) => {
-        const q = thing.polygon[(i + 1) % thing.polygon.length] ?? p;
-        return sum + Math.hypot(q[0] - p[0], q[1] - p[1]);
-      }, 0);
-      const dots = Math.max(2, Math.round(round / (2 * S.line.dot)));
-      const style = thing.fine
-        ? `stroke="${OVER}" stroke-width="${S.line.dot * S.line.dashed}"`
-          + ` pathLength="${2 * dots}" stroke-dasharray="1 1"`
-        : `stroke="${OVER}" stroke-width="${S.line.seen * S.line.dashed}"`
-          + ` stroke-dasharray="${S.line.dash}"`;
-      return `<polygon points="${points(thing.polygon)}" fill="none" ${style}/>`;
+    /* a fine one dotted: along each run as many dots as fit whole, a dot and a gap alike */
+    const dotted = (run: Polygon, closed: boolean): string => {
+      const along = lengthOf(closed ? [...run, ...run.slice(0, 1)] : run);
+      const dots = Math.max(closed ? 2 : 1, Math.round(along / (2 * S.line.dot)));
+      const style = `stroke="${OVER}" stroke-width="${S.line.dot * S.line.dashed}"`
+        + ` pathLength="${2 * dots}" stroke-dasharray="1 1"`;
+      return closed ? `<polygon points="${points(run)}" fill="none" ${style}/>`
+        : polyline(run, style);
     };
-    return under.map(thing => (thing.pieces ? figure(thing.pieces)
+    const hidden = (thing: Seen): string => {
+      if (!thing.fine) {
+        return dashed(thing.polygon, true, `stroke="${OVER}" stroke-width=`
+          + `"${S.line.seen * S.line.dashed}" stroke-dasharray="${S.line.dash}"`, lines);
+      }
+      const apart = runs(thing.polygon, true, lines);
+      return apart === undefined ? dotted(thing.polygon, true)
+        : apart.map(run => dotted(run, false)).join('');
+    };
+    return under(things, height).map(thing => (thing.pieces ? figure(thing.pieces)
       : `<polygon points="${points(thing.polygon)}" fill="${thing.glass ? 'none' : FIGURE}"`
         + ` stroke="${thing.glass ? GLASS : SEEN}" stroke-width="${S.line.seen}"/>`)).join('')
       + over.map(hidden).join('');
@@ -132,9 +162,14 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
         `text-anchor="middle" font-size="${R.area}" fill="#5f6a66"`);
   }).join('');
 
-  const borders = (lines: readonly (readonly [Vec2, Vec2])[]): string => lines.map(([a, b]) =>
-    line(a, b, `stroke="${OVER}" stroke-width="${S.line.thin * S.line.dashed}"`
-      + ` stroke-dasharray="${S.line.border}"`)).join('');
+  const borders = (list: readonly Segment[], lines: readonly Segment[]): string =>
+    list.map(([a, b]) => {
+      const attributes = `stroke="${OVER}" stroke-width="${S.line.thin * S.line.dashed}"`
+        + ` stroke-dasharray="${S.line.border}"`;
+      const apart = runs([a, b], false, lines);
+      return apart === undefined ? line(a, b, attributes)
+        : apart.map(run => polyline(run, attributes)).join('');
+    }).join('');
 
   function chain(box: Rect, side: Side, row: number, along: readonly number[]): string {
     const D = S.dim;
@@ -192,15 +227,15 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
     return `${svg}</svg>`;
   }
 
-  return { size: S, rect, line, text, floorArea, cut, seen, doors, labels, rooms, borders, chain,
-    sheets };
+  return { size: S, rect, line, text, floorArea, cut, solid, seen, dashed, doors, labels, rooms,
+    borders, chain, sheets };
 }
 
 /* ================= THE OUTLINE OF A FIGURE ================= */
 
 /** the outline of rectangles (pieces of a figure, axis-aligned): the edges of the grid's cells
     between covered and not, each a segment */
-function outline(pieces: readonly Polygon[]): readonly (readonly [Vec2, Vec2])[] {
+function outline(pieces: readonly Polygon[]): readonly Segment[] {
   const boxes = pieces.map((piece): Rect => {
     const us = piece.map(p => p[0]);
     const vs = piece.map(p => p[1]);
@@ -216,7 +251,7 @@ function outline(pieces: readonly Polygon[]): readonly (readonly [Vec2, Vec2])[]
       && boxes.some(box => box.x[0] <= u0 + 0.05 && box.x[1] >= u1 - 0.05
         && box.y[0] <= v0 + 0.05 && box.y[1] >= v1 - 0.05);
   };
-  const segments: (readonly [Vec2, Vec2])[] = [];
+  const segments: Segment[] = [];
   U.forEach((u, i) => V.forEach((v, j) => {
     const next = V[j + 1];
     if (next !== undefined && on(i - 1, j) !== on(i, j)) segments.push([[u, v], [u, next]]);
@@ -226,6 +261,61 @@ function outline(pieces: readonly Polygon[]): readonly (readonly [Vec2, Vec2])[]
     if (next !== undefined && on(i, j - 1) !== on(i, j)) segments.push([[u, v], [next, v]]);
   }));
   return segments;
+}
+
+/* ================= A DASHED PATH OFF THE SOLID LINES ================= */
+
+/** on a solid line: to 2 mm */
+const ON = 2;
+const near = (p: Vec2, q: Vec2): boolean => Math.hypot(q[0] - p[0], q[1] - p[1]) <= ON;
+
+/** a dashed path's runs where no solid line lies on it (each edge less the stretches a solid
+    line on its line covers; runs shorter than ON dropped); none taken off: undefined */
+function runs(path: Polygon, closed: boolean, solid: readonly Segment[]): readonly Polygon[]
+  | undefined {
+  let taken = false;
+  const pieces = path.flatMap((a, i): Segment[] => {
+    const b = path[i + 1] ?? (closed ? path[0] : undefined);
+    if (b === undefined) return [];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length <= 0) return [];
+    const d: Vec2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    const along = (p: Vec2): number => (p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1];
+    const off = (p: Vec2): number => Math.abs((p[0] - a[0]) * d[1] - (p[1] - a[1]) * d[0]);
+    const at = (t: number): Vec2 => [a[0] + d[0] * t, a[1] + d[1] * t];
+    const covered = solid.filter(([p, q]) => off(p) <= ON && off(q) <= ON)
+      .map(([p, q]): Vec2 => [Math.max(0, Math.min(along(p), along(q))),
+        Math.min(length, Math.max(along(p), along(q)))])
+      .filter(([s, t]) => t > s).sort((x, y) => x[0] - y[0]);
+    if (!covered.length) return [[a, b]];
+    taken = true;
+    const kept: Segment[] = [];
+    let from = 0;
+    for (const [s, t] of covered) {
+      if (s - from > ON) kept.push([at(from), at(s)]);
+      from = Math.max(from, t);
+    }
+    if (length - from > ON) kept.push([at(from), b]);
+    return kept;
+  });
+  if (!taken) return undefined;
+  const out: Vec2[][] = [];
+  for (const [p, q] of pieces) {
+    const last = out[out.length - 1];
+    const end = last?.[last.length - 1];
+    if (last && end && near(end, p)) last.push(q);
+    else out.push([p, q]);
+  }
+  /* closed: the last run goes on into the first */
+  const first = out[0];
+  const last = out[out.length - 1];
+  const end = last?.[last.length - 1];
+  const start = first?.[0];
+  if (closed && out.length > 1 && first && last && end && start && near(end, start)) {
+    out[0] = [...last, ...first.slice(1)];
+    out.pop();
+  }
+  return out;
 }
 
 /* ================= THE MODULE ================= */

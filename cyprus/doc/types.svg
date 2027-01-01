@@ -26,8 +26,8 @@
 <text x="4070.5" y="1715" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/json</text>
 <rect x="4187" y="1895" width="379" height="120" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
 <text x="4199" y="1915" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/paint</text>
-<rect x="3392.5" y="2035" width="1968" height="242" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
-<text x="3404.5" y="2055" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/plan</text>
+<rect x="3295" y="2035" width="2163" height="242" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
+<text x="3307" y="2055" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/plan</text>
 <rect x="3962" y="2297" width="829" height="252" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
 <text x="3974" y="2317" font-size="13" font-weight="700" fill="#1f2937" font-family="Consolas, Menlo, monospace">core/sheet</text>
 <rect x="4039.3333333333335" y="2569" width="674.3333333333333" height="214" rx="8" fill="#f7f8fa" stroke="#c7ccd4"/>
@@ -82,7 +82,7 @@
 <text x="4717" y="243" font-size="10" fill="#4b5563">×2</text>
 <polyline points="4750.0,312.0 4750.0,464.0 4875.0,464.0 4875.0,633.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4724" y="441" width="25" height="13" fill="#ffffff" opacity="0.9"/>
-<text x="4727" y="451" font-size="10" fill="#4b5563">×46</text>
+<text x="4727" y="451" font-size="10" fill="#4b5563">×47</text>
 <polyline points="4875.0,679.0 4875.0,732.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4849" y="699" width="25" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="4852" y="709" font-size="10" fill="#4b5563">×22</text>
@@ -109,7 +109,7 @@
 <text x="4340" y="709" font-size="10" fill="#4b5563">×11</text>
 <polyline points="4385.5,778.0 4385.5,788.0 4515.0,788.0 4515.0,920.0 4546.0,920.0 4546.0,1029.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4483" y="897" width="31" height="13" fill="#ffffff" opacity="0.9"/>
-<text x="4486" y="907" font-size="10" fill="#4b5563">×314</text>
+<text x="4486" y="907" font-size="10" fill="#4b5563">×302</text>
 <polyline points="4363.0,778.0 4363.0,831.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4331" y="798" width="31" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="4334" y="808" font-size="10" fill="#4b5563">×127</text>
@@ -121,7 +121,7 @@
 <text x="4340" y="1006" font-size="10" fill="#4b5563">×25</text>
 <polyline points="4340.5,877.0 4340.5,887.0 4266.0,887.0 4266.0,1019.0 4546.0,1019.0 4546.0,1029.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4268" y="946.5" width="31" height="13" fill="#ffffff" opacity="0.9"/>
-<text x="4271" y="956.5" font-size="10" fill="#4b5563">×126</text>
+<text x="4271" y="956.5" font-size="10" fill="#4b5563">×128</text>
 <polyline points="4385.5,877.0 4385.5,887.0 4473.0,887.0 4473.0,930.0" fill="none" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="" marker-end="url(#a-child)"/>
 <rect x="4447" y="897" width="25" height="13" fill="#ffffff" opacity="0.9"/>
 <text x="4450" y="907" font-size="10" fill="#4b5563">×10</text>
@@ -207,7 +207,7 @@
 <polyline points="4661.5,1567.0 4661.5,1587.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
 <polyline points="4635.5,1815.0 4635.5,1825.0 4446.5,1825.0 4446.5,1835.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
 <polyline points="4446.5,1815.0 4446.5,1835.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
-<polyline points="4471.0,2169.0 4471.0,2189.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
+<polyline points="4463.5,2169.0 4463.5,2189.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
 <polyline points="4313.0,2389.0 4313.0,2409.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
 <polyline points="4509.3,2455.0 4509.3,2465.0 4339.2,2465.0 4339.2,2475.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
 <polyline points="4567.7,2455.0 4567.7,2475.0" fill="none" stroke="#9ca3af" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#a-ref)"/>
@@ -457,7 +457,7 @@
 <text x="4199.538461538462" y="520" font-size="11" fill="#4b5563">×14</text>
 <rect x="4830" y="633" width="90" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
 <text x="4840" y="651" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">element</text>
-<text x="4840" y="669" font-size="11" fill="#4b5563">×87</text>
+<text x="4840" y="669" font-size="11" fill="#4b5563">×88</text>
 <rect x="4690" y="266" width="90" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
 <text x="4700" y="284" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">floor</text>
 <text x="4700" y="302" font-size="11" fill="#4b5563">×2</text>
@@ -484,7 +484,7 @@
 <text x="4328" y="768" font-size="11" fill="#4b5563">×62</text>
 <rect x="4501" y="1029" width="90" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
 <text x="4511" y="1047" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">product</text>
-<text x="4511" y="1065" font-size="11" fill="#4b5563">×477</text>
+<text x="4511" y="1065" font-size="11" fill="#4b5563">×467</text>
 <rect x="4318" y="831" width="90" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
 <text x="4328" y="849" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">module</text>
 <text x="4328" y="867" font-size="11" fill="#4b5563">×127</text>
@@ -666,53 +666,56 @@
 <text x="4461" y="1952" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Paints</text>
 <text x="4461" y="1970" font-size="11" fill="#4b5563">paint</text>
 <text x="4461" y="1984" font-size="11" fill="#4b5563">uses paint ()</text>
-<rect x="3924.5" y="2095" width="131" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="3934.5" y="2113" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanColour</text>
-<text x="3934.5" y="2131" font-size="11" fill="#4b5563">color, plan, hatch</text>
-<rect x="3516.5" y="2088" width="193" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="3526.5" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Section</text>
-<text x="3526.5" y="2124" font-size="11" fill="#4b5563">polygon, material</text>
-<text x="3526.5" y="2138" font-size="11" fill="#4b5563">uses Polygon (core/geometry)</text>
-<rect x="4075.5" y="2081" width="242" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="4085.5" y="2099" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Seen</text>
-<text x="4085.5" y="2117" font-size="11" fill="#4b5563">polygon, bottom, top, glass, pieces,</text>
-<text x="4085.5" y="2131" font-size="11" fill="#4b5563">fine</text>
-<text x="4085.5" y="2145" font-size="11" fill="#4b5563">uses Polygon (core/geometry)</text>
-<rect x="4624.5" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="4634.5" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Label</text>
-<text x="4634.5" y="2124" font-size="11" fill="#4b5563">at, push, text</text>
-<text x="4634.5" y="2138" font-size="11" fill="#4b5563">uses Vec2 (core/geometry)</text>
-<rect x="5171.5" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="5181.5" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanRoom</text>
-<text x="5181.5" y="2124" font-size="11" fill="#4b5563">rects, number, name, area</text>
-<text x="5181.5" y="2138" font-size="11" fill="#4b5563">uses Rect (core/geometry)</text>
-<rect x="4819.5" y="2081" width="205" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="4829.5" y="2099" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Door</text>
-<text x="4829.5" y="2117" font-size="11" fill="#4b5563">leaf, hinge, free, open, sweep</text>
-<text x="4829.5" y="2131" font-size="11" fill="#4b5563">uses Polygon (core/geometry),</text>
-<text x="4829.5" y="2145" font-size="11" fill="#4b5563">Vec2 (core/geometry)</text>
-<rect x="3406.5" y="2105" width="90" height="26" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="3416.5" y="2123" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Side</text>
-<rect x="3729.5" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="3739.5" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanSheet</text>
-<text x="3739.5" y="2124" font-size="11" fill="#4b5563">extent, title, drawing</text>
-<text x="3739.5" y="2138" font-size="11" fill="#4b5563">uses Rect (core/geometry)</text>
-<rect x="4334.5" y="2189" width="273" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="4344.5" y="2207" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanSize</text>
-<text x="4344.5" y="2225" font-size="11" fill="#4b5563">gap, margin, side, head, foot, hatch,</text>
-<text x="4344.5" y="2239" font-size="11" fill="#4b5563">title, titleAt, line, clear, label, room,</text>
-<text x="4344.5" y="2253" font-size="11" fill="#4b5563">dim</text>
-<rect x="4337.5" y="2067" width="267" height="102" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="4347.5" y="2085" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanDrawer</text>
-<text x="4347.5" y="2103" font-size="11" fill="#4b5563">size, rect, line, text, floorArea, cut,</text>
-<text x="4347.5" y="2117" font-size="11" fill="#4b5563">seen, doors, labels, rooms, borders,</text>
-<text x="4347.5" y="2131" font-size="11" fill="#4b5563">chain, sheets</text>
-<text x="4347.5" y="2145" font-size="11" fill="#4b5563">uses rect (), line (), text (),</text>
-<text x="4347.5" y="2159" font-size="11" fill="#4b5563">floorArea (), cut (), seen (), doors (),</text>
-<rect x="5044.5" y="2088" width="107" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
-<text x="5054.5" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Plans</text>
-<text x="5054.5" y="2124" font-size="11" fill="#4b5563">drawer</text>
-<text x="5054.5" y="2138" font-size="11" fill="#4b5563">uses drawer ()</text>
+<rect x="3922" y="2095" width="175" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="3932" y="2113" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Segment</text>
+<text x="3932" y="2131" font-size="11" fill="#4b5563">uses Vec2 (core/geometry)</text>
+<rect x="3534" y="2095" width="131" height="46" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="3544" y="2113" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanColour</text>
+<text x="3544" y="2131" font-size="11" fill="#4b5563">color, plan, hatch</text>
+<rect x="4117" y="2088" width="193" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="4127" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Section</text>
+<text x="4127" y="2124" font-size="11" fill="#4b5563">polygon, material</text>
+<text x="4127" y="2138" font-size="11" fill="#4b5563">uses Polygon (core/geometry)</text>
+<rect x="4617" y="2081" width="242" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="4627" y="2099" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Seen</text>
+<text x="4627" y="2117" font-size="11" fill="#4b5563">polygon, bottom, top, glass, pieces,</text>
+<text x="4627" y="2131" font-size="11" fill="#4b5563">fine</text>
+<text x="4627" y="2145" font-size="11" fill="#4b5563">uses Polygon (core/geometry)</text>
+<rect x="5269" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="5279" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Label</text>
+<text x="5279" y="2124" font-size="11" fill="#4b5563">at, push, text</text>
+<text x="5279" y="2138" font-size="11" fill="#4b5563">uses Vec2 (core/geometry)</text>
+<rect x="4879" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="4889" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanRoom</text>
+<text x="4889" y="2124" font-size="11" fill="#4b5563">rects, number, name, area</text>
+<text x="4889" y="2138" font-size="11" fill="#4b5563">uses Rect (core/geometry)</text>
+<rect x="3309" y="2081" width="205" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="3319" y="2099" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Door</text>
+<text x="3319" y="2117" font-size="11" fill="#4b5563">leaf, hinge, free, open, sweep</text>
+<text x="3319" y="2131" font-size="11" fill="#4b5563">uses Polygon (core/geometry),</text>
+<text x="3319" y="2145" font-size="11" fill="#4b5563">Vec2 (core/geometry)</text>
+<rect x="3685" y="2105" width="90" height="26" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="3695" y="2123" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Side</text>
+<rect x="5074" y="2088" width="175" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="5084" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanSheet</text>
+<text x="5084" y="2124" font-size="11" fill="#4b5563">extent, title, drawing</text>
+<text x="5084" y="2138" font-size="11" fill="#4b5563">uses Rect (core/geometry)</text>
+<rect x="4327" y="2189" width="273" height="74" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="4337" y="2207" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanSize</text>
+<text x="4337" y="2225" font-size="11" fill="#4b5563">gap, margin, side, head, foot, hatch,</text>
+<text x="4337" y="2239" font-size="11" fill="#4b5563">title, titleAt, line, clear, label, room,</text>
+<text x="4337" y="2253" font-size="11" fill="#4b5563">dim</text>
+<rect x="4330" y="2067" width="267" height="102" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="4340" y="2085" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">PlanDrawer</text>
+<text x="4340" y="2103" font-size="11" fill="#4b5563">size, rect, line, text, floorArea, cut,</text>
+<text x="4340" y="2117" font-size="11" fill="#4b5563">solid, seen, dashed, doors, labels,</text>
+<text x="4340" y="2131" font-size="11" fill="#4b5563">rooms, borders, chain, sheets</text>
+<text x="4340" y="2145" font-size="11" fill="#4b5563">uses rect (), line (), text (),</text>
+<text x="4340" y="2159" font-size="11" fill="#4b5563">floorArea (), cut (), solid (), seen (),</text>
+<rect x="3795" y="2088" width="107" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
+<text x="3805" y="2106" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Plans</text>
+<text x="3805" y="2124" font-size="11" fill="#4b5563">drawer</text>
+<text x="3805" y="2138" font-size="11" fill="#4b5563">uses drawer ()</text>
 <rect x="4218.166666666667" y="2475" width="242" height="60" rx="4" fill="#ffffff" stroke="#2f3a4a" stroke-width="1.3"/>
 <text x="4228.166666666667" y="2493" font-size="13" font-weight="700" fill="#2f3a4a" font-family="Consolas, Menlo, monospace">Column</text>
 <text x="4228.166666666667" y="2511" font-size="11" fill="#4b5563">width, share, min, max, digits, fix,</text>
@@ -1985,4 +1988,4 @@
 <text x="4088" y="8588" font-size="11" fill="#4b5563">uses create (), coversOf ()</text>
 </g>
 <text x="24" y="8861" font-size="10" fill="#9ca3af">Made by ts/diagram/make.ts: the tree by assembling the house (js/), the types by the TypeScript compiler reading api/; laid out by ELK (elkjs, layered, orthogonal).</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3MTIyOGRiNy00ZmZkLTRiNGQtYTFiZi0yMWU4ZWFlZjE0ZWEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLf8bQi5UFr9n+dDL2Ypj6MAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2ZGFiNmFjNy05MDE4LTQ0ZDUtYTYxOS04MjMwMDllOWVkNmNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoWsERCbZ73WLrdZItUVW6CgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggp5PAKy1DavP4l7hw80MXtv524H0jmHhjDgGYCT1J5C2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHA/YE/7hDYTpOPrQbyvl9AAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCA82XsA1zmCFqcIUdAXd6cnoidM+IMydkFfGo0xp4jWbGRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAA21ZZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjcxMjI4ZGI3LTRmZmQtNGI0ZC1hMWJmLTIxZThlYWVmMTRlYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjM2YzlmNTYwLTIxM2YtNGU1OS05MWYzLTQ4M2U4NmEwOWRiMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCnk8ArLUNq8/iXuHDzQxe2/nbgfSOYeGMOAZgJPUnkLaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggu1sbIJCPIqWuOK3LS+LnFk9lOGOmxesAfVd9OE1N/SeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggyHBWyCfi9L2h50LFHvTT9LsLeiFnagwoGzM7J5EcaiV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJG7DjdarS5uclOgzrgOd9xynkk1FPALpTRmfrnyoWW9YNfRIz0MUmVR1ZGw9UF+Irju6kqxVPNnOjPSdSdeOLg=</c2pa:manifest></metadata></svg>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNDQ3NDUwZC02MDZiLTQ0NjUtODk5OS1lYWJlNDNiNTgwNDYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaC+Li1/NrdXsBCHqDAVU1dMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2YWI5MGJkYS01Y2NkLTRlYzYtODgxYy04YWMzOTI3MmM4NTFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFOH0T286on+TAqz+lsyPCwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggOMPnYQu/Nfq9wHKbbIAB1BG46ZvONme4r6Cd55I45H+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaJgwAhxibPz8P9FRZbg3IzoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRKAAAAAAAAAAAAAGRoYXNoWCBc5R5cJhzzz7+8WwE7myNnvbCG/CZxlCIf4QMnBxW6m2RuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBoAA25JZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY0NDc0NTBkLTYwNmItNDQ2NS04OTk5LWVhYmU0M2I1ODA0Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjUwZGMxYzFhLTAzNWQtNDEwZi1hODY0LTFlZTA4MDRkODQzNXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA4w+dhC781+r3AcptsgAHUEbjpm842Z7ivoJ3nkjjkf6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg/6KGknALS+5VjuZvNgftpiQLGqO2UZKcRWY9K/tB0VWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggzfMoqvYi+MKAcRxwxSCpXGC7QJ3sd9fQ+w1G5LIGZMJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNNqzKjGVd9s2OzJpcGM0FvKRQBrdc3yez9wDq7ESrIRnjurRyvbwNcRy9jXYGo1ayswqrMO9ZUkIPJbd4u1y9I=</c2pa:manifest></metadata></svg>

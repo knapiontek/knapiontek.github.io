@@ -30,6 +30,7 @@ const NOOK: Rect = { x: [4200, 5000], y: [1200.25, 3600] };
 const WALL: Polygon = [[-300, -300], [4500, -300], [4500, 0], [-300, 0]];
 const TOP: readonly Polygon[] = [[[0, 0], [2400, 0], [2400, 650], [0, 650]],
   [[2400, 0], [3320, 0], [3320, 920], [2400, 920]]];
+const ROOM_PATH: Polygon = [[0, 0], [4200, 0], [4200, 3600], [0, 3600]];
 const DOOR: Door = { leaf: [[900, 0], [940, 0], [940, 800], [900, 800]], hinge: [900, 0],
   free: [1700, 0], open: [900, 800], sweep: 1 };
 
@@ -41,7 +42,14 @@ story('Each piece drawn', () => {
   const things = [{ polygon: WALL, bottom: 0, top: 900 }, { polygon: WALL, bottom: 1500,
     top: 2400 }, { polygon: WALL, bottom: 0, top: 2100, glass: true }];
   rec.check('seen: under the cut, over it dashed, glass', ours.seen([...things,
-    { polygon: WALL, bottom: 0, top: 880, pieces: TOP }], 1200));
+    { polygon: WALL, bottom: 0, top: 880, pieces: TOP }], 1200, []));
+  const solid = ours.solid([{ polygon: WALL, material: 'concrete' }], things, 1200, [DOOR.leaf]);
+  rec.check('the solid lines: sections, what is under the cut, the polygons given', solid);
+  rec.check('over the cut, off the solid lines', ours.seen([...things, { polygon: ROOM_PATH,
+    bottom: 2000, top: 2010, fine: true }], 1200, solid));
+  rec.check('a dashed path, off the solid lines; whole', [ours.dashed(ROOM_PATH, true,
+    'stroke="#000"', solid), ours.dashed([[0, 500], [4000, 500]], false, 'stroke="#000"',
+    solid)]);
   rec.check('a door open', ours.doors([DOOR]));
   const at: Vec2 = [2100, 0];
   const push: Vec2 = [0, -1];
@@ -49,7 +57,9 @@ story('Each piece drawn', () => {
   rec.check('an opening\'s label', ours.labels([label, { at: [10, 20], text: '600' }]));
   rec.check('a room\'s number, name, area', ours.rooms([{ rects: [ROOM, NOOK], number: 356,
     name: 'Kitchen' }, { rects: [NOOK], name: 'Nook', area: 1.5 }]));
-  rec.check('a border', ours.borders([[[0, 0], [10, 20]]]));
+  rec.check('a border', ours.borders([[[0, 0], [10, 20]]], []));
+  rec.check('a border on a solid line: its run off it', ours.borders([[[-300, 0], [4500, 0]],
+    [[0, 0], [0, 3600]]], [[[0, 0], [4200, 0]]]));
   rec.check('a rectangle, a line, a text', [ours.rect(ROOM, 'fill="none"'),
     ours.line([0, 0], [1, 2], ''), ours.text([1, 2], 'a < b & c', 'x')]);
 });
