@@ -450,13 +450,6 @@
       "type": "block240"
      },
      {
-      "id": "blockRecess",
-      "name": "block 240 mm",
-      "offset": [440, 4750, 0],
-      "size": [900, 240, 2720],
-      "type": "block240"
-     },
-     {
       "id": "blockEntrance",
       "name": "block 240 mm",
       "offset": [1100, 440, 0],
@@ -522,13 +515,6 @@
       "section": [[0, 0], [2915, 0], [2915, 2110], [1818, 2720], [0, 2720]],
       "size": [120, 2915, 2720],
       "type": "block120"
-     },
-     {
-      "id": "wall4",
-      "name": "block 240 mm",
-      "offset": [3950, 4750, 0],
-      "size": [2710, 240, 2720],
-      "type": "block240"
      },
      {
       "id": "wall5",
@@ -609,9 +595,9 @@
       "type": "block120"
      },
      {
-      "id": "wall9",
-      "name": "block 120 mm",
-      "offset": [1340, 4870, 0],
+      "id": "wall4",
+      "name": "block 240 mm",
+      "offset": [440, 4750, 0],
       "openings": [
        {
         "flush": "S",
@@ -620,14 +606,14 @@
         "kind": "door",
         "label": "900/2070",
         "name": "Door 900/2070",
-        "offset": [335, 0, 0],
+        "offset": [1235, 0, 0],
         "opens": "S",
         "product": "porta-hide-80",
-        "size": [900, 120, 2070]
+        "size": [900, 240, 2070]
        }
       ],
-      "size": [2610, 120, 2720],
-      "type": "block120"
+      "size": [6220, 240, 2720],
+      "type": "block240"
      },
      {
       "id": "wall10",
@@ -692,7 +678,7 @@
       "area": [
        {
         "x": [0, 2610],
-        "y": [0, 1920]
+        "y": [0, 1800]
        }
       ],
       "drawnArea": 4.84,
@@ -701,7 +687,7 @@
       "name": "Vestibule",
       "number": 1,
       "offset": [1340, 2950, 0],
-      "size": [2610, 1920, 2720],
+      "size": [2610, 1800, 2720],
       "use": "vestibule"
      },
      {

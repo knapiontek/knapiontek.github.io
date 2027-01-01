@@ -31,19 +31,15 @@ story('What the cut meets: each in its material\'s plan colour, a hatch by its p
   show('insulation: hatched', cut.includes('fill="url(#hatch-insulation)"'), true);
 });
 
-story('Seen from above: under the cut, the higher over the lower; over the cut dashed', () => {
-  // not as in the prototype: a fitting of many details dotted, its dots even
+story('Seen from above: under the cut, the higher over the lower; over the cut not drawn', () => {
+  // not as in the prototype: over the cut nothing (the prototype dashes it)
   // prototype: core/plan.js:63 (seen)
   const top: Polygon = [[0, 0], [2400, 0], [2400, 650], [0, 650]];
   const wall: Polygon = [[0, 0], [2400, 0], [2400, 350], [0, 350]];
   const seen = drawer.seen([{ polygon: top, bottom: 0, top: 900 },
-    { polygon: wall, bottom: 1400, top: 2100 }], 1200, []);
-  show('the worktop drawn, the wall cabinet over the cut dashed',
-    [count(seen, 'polygon'), seen.includes('stroke-dasharray="70 50"')], [2, true]);
-  const head: Polygon = [[1000, 200], [1300, 200], [1300, 500], [1000, 500]];
-  show('a fitting of many details over the cut: dotted, 60 dots round its 1200, evenly',
-    drawer.seen([{ polygon: head, bottom: 2000, top: 2010, fine: true }], 1200, [])
-      .includes('pathLength="120" stroke-dasharray="1 1"'), true);
+    { polygon: wall, bottom: 1400, top: 2100 }], 1200);
+  show('the worktop drawn, the wall cabinet over the cut not',
+    [count(seen, 'polygon'), seen.includes('stroke-dasharray')], [1, false]);
 });
 
 story('A door open, its label, the room named with its area', () => {
@@ -65,22 +61,17 @@ story('A door open, its label, the room named with its area', () => {
 });
 
 story('A dashed line is not drawn where a solid one already is', () => {
-  // not in the prototype: one rule, under the cut solid, over it dashed, and no dashed line on a
-  // solid one (the same line, to 2 mm)
+  // not in the prototype: what of the building is over the cut dashed, not on a solid line (the
+  // same line, to 2 mm)
   const wall: Polygon = [[0, -300], [2400, -300], [2400, 0], [0, 0]];
-  const cabinet: Polygon = [[0, 0], [2400, 0], [2400, 350], [0, 350]];
+  const hole: Polygon = [[0, 0], [2400, 0], [2400, 350], [0, 350]];
   const worktop: Polygon = [[0, 0], [1200, 0], [1200, 650], [0, 650]];
-  const things = [{ polygon: worktop, bottom: 0, top: 900 },
-    { polygon: cabinet, bottom: 1400, top: 2100 }];
-  const solid = drawer.solid([{ polygon: wall, material: 'concrete' }], things, 1200, []);
+  const solid = drawer.solid([{ polygon: wall, material: 'concrete' }],
+    [{ polygon: worktop, bottom: 0, top: 900 }], 1200, []);
   show('the solid lines: the wall\'s 4 edges, the worktop\'s 4', solid.length, 8);
-  const seen = drawer.seen(things, 1200, solid);
-  show('the wall cabinet: not along the wall, not on the worktop\'s end; one run of 2 edges',
-    [count(seen, 'polyline'), seen.includes('points="2400,0 2400,350 0,350"')], [1, true]);
-  const head: Polygon = [[1000, 0], [1300, 0], [1300, 300], [1000, 300]];
-  show('a fine one: dotted along its run off the wall, its dots even (45 on its 900)',
-    drawer.seen([{ polygon: head, bottom: 2000, top: 2010, fine: true }], 1200, solid)
-      .includes('pathLength="90" stroke-dasharray="1 1"'), true);
+  const dashed = drawer.dashed(hole, true, 'stroke="#000"', solid);
+  show('a hole\'s outline: not along the wall, not on the worktop\'s end; one run of 2 edges',
+    [count(dashed, 'polyline'), dashed.includes('points="2400,0 2400,350 0,350"')], [1, true]);
   show('a dashed path on a solid line: not drawn', drawer.dashed([[0, 1], [2400, 1]], false,
     'stroke="#000"', solid), '');
 });

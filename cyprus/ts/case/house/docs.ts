@@ -66,7 +66,7 @@ story('Rooms: a floor a block, the model\'s area against archon\'s, a sum a floo
     [['Room', 'Model [m²]', 'Archon [m²]'], ['Ground']]);
   show('the kitchen: its number and name, its areas', row(rooms, 6), ['356. Room', 50.74, 50.55]);
   show('Ground\'s sums: formulas of its rooms', row(rooms, 9),
-    ['Total', '91.57 =SUM(B4:B8)', '91.22 =SUM(C4:C8)']);
+    ['Total', '91.26 =SUM(B4:B8)', '91.22 =SUM(C4:C8)']);
 });
 
 story('Tiles: each room\'s floor, then its walls, as laid; the value its area × its price', () => {
@@ -78,7 +78,7 @@ story('Tiles: each room\'s floor, then its walls, as laid; the value its area ×
     'Paradyż My Way Authority Graphite · abcplytki.pl');
   const total = tiles?.rows.find(each => each.kind === 'sum')?.cells.map(seen);
   show('the sums: area, value', [total?.[4], total?.[6]],
-    ['230.49 =SUM(E3:E17)', '18283.91 =SUM(G3:G17)']);
+    ['230.28 =SUM(E3:E17)', '18258.72 =SUM(G3:G17)']);
 });
 
 story('Doors: each inner door, what is bought for it, its price', () => {

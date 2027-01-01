@@ -41,15 +41,16 @@ const footOf = (box: Box): Rect => rectOf(box.x, box.y);
    front; the tops (worktops, end panels) one figure, no joints (a product in their layer, an
    inspection hatch in a casing, is no top nor built); an appliance its body; a sink, a
    hob, a sanitary fitting the outlines of its details; what is built its own outlines; what is
-   over the cut dashed, a fitting of many details dotted. Left out: the boards, drawers,
-   hardware, handles, strips, plinths, backs, legs, holes, the installations, the lights, the
-   tiles */
+   over the cut not drawn. Left out: the boards, drawers, hardware, handles, strips, plinths,
+   backs, legs, holes, the installations, the lights, the tiles */
 /** past a carcass's front or under it: not its outline */
 const NOT_CARCASS: readonly string[] = ['handles', 'hardware', 'holes', 'legs'];
 const APPLIANCES: readonly string[] =
   ['hood', 'oven', 'microwave', 'coffee', 'airfryer', 'fridge', 'dishwasher'];
 const DETAILED: readonly string[] =
   ['sink', 'hob', 'basin', 'bath', 'wc', 'shower', 'mirror', 'wallCabinet', 'radiator'];
+/** a rectangle's corners about its middle, in halves of its size */
+const CORNERS: readonly Vec2[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 const BUILT: readonly string[] = ['casings', 'plasterboard'];
 const TOPS: readonly string[] = ['worktop', 'endPanels'];
 /** the house's sides on the plan, and the way each faces */
@@ -110,6 +111,21 @@ function footprint(part: Model3dPart, at: LocalAxes):
         vector.scale(v, radius * Math.sin(t)))));
     }
   };
+  /** a flat rectangle's corners: turned from facing h to its axis the shortest way, as 3D
+      turns it (half a turn about y when it faces down) */
+  const flat = (centre: Vec3, [width, height]: Vec2, axis: Vec3): void => {
+    const n = vector.unit(axis);
+    const k: Vec3 = [-n[1], n[0], 0];
+    const c = n[2];
+    for (const [x, y] of CORNERS) {
+      const p: Vec3 = [x * width / 2, y * height / 2, 0];
+      const turned: Vec3 = c > -1 + 1e-9
+        ? vector.add(vector.add(vector.scale(p, c), vector.cross(k, p)),
+          vector.scale(k, vector.dot(k, p) / (1 + c)))
+        : [-p[0], p[1], 0];
+      points.push(vector.add(centre, turned));
+    }
+  };
   const corners = (box: Box): void => {
     for (const x of box.x) for (const y of box.y) for (const h of box.h) points.push([x, y, h]);
   };
@@ -138,7 +154,7 @@ function footprint(part: Model3dPart, at: LocalAxes):
       break;
     case 'rectangle':
     case 'text':
-      circle(part.at, Math.hypot(part.size[0], part.size[1]) / 2, part.axis);
+      flat(part.at, part.size, part.axis);
       break;
     case 'tube':
       for (const point of part.points) {
@@ -184,6 +200,8 @@ interface Labelled {
   readonly box: Box;
   readonly label: string;
   readonly outer?: Facing;
+  /** a roof window: labelled on the floor under it, the cut crossing it or not */
+  readonly roof?: true;
 }
 /** a room of a floor: its place, its node */
 interface PlacedRoom {
@@ -270,7 +288,9 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
     const layer = data.layer ?? '';
     const box = model.box(node);
     const labelled = labels.get(node.id);
-    if (labelled && box) OPENINGS.push({ box, ...labelled });
+    if (labelled && box) {
+      OPENINGS.push({ box, ...labelled, ...(roofWindowIds.has(node.id) ? { roof: true } : {}) });
+    }
     if (roofWindowIds.has(node.id) && box) ROOF_WINDOWS.push(box);
     if (voidIds.has(node.id)) {
       for (const child of model.children(node)) {
@@ -440,7 +460,8 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
       const extent = model.box(node);
       return extent !== undefined && floorAt((extent.h[0] + extent.h[1]) / 2) === floor;
     }));
-    const labelled: Label[] = OPENINGS.filter(each => each.box.h[0] <= h && each.box.h[1] >= h
+    const labelled: Label[] = OPENINGS.filter(each => (each.roof
+      || (each.box.h[0] <= h && each.box.h[1] >= h))
       && floorAt((each.box.h[0] + each.box.h[1]) / 2) === floor).map(each => {
       const q = footOf(each.box);
       const side = each.outer ? OUT[each.outer] : undefined;
@@ -456,7 +477,7 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
       [...stair.under.map(polygonOf), ...doors.map(door => door.leaf)]);
     return { extent: box, title: `${floor.name ?? floor.id} · cut ${cutOf(floor)} mm`,
       drawing: drawer.floorArea(floorRects) + planStair(stair, solid) + drawer.cut(sections)
-        + drawer.seen(furniture, h, solid)
+        + drawer.seen(furniture, h)
         + (floor === TOP ? planUnderRoof(floor, holes, solid) : '')
         + drawer.doors(doors) + drawer.labels(labelled) + drawer.borders(borders, solid)
         + drawer.rooms(named) + planChains(floor, box) };
@@ -537,14 +558,9 @@ function furnitureOf(model: Hierarchy<Model3dNode>, room: Node<Model3dNode>): re
       const box = model.box(node);
       if (box) out.push(seenOf(box));
     } else if (DETAILED.includes(layer) && (data.product || data.parts.length)) {
-      /* a fitting of many details is fine: dotted over the cut */
-      const fine = data.parts.length > 1;
       for (const part of data.parts) {
         const seen = footprint(part, own);
-        if (seen) {
-          out.push({ ...seen, ...(looksGlass(part) ? { glass: true } : {}),
-            ...(fine ? { fine } : {}) });
-        }
+        if (seen) out.push({ ...seen, ...(looksGlass(part) ? { glass: true } : {}) });
       }
     }
     /* what stands in it or on it: the carcasses under a worktop or in a casing, an appliance */

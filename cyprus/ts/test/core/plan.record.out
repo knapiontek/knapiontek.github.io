@@ -3,9 +3,8 @@ core/plan record
 Each piece drawn
   the rooms' floor                             "<rect x=\"0\" y=\"0\" width=\"4200\" height=\"3600\" fil...  ✓
   what the cut meets: a colour, a hatch        "<polygon points=\"-300,-300 4500,-300 4500,0 -300,0\" fi...  ✓
-  seen: under the cut, over it dashed, glass   "<polygon points=\"0,0 2400,0 2400,650 0,650\" fill=\"#fb...  ✓
+  seen: under the cut, over it nothing, glass  "<polygon points=\"0,0 2400,0 2400,650 0,650\" fill=\"#fb...  ✓
   the solid lines: sections, what is under the cut, the polygons given 16 items  ✓
-  over the cut, off the solid lines            "<polygon points=\"-300,-300 4500,-300 4500,0 -300,0\" fi...  ✓
   a dashed path, off the solid lines; whole    2 items  ✓
   a door open                                  "<polygon points=\"900,0 940,0 940,800 900,800\" fill=\"#...  ✓
   an opening's label                           "<g font-size=\"130\" text-anchor=\"middle\" fill=\"#1f25...  ✓

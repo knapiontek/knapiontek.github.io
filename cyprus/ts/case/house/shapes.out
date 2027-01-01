@@ -40,7 +40,7 @@ A node's shape by its id: the roof's two slopes, an inner door on its hinge
 
 The house's own check: no solid of the house in another, nor in what stands in a room
   its name, what it found: nothing             [House: no solid in another, []]  ✓
-  what it looked at: the house's own solids, those in its rooms Every solid of the house (316 of its own, 1812 in its rooms)  ✓
+  what it looked at: the house's own solids, those in its rooms Every solid of the house (314 of its own, 1812 in its rooms)  ✓
 
 The house in 3D: each node with what is drawn of it, its layer and floor as it lies
   the roof: its two slopes, solids with their faces by side, on the attic [2, true, attic]  ✓

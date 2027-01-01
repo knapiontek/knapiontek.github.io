@@ -197,13 +197,13 @@ Roof: graphite tiles on top; underside, ends and eaves white.
 | 1 | chimney | 7730 – 8490 | 4750 – 5510 | h 0 → ≈ 9000, on its foundation (§ 7.1), one box through both floors and the roof; face flush with #4 (§ 13) |
 | 2 | block 240 | 7730 – 7970 | 5510 – 8660 | living / garage; as built (§ 13), on a foundation wall (§ 7.1) |
 | 3 | block 120 | 6660 – 6780 | 4750 – 5900 | stair wall |
-| 4 | block 240 | 3950 – 6660 | 4750 – 4990 | garage / hall, load-bearing |
+| 4 | block 240 | 440 – 6660 | 4750 – 4990 | recess, vestibule, hall / garage; load-bearing; one wall from the front to the stair as built (§ 13) |
 | 5 | block 120 | 5860 – 5980 | 440 – 3300 | kitchen / bathroom |
 | 6a | block 120 | 4190 – 5860 | 2830 – 2950 | hall / bathroom |
 | 6b | block 120 | 1340 – 3950 | 2830 – 2950 | vestibule / boiler room |
 | 7 | block 240 | 3950 – 4190 | 1440 – 4750 | load-bearing, runs through 6; from 1440 as built (§ 13) |
 | 8 | block 120 | 3350 – 3950 | 1440 – 1560 | bathroom / boiler room; at y 1440 – 1560 as built (§ 13) |
-| 9 | block 120 | 1340 – 3950 | 4870 – 4990 | garage / vestibule |
+| 9 | – | – | – | part of #4 as built (§ 13) |
 | 10 | block 120 | 3230 – 3350 | 440 – 1560 | bathroom / boiler room; to 1560 as built (§ 13) |
 
 ### Openings
@@ -218,7 +218,7 @@ Roof: graphite tiles on top; underside, ends and eaves white.
 | garage door | 2750/2250 | garage front | 0 – 440 | 5200 – 7950 | 0 → 2250 |
 | entrance door | 1600/2100 | entrance wall | 900 – 1340 | 2950 – 4550 | 0 → 2100 (leaf 1000 on the garage side, glass beside it) |
 | boiler room door | 800/2100 | entrance wall | 900 – 1340 | 1690 – 2490 | 0 → 2100 (glazed) |
-| door | 900/2070 (assumed) | #9 | 1675 – 2575 | 4870 – 4990 | 0 → 2070 |
+| door | 900/2070 (assumed) | #4 | 1675 – 2575 | 4750 – 4990 | 0 → 2070 |
 | door | 900/2070 (assumed) | #7 | 3950 – 4190 | 3310 – 4210 | 0 → 2070 |
 | door | 900/2070 (assumed) | #6a | 4540 – 5440 | 2830 – 2950 | 0 → 2070 |
 | door | 900/2070 (assumed) | #6b | 1650 – 2550 | 2830 – 2950 | 0 → 2070 |
@@ -240,7 +240,7 @@ archon's areas are after plaster: 2–4 % smaller.
 | Room | Rectangles [x1, y1, x2, y2] | Here, m² | archon, m² |
 |---|---|---|---|
 | Salon, kitchen and hall (5, 6, 3) | [7970,5510,12760,8660] [8490,4750,12760,5510] [7730,440,12760,4750] [5980,440,7730,4750] [5860,3300,5980,4750] [4190,2950,5860,4750] | 50.74 | 35.42 + 9.67 + 5.46 = 50.55 |
-| Vestibule (1) | [1340,2950,3950,4870] | 5.01 | 4.84 |
+| Vestibule (1) | [1340,2950,3950,4750] | 4.70 | 4.84 |
 | Bathroom (7) | [4190,440,5860,2830] [3350,440,4190,1440] | 4.83 | 4.95 (design) |
 | Boiler room with laundry (8) | [1340,1560,3950,2830] [1340,440,3230,1560] | 5.43 | 4.97 (design) |
 | Garage (2) | [6780,6130,7730,8660] [6660,5900,6780,8660] [440,4990,6660,8660] | 25.56 | 22.35 (25.91) |
@@ -356,6 +356,7 @@ The owner's decisions and what was built otherwise.
 | Wardrobes 3 and 4 (Upper) | open to the bedroom, no door | each closed by a block 120 wall (as built) with a door (assumed: 800/2070, § 9 – 10 table), h 3060 → 5130: wardrobe 3: wall x 8490 – 9440, y 5190 – 5310, door x 8565 – 9365; wardrobe 4: #3 runs on to x 9440 (x 7850 – 9440), door x 8590 – 9390 |
 | Timber posts under the purlins (Upper) | none drawn (the purlins: above the ceiling, inside its casing, along x, nearer the middle line y 4550 than the line where the flat ceiling meets the slopes) | 200 × 200 timber, h 3060 → the ceiling, each on a purlin's line, axis y 2690 or y 6410 (symmetric about y 4550): wardrobe 4 x 7850 – 8050 and 9240 – 9440, y 2590 – 2790; wardrobe 3 x 7850 – 8050 and 9240 – 9440, y 6310 – 6510; wardrobe 8 x 4190 – 4390, y 6310 – 6510 (one, at the door's right edge as one goes in); room 6 x 4070 – 4270, y 2590 – 2790 (one, its face in the line of wall #12, the niche's fronts flush with it) |
 | Recess soffit EPS (§ 8.3) | thickness not given (EPS 200 elsewhere) | 470, h 2250 – 2720: underside at the garage door head, so the white front band is one level bar over the garage and the recess |
+| Garage wall (Ground, #4 and #9) | #9 block 120, x 1340 – 3950, y 4870 – 4990; #4 block 240, x 3950 – 6660; the recess wall block 240, x 440 – 1340 | one block 240 wall, x 440 – 6660 (the front to the stair), y 4750 – 4990, the garage door to the vestibule in it; the vestibule to y 4750 |
 
 Showers are fittings, not geometry: only their walls and doors are here.
 

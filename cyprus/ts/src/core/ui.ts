@@ -456,7 +456,8 @@ const PARTS = new Map<string, string>([
     + ' @click.prevent="it.go(); navOpen = undefined" x-text="it.name"></a></template></div>'
     + '</details></template></nav>'],
   ['view', '<canvas id="gl" aria-label="3D view" :hidden="mode !== \'3d\'"></canvas>'],
-  ['loading', '<div id="loading" x-show="loading" x-text="loading"></div>'],
+  ['loading', '<div id="loading" x-show="loading" x-text="loading"'
+    + ' :class="loading.startsWith(\'Error\') && \'failed\'"></div>'],
   ['modes', '<div class="toggle modes" id="mode" role="group" aria-label="Mode"><template'
     + ' x-for="m in modes"><button :data-mode="m" :aria-pressed="String(mode === m)"'
     + ' :data-on="mode === m && \'\'" :disabled="modeOff(m)" @click="pick(m)"'

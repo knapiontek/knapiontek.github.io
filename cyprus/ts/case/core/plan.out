@@ -4,9 +4,8 @@ What the cut meets: each in its material's plan colour, a hatch by its pattern
   concrete: its plan colour                    true  ✓
   insulation: hatched                          true  ✓
 
-Seen from above: under the cut, the higher over the lower; over the cut dashed
-  the worktop drawn, the wall cabinet over the cut dashed [2, true]  ✓
-  a fitting of many details over the cut: dotted, 60 dots round its 1200, evenly true  ✓
+Seen from above: under the cut, the higher over the lower; over the cut not drawn
+  the worktop drawn, the wall cabinet over the cut not [1, false]  ✓
 
 A door open, its label, the room named with its area
   the leaf, its swing an arc                   [1, true]  ✓
@@ -16,8 +15,7 @@ A door open, its label, the room named with its area
 
 A dashed line is not drawn where a solid one already is
   the solid lines: the wall's 4 edges, the worktop's 4 8  ✓
-  the wall cabinet: not along the wall, not on the worktop's end; one run of 2 edges [1, true]  ✓
-  a fine one: dotted along its run off the wall, its dots even (45 on its 900) true  ✓
+  a hole's outline: not along the wall, not on the worktop's end; one run of 2 edges [1, true]  ✓
   a dashed path on a solid line: not drawn       ✓
 
 A chain of dimensions: each span's size, a slash at each point

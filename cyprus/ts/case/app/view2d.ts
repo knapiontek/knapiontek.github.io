@@ -53,7 +53,8 @@ story('What the cut meets, the rooms, the openings, the doors, the furniture', (
     [true, true]);
   show('the rooms named, numbered: the kitchen (room 356)', [plan.svg.includes('>Room<'),
     plan.svg.includes('>356<')], [true, true]);
-  show('the openings\' labels: a circle each, width over height', count(/<circle/g), 22);
+  show('the openings\' labels: a circle each, width over height (the roof windows\' though the'
+    + ' cut is under them)', count(/<circle/g), 25);
   show('the inner doors open: a leaf and its swing each', count(/<path d="M /g), 11);
   show('the furniture: seen from above; the hood over the cut, dashed',
     [count(/fill="#fbfaf7" stroke="#7b827e"/g) > 20, count(/stroke-dasharray="70 50"/g) > 0],
@@ -62,7 +63,8 @@ story('What the cut meets, the rooms, the openings, the doors, the furniture', (
 
 story('Under the roof: its clear heights, its windows, the stair\'s hole; the dimensions', () => {
   // prototype: app/view2d.js:114 (planUnderRoof), 147 (planChains)
-  show('the clear heights written: 1400 on each side', count(/>1400</g), 2);
+  show('1400 written: the clear height on each side, the 3 roof windows\' heights',
+    count(/>1400</g), 5);
   show('the roof windows dashed blue', count(/stroke="#3a6f8f"/g), 3);
   show('the stair\'s hole dashed', count(/stroke="#a3a7a2"/g) > 0, true);
   show('the chains of dimensions: texts round the sheets', count(/<text/g) > 100, true);

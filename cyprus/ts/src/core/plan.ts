@@ -15,7 +15,7 @@ const SIZE: PlanSize = {
   gap: 4200, margin: 2000, side: 2400, head: 600, foot: 1400,
   hatch: 80, title: 340, titleAt: 200,
   line: { cut: 14, over: 12, dash: '70 50', clear: '100 80', window: '60 50', hole: '60 60',
-    border: '160 50 20 50', thin: 10, label: 8, seen: 6, dot: 10, dashed: 0.75 },
+    border: '160 50 20 50', thin: 10, label: 8, seen: 6, dashed: 0.75 },
   clear: { font: 180, inset: 60, down: 260 },
   /* fits labels of five digits (6000/3460) */
   label: { push: 450, r: 240, font: 130, bar: 200, up: 40, down: 130 },
@@ -51,10 +51,6 @@ const polyline = (run: Polygon, attributes: string): string =>
 /** a polygon's edges */
 const edgesOf = (polygon: Polygon): readonly Segment[] => polygon.map((p, i): Segment =>
   [p, polygon[(i + 1) % polygon.length] ?? p]);
-const lengthOf = (run: Polygon): number => run.reduce((sum, p, i) => {
-  const q = run[i + 1];
-  return q ? sum + Math.hypot(q[0] - p[0], q[1] - p[1]) : sum;
-}, 0);
 
 /* ================= THE DRAWER ================= */
 
@@ -94,34 +90,15 @@ function drawer(materials: ReadonlyMap<string, PlanColour>): PlanDrawer {
       : apart.map(run => polyline(run, attributes)).join('');
   }
 
-  function seen(things: readonly Seen[], height: number, lines: readonly Segment[]): string {
-    const over = things.filter(thing => thing.bottom >= height);
+  /* what is seen: under the cut, the lowest first; over it, nothing */
+  function seen(things: readonly Seen[], height: number): string {
     const figure = (pieces: readonly Polygon[]): string => pieces.map(piece =>
       `<polygon points="${points(piece)}" fill="${FIGURE}" stroke="none"/>`).join('')
       + outline(pieces).map(([a, b]) =>
         line(a, b, `stroke="${SEEN}" stroke-width="${S.line.seen}"`)).join('');
-    /* a fine one dotted: along each run as many dots as fit whole, a dot and a gap alike */
-    const dotted = (run: Polygon, closed: boolean): string => {
-      const along = lengthOf(closed ? [...run, ...run.slice(0, 1)] : run);
-      const dots = Math.max(closed ? 2 : 1, Math.round(along / (2 * S.line.dot)));
-      const style = `stroke="${OVER}" stroke-width="${S.line.dot * S.line.dashed}"`
-        + ` pathLength="${2 * dots}" stroke-dasharray="1 1"`;
-      return closed ? `<polygon points="${points(run)}" fill="none" ${style}/>`
-        : polyline(run, style);
-    };
-    const hidden = (thing: Seen): string => {
-      if (!thing.fine) {
-        return dashed(thing.polygon, true, `stroke="${OVER}" stroke-width=`
-          + `"${S.line.seen * S.line.dashed}" stroke-dasharray="${S.line.dash}"`, lines);
-      }
-      const apart = runs(thing.polygon, true, lines);
-      return apart === undefined ? dotted(thing.polygon, true)
-        : apart.map(run => dotted(run, false)).join('');
-    };
     return under(things, height).map(thing => (thing.pieces ? figure(thing.pieces)
       : `<polygon points="${points(thing.polygon)}" fill="${thing.glass ? 'none' : FIGURE}"`
-        + ` stroke="${thing.glass ? GLASS : SEEN}" stroke-width="${S.line.seen}"/>`)).join('')
-      + over.map(hidden).join('');
+        + ` stroke="${thing.glass ? GLASS : SEEN}" stroke-width="${S.line.seen}"/>`)).join('');
   }
 
   const doors = (list: readonly Door[]): string => list.map(door => {

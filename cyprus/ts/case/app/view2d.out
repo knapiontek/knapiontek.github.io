@@ -7,12 +7,12 @@ The house's plan: a sheet a floor, its title its cut; the note
 What the cut meets, the rooms, the openings, the doors, the furniture
   the walls cut, in their colours; the EPS hatched [true, true]  ✓
   the rooms named, numbered: the kitchen (room 356) [true, true]  ✓
-  the openings' labels: a circle each, width over height 22  ✓
+  the openings' labels: a circle each, width over height (the roof windows' though the cut is under them) 25  ✓
   the inner doors open: a leaf and its swing each 11  ✓
   the furniture: seen from above; the hood over the cut, dashed [true, true]  ✓
 
 Under the roof: its clear heights, its windows, the stair's hole; the dimensions
-  the clear heights written: 1400 on each side 2  ✓
+  1400 written: the clear height on each side, the 3 roof windows' heights 5  ✓
   the roof windows dashed blue                 3  ✓
   the stair's hole dashed                      true  ✓
   the chains of dimensions: texts round the sheets true  ✓

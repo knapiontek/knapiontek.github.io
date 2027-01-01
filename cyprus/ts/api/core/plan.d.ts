@@ -1,7 +1,7 @@
 // ts/api/core/plan.d.ts: the contract of core/plan: a 2D plan as SVG, in mm, in the plan's own
 // coordinates (u to the right, v down: a point [u, v], a rectangle { x: u's range, y: v's }):
 // what a cut meets filled with its material's plan colour or hatch; what lies under the cut
-// seen from above (the higher over the lower), what lies over it dashed; doors open with their
+// seen from above (the higher over the lower), what lies over it not drawn; doors open with their
 // swing; the openings' labels; the rooms' names, numbers and areas; where two rooms meet with
 // no wall; chains of dimensions; sheets side by side, each with its title. Knows no project and
 // no hierarchy: a view (app/view2d) hands it plan coordinates.
@@ -9,9 +9,9 @@
 // Rules:
 //   - mm; a room's area in m², written to 0.01.
 //   - what is drawn: SVG's text, each piece a string; an attribute given: SVG's own text.
-//   - a line is solid or dashed (dotted: a fine one): what is under the cut solid, what is over
-//     it dashed; a dashed line is not drawn where a solid one already is (the same line, to
-//     2 mm).
+//   - a thing seen: under the cut its solid outline, over it nothing (what of the building is
+//     over the cut, its caller dashes: a window, the stair, the hole); a dashed line is not drawn
+//     where a solid one already is (the same line, to 2 mm).
 //   - every operation has a caller: an operation the project does not call is not here.
 
 import type { Polygon, Rect, Vec2 } from './geometry';
@@ -40,8 +40,6 @@ export interface Seen {
   readonly top: number;
   readonly glass?: boolean;
   readonly pieces?: readonly Polygon[];
-  /** a fitting of many small details: dotted over the cut */
-  readonly fine?: boolean;
 }
 /** an opening's label ('width/height'): where, pushed out of its wall (a unit direction) */
 export interface Label {
@@ -89,8 +87,6 @@ export interface PlanSize {
     readonly cut: number; readonly over: number; readonly dash: string; readonly clear: string;
     readonly window: string; readonly hole: string; readonly border: string;
     readonly thin: number; readonly label: number; readonly seen: number;
-    /** a dot: its size, as long as the gap after it (half filled), its line's width */
-    readonly dot: number;
     /** a dashed line's width, a part of the full line's */
     readonly dashed: number;
   };
@@ -124,9 +120,9 @@ export interface PlanDrawer {
       the edges of the polygons given (drawn solid by their caller) */
   solid(sections: readonly Section[], things: readonly Seen[], height: number,
     polygons: readonly Polygon[]): readonly Segment[];
-  /** seen from above at the cut's height: under it the lowest first, over it dashed (a fine
-      one dotted, its dots spread evenly along each run), not on the solid lines */
-  seen(things: readonly Seen[], height: number, solid: readonly Segment[]): string;
+  /** seen from above at the cut's height: what is under it, the lowest first; what is over it
+      not drawn */
+  seen(things: readonly Seen[], height: number): string;
   /** a dashed path (closed: a polygon) with SVG's attributes, not on the solid lines */
   dashed(path: Polygon, closed: boolean, attributes: string, solid: readonly Segment[]): string;
   /** doors open: the leaf, its swing dashed */

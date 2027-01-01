@@ -41,12 +41,10 @@ story('Each piece drawn', () => {
     material: 'nothing' }]));
   const things = [{ polygon: WALL, bottom: 0, top: 900 }, { polygon: WALL, bottom: 1500,
     top: 2400 }, { polygon: WALL, bottom: 0, top: 2100, glass: true }];
-  rec.check('seen: under the cut, over it dashed, glass', ours.seen([...things,
-    { polygon: WALL, bottom: 0, top: 880, pieces: TOP }], 1200, []));
+  rec.check('seen: under the cut, over it nothing, glass', ours.seen([...things,
+    { polygon: WALL, bottom: 0, top: 880, pieces: TOP }], 1200));
   const solid = ours.solid([{ polygon: WALL, material: 'concrete' }], things, 1200, [DOOR.leaf]);
   rec.check('the solid lines: sections, what is under the cut, the polygons given', solid);
-  rec.check('over the cut, off the solid lines', ours.seen([...things, { polygon: ROOM_PATH,
-    bottom: 2000, top: 2010, fine: true }], 1200, solid));
   rec.check('a dashed path, off the solid lines; whole', [ours.dashed(ROOM_PATH, true,
     'stroke="#000"', solid), ours.dashed([[0, 500], [4000, 500]], false, 'stroke="#000"',
     solid)]);
