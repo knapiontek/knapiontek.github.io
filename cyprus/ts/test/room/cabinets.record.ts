@@ -43,7 +43,7 @@ const ROOT = new URL('../../../', import.meta.url);
 const catalog = await catalogs.open(new URL('data/library/', ROOT));
 
 const ROOMS = [
-  'bathroom_5', 'bathroom_7', 'bedroom_6', 'room_356', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'
+  'bathroom_5', 'bathroom_7', 'bedroom_6', 'kitchen_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'
 ];
 const CEILING = 2600;
 

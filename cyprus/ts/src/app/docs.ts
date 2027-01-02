@@ -13,6 +13,7 @@ import type { Catalog } from '../../api/library/catalog.js';
 import type { AlpineComponent } from 'alpinejs';
 import { sheets } from '../core/sheet.js';
 import { ui } from '../core/ui.js';
+import { houses } from '../house/assembly.js';
 import { houseDocs } from '../house/docs.js';
 import { cabinets } from '../room/cabinets.js';
 import { roomDocs } from '../room/docs.js';
@@ -92,7 +93,7 @@ function testSheet(title: string, checks: readonly Check[]): Sheet {
 function roomBook(scope: Extract<Scope, { readonly kind: 'room' }>, catalog: Catalog): Book {
   const { design, docs } = scope;
   const own = design === undefined || docs === undefined ? undefined
-    : roomDocs.sheets(scope.room, design, docs, catalog);
+    : roomDocs.sheets(scope.room, design, docs, catalog, scope.location);
   return { title: scope.name, sheets: [...own?.sheets ?? [],
     elementsSheet(scope.name, [scope.tree]),
     testSheet(scope.name, [...scope.checks,
@@ -108,7 +109,8 @@ function houseBook(scope: Extract<Scope, { readonly kind: 'house' }>, catalog: C
     const file = docs[id];
     const design = files[id]?.cabinets;
     return file === undefined || design === undefined ? []
-      : [{ id, faults: roomDocs.sheets(room, design, file, catalog).faults }];
+      : [{ id, faults: roomDocs.sheets(room, design, file, catalog,
+        houses.location(model, id)).faults }];
   });
   return { title, sheets: [...houseDocs.sheets(model, house, catalog),
     elementsSheet(title, [house.tree]),

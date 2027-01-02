@@ -41,12 +41,12 @@ async function sheetsOf(id: string): Promise<{ readonly file: DocsFile;
   const design = files[id]?.cabinets;
   const file = await docs.read(new URL(`room/${id}.docs.json`, DATA));
   if (room === undefined || design === undefined) throw new Error(`${id}: no cabinets`);
-  return { file, ...docs.sheets(room, design, file, catalog) };
+  return { file, ...docs.sheets(room, design, file, catalog, houses.location(model, id)) };
 }
 const wardrobe = await sheetsOf('wardrobe_3');
 const misread = await docs.read(new URL('room/wardrobe_3.cabinets.json', DATA))
   .then(() => 'read', () => 'throws');
-const kitchen = await sheetsOf('room_356');
+const kitchen = await sheetsOf('kitchen_6');
 
 /** a cell as the page reads it: a text, a number counted with its formula */
 function seen(cell: Cell): unknown {
@@ -92,29 +92,30 @@ story('The Cut list: the title, the file\'s note, the legend; a block a kind or 
       'Banding [m]', 'Cuts [m]', 'Cut-outs', 'Where']]);
 });
 
-story('A row: the same parts, the longer side first, its edges along each, its sums', () => {
+story('A row: its label (the block, the room\'s location, the row), the same parts, the longer'
+  + ' side first, its edges along each, its sums', () => {
   // prototype: room/docs.js:53 (cutList); 164 (edgeCounts); 172 (longFirst); 173 (sortRows)
   const cut = sheet(wardrobe, 'Cut list');
-  show('KO-01: 2 shelves 762 × 377, one edge banded along the length: m², banding, cuts',
-    row(cut, 9).slice(0, 10), ['KO-01', 'Adjustable shelf', 762, 1, 377, 0,
+  show('KO-13-01: 2 shelves 762 × 377, one edge banded along the length: m², banding, cuts',
+    row(cut, 9).slice(0, 10), ['KO-13-01', 'Adjustable shelf', 762, 1, 377, 0,
       '0.574548 =C9*E9*H9/1000000', 2, '1.524 =762*H9/1000', '2.278 =(C9+E9)*H9/1000']);
   show('a side lying the other way: turned, its edge along its width', row(cut, 47).slice(0, 6),
-    ['SZ-10', 'Drawer side', 264, 0, 250, 1]);
+    ['SZ-13-10', 'Drawer side', 264, 0, 250, 1]);
   show('where they stand: a carcass, ×2 for two there', row(cut, 27)[11], 'P3U ×2');
   show('the block\'s sums: formulas of its rows', row(cut, 34).slice(6, 10),
     ['19.72184 =SUM(G9:G33)', '67 =SUM(H9:H33)', '55.24 =SUM(I9:I33)',
       '79.059 =SUM(J9:J33)']);
   show('the drawers\' inset fronts: the opening less 2 all round, banded all round',
-    rowOf(cut, cells => cells[0] === 'FR-01')?.cells.slice(0, 6).map(seen),
-    ['FR-01', 'drawer front', 760, 2, 296, 2]);
-  show('backs: not banded, cut', rowOf(cut, cells => cells[0] === 'PL-01')?.cells.slice(8, 10)
+    rowOf(cut, cells => cells[0] === 'FR-13-01')?.cells.slice(0, 6).map(seen),
+    ['FR-13-01', 'drawer front', 760, 2, 296, 2]);
+  show('backs: not banded, cut', rowOf(cut, cells => cells[0] === 'PL-13-01')?.cells.slice(8, 10)
     .map(seen), [undefined, '2.496 =(C59+E59)*H59/1000']);
   const fronts = sheet(kitchen, 'Cut list');
   show('the kitchen\'s fronts: by what they do (the file\'s names), width × height',
-    rowOf(fronts, cells => cells[0] === 'FR-08')?.cells.slice(0, 6).map(seen),
-    ['FR-08', 'door, drawers behind it', 594, 2, 517, 2]);
+    rowOf(fronts, cells => cells[0] === 'FR-06-08')?.cells.slice(0, 6).map(seen),
+    ['FR-06-08', 'door, drawers behind it', 594, 2, 517, 2]);
   show('a worktop\'s cut-outs: a line each, its corner from the left end and the back',
-    rowOf(fronts, cells => cells[0] === 'BL-01')?.cells[10],
+    rowOf(fronts, cells => cells[0] === 'BL-06-01')?.cells[10],
     'CH\u00a0560×490\u00a0@\u00a0429x54\nCS\u00a0680×420\u00a0@\u00a01805x110');
 });
 
@@ -194,7 +195,7 @@ story('A docs file naming what the room has not: a fault each, the sheets still 
     categories: first === undefined ? [] : [{ ...first, items: [{ id: 'pins', product:
       'shelf-pins-5-zinc', quantity: { of: ['count.placed.shelfPin', 'rate.pinsPerShelf'] } }] }]
   };
-  const made = docs.sheets(room, design, wrong, catalog);
+  const made = docs.sheets(room, design, wrong, catalog, '13');
   show('its faults', made.faults, ['blocks: shelves: not a kind of part, nor a use of the design',
     'Boards: pins: rate.pinsPerShelf: not a source of the room']);
   show('the quantity not counted: NaN, its formula NA()', row(made.sheets[0], 8)[4],
@@ -205,7 +206,7 @@ story('A docs file naming what the room has not: a fault each, the sheets still 
 story('The check of the rooms\' docs files: each fault, its room', () => {
   // prototype: app/app.js:151 (a fault of the docs file: thrown, a check)
   show('wardrobe 3, the kitchen: none', docs.check([{ id: 'wardrobe_3',
-    faults: wardrobe.faults }, { id: 'room_356', faults: kitchen.faults }]).items, []);
+    faults: wardrobe.faults }, { id: 'kitchen_6', faults: kitchen.faults }]).items, []);
   show('a room\'s fault, with its room', docs.check([{ id: 'wardrobe_3',
     faults: ['Boards: pins: rate.pinsPerShelf: not a source of the room'] }]).items,
   ['wardrobe_3: Boards: pins: rate.pinsPerShelf: not a source of the room']);

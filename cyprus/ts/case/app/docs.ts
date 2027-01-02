@@ -46,21 +46,21 @@ function treeNode<Data>(node: TreeNode<Data>, id: string): TreeNode<Data> | unde
   }
   return undefined;
 }
-const kitchen = house.rooms.find(each => each.id === 'room_356')?.room;
-const kitchenTree = treeNode(house.tree, 'room_356');
+const kitchen = house.rooms.find(each => each.id === 'kitchen_6')?.room;
+const kitchenTree = treeNode(house.tree, 'kitchen_6');
 const hallTree = treeNode(house.tree, 'hall_1');
-const design = files.room_356?.cabinets;
-const kitchenDocs = docsFiles.room_356;
+const design = files.kitchen_6?.cabinets;
+const kitchenDocs = docsFiles.kitchen_6;
 const roomBook = kitchen === undefined || kitchenDocs === undefined
   || kitchenTree === undefined ? undefined
-  : docs.bookOf({ kind: 'room', id: 'room_356', name: '356. Kitchen', room: kitchen,
-    tree: kitchenTree,
+  : docs.bookOf({ kind: 'room', id: 'kitchen_6', name: '6. Kitchen', room: kitchen,
+    tree: kitchenTree, location: houses.location(model, 'kitchen_6'),
     ...(design ? { design } : {}), docs: kitchenDocs, checks: [rooms.check(kitchen)] },
   catalog);
 const hall = house.rooms.find(each => each.id === 'hall_1')?.room;
 const hallBook = hall === undefined || hallTree === undefined ? undefined
   : docs.bookOf({ kind: 'room', id: 'hall_1', name: '1. Hall', room: hall, tree: hallTree,
-    checks: [] }, catalog);
+    location: houses.location(model, 'hall_1'), checks: [] }, catalog);
 
 const text = (cell: Cell): string => (cell === undefined ? ''
   : typeof cell !== 'object' ? String(cell) : 'value' in cell ? String(cell.value) : cell.text);
@@ -102,9 +102,9 @@ story('The elements: the tree of what is shown, a node a row', () => {
   const kitchenElements = sheetOf('Elements');
   show('a room\'s: from the room\'s own node, as in the house\'s tree',
     [text(kitchenElements?.rows[2]?.cells[0]), text(kitchenElements?.rows[2]?.cells[1])],
-    ['Room', 'room_356']);
+    ['Kitchen', 'kitchen_6']);
   const at = kitchenElements?.rows.findIndex(row =>
-    text(row.cells[1]) === 'room_356/g1/worktop/K11/drawer_1') ?? -1;
+    text(row.cells[1]) === 'kitchen_6/g1/worktop/K11/drawer_1') ?? -1;
   show('a drawer, under it its boards as the cut list names them', kitchenElements?.rows
     .slice(at + 1, at + 3).map(row => [text(row.cells[0]), text(row.cells[1]), row.level]),
   [['Drawer bottom', 'board egger-u708-st9-16', 5], ['Drawer back D', 'board egger-u708-st9-16',

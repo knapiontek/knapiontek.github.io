@@ -25,7 +25,7 @@ globalThis.fetch = fromDisk;
 const tables = covered(implemented);
 const DATA = new URL('../../../data/', import.meta.url);
 const catalog = await catalogs.open(new URL('library/', DATA));
-const file = await cabinets.read(new URL('room/room_356.cabinets.json', DATA));
+const file = await cabinets.read(new URL('room/kitchen_6.cabinets.json', DATA));
 const rows: Rows = tables.rowsOf(file);
 const BLANK: ComponentRow = { id: 0, group: '', column: '', span: '', type: '', tags: '',
   carcass: '', height: '', handle: '', hinge: '', gapLeft: '', gapRight: '', gapTop: '',

@@ -30,14 +30,16 @@ import type { DocsFile } from '../room/docs';
 /* ================= WHAT IS SHOWN ================= */
 
 /** what the book is of: the house (its model, its rooms' files, as assembled, their docs files,
-    its checks), or a room (its id and name, as assembled, its node in the house's tree (its
-    Elements start at it), its design and its docs file (none: no Documents of its own), its
-    checks); checks: of what the caller made (the room, the house's solids, the finish); the
-    book adds the cabinets' and the docs files', each by its module */
+    its checks), or a room (its id and name, as assembled, its location in the house
+    (houses.location), its node in the house's tree (its Elements start at it), its design and
+    its docs file (none: no Documents of its own), its checks); checks: of what the caller made
+    (the room, the house's solids, the finish); the book adds the cabinets' and the docs
+    files', each by its module */
 export type Scope =
   | { readonly kind: 'house'; readonly model: ModelFile; readonly files: RoomFilesById;
     readonly house: House; readonly docs: DocsById; readonly checks: readonly Check[] }
   | { readonly kind: 'room'; readonly id: string; readonly name: string; readonly room: Room;
+    readonly location: string;
     readonly tree: TreeNode<HouseNode | RoomNode>; readonly design?: CabinetsFile;
     readonly docs?: DocsFile; readonly checks: readonly Check[] };
 

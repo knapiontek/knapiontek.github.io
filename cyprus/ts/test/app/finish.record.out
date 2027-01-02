@@ -7,10 +7,18 @@ garage_2: the panel's rows, as the files are and finished
   garage_2: {}                                 4 items  ✓
   garage_2: {"metal":"black"}                  4 items  ✓
 
-room_356: the panel's rows, as the files are and finished
-  room_356: {}                                 8 items  ✓
-  room_356: {"metal":"black"}                  10 items  ✓
-  room_356: {"boards":{"egger-u708-st9-18":"egger-h1176-st37"}} 8 items  ✓
+hall_3: the panel's rows, as the files are and finished
+  hall_3: {}                                   4 items  ✓
+  hall_3: {"metal":"black"}                    4 items  ✓
+
+salon_5: the panel's rows, as the files are and finished
+  salon_5: {}                                  4 items  ✓
+  salon_5: {"metal":"black"}                   4 items  ✓
+
+kitchen_6: the panel's rows, as the files are and finished
+  kitchen_6: {}                                8 items  ✓
+  kitchen_6: {"metal":"black"}                 10 items  ✓
+  kitchen_6: {"boards":{"egger-u708-st9-18":"egger-h1176-st37"}} 8 items  ✓
 
 bathroom_7: the panel's rows, as the files are and finished
   bathroom_7: {}                               21 items  ✓

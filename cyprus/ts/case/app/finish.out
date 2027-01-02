@@ -4,7 +4,7 @@ The kitchen's rows: its metal, its boards, its floor's tiles
   its metal, the metals                        [brass, [black, brass, nickel]]  ✓
   its boards with another to take their place, in the uses' order [Carcass, Drawer box, hob panel, Back panel, Wall panel]  ✓
   its floor's tiles: tile, pattern, direction, joint, grout [floor, paradyz-authority-graphite, grid, x, 2, #ffffff]  ✓
-  its floor as laid: the point, the least piece at each edge [[4300, 4310], { low: [20, 708], high: [670, 310] }]  ✓
+  its floor as laid: the point, the least piece at each edge [[2510, 4310], { low: [708, 708], high: [670, 898] }]  ✓
 
 Another metal chosen: the fittings not in it said
   the metal chosen                             black  ✓

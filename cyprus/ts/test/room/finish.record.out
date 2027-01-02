@@ -10,8 +10,14 @@ vestibule_1: each of 5 choices finished
 garage_2: each of 5 choices finished
   garage_2: each choice finished               5 items  ✓
 
-room_356: each of 36 choices finished
-  room_356: each choice finished               36 items  ✓
+hall_3: each of 5 choices finished
+  hall_3: each choice finished                 5 items  ✓
+
+salon_5: each of 5 choices finished
+  salon_5: each choice finished                5 items  ✓
+
+kitchen_6: each of 36 choices finished
+  kitchen_6: each choice finished              36 items  ✓
 
 bathroom_7: each of 32 choices finished
   bathroom_7: each choice finished             32 items  ✓

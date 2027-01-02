@@ -1,6 +1,6 @@
 room/assembly
 
-A scene file read (data/room/room_356), written, read back the same
+A scene file read (data/room/kitchen_6), written, read back the same
   its groups placed                            [1, 2, 3]  ✓
   its lamps: two pendants, four downlights     [1750, 1750, down, down, down, down]  ✓
   its text: a placement a line                 3  ✓

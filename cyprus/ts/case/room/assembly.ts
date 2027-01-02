@@ -96,12 +96,12 @@ const room = rooms.assemble(SHELL, SCENE, design, catalog);
 const node = (id: string): TreeNode<RoomNode> | undefined =>
   room.nodes.find(each => each.id === id);
 
-const read = await rooms.read(new URL('room/room_356.scene.json', DATA));
-const written = new URL(`file://${tmpdir()}/room_356.scene.json`);
+const read = await rooms.read(new URL('room/kitchen_6.scene.json', DATA));
+const written = new URL(`file://${tmpdir()}/kitchen_6.scene.json`);
 await writeFile(written, rooms.stringify(read));
 const readBack = await rooms.read(written);
-const repoText = await readFile(new URL('room/room_356.scene.json', DATA), 'utf8');
-story('A scene file read (data/room/room_356), written, read back the same', () => {
+const repoText = await readFile(new URL('room/kitchen_6.scene.json', DATA), 'utf8');
+story('A scene file read (data/room/kitchen_6), written, read back the same', () => {
   // prototype: room/assembly.js:161 (readScene), 84 (sceneText); room/finish.js:117
   show('its groups placed', read.cabinets?.map(placement => placement.group), [1, 2, 3]);
   show('its lamps: two pendants, four downlights',

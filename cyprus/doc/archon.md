@@ -235,11 +235,13 @@ Floating (§ 13): treads and a landing, 17 risers of 180 (0 → 3060); the plan 
 
 ### Rooms (floor at the block faces)
 
-archon's areas are after plaster: 2–4 % smaller.
+archon's areas are after plaster: 2–4 % smaller. Hall, salon and kitchen: one open space; here split with no wall on two lines: y 4750 (the garage wall's and the chimney's face, to the garden) and x 5980 (the bathroom wall's kitchen face, from it to y 4750); archon's lines are its own.
 
 | Room | Rectangles [x1, y1, x2, y2] | Here, m² | archon, m² |
 |---|---|---|---|
-| Salon, kitchen and hall (5, 6, 3) | [7970,5510,12760,8660] [8490,4750,12760,5510] [7730,440,12760,4750] [5980,440,7730,4750] [5860,3300,5980,4750] [4190,2950,5860,4750] | 50.74 | 35.42 + 9.67 + 5.46 = 50.55 |
+| Hall (3) | [4190,3300,5980,4750] [4190,2950,5860,3300] | 3.18 | 5.46 |
+| Salon (5) | [8490,4750,12760,5510] [7970,5510,12760,8660] | 18.33 | 35.42 |
+| Kitchen (6) | [5980,440,12760,4750] | 29.22 | 9.67 |
 | Vestibule (1) | [1340,2950,3950,4750] | 4.70 | 4.84 |
 | Bathroom (7) | [4190,440,5860,2830] [3350,440,4190,1440] | 4.83 | 4.95 (design) |
 | Boiler room with laundry (8) | [1340,1560,3950,2830] [1340,440,3230,1560] | 5.43 | 4.97 (design) |

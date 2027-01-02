@@ -23,13 +23,13 @@ bedroom_6
   bedroom_6: issues                            0 items  ✓
   bedroom_6: nodes                             124 items  ✓
 
-room_356
-  room_356: groups laid out                    3 items  ✓
-  room_356: pieces                             246 items  ✓
-  room_356: fronts                             25 items  ✓
-  room_356: counts                             18 fields  ✓
-  room_356: issues                             0 items  ✓
-  room_356: nodes                              332 items  ✓
+kitchen_6
+  kitchen_6: groups laid out                   3 items  ✓
+  kitchen_6: pieces                            246 items  ✓
+  kitchen_6: fronts                            25 items  ✓
+  kitchen_6: counts                            18 fields  ✓
+  kitchen_6: issues                            0 items  ✓
+  kitchen_6: nodes                             332 items  ✓
 
 wardrobe_3
   wardrobe_3: groups laid out                  2 items  ✓

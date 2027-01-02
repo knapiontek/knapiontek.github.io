@@ -3,18 +3,18 @@ Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
 the site: what is drawn, by group and look; the edges, by group
-  the site: meshes by group and look           342 fields  ✓
-  the site: their area (m²)                    342 fields  ✓
-  the site: edges: each layer's and floor's length (m) 61 fields  ✓
-  the site: joints: each layer's and floor's length (m) 61 fields  ✓
+  the site: meshes by group and look           341 fields  ✓
+  the site: their area (m²)                    341 fields  ✓
+  the site: edges: each layer's and floor's length (m) 62 fields  ✓
+  the site: joints: each layer's and floor's length (m) 62 fields  ✓
   the site: nothing left undrawn               0  ✓
 
-house/ground/room_356: what is drawn, by group and look; the edges, by group
-  house/ground/room_356: meshes by group and look 123 fields  ✓
-  house/ground/room_356: their area (m²)       123 fields  ✓
-  house/ground/room_356: edges: each layer's and floor's length (m) 23 fields  ✓
-  house/ground/room_356: joints: each layer's and floor's length (m) 23 fields  ✓
-  house/ground/room_356: nothing left undrawn  0  ✓
+house/ground/kitchen_6: what is drawn, by group and look; the edges, by group
+  house/ground/kitchen_6: meshes by group and look 123 fields  ✓
+  house/ground/kitchen_6: their area (m²)      123 fields  ✓
+  house/ground/kitchen_6: edges: each layer's and floor's length (m) 23 fields  ✓
+  house/ground/kitchen_6: joints: each layer's and floor's length (m) 23 fields  ✓
+  house/ground/kitchen_6: nothing left undrawn 0  ✓
 
 house/upper/bathroom_5: what is drawn, by group and look; the edges, by group
   house/upper/bathroom_5: meshes by group and look 34 fields  ✓
@@ -29,7 +29,9 @@ The kitchen's moving parts: each by its key, what it does
 What covers each room from above: the floors over it, the layers wholly over it
   house/ground/vestibule_1                     2 items  ✓
   house/ground/garage_2                        2 items  ✓
-  house/ground/room_356                        2 items  ✓
+  house/ground/hall_3                          2 items  ✓
+  house/ground/salon_5                         2 items  ✓
+  house/ground/kitchen_6                       2 items  ✓
   house/ground/bathroom_7                      2 items  ✓
   house/ground/boiler_8                        2 items  ✓
   house/upper/hall_1                           1 items  ✓

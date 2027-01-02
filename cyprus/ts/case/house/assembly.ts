@@ -55,7 +55,7 @@ story('The model read: the house, its floors, its rooms, its element types', () 
   show('the site, the house on it', [model.id, model.house.id], ['site', 'house']);
   show('its floors, lowest first', model.house.floors.map(floor => floor.level),
     ['ground', 'upper']);
-  show('its rooms', model.house.floors.map(floor => floor.rooms.length), [5, 8]);
+  show('its rooms', model.house.floors.map(floor => floor.rooms.length), [7, 8]);
   show('a wall\'s type: block 240, hosting openings, cut by them',
     model.house.types.block240, { name: 'block 240 mm', material: 'plasterInside', cap: 'block',
       thickness: 240, layer: 'blocks', opened: true, host: true });
@@ -66,7 +66,8 @@ story('The menu\'s places: each floor and its rooms', () => {
   show('the floors', houses.places(model).map(floor => floor.name), ['Ground', 'Upper']);
   show('the ground floor\'s rooms, as the drawings number them', houses.places(model)[0]?.rooms
     .map(room => `${room.number}. ${room.name ?? room.id}`),
-  ['1. Vestibule', '2. Garage', '356. Room', '7. Bathroom', '8. Boiler room with laundry']);
+  ['1. Vestibule', '2. Garage', '3. Hall', '5. Salon', '6. Kitchen', '7. Bathroom',
+    '8. Boiler room with laundry']);
 });
 
 story('A room under the roof: its ceiling, the slopes over it, its door to the hall', () => {
@@ -122,8 +123,8 @@ story('The house assembled: its tree, its rooms, their problems', () => {
   show('the house: its foundation, floors, facade, roof, stair', find(house.tree, 'house')
     ?.children?.map(node => node.id),
   ['foundation', 'ground', 'upper', 'facade', 'roof', 'stair']);
-  show('every room with a scene assembled', house.rooms.length, 13);
-  show('the kitchen\'s groups under it', find(house.tree, 'room_356')?.children
+  show('every room with a scene assembled', house.rooms.length, 15);
+  show('the kitchen\'s groups under it', find(house.tree, 'kitchen_6')?.children
     ?.filter(node => /^g\d$/.test(node.id)).map(node => node.id), ['g1', 'g2', 'g3']);
   show('no issues', house.issues, []);
   const window = find(house.tree, 'window_bathroom_7')?.data;
@@ -162,7 +163,9 @@ const faults = [
   await said(text => text.replace('"type": "block120"', '"type": "block100"')),
   await said(text => text.replace('"cuts": ["stairVoid", "chimney"]',
     '"cuts": ["stairVoid", "chimny"]')),
-  await said(text => text.replace('"version": 3', '"version": 1'))
+  await said(text => text.replace('"version": 5', '"version": 1')),
+  await said(text => text.replace('"name": "Bathroom",\n      "number": 7',
+    '"name": "Bathroom",\n      "number": 6'))
 ];
 
 story('Wrong models: each fault throws, saying where', () => {
@@ -185,7 +188,15 @@ story('Wrong models: each fault throws, saying where', () => {
     }
   })(), 'house: door_hall_3_bathroom_7: library: no product porta-hide-x');
   show('a file of another version', faults[3],
-    'house: model.json: house 1, the code reads house 3');
+    'house: model.json: house 1, the code reads house 5');
+  show('a number twice on a floor', faults[4],
+    'house: model.json: ground: number 6 twice');
+});
+
+story('A room\'s location: its floor\'s index, its number', () => {
+  show('wardrobe 3 (Upper), bathroom 7 (Ground), the kitchen (Ground)',
+    ['wardrobe_3', 'bathroom_7', 'kitchen_6'].map(id => houses.location(model, id)),
+    ['13', '07', '06']);
 });
 
 told();

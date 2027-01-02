@@ -50,7 +50,7 @@ const row = (of: Sheet | undefined, at: number): readonly unknown[] =>
 story('The rooms\' docs files: each room the model gives one', () => {
   // prototype: room/docs.js:109 (each room's, read as its sheets are made)
   show('the rooms', Object.keys(files).sort(), ['bathroom_5', 'bathroom_7', 'bedroom_6',
-    'room_356', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']);
+    'kitchen_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']);
 });
 
 story('The house\'s sheets', () => {
@@ -64,21 +64,21 @@ story('Rooms: a floor a block, the model\'s area against archon\'s, a sum a floo
   const rooms = sheet('Rooms');
   show('the heads, the first floor', [row(rooms, 2), row(rooms, 3)],
     [['Room', 'Model [m²]', 'Archon [m²]'], ['Ground']]);
-  show('the kitchen: its number and name, its areas', row(rooms, 6), ['356. Room', 50.74, 50.55]);
-  show('Ground\'s sums: formulas of its rooms', row(rooms, 9),
-    ['Total', '91.26 =SUM(B4:B8)', '91.22 =SUM(C4:C8)']);
+  show('the kitchen: its number and name, its areas', row(rooms, 8), ['6. Kitchen', 29.22, 9.67]);
+  show('Ground\'s sums: formulas of its rooms', row(rooms, 11),
+    ['Total', '91.25 =SUM(B4:B10)', '91.22 =SUM(C4:C10)']);
 });
 
 story('Tiles: each room\'s floor, then its walls, as laid; the value its area × its price', () => {
   // prototype: house/docs.js:46 (tilesSheet)
   const tiles = sheet('Tiles');
-  show('the kitchen\'s floor', row(tiles, 5).slice(1, 7), ['356. Room', 'floor',
-    '76 tiles: 43 whole, 33 cut', 50.77, 119.92, '6088.34 =E5*F5']);
-  show('a tile with its shop\'s link', row(tiles, 5)[0],
+  show('the kitchen\'s floor', row(tiles, 7).slice(1, 7), ['6. Kitchen', 'floor',
+    '40 tiles: 24 whole, 16 cut', 29.22, 119.92, '3504.06 =E7*F7']);
+  show('a tile with its shop\'s link', row(tiles, 7)[0],
     'Paradyż My Way Authority Graphite · abcplytki.pl');
   const total = tiles?.rows.find(each => each.kind === 'sum')?.cells.map(seen);
   show('the sums: area, value', [total?.[4], total?.[6]],
-    ['230.28 =SUM(E3:E17)', '18258.72 =SUM(G3:G17)']);
+    ['230.28 =SUM(E3:E19)', '18258.72 =SUM(G3:G19)']);
 });
 
 story('Doors: each inner door, what is bought for it, its price', () => {

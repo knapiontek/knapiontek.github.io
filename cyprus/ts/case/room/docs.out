@@ -12,14 +12,14 @@ The Cut list: the title, the file's note, the legend; a block a kind or a board
   the kitchen's legend: its cut-outs, the sink's first [Label, CS, CH, Notation]  ✓
   a block: its title (the file's), the heads   [[CARCASSES – every part of White melamine chipboard 18 mm 18: cut + banding on the edges seen], [Label, Part, Length [mm], Edge, Width [mm], Edge, m², Qty, Banding [m], Cuts [m], Cut-outs, Where]]  ✓
 
-A row: the same parts, the longer side first, its edges along each, its sums
-  KO-01: 2 shelves 762 × 377, one edge banded along the length: m², banding, cuts [KO-01, Adjustable shelf, 762, 1, 377, 0, 0.574548 =C9*E9*H9/1000000, 2, 1.524 =762*H9/1000, 2.278 =(C9+E9)*H9/1000]  ✓
-  a side lying the other way: turned, its edge along its width [SZ-10, Drawer side, 264, 0, 250, 1]  ✓
+A row: its label (the block, the room's location, the row), the same parts, the longer side first, its edges along each, its sums
+  KO-13-01: 2 shelves 762 × 377, one edge banded along the length: m², banding, cuts [KO-13-01, Adjustable shelf, 762, 1, 377, 0, 0.574548 =C9*E9*H9/1000000, 2, 1.524 =762*H9/1000, 2.278 =(C9+E9)*H9/1000]  ✓
+  a side lying the other way: turned, its edge along its width [SZ-13-10, Drawer side, 264, 0, 250, 1]  ✓
   where they stand: a carcass, ×2 for two there P3U ×2  ✓
   the block's sums: formulas of its rows       [19.72184 =SUM(G9:G33), 67 =SUM(H9:H33), 55.24 =SUM(I9:I33), 79.059 =SUM(J9:J33)]  ✓
-  the drawers' inset fronts: the opening less 2 all round, banded all round [FR-01, drawer front, 760, 2, 296, 2]  ✓
+  the drawers' inset fronts: the opening less 2 all round, banded all round [FR-13-01, drawer front, 760, 2, 296, 2]  ✓
   backs: not banded, cut                       [undefined, 2.496 =(C59+E59)*H59/1000]  ✓
-  the kitchen's fronts: by what they do (the file's names), width × height [FR-08, door, drawers behind it, 594, 2, 517, 2]  ✓
+  the kitchen's fronts: by what they do (the file's names), width × height [FR-06-08, door, drawers behind it, 594, 2, 517, 2]  ✓
   a worktop's cut-outs: a line each, its corner from the left end and the back CH 560×490 @ 429x54
 CS 680×420 @ 1805x110  ✓
 

@@ -13,7 +13,8 @@
 //
 // The Cut list: a block a kind of part (fronts, strips, plinths …) or a board (carcass,
 // drawerBox …: every other part of the board of that use), in the file's order; a row the
-// same parts (one name, size, banding, lacquer): its label (KO-07), its name (a front's: what
+// same parts (one name, size, banding, lacquer): its label (KO-16-07: the block's code, the
+// room's location, the row's number: unique in the house), its name (a front's: what
 // it does, the file's words), its sizes (the longer first, its edges turned with it; a front:
 // width × height), how many finished edges along each (0, 1, 2: banded, or lacquered), its m²,
 // how many, its banding (the banded edges' length × how many), its cuts (a block of boards cut
@@ -146,8 +147,10 @@ export interface RoomSheets {
 export interface RoomDocs {
   /** a room's docs file read and checked (its format, its version, every field of its kind) */
   read(url: URL): Promise<DocsFile>;
-  /** a room's sheets, of its design as assembled in it (none assembled: none, a fault) */
-  sheets(room: Room, design: CabinetsFile, docs: DocsFile, catalog: Catalog): RoomSheets;
+  /** a room's sheets, of its design as assembled in it (none assembled: none, a fault); its
+      location (the house's: houses.location) in its labels */
+  sheets(room: Room, design: CabinetsFile, docs: DocsFile, catalog: Catalog, location: string):
+    RoomSheets;
   /** the check of rooms' docs files (one room, or the house's): each fault, 'room: fault' */
   check(rooms: readonly { readonly id: string; readonly faults: readonly string[] }[]): Check;
 }

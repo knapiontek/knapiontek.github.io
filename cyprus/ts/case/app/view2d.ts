@@ -51,8 +51,8 @@ story('What the cut meets, the rooms, the openings, the doors, the furniture', (
   show('the walls cut, in their colours; the EPS hatched',
     [count(/fill="#2d2f31"/g) > 20, count(/fill="url\(#hatch-insulation\)"/g) > 10],
     [true, true]);
-  show('the rooms named, numbered: the kitchen (room 356)', [plan.svg.includes('>Room<'),
-    plan.svg.includes('>356<')], [true, true]);
+  show('the rooms named, numbered: hall 3, salon 5, kitchen 6',
+    ['>Hall<', '>Salon<', '>Kitchen<'].map(text => plan.svg.includes(text)), [true, true, true]);
   show('the openings\' labels: a circle each, width over height (the roof windows\' though the'
     + ' cut is under them)', count(/<circle/g), 25);
   show('the inner doors open: a leaf and its swing each', count(/<path d="M /g), 11);

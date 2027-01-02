@@ -296,6 +296,7 @@ ui.page('sketch', {
         const tree = room ? treeNode(house.tree, room.id) : undefined;
         const book = room && tree
             ? appDocs.bookOf({ kind: 'room', id: room.id, name: this.title, room: roomOf(room.id), tree,
+                location: houses.location(MODEL_FILE, room.id),
                 ...(files?.cabinets ? { design: files.cabinets } : {}),
                 ...(roomDocs ? { docs: roomDocs } : {}),
                 checks: [rooms.check(roomOf(room.id)),

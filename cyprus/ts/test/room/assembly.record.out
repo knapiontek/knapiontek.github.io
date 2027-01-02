@@ -21,16 +21,38 @@ garage_2
   garage_2: the issues                         0 items  ✓
   garage_2: its metal                          null  ✓
 
-room_356
-  room_356: the fixtures                       0 items  ✓
-  room_356: the lamps, on the plan             6 items  ✓
-  room_356: the casings                        0 items  ✓
-  room_356: the tiles' faces                   1 items  ✓
-  room_356: the floor tiles laid               2 fields  ✓
-  room_356: the walls tiles laid               null  ✓
-  room_356: the groups: where, turned          3 items  ✓
-  room_356: the issues                         0 items  ✓
-  room_356: its metal                          "brass"  ✓
+hall_3
+  hall_3: the fixtures                         0 items  ✓
+  hall_3: the lamps, on the plan               0 items  ✓
+  hall_3: the casings                          0 items  ✓
+  hall_3: the tiles' faces                     1 items  ✓
+  hall_3: the floor tiles laid                 2 fields  ✓
+  hall_3: the walls tiles laid                 null  ✓
+  hall_3: the groups: where, turned            0 items  ✓
+  hall_3: the issues                           0 items  ✓
+  hall_3: its metal                            null  ✓
+
+salon_5
+  salon_5: the fixtures                        0 items  ✓
+  salon_5: the lamps, on the plan              0 items  ✓
+  salon_5: the casings                         0 items  ✓
+  salon_5: the tiles' faces                    1 items  ✓
+  salon_5: the floor tiles laid                2 fields  ✓
+  salon_5: the walls tiles laid                null  ✓
+  salon_5: the groups: where, turned           0 items  ✓
+  salon_5: the issues                          0 items  ✓
+  salon_5: its metal                           null  ✓
+
+kitchen_6
+  kitchen_6: the fixtures                      0 items  ✓
+  kitchen_6: the lamps, on the plan            6 items  ✓
+  kitchen_6: the casings                       0 items  ✓
+  kitchen_6: the tiles' faces                  1 items  ✓
+  kitchen_6: the floor tiles laid              2 fields  ✓
+  kitchen_6: the walls tiles laid              null  ✓
+  kitchen_6: the groups: where, turned         3 items  ✓
+  kitchen_6: the issues                        0 items  ✓
+  kitchen_6: its metal                         "brass"  ✓
 
 bathroom_7
   bathroom_7: the fixtures                     11 items  ✓

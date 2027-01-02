@@ -28,12 +28,12 @@ const model = await houses.read(new URL('house/model.json', DATA));
 const files = await houses.readRooms(model, new URL('room/', DATA));
 const house = houses.assemble(model, files, catalog);
 const laidOf = (id: string) => house.rooms.find(each => each.id === id)?.room.laid ?? [];
-const kitchen = files.room_356;
+const kitchen = files.kitchen_6;
 
 story('The kitchen\'s rows: its metal, its boards, its floor\'s tiles', () => {
   // prototype: app/finish.js:22 (panelOf)
   if (!kitchen) return;
-  const rows = panels.panelOf(kitchen, {}, catalog, laidOf('room_356'));
+  const rows = panels.panelOf(kitchen, {}, catalog, laidOf('kitchen_6'));
   show('its metal, the metals', [rows.metal, rows.metals.map(each => each.key).sort()],
     ['brass', ['black', 'brass', 'nickel']]);
   show('its boards with another to take their place, in the uses\' order',
@@ -44,13 +44,13 @@ story('The kitchen\'s rows: its metal, its boards, its floor\'s tiles', () => {
     floor?.pattern, floor?.lengthAlong, floor?.joint, floor?.grout],
   ['floor', 'paradyz-authority-graphite', 'grid', 'x', 2, '#ffffff']);
   show('its floor as laid: the point, the least piece at each edge', [floor?.surfaces[0]?.from,
-    floor?.surfaces[0]?.cuts], [[4300, 4310], { low: [20, 708], high: [670, 310] }]);
+    floor?.surfaces[0]?.cuts], [[2510, 4310], { low: [708, 708], high: [670, 898] }]);
 });
 
 story('Another metal chosen: the fittings not in it said', () => {
   // prototype: app/finish.js:22 (panelOf: finishChecks)
   if (!kitchen) return;
-  const rows = panels.panelOf(kitchen, { metal: 'black' }, catalog, laidOf('room_356'));
+  const rows = panels.panelOf(kitchen, { metal: 'black' }, catalog, laidOf('kitchen_6'));
   show('the metal chosen', rows.metal, 'black');
   show('what is sold in brass only', rows.checks.flatMap(check => check.items), [
     'IKEA ENERYDA handle (ikea-eneryda-shell-brass): Gold (brass), the room Black',

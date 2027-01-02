@@ -24,7 +24,7 @@ import { cabinets } from '../room/cabinets.js';
 /* ================= THE MODEL FILE ================= */
 
 const FORMAT = 'house';
-const VERSION = 3;
+const VERSION = 5;
 
 const number = v.number();
 const text = v.string();
@@ -149,8 +149,11 @@ const elementsOf = (house: HouseModel): readonly Element[] => [
   ...house.facade.elements, ...house.roof.elements
 ];
 
+/** the numbers a floor's plan shows: its rooms' */
+const numbersOf = (floor: Floor): readonly number[] => floor.rooms.map(room => room.number);
+
 /** the faults of a model the schema does not see: an id twice, a type or a cut naming nothing,
-    an opening in an element that hosts none */
+    an opening in an element that hosts none, a number twice on a floor */
 function faultsOf(model: ModelFile): readonly string[] {
   const { house } = model;
   const ids: string[] = [];
@@ -182,7 +185,9 @@ function faultsOf(model: ModelFile): readonly string[] {
     ...[...elements, house.roof].flatMap(each => (each.cuts ?? [])
       .filter(cut => !cuttable.has(cut)).map(cut => `${each.id}: cut ${cut}: names nothing`)),
     ...elements.filter(element => element.openings?.length && !house.types[element.type]?.host)
-      .map(element => `${element.id}: openings in an element that hosts none`)
+      .map(element => `${element.id}: openings in an element that hosts none`),
+    ...house.floors.flatMap(floor => [...new Set(numbersOf(floor).filter((each, i, all) =>
+      all.indexOf(each) !== i))].map(each => `${floor.id}: number ${each} twice`))
   ];
 }
 
@@ -542,4 +547,12 @@ function places(model: ModelFile): readonly FloorPlaces[] {
     ({ id: floor.id, name: floor.name ?? floor.id, rooms: floor.rooms }));
 }
 
-export const houses: Houses = { read, readRooms, assemble, places };
+function location(model: ModelFile, id: string): string {
+  const { floors } = model.house;
+  const index = floors.findIndex(floor => floor.rooms.some(room => room.id === id));
+  const room = floors[index]?.rooms.find(each => each.id === id);
+  if (room === undefined) throw new Error(`house: ${id}: no such room`);
+  return `${index}${room.number}`;
+}
+
+export const houses: Houses = { read, readRooms, assemble, places, location };

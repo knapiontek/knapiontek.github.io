@@ -84,7 +84,7 @@ for (const { id, room } of house.rooms) {
   const placed = model.house.floors.flatMap(floor => floor.rooms).find(each => each.id === id);
   if (design === undefined || !placed?.files.includes('docs')) continue;
   const docs = await roomDocs.read(new URL(`room/${id}.docs.json`, DATA));
-  const mine = roomDocs.sheets(room, design, docs, catalog);
+  const mine = roomDocs.sheets(room, design, docs, catalog, houses.location(model, id));
   story(`${id}: its sheets, row by row`, () => {
     rec.check(`${id}: the docs file's faults`, mine.faults);
     for (const sheet of mine.sheets) sheetChecked(id, sheet);

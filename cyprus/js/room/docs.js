@@ -161,7 +161,7 @@ const sumOf = (rows, column, letter, first, last) => ({
     formula: `SUM(${letter}${first}:${letter}${last})`
 });
 const linksOf = (product) => product.links.flatMap(link => (link.url === undefined ? [] : [{ text: link.name, href: link.url }]));
-function sheetsOf(room, design, docs, catalog) {
+function sheetsOf(room, design, docs, catalog, location) {
     const faults = [];
     const built = room.cabinets;
     if (built === undefined)
@@ -202,8 +202,9 @@ function sheetsOf(room, design, docs, catalog) {
     };
     const cut = [{ kind: 'title', cells: [docs.cutList.title] },
         { cells: [docs.cutList.note] }, { kind: 'category', cells: ['Labels and cut-outs'] },
-        { cells: ['Label', 'the code in the first column (e.g. KO-07): one code for each size of'
-                    + ' part – stick it on the parts when collecting them from the wholesaler'] }];
+        { cells: ['Label', `the code in the first column (e.g. KO-${location}-07: the block, the`
+                    + ' room (its floor, its number), the row; unique in the house): one code for each size'
+                    + ' of part – stick it on the parts when collecting them from the wholesaler'] }];
     const order = Object.keys(CUTOUT);
     const kinds = [...new Map(pieces.flatMap(piece => piece.cutouts).map(cutout => [cutout.purpose + (cutout.round ? cutout.size[0] : ''), cutout])).values()]
         .sort((p, q) => order.indexOf(p.purpose) - order.indexOf(q.purpose));
@@ -229,7 +230,8 @@ function sheetsOf(room, design, docs, catalog) {
             const r = cut.length + 1;
             const [alongA, alongB] = edgesAlong(row);
             const banding = Math.round(edgeLength(row.edges) * 10) / 10;
-            cut.push({ cells: [`${block.code}-${String(i + 1).padStart(2, '0')}`, row.name, row.a,
+            const label = `${block.code}-${location}-${String(i + 1).padStart(2, '0')}`;
+            cut.push({ cells: [label, row.name, row.a,
                     alongA, row.b, alongB, { value: row.a * row.b * row.count / 1e6,
                         formula: `C${r}*E${r}*H${r}/1000000` }, row.count,
                     row.edges.length ? { value: banding * row.count / 1000,

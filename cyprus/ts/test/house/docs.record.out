@@ -2,10 +2,10 @@ house/docs record
 
 the house's sheets, row by row
   the sheets                                   5 items  ✓
-  the house: Rooms: its rows                   20 items  ✓
+  the house: Rooms: its rows                   22 items  ✓
   the house: Rooms: its formulas               4 fields  ✓
-  the house: Tiles: its rows                   19 items  ✓
-  the house: Tiles: its formulas               10 fields  ✓
+  the house: Tiles: its rows                   21 items  ✓
+  the house: Tiles: its formulas               12 fields  ✓
   the house: Doors: its rows                   16 items  ✓
   the house: Doors: its formulas               1 fields  ✓
   the house: Products: its rows                151 items  ✓

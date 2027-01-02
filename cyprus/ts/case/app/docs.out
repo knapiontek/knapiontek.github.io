@@ -14,7 +14,7 @@ The elements: the tree of what is shown, a node a row
   the site first, its level 0                  [Site, 0]  ✓
   every node of the house                      true  ✓
   mm as they are, no decimals added            { width: 9, fix: 7 }  ✓
-  a room's: from the room's own node, as in the house's tree [Room, room_356]  ✓
+  a room's: from the room's own node, as in the house's tree [Kitchen, kitchen_6]  ✓
   a drawer, under it its boards as the cut list names them [[Drawer bottom, board egger-u708-st9-16, 5], [Drawer back D, board egger-u708-st9-16, 5]]  ✓
 
 The book as an XLSX file: the same cells, the formulas live

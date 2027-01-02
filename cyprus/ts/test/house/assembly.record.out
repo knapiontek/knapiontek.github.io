@@ -1,6 +1,6 @@
 
 Every node of the house: its path, its box in the site
-  each node, its box                           137 fields  ✓
+  each node, its box                           139 fields  ✓
 
 vestibule_1: its shell
   vestibule_1: its ceiling                     2720  ✓
@@ -14,11 +14,23 @@ garage_2: its shell
   garage_2: its walls, each with its openings  10 items  ✓
   garage_2: its doorways                       1 items  ✓
 
-room_356: its shell
-  room_356: its ceiling                        2720  ✓
-  room_356: the roof's slopes over it          2 items  ✓
-  room_356: its walls, each with its openings  16 items  ✓
-  room_356: its doorways                       2 items  ✓
+hall_3: its shell
+  hall_3: its ceiling                          2720  ✓
+  hall_3: the roof's slopes over it            2 items  ✓
+  hall_3: its walls, each with its openings    7 items  ✓
+  hall_3: its doorways                         2 items  ✓
+
+salon_5: its shell
+  salon_5: its ceiling                         2720  ✓
+  salon_5: the roof's slopes over it           2 items  ✓
+  salon_5: its walls, each with its openings   7 items  ✓
+  salon_5: its doorways                        0 items  ✓
+
+kitchen_6: its shell
+  kitchen_6: its ceiling                       2720  ✓
+  kitchen_6: the roof's slopes over it         2 items  ✓
+  kitchen_6: its walls, each with its openings 4 items  ✓
+  kitchen_6: its doorways                      0 items  ✓
 
 bathroom_7: its shell
   bathroom_7: its ceiling                      2720  ✓
@@ -81,8 +93,8 @@ wardrobe_8: its shell
   wardrobe_8: its doorways                     1 items  ✓
 
 What stands in each room: its nodes
-  the nodes in the rooms                       866 items  ✓
-  the rooms with a scene                       13 items  ✓
+  the nodes in the rooms                       868 items  ✓
+  the rooms with a scene                       15 items  ✓
   the issues                                   0 items  ✓
 
 The menu's places: each floor, its rooms
@@ -91,7 +103,9 @@ The menu's places: each floor, its rooms
 The checks: no solid in another, each overlap
   vestibule_1: the room's own                  0 items  ✓
   garage_2: the room's own                     0 items  ✓
-  room_356: the room's own                     2 items  ✓
+  hall_3: the room's own                       0 items  ✓
+  salon_5: the room's own                      0 items  ✓
+  kitchen_6: the room's own                    2 items  ✓
   bathroom_7: the room's own                   0 items  ✓
   boiler_8: the room's own                     0 items  ✓
   hall_1: the room's own                       0 items  ✓

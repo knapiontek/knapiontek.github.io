@@ -1,6 +1,6 @@
 {
  "format": "house",
- "version": 3,
+ "version": 5,
  "floor": "foundation",
  "house": {
   "facade": {
@@ -717,34 +717,52 @@
      {
       "area": [
        {
-        "x": [3780, 8570],
-        "y": [5070, 8220]
-       },
-       {
-        "x": [4300, 8570],
-        "y": [4310, 5070]
-       },
-       {
-        "x": [0, 8570],
-        "y": [2860, 4310]
+        "x": [0, 1790],
+        "y": [350, 1800]
        },
        {
         "x": [0, 1670],
-        "y": [2510, 2860]
-       },
-       {
-        "x": [1790, 8570],
-        "y": [0, 2860]
+        "y": [0, 350]
        }
       ],
-      "drawnArea": 50.55,
+      "drawnArea": 5.46,
+      "files": ["scene"],
+      "id": "hall_3",
+      "name": "Hall",
+      "number": 3,
+      "offset": [4190, 2950, 0],
+      "size": [1790, 1800, 2720],
+      "use": "hall"
+     },
+     {
+      "area": [
+       {
+        "x": [520, 4790],
+        "y": [0, 760]
+       },
+       {
+        "x": [0, 4790],
+        "y": [760, 3910]
+       }
+      ],
+      "drawnArea": 35.42,
+      "files": ["scene"],
+      "id": "salon_5",
+      "name": "Salon",
+      "number": 5,
+      "offset": [7970, 4750, 0],
+      "size": [4790, 3910, 2720],
+      "use": "salon"
+     },
+     {
+      "drawnArea": 9.67,
       "files": ["cabinets", "docs", "scene"],
-      "id": "room_356",
-      "name": "Room",
-      "number": 356,
-      "offset": [4190, 440, 0],
-      "size": [8570, 8220, 2720],
-      "use": "room"
+      "id": "kitchen_6",
+      "name": "Kitchen",
+      "number": 6,
+      "offset": [5980, 440, 0],
+      "size": [6780, 4310, 2720],
+      "use": "kitchen"
      },
      {
       "area": [

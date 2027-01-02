@@ -224,7 +224,7 @@ story('The house in 3D: each node with what is drawn of it, its layer and floor 
   show('an EPS wall: a solid of insulation, its finish coats on it in the facade\'s layer',
     [eps?.parts.some(part => part.form === 'solid' && part.look === 'insulation'),
       eps?.parts.some(part => part.form === 'coat' && part.layer === 'facade')], [true, true]);
-  const kitchen = find('house/ground/room_356');
+  const kitchen = find('house/ground/kitchen_6');
   const group = kitchen?.children?.find(child => child.id === 'g1');
   show('a group of the kitchen\'s cabinets: its furniture, a group of cabinets, on the ground',
     [group?.data.furniture, group?.data.cabinets, group?.data.floor], [true, true, 'ground']);

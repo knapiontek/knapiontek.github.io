@@ -1,20 +1,20 @@
 house/docs
 
 The rooms' docs files: each room the model gives one
-  the rooms                                    [bathroom_5, bathroom_7, bedroom_6, room_356, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
+  the rooms                                    [bathroom_5, bathroom_7, bedroom_6, kitchen_6, wardrobe_3, wardrobe_4, wardrobe_8]  ✓
 
 The house's sheets
   their names                                  [Rooms, Tiles, Doors, Products, Notes]  ✓
 
 Rooms: a floor a block, the model's area against archon's, a sum a floor
   the heads, the first floor                   [[Room, Model [m²], Archon [m²]], [Ground]]  ✓
-  the kitchen: its number and name, its areas  [356. Room, 50.74, 50.55]  ✓
-  Ground's sums: formulas of its rooms         [Total, 91.26 =SUM(B4:B8), 91.22 =SUM(C4:C8)]  ✓
+  the kitchen: its number and name, its areas  [6. Kitchen, 29.22, 9.67]  ✓
+  Ground's sums: formulas of its rooms         [Total, 91.25 =SUM(B4:B10), 91.22 =SUM(C4:C10)]  ✓
 
 Tiles: each room's floor, then its walls, as laid; the value its area × its price
-  the kitchen's floor                          [356. Room, floor, 76 tiles: 43 whole, 33 cut, 50.77, 119.92, 6088.34 =E5*F5]  ✓
+  the kitchen's floor                          [6. Kitchen, floor, 40 tiles: 24 whole, 16 cut, 29.22, 119.92, 3504.06 =E7*F7]  ✓
   a tile with its shop's link                  Paradyż My Way Authority Graphite · abcplytki.pl  ✓
-  the sums: area, value                        [230.28 =SUM(E3:E17), 18258.72 =SUM(G3:G17)]  ✓
+  the sums: area, value                        [230.28 =SUM(E3:E19), 18258.72 =SUM(G3:G19)]  ✓
 
 Doors: each inner door, what is bought for it, its price
   the first: its label and its rooms, its floor, its product, its price [900/2070 hall 3 bathroom 7, Ground, Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock, 1745]  ✓

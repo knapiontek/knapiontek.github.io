@@ -29,14 +29,14 @@ bedroom_6: the tables, the materials, the fronts, what is wrong
   bedroom_6: what is wrong                     0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-room_356: the tables, the materials, the fronts, what is wrong
-  room_356: groups: each row's cells           3 items  ✓
-  room_356: columns: each row's cells          36 items  ✓
-  room_356: components: each row's cells       61 items  ✓
-  room_356: notes: each row's cells            22 items  ✓
-  room_356: the materials' table               14 items  ✓
-  room_356: the fronts drawn: the SVG          "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  room_356: what is wrong                      0 items  ✓
+kitchen_6: the tables, the materials, the fronts, what is wrong
+  kitchen_6: groups: each row's cells          3 items  ✓
+  kitchen_6: columns: each row's cells         36 items  ✓
+  kitchen_6: components: each row's cells      61 items  ✓
+  kitchen_6: notes: each row's cells           22 items  ✓
+  kitchen_6: the materials' table              14 items  ✓
+  kitchen_6: the fronts drawn: the SVG         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  kitchen_6: what is wrong                     0 items  ✓
   the tables back as the file: the file as read true  ✓
 
 wardrobe_3: the tables, the materials, the fronts, what is wrong

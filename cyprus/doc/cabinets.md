@@ -122,7 +122,7 @@ The holes' diameters, depths and distances, and the cut-outs' sizes, are in the 
 
 ## 8. The cut list and the estimate
 
-- Every size of part has a label.
+- Every size of part has a label, unique in the house: its block, the room's location (the floor, Ground 0, and the room's number as the drawings give it), its row: KO-16-07 (Upper, room 6).
 - By each dimension, the number of finished edges along it (0, 1 or 2), as on the wholesaler's form.
 - The worktop's cut-outs have the codes of the list's legend; the holes are in the cut list's Drilling.
 - The estimate counts the sheets from the parts' area with a reserve for waste, the hardware from the number of parts. Waste, the banding's allowance, the reserve, the sheets' sizes and the prices are the estimate's settings; every price links to its shop.

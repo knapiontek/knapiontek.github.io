@@ -46,7 +46,7 @@ The kitchen's moving parts: a door turns, a drawer slides, the door before the d
   no canvas: no moving part under a point      undefined  ✓
 
 A group of cabinets switched, a room picked: its furniture only
-  the kitchen's groups of cabinets             [, house/ground/room_356/g1, house/ground/room_356/g2, house/ground/room_356/g3]  ✓
+  the kitchen's groups of cabinets             [, house/ground/kitchen_6/g1, house/ground/kitchen_6/g2, house/ground/kitchen_6/g3]  ✓
   the island off: its meshes hidden, the others shown [true, true]  ✓
   another room picked: the kitchen's furniture hidden, the rest shown [true, true]  ✓
   the kitchen picked: its furniture; none picked: all [true, true]  ✓

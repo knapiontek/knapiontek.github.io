@@ -409,4 +409,7 @@ export interface Houses {
   assemble(model: ModelFile, rooms: RoomFilesById, catalog: Catalog): House;
   /** the menu's places: each floor and its rooms, as the model has them */
   places(model: ModelFile): readonly FloorPlaces[];
+  /** a room's location, unique in the house: its floor's index (Ground 0) and its number,
+      e.g. 16 (Upper, room 6); the cut list's labels carry it */
+  location(model: ModelFile, id: string): string;
 }
