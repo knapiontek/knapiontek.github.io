@@ -8,7 +8,7 @@ The model read: the house, its floors, its rooms, its element types
 
 The menu's places: each floor and its rooms
   the floors                                   [Ground, Upper]  ✓
-  the ground floor's rooms, as the drawings number them [1. Vestibule, 2. Garage, 3. Hall, 5. Salon, 6. Kitchen, 7. Bathroom, 8. Boiler room with laundry]  ✓
+  the ground floor's rooms, by their locations [01. Vestibule, 02. Garage, 03. Hall, 05. Salon, 06. Kitchen, 07. Bathroom, 08. Boiler room with laundry]  ✓
 
 A room under the roof: its ceiling, the slopes over it, its door to the hall
   its ceiling: the attic's ceiling, 2850 over its floor 2850  ✓
@@ -42,11 +42,12 @@ Wrong models: each fault throws, saying where
   an id twice                                  house: model.json: wall2: an id twice  ✓
   a type not named                             house: model.json: wall3: type block100: not named  ✓
   a cut naming nothing                         house: model.json: slab: cut chimny: names nothing  ✓
-  an inner door whose product is not the library's house: door_hall_3_bathroom_7: library: no product porta-hide-x  ✓
-  a file of another version                    house: model.json: house 1, the code reads house 5  ✓
-  a number twice on a floor                    house: model.json: ground: number 6 twice  ✓
+  an inner door whose product is not the library's house: door_hall_03_bathroom_07: library: no product porta-hide-x  ✓
+  a file of another version                    house: model.json: house 1, the code reads house 6  ✓
+  a location twice in the house, not the end of its room's id house: model.json: bathroom_07: location 06: not the end of its id; location 06 twice  ✓
+  a location not its floor's                   house: model.json: hall_11: location 01: not on floor 1 (upper); hall_11: location 01: not the end of its id; location 01 twice  ✓
 
-A room's location: its floor's index, its number
-  wardrobe 3 (Upper), bathroom 7 (Ground), the kitchen (Ground) [13, 07, 06]  ✓
+A room's name: its location, its name
+  wardrobe 3 (Upper), bathroom 7 (Ground), the kitchen (Ground) [06. Kitchen, 07. Bathroom, 13. Wardrobe]  ✓
 
 every operation of the contract in a story  ✓

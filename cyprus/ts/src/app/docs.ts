@@ -9,11 +9,11 @@ import type { Check, TreeNode } from '../../api/core/hierarchy.js';
 import type {
   Book, Cell, Column, LinkCell, MarkCell, Row, Sheet, SheetLink
 } from '../../api/core/sheet.js';
+import type { ModelFile } from '../../api/house/assembly.js';
 import type { Catalog } from '../../api/library/catalog.js';
 import type { AlpineComponent } from 'alpinejs';
 import { sheets } from '../core/sheet.js';
 import { ui } from '../core/ui.js';
-import { houses } from '../house/assembly.js';
 import { houseDocs } from '../house/docs.js';
 import { cabinets } from '../room/cabinets.js';
 import { roomDocs } from '../room/docs.js';
@@ -73,19 +73,17 @@ function elementsSheet(title: string, nodes: readonly TreeNode<object>[]): Sheet
 
 const mark = (ok: boolean, text: string): MarkCell => ({ text, mark: ok ? '✓' : '✗' });
 
+/** the Test sheet: a row a test, what it checks, what it found (numbered), its result (✓, ✗) */
 function testSheet(title: string, checks: readonly Check[]): Sheet {
-  const columns: readonly Column[] = [{ width: 44, share: 2 }, { width: 70, share: 4 },
-    { width: 10, fix: 8 }];
+  const columns: readonly Column[] = [{ width: 34, share: 2 }, { width: 60, share: 4 },
+    { width: 50, share: 3 }, { width: 8, fix: 6 }];
   const rows: Row[] = [{ kind: 'title', cells: [`Test of ${title}`] },
-    { kind: 'head', cells: ['Test', 'Details: what it checks', 'Result'] }];
-  for (const check of checks) {
-    rows.push({ level: 0, cells: [check.name, check.about, check.items.length
-      ? mark(false, `✗ ${check.items.length}`) : mark(true, '✓')] },
-    ...check.items.map((item): Row => ({ level: 1, cells: [item, '', mark(false, '✗')] })));
-  }
-  rows.push({ cells: ['Result: ✓ nothing to correct; ✗ and how many to correct, each listed'
-    + ' under it with its own ✗.'] });
-  return { name: 'Test', columns, rows, tree: 'open' };
+    { kind: 'head', cells: ['Test', 'What it checks', 'Found', 'Result'] },
+    ...checks.map((check): Row => ({ cells: [check.name, check.about,
+      check.items.map((item, i) => `${i + 1}. ${item}`).join('\n') || '–',
+      check.items.length ? mark(false, '✗') : mark(true, '✓')] })),
+    { cells: ['Result: ✓ nothing to correct; ✗ to correct what Found lists.'] }];
+  return { name: 'Test', columns, rows };
 }
 
 /* ================= THE BOOK ================= */
@@ -101,6 +99,10 @@ function roomBook(scope: Extract<Scope, { readonly kind: 'room' }>, catalog: Cat
       roomDocs.check(own === undefined ? [] : [{ id: scope.id, faults: own.faults }])])] };
 }
 
+/** a room's location, as the model places it (none placed: its id) */
+const locationOf = (model: ModelFile, id: string): string => model.house.floors
+  .flatMap(floor => floor.rooms).find(room => room.id === id)?.location ?? id;
+
 function houseBook(scope: Extract<Scope, { readonly kind: 'house' }>, catalog: Catalog): Book {
   const { model, house, docs, files } = scope;
   const title = model.house.name ?? model.house.id;
@@ -109,8 +111,8 @@ function houseBook(scope: Extract<Scope, { readonly kind: 'house' }>, catalog: C
     const file = docs[id];
     const design = files[id]?.cabinets;
     return file === undefined || design === undefined ? []
-      : [{ id, faults: roomDocs.sheets(room, design, file, catalog,
-        houses.location(model, id)).faults }];
+      : [{ id, faults: roomDocs.sheets(room, design, file, catalog, locationOf(model, id))
+        .faults }];
   });
   return { title, sheets: [...houseDocs.sheets(model, house, catalog),
     elementsSheet(title, [house.tree]),

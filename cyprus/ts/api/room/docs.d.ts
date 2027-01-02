@@ -148,7 +148,7 @@ export interface RoomDocs {
   /** a room's docs file read and checked (its format, its version, every field of its kind) */
   read(url: URL): Promise<DocsFile>;
   /** a room's sheets, of its design as assembled in it (none assembled: none, a fault); its
-      location (the house's: houses.location) in its labels */
+      location (its place's in the house) in its labels */
   sheets(room: Room, design: CabinetsFile, docs: DocsFile, catalog: Catalog, location: string):
     RoomSheets;
   /** the check of rooms' docs files (one room, or the house's): each fault, 'room: fault' */

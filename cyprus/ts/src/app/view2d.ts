@@ -470,7 +470,7 @@ function plan(file: ModelFile, model: Hierarchy<Model3dNode>, catalog: Catalog,
     });
     const borders = BORDERS.filter(border => border.floor === floor).map(border => border.line);
     const named: PlanRoom[] = rooms.map(room => ({ rects: areaOf(room),
-      number: room.place.number, name: room.place.name ?? room.place.id }));
+      number: room.place.location, name: room.place.name ?? room.place.id }));
     /* the sheet's solid lines: no dashed one drawn over them */
     const stair = stairOf(floor, h, holes);
     const solid = drawer.solid(sections, furniture, h,

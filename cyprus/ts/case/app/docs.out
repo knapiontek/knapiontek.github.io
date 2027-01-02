@@ -5,16 +5,17 @@ The books: the house's, a room's, a room with no docs file
   the kitchen's                                [Estimate, Cut list, Notes, Elements, Test]  ✓
   the hall's: no docs file, Elements and Test only [Elements, Test]  ✓
 
-The test: each check ✓, or ✗ and how many, what to correct under it
-  the kitchen's checks                         [Room: no solid in another: ✗ 2, Cabinets: what is wrong in their files: ✓, Documents: the rooms' docs files: ✓]  ✓
-  what to correct under each: the two overlaps 2  ✓
+The test: a row a check, what it found numbered, ✓ or ✗
+  the kitchen's checks                         [Room: no solid in another: ✗, Cabinets: what is wrong in their files: ✓, Documents: the rooms' docs files: ✓]  ✓
+  what it found: the two overlaps, numbered, in one cell [1. , 2. ]  ✓
+  a check that found nothing: –, ✓             [–, ✓]  ✓
   the house's: every room's docs file          [House: no solid in another: ✓, Cabinets: what is wrong in their files: ✓, Documents: the rooms' docs files: ✓]  ✓
 
 The elements: the tree of what is shown, a node a row
   the site first, its level 0                  [Site, 0]  ✓
   every node of the house                      true  ✓
   mm as they are, no decimals added            { width: 9, fix: 7 }  ✓
-  a room's: from the room's own node, as in the house's tree [Kitchen, kitchen_6]  ✓
+  a room's: from the room's own node, as in the house's tree [Kitchen, kitchen_06]  ✓
   a drawer, under it its boards as the cut list names them [[Drawer bottom, board egger-u708-st9-16, 5], [Drawer back D, board egger-u708-st9-16, 5]]  ✓
 
 The book as an XLSX file: the same cells, the formulas live

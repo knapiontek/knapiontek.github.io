@@ -256,7 +256,7 @@ ui.page<SketchState, {
   get scope() {
     return this.room ? 'room' : 'house';
   },
-  roomName: room => `${room.number}. ${room.name ?? room.id}`,
+  roomName: room => houses.roomName(room),
   get title() {
     return this.room ? this.roomName(this.room) : this.house.name;
   },
@@ -350,7 +350,7 @@ ui.page<SketchState, {
     const tree = room ? treeNode(house.tree, room.id) : undefined;
     const book = room && tree
       ? appDocs.bookOf({ kind: 'room', id: room.id, name: this.title, room: roomOf(room.id), tree,
-        location: houses.location(MODEL_FILE, room.id),
+        location: room.location,
         ...(files?.cabinets ? { design: files.cabinets } : {}),
         ...(roomDocs ? { docs: roomDocs } : {}),
         checks: [rooms.check(roomOf(room.id)),

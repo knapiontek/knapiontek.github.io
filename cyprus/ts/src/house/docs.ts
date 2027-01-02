@@ -5,17 +5,17 @@
 
 import type { Rect } from '../../api/core/geometry.js';
 import type { Cell, Column, Counted, Row, Sheet } from '../../api/core/sheet.js';
-import type { Floor, House, InnerDoor, ModelFile, RoomPlace } from '../../api/house/assembly.js';
+import type { Floor, House, InnerDoor, ModelFile } from '../../api/house/assembly.js';
 import type { DocsById, HouseDocs } from '../../api/house/docs.js';
 import type { Catalog, Product } from '../../api/library/catalog.js';
 import type { DocsFile } from '../../api/room/docs.js';
 import { roomDocs } from '../room/docs.js';
+import { houses } from './assembly.js';
 
 /* ================= THE PIECES ================= */
 
 const MONEY = '#,##0.00';
 const floorName = (floor: Floor): string => floor.name ?? floor.id;
-const roomName = (room: RoomPlace): string => `${room.number}. ${room.name ?? room.id}`;
 /** to 0.01 */
 const cents = (value: number): number => Math.round(value * 100) / 100;
 /** an area in m², to 0.01, of rectangles in mm */
@@ -71,7 +71,7 @@ function roomsSheet(model: ModelFile): Sheet {
     rows.push({ kind: 'category', cells: [floorName(floor)] });
     const first = rows.length + 1;
     for (const room of floor.rooms) {
-      rows.push({ cells: [roomName(room), areaOf(room.area ?? [{ x: [0, room.size[0]],
+      rows.push({ cells: [houses.roomName(room), areaOf(room.area ?? [{ x: [0, room.size[0]],
         y: [0, room.size[1]] }]), room.drawnArea] });
     }
     const last = rows.length;
@@ -103,7 +103,7 @@ function tilesSheet(model: ModelFile, house: House, catalog: Catalog): Sheet {
       const { count } = its;
       const r = rows.length + 1;
       const price = product.price?.amount;
-      rows.push({ cells: [named(product), roomName(place), where,
+      rows.push({ cells: [named(product), houses.roomName(place), where,
         `${count.tiles} tiles: ${count.whole} whole, ${count.cut} cut`, count.area,
         priceOf(product), price === undefined ? undefined
           : { value: count.area * price, formula: `E${r}*F${r}` }] });

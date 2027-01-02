@@ -136,7 +136,7 @@ story('A file from the editor, in hand: checked as if read', () => {
 
 /* ================= DATA AS TEXT ================= */
 
-const sceneText = await readFile(new URL('room/bathroom_7.scene.json', DATA), 'utf8');
+const sceneText = await readFile(new URL('room/bathroom_07.scene.json', DATA), 'utf8');
 
 story('Data as its file\'s text: an object a field a line; a list of values on its line', () => {
   // prototype: room/assembly.js:84 (sceneText); room/finish.js:117 (a scene changed, written)
@@ -148,12 +148,12 @@ story('Data as its file\'s text: an object a field a line; a list of values on i
   const written = jsons.stringify('scene', 3, Object.fromEntries(fields));
   show('a room\'s scene written again: its file, to the letter', written === sceneText, true);
   const deep = jsons.stringify('house', 2, {
-    floors: [{ id: 'ground', rooms: [{ id: 'hall_3', area: [[0, 1000], [0, 2000]],
+    floors: [{ id: 'ground', rooms: [{ id: 'hall_03', area: [[0, 1000], [0, 2000]],
       tags: ['wet', 'tiled'] }] }]
   }).split('\n');
   show('nested: an object opened, a field a line; a list with no object in it on its line', deep,
     ['{', ' "format": "house",', ' "version": 2,', ' "floors": [', '  {', '   "id": "ground",',
-      '   "rooms": [', '    {', '     "area": [[0, 1000], [0, 2000]],', '     "id": "hall_3",',
+      '   "rooms": [', '    {', '     "area": [[0, 1000], [0, 2000]],', '     "id": "hall_03",',
       '     "tags": ["wet", "tiled"]', '    }', '   ]', '  }', ' ]', '}', '']);
 });
 

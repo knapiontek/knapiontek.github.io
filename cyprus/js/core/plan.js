@@ -105,7 +105,7 @@ function drawer(materials) {
         const u = (q.x[0] + q.x[1]) / 2;
         const v = (q.y[0] + q.y[1]) / 2;
         const area = room.area ?? room.rects.reduce((sum, each) => sum + areaOf(each), 0) / 1e6;
-        return text([u, v - R.up], room.number === undefined ? '' : String(room.number), `text-anchor="middle" font-size="${R.number}" font-weight="700" fill="#9a6a2f"`)
+        return text([u, v - R.up], room.number ?? '', `text-anchor="middle" font-size="${R.number}" font-weight="700" fill="#9a6a2f"`)
             + text([u, v + R.nameDown], room.name, `text-anchor="middle" font-size="${R.name}" fill="${INK}"`)
             + text([u, v + R.areaDown], `${m2(area)} m²`, `text-anchor="middle" font-size="${R.area}" fill="#5f6a66"`);
     }).join('');

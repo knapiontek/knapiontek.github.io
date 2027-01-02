@@ -9,7 +9,7 @@ import { rooms as roomAssembly } from '../room/assembly.js';
 import { cabinets } from '../room/cabinets.js';
 /* ================= THE MODEL FILE ================= */
 const FORMAT = 'house';
-const VERSION = 5;
+const VERSION = 6;
 const number = v.number();
 const text = v.string();
 const flag = v.boolean();
@@ -60,7 +60,8 @@ const ELEMENT = v.strictObject({
 });
 const ELEMENTS = v.strictObject({ ...NODE, elements: v.array(ELEMENT) });
 const ROOM_PLACE = v.strictObject({
-    ...NODE, use: text, number, drawnArea: number, area: optional(RECTS),
+    ...NODE, use: text, location: v.pipe(v.string(), v.regex(/^\d\d$/)), drawnArea: number,
+    area: optional(RECTS),
     files: v.array(v.picklist(['cabinets', 'docs', 'scene']))
 });
 const FLOOR = v.strictObject({
@@ -129,10 +130,16 @@ const elementsOf = (house) => [
     ...house.foundation.elements, ...house.floors.flatMap(floor => floor.elements),
     ...house.facade.elements, ...house.roof.elements
 ];
-/** the numbers a floor's plan shows: its rooms' */
-const numbersOf = (floor) => floor.rooms.map(room => room.number);
+/** a room's location's faults: its first digit not its floor's index, its id not ending in it */
+const locationFaults = (floor, index) => floor.rooms.flatMap(room => [
+    ...(room.location.startsWith(String(index)) ? []
+        : [`${room.id}: location ${room.location}: not on floor ${index} (${floor.id})`]),
+    ...(room.id.endsWith(`_${room.location}`) ? []
+        : [`${room.id}: location ${room.location}: not the end of its id`])
+]);
 /** the faults of a model the schema does not see: an id twice, a type or a cut naming nothing,
-    an opening in an element that hosts none, a number twice on a floor */
+    an opening in an element that hosts none, a room's location not its floor's, not the end of
+    its id or twice in the house */
 function faultsOf(model) {
     const { house } = model;
     const ids = [];
@@ -154,6 +161,7 @@ function faultsOf(model) {
     house.roof.windows.forEach(add);
     house.stair.voids.forEach(each => { add(each); each.boxes.forEach(add); });
     const twice = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+    const locations = house.floors.flatMap(floor => floor.rooms.map(room => room.location));
     const cuttable = new Set([...elementsOf(house).map(element => element.id),
         ...house.stair.voids.map(each => each.id)]);
     const elements = elementsOf(house);
@@ -165,7 +173,9 @@ function faultsOf(model) {
             .filter(cut => !cuttable.has(cut)).map(cut => `${each.id}: cut ${cut}: names nothing`)),
         ...elements.filter(element => element.openings?.length && !house.types[element.type]?.host)
             .map(element => `${element.id}: openings in an element that hosts none`),
-        ...house.floors.flatMap(floor => [...new Set(numbersOf(floor).filter((each, i, all) => all.indexOf(each) !== i))].map(each => `${floor.id}: number ${each} twice`))
+        ...house.floors.flatMap(locationFaults),
+        ...[...new Set(locations.filter((each, i) => locations.indexOf(each) !== i))]
+            .map(each => `location ${each} twice`)
     ];
 }
 async function read(url) {
@@ -461,12 +471,5 @@ function assemble(model, files, catalog) {
 function places(model) {
     return model.house.floors.map(floor => ({ id: floor.id, name: floor.name ?? floor.id, rooms: floor.rooms }));
 }
-function location(model, id) {
-    const { floors } = model.house;
-    const index = floors.findIndex(floor => floor.rooms.some(room => room.id === id));
-    const room = floors[index]?.rooms.find(each => each.id === id);
-    if (room === undefined)
-        throw new Error(`house: ${id}: no such room`);
-    return `${index}${room.number}`;
-}
-export const houses = { read, readRooms, assemble, places, location };
+const roomName = (room) => `${room.location}. ${room.name ?? room.id}`;
+export const houses = { read, readRooms, assemble, places, roomName };

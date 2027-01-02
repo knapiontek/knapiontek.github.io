@@ -130,12 +130,14 @@ export interface InnerDoor extends ModelNode {
 /** an opening of a wall */
 export type Opening = Window | OuterDoor | InnerDoor;
 
-/** a room, a place on its floor: what it is (room, bathroom, wardrobe), its number and its area
-    as the drawings give them (m²), its area as built (rects in its axes; none: its box's), its
-    files (data/room/<id>.<file>.json) */
+/** a room, a place on its floor: what it is (room, bathroom, wardrobe), its location (two
+    digits: its floor's index, Ground 0, and its number as the drawings give it: 16 is room 6 of
+    Upper; unique in the house, in its id, its labels and its name), its area as the drawings
+    give it (m²), its area as built (rects in its axes; none: its box's), its files
+    (data/room/<id>.<file>.json) */
 export interface RoomPlace extends ModelNode {
   readonly use: string;
-  readonly number: number;
+  readonly location: string;
   readonly drawnArea: number;
   readonly area?: readonly Rect[];
   readonly files: readonly ('cabinets' | 'docs' | 'scene')[];
@@ -409,7 +411,7 @@ export interface Houses {
   assemble(model: ModelFile, rooms: RoomFilesById, catalog: Catalog): House;
   /** the menu's places: each floor and its rooms, as the model has them */
   places(model: ModelFile): readonly FloorPlaces[];
-  /** a room's location, unique in the house: its floor's index (Ground 0) and its number,
-      e.g. 16 (Upper, room 6); the cut list's labels carry it */
-  location(model: ModelFile, id: string): string;
+  /** a room's name as the menu, the title and the sheets give it: its location, its name
+      (none: its id), e.g. 06. Kitchen */
+  roomName(room: RoomPlace): string;
 }

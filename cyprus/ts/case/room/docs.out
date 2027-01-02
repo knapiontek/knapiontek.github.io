@@ -58,6 +58,6 @@ A docs file naming what the room has not: a fault each, the sheets still made
 
 The check of the rooms' docs files: each fault, its room
   wardrobe 3, the kitchen: none                []  ✓
-  a room's fault, with its room                [wardrobe_3: Boards: pins: rate.pinsPerShelf: not a source of the room]  ✓
+  a room's fault, with its room                [wardrobe_13: Boards: pins: rate.pinsPerShelf: not a source of the room]  ✓
 
 every operation of the contract in a story  ✓

@@ -179,14 +179,14 @@ story('The menu\'s cameras: from the front, the garden, above; on a room', () =>
   view.view('above');
   show('the front from the West, the garden from the East, above from over it',
     [front < 0, garden > front, view.camera.position.z > 10], [true, true, true]);
-  view.view('front', 'house/ground/kitchen_6');
+  view.view('front', 'house/ground/kitchen_06');
   show('on the kitchen: nearer, from higher up', view.camera.position.z > 2, true);
 });
 
 story('The kitchen\'s moving parts: a door turns, a drawer slides, the door before the drawer',
   () => {
     // prototype: test/app/view3d.js:236; app/view3d.js:736 (toggle), 744 (toggleAll)
-    view.show(model3d, 'house/ground/kitchen_6');
+    view.show(model3d, 'house/ground/kitchen_06');
     const all = view.movers();
     const ending = (end: string) => all.find(each => each.key.endsWith(end));
     const door = ending('K25/cabinet_1/front#door');
@@ -220,20 +220,20 @@ story('The kitchen\'s moving parts: a door turns, a drawer slides, the door befo
 
 story('A group of cabinets switched, a room picked: its furniture only', () => {
   // prototype: test/app/view3d.js:270; app/view3d.js:667 (room)
-  view.show(model3d, 'house/ground/kitchen_6');
+  view.show(model3d, 'house/ground/kitchen_06');
   const meshes = view.meshes();
-  const island = 'house/ground/kitchen_6/g3';
+  const island = 'house/ground/kitchen_06/g3';
   show('the kitchen\'s groups of cabinets', [...new Set(meshes.map(each =>
-    each.group.cabinets ?? ''))].sort(), ['', 'house/ground/kitchen_6/g1',
-    'house/ground/kitchen_6/g2', island]);
+    each.group.cabinets ?? ''))].sort(), ['', 'house/ground/kitchen_06/g1',
+    'house/ground/kitchen_06/g2', island]);
   view.visible(key => key !== island);
   show('the island off: its meshes hidden, the others shown', [allHidden(meshes.filter(each =>
     each.group.cabinets === island)), allShown(meshes.filter(each =>
     each.group.cabinets !== island))], [true, true]);
   view.visible(() => true);
-  const kitchen = 'house/ground/kitchen_6';
+  const kitchen = 'house/ground/kitchen_06';
   const furniture = meshes.filter(each => each.group.room === kitchen);
-  view.room('house/upper/bathroom_5');
+  view.room('house/upper/bathroom_15');
   show('another room picked: the kitchen\'s furniture hidden, the rest shown',
     [allHidden(furniture), allShown(meshes.filter(each => !each.group.room))], [true, true]);
   view.room(kitchen);
@@ -266,9 +266,9 @@ story('A room picked in 3D: what covers it from above is switched off', () => {
   // prototype: test/app/view3d.js:296; app/view3d.js:86 (coversOf)
   const floors = ['ground', 'upper', 'attic'];
   show('the kitchen (ground): the upper floor, the attic',
-    [...views.coversOf(model3d, 'house/ground/kitchen_6', floors)].sort(), ['attic', 'upper']);
+    [...views.coversOf(model3d, 'house/ground/kitchen_06', floors)].sort(), ['attic', 'upper']);
   show('the bathroom (upper): the attic',
-    [...views.coversOf(model3d, 'house/upper/bathroom_5', floors)].sort(), ['attic']);
+    [...views.coversOf(model3d, 'house/upper/bathroom_15', floors)].sort(), ['attic']);
 });
 
 story('Without a canvas: resize and the sun do nothing; closed, nothing left', () => {

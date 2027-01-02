@@ -32,7 +32,8 @@ const catalog = await catalogs.open(new URL('data/library/', ROOT));
 const rec = await record(import.meta.url);
 
 const ROOMS = [
-  'bathroom_5', 'bathroom_7', 'bedroom_6', 'kitchen_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8'
+  'bathroom_15', 'bathroom_07', 'bedroom_16', 'kitchen_06', 'wardrobe_13', 'wardrobe_14',
+  'wardrobe_18'
 ];
 const TABLES: readonly (keyof Rows)[] = ['groups', 'columns', 'components', 'notes'];
 /** the cells of a table, a line a row; its id left out */

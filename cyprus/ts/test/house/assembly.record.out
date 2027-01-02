@@ -2,95 +2,95 @@
 Every node of the house: its path, its box in the site
   each node, its box                           139 fields  ✓
 
-vestibule_1: its shell
-  vestibule_1: its ceiling                     2720  ✓
-  vestibule_1: the roof's slopes over it       2 items  ✓
-  vestibule_1: its walls, each with its openings 4 items  ✓
-  vestibule_1: its doorways                    4 items  ✓
+vestibule_01: its shell
+  vestibule_01: its ceiling                    2720  ✓
+  vestibule_01: the roof's slopes over it      2 items  ✓
+  vestibule_01: its walls, each with its openings 4 items  ✓
+  vestibule_01: its doorways                   4 items  ✓
 
-garage_2: its shell
-  garage_2: its ceiling                        2720  ✓
-  garage_2: the roof's slopes over it          2 items  ✓
-  garage_2: its walls, each with its openings  10 items  ✓
-  garage_2: its doorways                       1 items  ✓
+garage_02: its shell
+  garage_02: its ceiling                       2720  ✓
+  garage_02: the roof's slopes over it         2 items  ✓
+  garage_02: its walls, each with its openings 10 items  ✓
+  garage_02: its doorways                      1 items  ✓
 
-hall_3: its shell
-  hall_3: its ceiling                          2720  ✓
-  hall_3: the roof's slopes over it            2 items  ✓
-  hall_3: its walls, each with its openings    7 items  ✓
-  hall_3: its doorways                         2 items  ✓
+hall_03: its shell
+  hall_03: its ceiling                         2720  ✓
+  hall_03: the roof's slopes over it           2 items  ✓
+  hall_03: its walls, each with its openings   7 items  ✓
+  hall_03: its doorways                        2 items  ✓
 
-salon_5: its shell
-  salon_5: its ceiling                         2720  ✓
-  salon_5: the roof's slopes over it           2 items  ✓
-  salon_5: its walls, each with its openings   7 items  ✓
-  salon_5: its doorways                        0 items  ✓
+salon_05: its shell
+  salon_05: its ceiling                        2720  ✓
+  salon_05: the roof's slopes over it          2 items  ✓
+  salon_05: its walls, each with its openings  7 items  ✓
+  salon_05: its doorways                       0 items  ✓
 
-kitchen_6: its shell
-  kitchen_6: its ceiling                       2720  ✓
-  kitchen_6: the roof's slopes over it         2 items  ✓
-  kitchen_6: its walls, each with its openings 4 items  ✓
-  kitchen_6: its doorways                      0 items  ✓
+kitchen_06: its shell
+  kitchen_06: its ceiling                      2720  ✓
+  kitchen_06: the roof's slopes over it        2 items  ✓
+  kitchen_06: its walls, each with its openings 4 items  ✓
+  kitchen_06: its doorways                     0 items  ✓
 
-bathroom_7: its shell
-  bathroom_7: its ceiling                      2720  ✓
-  bathroom_7: the roof's slopes over it        2 items  ✓
-  bathroom_7: its walls, each with its openings 7 items  ✓
-  bathroom_7: its doorways                     1 items  ✓
+bathroom_07: its shell
+  bathroom_07: its ceiling                     2720  ✓
+  bathroom_07: the roof's slopes over it       2 items  ✓
+  bathroom_07: its walls, each with its openings 7 items  ✓
+  bathroom_07: its doorways                    1 items  ✓
 
-boiler_8: its shell
-  boiler_8: its ceiling                        2720  ✓
-  boiler_8: the roof's slopes over it          2 items  ✓
-  boiler_8: its walls, each with its openings  7 items  ✓
-  boiler_8: its doorways                       2 items  ✓
+boiler_08: its shell
+  boiler_08: its ceiling                       2720  ✓
+  boiler_08: the roof's slopes over it         2 items  ✓
+  boiler_08: its walls, each with its openings 7 items  ✓
+  boiler_08: its doorways                      2 items  ✓
 
-hall_1: its shell
-  hall_1: its ceiling                          2850  ✓
-  hall_1: the roof's slopes over it            2 items  ✓
-  hall_1: its walls, each with its openings    10 items  ✓
-  hall_1: its doorways                         5 items  ✓
+hall_11: its shell
+  hall_11: its ceiling                         2850  ✓
+  hall_11: the roof's slopes over it           2 items  ✓
+  hall_11: its walls, each with its openings   10 items  ✓
+  hall_11: its doorways                        5 items  ✓
 
-bedroom_2: its shell
-  bedroom_2: its ceiling                       2850  ✓
-  bedroom_2: the roof's slopes over it         2 items  ✓
-  bedroom_2: its walls, each with its openings 13 items  ✓
-  bedroom_2: its doorways                      3 items  ✓
+bedroom_12: its shell
+  bedroom_12: its ceiling                      2850  ✓
+  bedroom_12: the roof's slopes over it        2 items  ✓
+  bedroom_12: its walls, each with its openings 13 items  ✓
+  bedroom_12: its doorways                     3 items  ✓
 
-wardrobe_3: its shell
-  wardrobe_3: its ceiling                      2850  ✓
-  wardrobe_3: the roof's slopes over it        2 items  ✓
-  wardrobe_3: its walls, each with its openings 7 items  ✓
-  wardrobe_3: its doorways                     1 items  ✓
+wardrobe_13: its shell
+  wardrobe_13: its ceiling                     2850  ✓
+  wardrobe_13: the roof's slopes over it       2 items  ✓
+  wardrobe_13: its walls, each with its openings 7 items  ✓
+  wardrobe_13: its doorways                    1 items  ✓
 
-wardrobe_4: its shell
-  wardrobe_4: its ceiling                      2850  ✓
-  wardrobe_4: the roof's slopes over it        2 items  ✓
-  wardrobe_4: its walls, each with its openings 4 items  ✓
-  wardrobe_4: its doorways                     1 items  ✓
+wardrobe_14: its shell
+  wardrobe_14: its ceiling                     2850  ✓
+  wardrobe_14: the roof's slopes over it       2 items  ✓
+  wardrobe_14: its walls, each with its openings 4 items  ✓
+  wardrobe_14: its doorways                    1 items  ✓
 
-bathroom_5: its shell
-  bathroom_5: its ceiling                      2850  ✓
-  bathroom_5: the roof's slopes over it        2 items  ✓
-  bathroom_5: its walls, each with its openings 4 items  ✓
-  bathroom_5: its doorways                     1 items  ✓
+bathroom_15: its shell
+  bathroom_15: its ceiling                     2850  ✓
+  bathroom_15: the roof's slopes over it       2 items  ✓
+  bathroom_15: its walls, each with its openings 4 items  ✓
+  bathroom_15: its doorways                    1 items  ✓
 
-bedroom_6: its shell
-  bedroom_6: its ceiling                       2850  ✓
-  bedroom_6: the roof's slopes over it         2 items  ✓
-  bedroom_6: its walls, each with its openings 7 items  ✓
-  bedroom_6: its doorways                      1 items  ✓
+bedroom_16: its shell
+  bedroom_16: its ceiling                      2850  ✓
+  bedroom_16: the roof's slopes over it        2 items  ✓
+  bedroom_16: its walls, each with its openings 7 items  ✓
+  bedroom_16: its doorways                     1 items  ✓
 
-bedroom_7: its shell
-  bedroom_7: its ceiling                       2850  ✓
-  bedroom_7: the roof's slopes over it         2 items  ✓
-  bedroom_7: its walls, each with its openings 4 items  ✓
-  bedroom_7: its doorways                      2 items  ✓
+bedroom_17: its shell
+  bedroom_17: its ceiling                      2850  ✓
+  bedroom_17: the roof's slopes over it        2 items  ✓
+  bedroom_17: its walls, each with its openings 4 items  ✓
+  bedroom_17: its doorways                     2 items  ✓
 
-wardrobe_8: its shell
-  wardrobe_8: its ceiling                      2850  ✓
-  wardrobe_8: the roof's slopes over it        2 items  ✓
-  wardrobe_8: its walls, each with its openings 4 items  ✓
-  wardrobe_8: its doorways                     1 items  ✓
+wardrobe_18: its shell
+  wardrobe_18: its ceiling                     2850  ✓
+  wardrobe_18: the roof's slopes over it       2 items  ✓
+  wardrobe_18: its walls, each with its openings 4 items  ✓
+  wardrobe_18: its doorways                    1 items  ✓
 
 What stands in each room: its nodes
   the nodes in the rooms                       868 items  ✓
@@ -101,21 +101,21 @@ The menu's places: each floor, its rooms
   the places                                   2 items  ✓
 
 The checks: no solid in another, each overlap
-  vestibule_1: the room's own                  0 items  ✓
-  garage_2: the room's own                     0 items  ✓
-  hall_3: the room's own                       0 items  ✓
-  salon_5: the room's own                      0 items  ✓
-  kitchen_6: the room's own                    2 items  ✓
-  bathroom_7: the room's own                   0 items  ✓
-  boiler_8: the room's own                     0 items  ✓
-  hall_1: the room's own                       0 items  ✓
-  bedroom_2: the room's own                    0 items  ✓
-  wardrobe_3: the room's own                   0 items  ✓
-  wardrobe_4: the room's own                   0 items  ✓
-  bathroom_5: the room's own                   0 items  ✓
-  bedroom_6: the room's own                    0 items  ✓
-  bedroom_7: the room's own                    0 items  ✓
-  wardrobe_8: the room's own                   0 items  ✓
+  vestibule_01: the room's own                 0 items  ✓
+  garage_02: the room's own                    0 items  ✓
+  hall_03: the room's own                      0 items  ✓
+  salon_05: the room's own                     0 items  ✓
+  kitchen_06: the room's own                   2 items  ✓
+  bathroom_07: the room's own                  0 items  ✓
+  boiler_08: the room's own                    0 items  ✓
+  hall_11: the room's own                      0 items  ✓
+  bedroom_12: the room's own                   0 items  ✓
+  wardrobe_13: the room's own                  0 items  ✓
+  wardrobe_14: the room's own                  0 items  ✓
+  bathroom_15: the room's own                  0 items  ✓
+  bedroom_16: the room's own                   0 items  ✓
+  bedroom_17: the room's own                   0 items  ✓
+  wardrobe_18: the room's own                  0 items  ✓
   the house's                                  0 items  ✓
 
 every record checked  ✓

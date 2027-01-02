@@ -49,8 +49,8 @@ const row = (of: Sheet | undefined, at: number): readonly unknown[] =>
 
 story('The rooms\' docs files: each room the model gives one', () => {
   // prototype: room/docs.js:109 (each room's, read as its sheets are made)
-  show('the rooms', Object.keys(files).sort(), ['bathroom_5', 'bathroom_7', 'bedroom_6',
-    'kitchen_6', 'wardrobe_3', 'wardrobe_4', 'wardrobe_8']);
+  show('the rooms', Object.keys(files).sort(), ['bathroom_07', 'bathroom_15', 'bedroom_16',
+    'kitchen_06', 'wardrobe_13', 'wardrobe_14', 'wardrobe_18']);
 });
 
 story('The house\'s sheets', () => {
@@ -64,7 +64,7 @@ story('Rooms: a floor a block, the model\'s area against archon\'s, a sum a floo
   const rooms = sheet('Rooms');
   show('the heads, the first floor', [row(rooms, 2), row(rooms, 3)],
     [['Room', 'Model [m²]', 'Archon [m²]'], ['Ground']]);
-  show('the kitchen: its number and name, its areas', row(rooms, 8), ['6. Kitchen', 29.22, 9.67]);
+  show('the kitchen: its number and name, its areas', row(rooms, 8), ['06. Kitchen', 29.22, 9.67]);
   show('Ground\'s sums: formulas of its rooms', row(rooms, 11),
     ['Total', '91.25 =SUM(B4:B10)', '91.22 =SUM(C4:C10)']);
 });
@@ -72,7 +72,7 @@ story('Rooms: a floor a block, the model\'s area against archon\'s, a sum a floo
 story('Tiles: each room\'s floor, then its walls, as laid; the value its area × its price', () => {
   // prototype: house/docs.js:46 (tilesSheet)
   const tiles = sheet('Tiles');
-  show('the kitchen\'s floor', row(tiles, 7).slice(1, 7), ['6. Kitchen', 'floor',
+  show('the kitchen\'s floor', row(tiles, 7).slice(1, 7), ['06. Kitchen', 'floor',
     '40 tiles: 24 whole, 16 cut', 29.22, 119.92, '3504.06 =E7*F7']);
   show('a tile with its shop\'s link', row(tiles, 7)[0],
     'Paradyż My Way Authority Graphite · abcplytki.pl');
@@ -85,7 +85,7 @@ story('Doors: each inner door, what is bought for it, its price', () => {
   // prototype: house/docs.js:70 (doorsSheet)
   const doors = sheet('Doors');
   show('the first: its label and its rooms, its floor, its product, its price', row(doors, 3),
-    ['900/2070 hall 3 bathroom 7', 'Ground',
+    ['900/2070 hall 03 bathroom 07', 'Ground',
       'Porta HIDE WC 80, flush, set: leaf + concealed frame, WC lock', 1745]);
   show('its extra: no price yet, an empty cell', row(doors, 4)[3], undefined);
   show('the sum', doors?.rows.at(-1)?.cells.map(seen)[3], '17413.84 =SUM(D3:D15)');

@@ -52,9 +52,9 @@ story('A door open, its label, the room named with its area', () => {
   show('the label: pushed out of its wall, the width over the height',
     [label.includes('cy="-450"'), label.includes('>900<'), label.includes('>2070<')],
     [true, true, true]);
-  const room = drawer.rooms([{ rects: [ROOM, NOOK], number: 356, name: 'Kitchen' }]);
+  const room = drawer.rooms([{ rects: [ROOM, NOOK], number: '06', name: 'Kitchen' }]);
   show('in its largest rectangle: its number, its name, its area (its rectangles\')',
-    [room.includes('x="2100"'), room.includes('>356<'), room.includes('>17.04 m²<')],
+    [room.includes('x="2100"'), room.includes('>06<'), room.includes('>17.04 m²<')],
     [true, true, true]);
   show('its floor, where it meets another with no wall', [count(drawer.floorArea([ROOM, NOOK]),
     'rect'), count(drawer.borders([[[4200, 1200], [4200, 3600]]], []), 'line')], [2, 1]);

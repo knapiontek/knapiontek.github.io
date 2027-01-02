@@ -1,72 +1,72 @@
 
-bathroom_5: the tables, the materials, the fronts, what is wrong
-  bathroom_5: groups: each row's cells         1 items  ✓
-  bathroom_5: columns: each row's cells        2 items  ✓
-  bathroom_5: components: each row's cells     4 items  ✓
-  bathroom_5: notes: each row's cells          3 items  ✓
-  bathroom_5: the materials' table             5 items  ✓
-  bathroom_5: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  bathroom_5: what is wrong                    0 items  ✓
+bathroom_15: the tables, the materials, the fronts, what is wrong
+  bathroom_15: groups: each row's cells        1 items  ✓
+  bathroom_15: columns: each row's cells       2 items  ✓
+  bathroom_15: components: each row's cells    4 items  ✓
+  bathroom_15: notes: each row's cells         3 items  ✓
+  bathroom_15: the materials' table            5 items  ✓
+  bathroom_15: the fronts drawn: the SVG       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bathroom_15: what is wrong                   0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-bathroom_7: the tables, the materials, the fronts, what is wrong
-  bathroom_7: groups: each row's cells         1 items  ✓
-  bathroom_7: columns: each row's cells        2 items  ✓
-  bathroom_7: components: each row's cells     5 items  ✓
-  bathroom_7: notes: each row's cells          3 items  ✓
-  bathroom_7: the materials' table             5 items  ✓
-  bathroom_7: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  bathroom_7: what is wrong                    0 items  ✓
+bathroom_07: the tables, the materials, the fronts, what is wrong
+  bathroom_07: groups: each row's cells        1 items  ✓
+  bathroom_07: columns: each row's cells       2 items  ✓
+  bathroom_07: components: each row's cells    5 items  ✓
+  bathroom_07: notes: each row's cells         3 items  ✓
+  bathroom_07: the materials' table            5 items  ✓
+  bathroom_07: the fronts drawn: the SVG       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bathroom_07: what is wrong                   0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-bedroom_6: the tables, the materials, the fronts, what is wrong
-  bedroom_6: groups: each row's cells          1 items  ✓
-  bedroom_6: columns: each row's cells         9 items  ✓
-  bedroom_6: components: each row's cells      25 items  ✓
-  bedroom_6: notes: each row's cells           6 items  ✓
-  bedroom_6: the materials' table              6 items  ✓
-  bedroom_6: the fronts drawn: the SVG         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  bedroom_6: what is wrong                     0 items  ✓
+bedroom_16: the tables, the materials, the fronts, what is wrong
+  bedroom_16: groups: each row's cells         1 items  ✓
+  bedroom_16: columns: each row's cells        9 items  ✓
+  bedroom_16: components: each row's cells     25 items  ✓
+  bedroom_16: notes: each row's cells          6 items  ✓
+  bedroom_16: the materials' table             6 items  ✓
+  bedroom_16: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  bedroom_16: what is wrong                    0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-kitchen_6: the tables, the materials, the fronts, what is wrong
-  kitchen_6: groups: each row's cells          3 items  ✓
-  kitchen_6: columns: each row's cells         36 items  ✓
-  kitchen_6: components: each row's cells      61 items  ✓
-  kitchen_6: notes: each row's cells           22 items  ✓
-  kitchen_6: the materials' table              14 items  ✓
-  kitchen_6: the fronts drawn: the SVG         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  kitchen_6: what is wrong                     0 items  ✓
+kitchen_06: the tables, the materials, the fronts, what is wrong
+  kitchen_06: groups: each row's cells         3 items  ✓
+  kitchen_06: columns: each row's cells        36 items  ✓
+  kitchen_06: components: each row's cells     61 items  ✓
+  kitchen_06: notes: each row's cells          22 items  ✓
+  kitchen_06: the materials' table             14 items  ✓
+  kitchen_06: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  kitchen_06: what is wrong                    0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-wardrobe_3: the tables, the materials, the fronts, what is wrong
-  wardrobe_3: groups: each row's cells         2 items  ✓
-  wardrobe_3: columns: each row's cells        10 items  ✓
-  wardrobe_3: components: each row's cells     32 items  ✓
-  wardrobe_3: notes: each row's cells          6 items  ✓
-  wardrobe_3: the materials' table             5 items  ✓
-  wardrobe_3: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  wardrobe_3: what is wrong                    0 items  ✓
+wardrobe_13: the tables, the materials, the fronts, what is wrong
+  wardrobe_13: groups: each row's cells        2 items  ✓
+  wardrobe_13: columns: each row's cells       10 items  ✓
+  wardrobe_13: components: each row's cells    32 items  ✓
+  wardrobe_13: notes: each row's cells         6 items  ✓
+  wardrobe_13: the materials' table            5 items  ✓
+  wardrobe_13: the fronts drawn: the SVG       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_13: what is wrong                   0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-wardrobe_4: the tables, the materials, the fronts, what is wrong
-  wardrobe_4: groups: each row's cells         2 items  ✓
-  wardrobe_4: columns: each row's cells        9 items  ✓
-  wardrobe_4: components: each row's cells     31 items  ✓
-  wardrobe_4: notes: each row's cells          6 items  ✓
-  wardrobe_4: the materials' table             5 items  ✓
-  wardrobe_4: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  wardrobe_4: what is wrong                    0 items  ✓
+wardrobe_14: the tables, the materials, the fronts, what is wrong
+  wardrobe_14: groups: each row's cells        2 items  ✓
+  wardrobe_14: columns: each row's cells       9 items  ✓
+  wardrobe_14: components: each row's cells    31 items  ✓
+  wardrobe_14: notes: each row's cells         6 items  ✓
+  wardrobe_14: the materials' table            5 items  ✓
+  wardrobe_14: the fronts drawn: the SVG       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_14: what is wrong                   0 items  ✓
   the tables back as the file: the file as read true  ✓
 
-wardrobe_8: the tables, the materials, the fronts, what is wrong
-  wardrobe_8: groups: each row's cells         2 items  ✓
-  wardrobe_8: columns: each row's cells        7 items  ✓
-  wardrobe_8: components: each row's cells     25 items  ✓
-  wardrobe_8: notes: each row's cells          6 items  ✓
-  wardrobe_8: the materials' table             5 items  ✓
-  wardrobe_8: the fronts drawn: the SVG        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
-  wardrobe_8: what is wrong                    0 items  ✓
+wardrobe_18: the tables, the materials, the fronts, what is wrong
+  wardrobe_18: groups: each row's cells        2 items  ✓
+  wardrobe_18: columns: each row's cells       7 items  ✓
+  wardrobe_18: components: each row's cells    25 items  ✓
+  wardrobe_18: notes: each row's cells         6 items  ✓
+  wardrobe_18: the materials' table            5 items  ✓
+  wardrobe_18: the fronts drawn: the SVG       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-40 ...  ✓
+  wardrobe_18: what is wrong                   0 items  ✓
   the tables back as the file: the file as read true  ✓
 
 every record checked  ✓

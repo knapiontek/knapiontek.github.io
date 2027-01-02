@@ -26,7 +26,7 @@ A file from the editor, in hand: checked as if read
 
 Data as its file's text: an object a field a line; a list of values on its line
   a room's scene written again: its file, to the letter true  ✓
-  nested: an object opened, a field a line; a list with no object in it on its line [{,  "format": "house",,  "version": 2,,  "floors": [,   {,    "id": "ground",,    "rooms": [,     {,      "area": [[0, 1000], [0, 2000]],,      "id": "hall_3",,      "tags": ["wet", "tiled"],     },    ],   },  ], }, ]  ✓
+  nested: an object opened, a field a line; a list with no object in it on its line [{,  "format": "house",,  "version": 2,,  "floors": [,   {,    "id": "ground",,    "rooms": [,     {,      "area": [[0, 1000], [0, 2000]],,      "id": "hall_03",,      "tags": ["wet", "tiled"],     },    ],   },  ], }, ]  ✓
 
 Ten lamps and more: their keys in natural order; a field undefined not written
   downlight2 before downlight10                [downlight1, downlight2, downlight10]  ✓

@@ -1,4 +1,4 @@
-(node:5983) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+(node:2309) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
 Replace `const THREE = require("three")` with `import * as THREE from "three"`.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 
@@ -9,38 +9,38 @@ the site: what is drawn, by group and look; the edges, by group
   the site: joints: each layer's and floor's length (m) 62 fields  ✓
   the site: nothing left undrawn               0  ✓
 
-house/ground/kitchen_6: what is drawn, by group and look; the edges, by group
-  house/ground/kitchen_6: meshes by group and look 123 fields  ✓
-  house/ground/kitchen_6: their area (m²)      123 fields  ✓
-  house/ground/kitchen_6: edges: each layer's and floor's length (m) 23 fields  ✓
-  house/ground/kitchen_6: joints: each layer's and floor's length (m) 23 fields  ✓
-  house/ground/kitchen_6: nothing left undrawn 0  ✓
+house/ground/kitchen_06: what is drawn, by group and look; the edges, by group
+  house/ground/kitchen_06: meshes by group and look 123 fields  ✓
+  house/ground/kitchen_06: their area (m²)     123 fields  ✓
+  house/ground/kitchen_06: edges: each layer's and floor's length (m) 23 fields  ✓
+  house/ground/kitchen_06: joints: each layer's and floor's length (m) 23 fields  ✓
+  house/ground/kitchen_06: nothing left undrawn 0  ✓
 
-house/upper/bathroom_5: what is drawn, by group and look; the edges, by group
-  house/upper/bathroom_5: meshes by group and look 34 fields  ✓
-  house/upper/bathroom_5: their area (m²)      34 fields  ✓
-  house/upper/bathroom_5: edges: each layer's and floor's length (m) 11 fields  ✓
-  house/upper/bathroom_5: joints: each layer's and floor's length (m) 11 fields  ✓
-  house/upper/bathroom_5: nothing left undrawn 0  ✓
+house/upper/bathroom_15: what is drawn, by group and look; the edges, by group
+  house/upper/bathroom_15: meshes by group and look 34 fields  ✓
+  house/upper/bathroom_15: their area (m²)     34 fields  ✓
+  house/upper/bathroom_15: edges: each layer's and floor's length (m) 11 fields  ✓
+  house/upper/bathroom_15: joints: each layer's and floor's length (m) 11 fields  ✓
+  house/upper/bathroom_15: nothing left undrawn 0  ✓
 
 The kitchen's moving parts: each by its key, what it does
   the kitchen's moving parts                   36 items  ✓
 
 What covers each room from above: the floors over it, the layers wholly over it
-  house/ground/vestibule_1                     2 items  ✓
-  house/ground/garage_2                        2 items  ✓
-  house/ground/hall_3                          2 items  ✓
-  house/ground/salon_5                         2 items  ✓
-  house/ground/kitchen_6                       2 items  ✓
-  house/ground/bathroom_7                      2 items  ✓
-  house/ground/boiler_8                        2 items  ✓
-  house/upper/hall_1                           1 items  ✓
-  house/upper/bedroom_2                        1 items  ✓
-  house/upper/wardrobe_3                       1 items  ✓
-  house/upper/wardrobe_4                       1 items  ✓
-  house/upper/bathroom_5                       1 items  ✓
-  house/upper/bedroom_6                        1 items  ✓
-  house/upper/bedroom_7                        1 items  ✓
-  house/upper/wardrobe_8                       1 items  ✓
+  house/ground/vestibule_01                    2 items  ✓
+  house/ground/garage_02                       2 items  ✓
+  house/ground/hall_03                         2 items  ✓
+  house/ground/salon_05                        2 items  ✓
+  house/ground/kitchen_06                      2 items  ✓
+  house/ground/bathroom_07                     2 items  ✓
+  house/ground/boiler_08                       2 items  ✓
+  house/upper/hall_11                          1 items  ✓
+  house/upper/bedroom_12                       1 items  ✓
+  house/upper/wardrobe_13                      1 items  ✓
+  house/upper/wardrobe_14                      1 items  ✓
+  house/upper/bathroom_15                      1 items  ✓
+  house/upper/bedroom_16                       1 items  ✓
+  house/upper/bedroom_17                       1 items  ✓
+  house/upper/wardrobe_18                      1 items  ✓
 
 every record checked  ✓

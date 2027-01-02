@@ -26,8 +26,8 @@ const finishes = covered(implemented);
 const DATA = new URL('../../../data/', import.meta.url);
 const catalog = await catalogs.open(new URL('library/', DATA));
 const FILES: RoomFiles = {
-  scene: await rooms.read(new URL('room/bathroom_5.scene.json', DATA)),
-  cabinets: await cabinets.read(new URL('room/bathroom_5.cabinets.json', DATA))
+  scene: await rooms.read(new URL('room/bathroom_15.scene.json', DATA)),
+  cabinets: await cabinets.read(new URL('room/bathroom_15.cabinets.json', DATA))
 };
 const fixture = (files: RoomFiles, id: string) =>
   files.scene.fixtures?.find(each => each.id === id);
@@ -74,15 +74,15 @@ story('The check: every product sold in a colour of metal in the room\'s', () =>
 
 story('What Export gives: each file the finish changes, as the repo writes it', () => {
   // prototype: room/finish.js:115 (exportsOf); app/finish.js:124, 125 (downloaded)
-  show('nothing chosen: nothing', finishes.exports('bathroom_5', FILES,
+  show('nothing chosen: nothing', finishes.exports('bathroom_15', FILES,
     finishes.finish(FILES, {}, catalog)), []);
-  const metal = finishes.exports('bathroom_5', FILES, finishes.finish(FILES, { metal: 'brass' },
+  const metal = finishes.exports('bathroom_15', FILES, finishes.finish(FILES, { metal: 'brass' },
     catalog));
   show('the metal: the scene (its taps) and the cabinets (the basin\'s tap)', metal.map(each =>
-    each.file), ['bathroom_5.scene.json', 'bathroom_5.cabinets.json']);
-  show('a board swapped: the cabinets alone', finishes.exports('bathroom_5', FILES,
+    each.file), ['bathroom_15.scene.json', 'bathroom_15.cabinets.json']);
+  show('a board swapped: the cabinets alone', finishes.exports('bathroom_15', FILES,
     finishes.finish(FILES, { boards: { 'egger-h1180-st37': 'egger-h1199-st12' } }, catalog))
-    .map(each => each.file), ['bathroom_5.cabinets.json']);
+    .map(each => each.file), ['bathroom_15.cabinets.json']);
   show('its text: the scene as written', metal[0]?.text.includes('"metal": "brass"'), true);
 });
 

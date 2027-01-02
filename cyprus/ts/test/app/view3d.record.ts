@@ -92,7 +92,7 @@ const sums = (pairs: readonly (readonly [string, number])[]): { [key: string]: n
 };
 
 /* the site as the page shows it (its root: the lawn, the surfaces, the house), two rooms */
-for (const path of ['', 'house/ground/kitchen_6', 'house/upper/bathroom_5']) {
+for (const path of ['', 'house/ground/kitchen_06', 'house/upper/bathroom_15']) {
   story(`${path || 'the site'}: what is drawn, by group and look; the edges, by group`, () => {
     ours.show(model3d, path);
     const meshes = ours.meshes();
@@ -117,7 +117,7 @@ for (const path of ['', 'house/ground/kitchen_6', 'house/upper/bathroom_5']) {
 /* ================= THE KITCHEN'S MOVING PARTS ================= */
 
 story('The kitchen\'s moving parts: each by its key, what it does', () => {
-  ours.show(model3d, 'house/ground/kitchen_6');
+  ours.show(model3d, 'house/ground/kitchen_06');
   rec.check('the kitchen\'s moving parts', ours.movers().map(each => {
     const does = 'direction' in each.mover ? `slides ${each.mover.distance}`
       : `turns ${each.mover.sign * each.mover.travel}`;

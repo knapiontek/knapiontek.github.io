@@ -53,7 +53,7 @@ story('Each piece drawn', () => {
   const push: Vec2 = [0, -1];
   const label = { at, push, text: '900/2070' };
   rec.check('an opening\'s label', ours.labels([label, { at: [10, 20], text: '600' }]));
-  rec.check('a room\'s number, name, area', ours.rooms([{ rects: [ROOM, NOOK], number: 356,
+  rec.check('a room\'s number, name, area', ours.rooms([{ rects: [ROOM, NOOK], number: '06',
     name: 'Kitchen' }, { rects: [NOOK], name: 'Nook', area: 1.5 }]));
   rec.check('a border', ours.borders([[[0, 0], [10, 20]]], []));
   rec.check('a border on a solid line: its run off it', ours.borders([[[-300, 0], [4500, 0]],

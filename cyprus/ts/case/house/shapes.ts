@@ -122,24 +122,24 @@ story('The roof: two slopes, their own layer, their faces by side', () => {
 story('An entrance door: its leaf and the window beside it, each its own node', () => {
   // prototype: house/shapes.js:194 (a leaf at its offset), 158 (its handle, its grooves)
   /* the entrance in a wall facing West: along the wall, y from the opening's zero */
-  const y0 = zeros.get('entrance_vestibule_1')?.[1] ?? 0;
+  const y0 = zeros.get('entrance_vestibule_01')?.[1] ?? 0;
   const along = (id: string, material: string): Range | undefined => {
     const span = spanOf(partsOf(id).filter(part => part.material === material)
       .map(part => part.solid), 'y');
     return span && [span[0] - y0, span[1] - y0];
   };
-  show('its leaf 600 – 1600', along('entrance_vestibule_1_leaf', 'graphite'), [600, 1600]);
-  show('its handle 725 – 755: 140 into its leaf', along('entrance_vestibule_1_leaf', 'steel'),
+  show('its leaf 600 – 1600', along('entrance_vestibule_01_leaf', 'graphite'), [600, 1600]);
+  show('its handle 725 – 755: 140 into its leaf', along('entrance_vestibule_01_leaf', 'steel'),
     [725, 755]);
-  show('the window\'s glass under 600', (along('entrance_vestibule_1_window', 'glass')?.[1] ?? 0)
+  show('the window\'s glass under 600', (along('entrance_vestibule_01_window', 'glass')?.[1] ?? 0)
     <= 600, true);
   show('the door itself: a shape with no parts, drawn by its leaf and its window',
-    drawn['entrance_vestibule_1'], { parts: [], movers: [] });
+    drawn['entrance_vestibule_01'], { parts: [], movers: [] });
 });
 
 story('An inner door: its frame and its leaf, the leaf on its hinge', () => {
   // prototype: house/shapes.js:217 (an inner door), 246 (its hinge)
-  const door = drawn['door_vestibule_1_garage_2'];
+  const door = drawn['door_vestibule_01_garage_02'];
   show('its frame: no mover', door?.parts.some(part => part.material === 'doorFrame'
     && part.mover === undefined), true);
   show('its leaf and handles: on the leaf', door?.parts.filter(part => part.mover === 'leaf')
@@ -189,9 +189,9 @@ story('A node\'s shape by its id: the roof\'s two slopes, an inner door on its h
     const shape = drawn[id];
     return shape && [shape.parts.length, shape.movers.length];
   };
-  show('its parts, its moving parts', [of('roof'), of('door_vestibule_1_garage_2')],
+  show('its parts, its moving parts', [of('roof'), of('door_vestibule_01_garage_02')],
     [[2, 0], [12, 1]]);
-  show('a node not drawn (a gate, an entrance: their leaves are): none', of('gate_garage_2'),
+  show('a node not drawn (a gate, an entrance: their leaves are): none', of('gate_garage_02'),
     [0, 0]);
 });
 
@@ -224,7 +224,7 @@ story('The house in 3D: each node with what is drawn of it, its layer and floor 
   show('an EPS wall: a solid of insulation, its finish coats on it in the facade\'s layer',
     [eps?.parts.some(part => part.form === 'solid' && part.look === 'insulation'),
       eps?.parts.some(part => part.form === 'coat' && part.layer === 'facade')], [true, true]);
-  const kitchen = find('house/ground/kitchen_6');
+  const kitchen = find('house/ground/kitchen_06');
   const group = kitchen?.children?.find(child => child.id === 'g1');
   show('a group of the kitchen\'s cabinets: its furniture, a group of cabinets, on the ground',
     [group?.data.furniture, group?.data.cabinets, group?.data.floor], [true, true, 'ground']);

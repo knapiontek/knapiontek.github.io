@@ -51,7 +51,7 @@ export interface Label {
     rectangles') */
 export interface PlanRoom {
   readonly rects: readonly Rect[];
-  readonly number?: number;
+  readonly number?: string;
   readonly name: string;
   readonly area?: number;
 }

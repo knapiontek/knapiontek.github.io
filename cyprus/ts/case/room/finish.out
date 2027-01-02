@@ -18,8 +18,8 @@ The check: every product sold in a colour of metal in the room's
 
 What Export gives: each file the finish changes, as the repo writes it
   nothing chosen: nothing                      []  ✓
-  the metal: the scene (its taps) and the cabinets (the basin's tap) [bathroom_5.scene.json, bathroom_5.cabinets.json]  ✓
-  a board swapped: the cabinets alone          [bathroom_5.cabinets.json]  ✓
+  the metal: the scene (its taps) and the cabinets (the basin's tap) [bathroom_15.scene.json, bathroom_15.cabinets.json]  ✓
+  a board swapped: the cabinets alone          [bathroom_15.cabinets.json]  ✓
   its text: the scene as written               true  ✓
 
 every operation of the contract in a story  ✓

@@ -1,8 +1,8 @@
 // ts/case/app/docs.ts: the use cases of app/docs, as the Documents' view uses it, on the house's
 // own model, rooms, docs files and library: the house's book and a room's (the kitchen's), a
-// room with no docs file (the hall); their sheets, Elements and Test; the test, ✓ or ✗ and
-// what to correct (the docs files' faults with it); the book as an XLSX file, read back: its
-// formulas live.
+// room with no docs file (the hall); their sheets, Elements and Test; the test, a row a check,
+// ✓ or ✗ and what it found (the docs files' faults with it); the book as an XLSX file, read
+// back: its formulas live.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/app/docs.ts > ts/case/app/docs.out
 
@@ -46,21 +46,21 @@ function treeNode<Data>(node: TreeNode<Data>, id: string): TreeNode<Data> | unde
   }
   return undefined;
 }
-const kitchen = house.rooms.find(each => each.id === 'kitchen_6')?.room;
-const kitchenTree = treeNode(house.tree, 'kitchen_6');
-const hallTree = treeNode(house.tree, 'hall_1');
-const design = files.kitchen_6?.cabinets;
-const kitchenDocs = docsFiles.kitchen_6;
+const kitchen = house.rooms.find(each => each.id === 'kitchen_06')?.room;
+const kitchenTree = treeNode(house.tree, 'kitchen_06');
+const hallTree = treeNode(house.tree, 'hall_11');
+const design = files.kitchen_06?.cabinets;
+const kitchenDocs = docsFiles.kitchen_06;
 const roomBook = kitchen === undefined || kitchenDocs === undefined
   || kitchenTree === undefined ? undefined
-  : docs.bookOf({ kind: 'room', id: 'kitchen_6', name: '6. Kitchen', room: kitchen,
-    tree: kitchenTree, location: houses.location(model, 'kitchen_6'),
+  : docs.bookOf({ kind: 'room', id: 'kitchen_06', name: '06. Kitchen', room: kitchen,
+    tree: kitchenTree, location: '06',
     ...(design ? { design } : {}), docs: kitchenDocs, checks: [rooms.check(kitchen)] },
   catalog);
-const hall = house.rooms.find(each => each.id === 'hall_1')?.room;
+const hall = house.rooms.find(each => each.id === 'hall_11')?.room;
 const hallBook = hall === undefined || hallTree === undefined ? undefined
-  : docs.bookOf({ kind: 'room', id: 'hall_1', name: '1. Hall', room: hall, tree: hallTree,
-    location: houses.location(model, 'hall_1'), checks: [] }, catalog);
+  : docs.bookOf({ kind: 'room', id: 'hall_11', name: '11. Hall', room: hall, tree: hallTree,
+    location: '11', checks: [] }, catalog);
 
 const text = (cell: Cell): string => (cell === undefined ? ''
   : typeof cell !== 'object' ? String(cell) : 'value' in cell ? String(cell.value) : cell.text);
@@ -77,17 +77,21 @@ story('The books: the house\'s, a room\'s, a room with no docs file', () => {
     sheet.name), ['Elements', 'Test']);
 });
 
-story('The test: each check ✓, or ✗ and how many, what to correct under it', () => {
+story('The test: a row a check, what it found numbered, ✓ or ✗', () => {
   // prototype: app/docs.js:39 (testSheet)
-  const test = sheetOf('Test');
-  show('the kitchen\'s checks', test?.rows.filter(row => row.level === 0).map(row =>
-    `${text(row.cells[0])}: ${text(row.cells[2])}`), [
-    'Room: no solid in another: ✗ 2', 'Cabinets: what is wrong in their files: ✓',
+  const checks = (book: typeof roomBook): readonly string[] => sheetOf('Test', book)?.rows
+    .filter(row => row.kind === undefined && row.cells.length === 4)
+    .map(row => `${text(row.cells[0])}: ${text(row.cells[3])}`) ?? [];
+  show('the kitchen\'s checks', checks(roomBook), [
+    'Room: no solid in another: ✗', 'Cabinets: what is wrong in their files: ✓',
     'Documents: the rooms\' docs files: ✓']);
-  show('what to correct under each: the two overlaps', test?.rows.filter(row =>
-    row.level === 1).length, 2);
-  show('the house\'s: every room\'s docs file', sheetOf('Test', houseBook)?.rows.filter(row =>
-    row.level === 0).map(row => `${text(row.cells[0])}: ${text(row.cells[2])}`), [
+  const found = sheetOf('Test')?.rows.find(row => text(row.cells[0]) === 'Room: no solid in'
+    + ' another')?.cells[2];
+  show('what it found: the two overlaps, numbered, in one cell', text(found).split('\n')
+    .map(line => line.slice(0, 3)), ['1. ', '2. ']);
+  show('a check that found nothing: –, ✓', sheetOf('Test')?.rows.find(row =>
+    text(row.cells[0]).startsWith('Cabinets'))?.cells.slice(2).map(text), ['–', '✓']);
+  show('the house\'s: every room\'s docs file', checks(houseBook), [
     'House: no solid in another: ✓', 'Cabinets: what is wrong in their files: ✓',
     'Documents: the rooms\' docs files: ✓']);
 });
@@ -102,9 +106,9 @@ story('The elements: the tree of what is shown, a node a row', () => {
   const kitchenElements = sheetOf('Elements');
   show('a room\'s: from the room\'s own node, as in the house\'s tree',
     [text(kitchenElements?.rows[2]?.cells[0]), text(kitchenElements?.rows[2]?.cells[1])],
-    ['Kitchen', 'kitchen_6']);
+    ['Kitchen', 'kitchen_06']);
   const at = kitchenElements?.rows.findIndex(row =>
-    text(row.cells[1]) === 'kitchen_6/g1/worktop/K11/drawer_1') ?? -1;
+    text(row.cells[1]) === 'kitchen_06/g1/worktop/K11/drawer_1') ?? -1;
   show('a drawer, under it its boards as the cut list names them', kitchenElements?.rows
     .slice(at + 1, at + 3).map(row => [text(row.cells[0]), text(row.cells[1]), row.level]),
   [['Drawer bottom', 'board egger-u708-st9-16', 5], ['Drawer back D', 'board egger-u708-st9-16',

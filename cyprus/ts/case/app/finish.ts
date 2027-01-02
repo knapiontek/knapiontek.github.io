@@ -28,12 +28,12 @@ const model = await houses.read(new URL('house/model.json', DATA));
 const files = await houses.readRooms(model, new URL('room/', DATA));
 const house = houses.assemble(model, files, catalog);
 const laidOf = (id: string) => house.rooms.find(each => each.id === id)?.room.laid ?? [];
-const kitchen = files.kitchen_6;
+const kitchen = files.kitchen_06;
 
 story('The kitchen\'s rows: its metal, its boards, its floor\'s tiles', () => {
   // prototype: app/finish.js:22 (panelOf)
   if (!kitchen) return;
-  const rows = panels.panelOf(kitchen, {}, catalog, laidOf('kitchen_6'));
+  const rows = panels.panelOf(kitchen, {}, catalog, laidOf('kitchen_06'));
   show('its metal, the metals', [rows.metal, rows.metals.map(each => each.key).sort()],
     ['brass', ['black', 'brass', 'nickel']]);
   show('its boards with another to take their place, in the uses\' order',
@@ -50,7 +50,7 @@ story('The kitchen\'s rows: its metal, its boards, its floor\'s tiles', () => {
 story('Another metal chosen: the fittings not in it said', () => {
   // prototype: app/finish.js:22 (panelOf: finishChecks)
   if (!kitchen) return;
-  const rows = panels.panelOf(kitchen, { metal: 'black' }, catalog, laidOf('kitchen_6'));
+  const rows = panels.panelOf(kitchen, { metal: 'black' }, catalog, laidOf('kitchen_06'));
   show('the metal chosen', rows.metal, 'black');
   show('what is sold in brass only', rows.checks.flatMap(check => check.items), [
     'IKEA ENERYDA handle (ikea-eneryda-shell-brass): Gold (brass), the room Black',
@@ -59,9 +59,9 @@ story('Another metal chosen: the fittings not in it said', () => {
 
 story('A room with nothing but its floor\'s tiles', () => {
   // prototype: app/finish.js:22 (panelOf)
-  const hall = files.hall_1;
+  const hall = files.hall_11;
   if (!hall) return;
-  const rows = panels.panelOf(hall, {}, catalog, laidOf('hall_1'));
+  const rows = panels.panelOf(hall, {}, catalog, laidOf('hall_11'));
   show('no metal, no board; its floor', [rows.metal, rows.boards.length, rows.tiles.map(tiles =>
     tiles.where)], [undefined, 0, ['floor']]);
 });

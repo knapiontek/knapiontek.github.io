@@ -41,12 +41,14 @@ async function sheetsOf(id: string): Promise<{ readonly file: DocsFile;
   const design = files[id]?.cabinets;
   const file = await docs.read(new URL(`room/${id}.docs.json`, DATA));
   if (room === undefined || design === undefined) throw new Error(`${id}: no cabinets`);
-  return { file, ...docs.sheets(room, design, file, catalog, houses.location(model, id)) };
+  const location = model.house.floors.flatMap(floor => floor.rooms)
+    .find(each => each.id === id)?.location ?? id;
+  return { file, ...docs.sheets(room, design, file, catalog, location) };
 }
-const wardrobe = await sheetsOf('wardrobe_3');
-const misread = await docs.read(new URL('room/wardrobe_3.cabinets.json', DATA))
+const wardrobe = await sheetsOf('wardrobe_13');
+const misread = await docs.read(new URL('room/wardrobe_13.cabinets.json', DATA))
   .then(() => 'read', () => 'throws');
-const kitchen = await sheetsOf('kitchen_6');
+const kitchen = await sheetsOf('kitchen_06');
 
 /** a cell as the page reads it: a text, a number counted with its formula */
 function seen(cell: Cell): unknown {
@@ -186,8 +188,8 @@ story('The Notes: a section lettered, a note numbered on through them', () => {
 
 story('A docs file naming what the room has not: a fault each, the sheets still made', () => {
   // prototype: room/docs.js:243 (placeholder: NaN where there is none)
-  const room = house.rooms.find(each => each.id === 'wardrobe_3')?.room;
-  const design = files.wardrobe_3?.cabinets;
+  const room = house.rooms.find(each => each.id === 'wardrobe_13')?.room;
+  const design = files.wardrobe_13?.cabinets;
   if (room === undefined || design === undefined) return;
   const [first] = wardrobe.file.categories;
   const wrong: DocsFile = { ...wardrobe.file,
@@ -205,11 +207,11 @@ story('A docs file naming what the room has not: a fault each, the sheets still 
 
 story('The check of the rooms\' docs files: each fault, its room', () => {
   // prototype: app/app.js:151 (a fault of the docs file: thrown, a check)
-  show('wardrobe 3, the kitchen: none', docs.check([{ id: 'wardrobe_3',
-    faults: wardrobe.faults }, { id: 'kitchen_6', faults: kitchen.faults }]).items, []);
-  show('a room\'s fault, with its room', docs.check([{ id: 'wardrobe_3',
+  show('wardrobe 3, the kitchen: none', docs.check([{ id: 'wardrobe_13',
+    faults: wardrobe.faults }, { id: 'kitchen_06', faults: kitchen.faults }]).items, []);
+  show('a room\'s fault, with its room', docs.check([{ id: 'wardrobe_13',
     faults: ['Boards: pins: rate.pinsPerShelf: not a source of the room'] }]).items,
-  ['wardrobe_3: Boards: pins: rate.pinsPerShelf: not a source of the room']);
+  ['wardrobe_13: Boards: pins: rate.pinsPerShelf: not a source of the room']);
 });
 
 told();

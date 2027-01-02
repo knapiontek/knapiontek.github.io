@@ -105,7 +105,7 @@ story('What a component may be, for the editor; a place as written', () => {
   show('group 1, columns 1 to 3', cabinets.placeLabel(1, 1, 3), 'G1[1-3]');
 });
 
-const BATHROOM = new URL('room/bathroom_5.cabinets.json', DATA);
+const BATHROOM = new URL('room/bathroom_15.cabinets.json', DATA);
 const bathroom = await cabinets.read(BATHROOM);
 const bathroomText = await readFile(BATHROOM, 'utf8');
 
@@ -158,7 +158,7 @@ story('The drawer: of the system, its box\'s boards, out by its runners', () => 
       .map(piece => piece.name), ['Drawer bottom', 'Drawer back D']);
 });
 
-const WARDROBE = await cabinets.read(new URL('room/wardrobe_3.cabinets.json', DATA));
+const WARDROBE = await cabinets.read(new URL('room/wardrobe_13.cabinets.json', DATA));
 const wardrobe = cabinets.assemble(WARDROBE, catalog, 2600);
 
 story('An inset drawer front: in its carcass\'s opening, 2 short all round; its box behind',

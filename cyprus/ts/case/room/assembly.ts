@@ -3,7 +3,7 @@
 // house gives it (a mirror and a glass door on the walls, a drain set into the floor, a casing
 // with a niche cut under the slope, a downlight and a pendant, its tiles, a group of cabinets);
 // what is wrong in a scene, thrown, saying where. The scene is written below; its products are
-// the library's own (data/library), the cabinets a room's own (data/room/bathroom_5). The rooms'
+// the library's own (data/library), the cabinets a room's own (data/room/bathroom_15). The rooms'
 // own scenes are assembled whole against their record by ts/test/room/assembly.record.ts.
 // Each story names, in its prototype line, the calls of the prototype it stands for (file:line).
 // Run: npx tsx ts/case/room/assembly.ts > ts/case/room/assembly.out
@@ -32,7 +32,7 @@ globalThis.fetch = fromDisk;
 
 const DATA = new URL('../../../data/', import.meta.url);
 const catalog = await catalogs.open(new URL('library/', DATA));
-const design = await cabinets.read(new URL('room/bathroom_5.cabinets.json', DATA));
+const design = await cabinets.read(new URL('room/bathroom_15.cabinets.json', DATA));
 const rooms = covered(implemented);
 
 const rect = (x: readonly [number, number], y: readonly [number, number]): Rect =>
@@ -96,12 +96,12 @@ const room = rooms.assemble(SHELL, SCENE, design, catalog);
 const node = (id: string): TreeNode<RoomNode> | undefined =>
   room.nodes.find(each => each.id === id);
 
-const read = await rooms.read(new URL('room/kitchen_6.scene.json', DATA));
-const written = new URL(`file://${tmpdir()}/kitchen_6.scene.json`);
+const read = await rooms.read(new URL('room/kitchen_06.scene.json', DATA));
+const written = new URL(`file://${tmpdir()}/kitchen_06.scene.json`);
 await writeFile(written, rooms.stringify(read));
 const readBack = await rooms.read(written);
-const repoText = await readFile(new URL('room/kitchen_6.scene.json', DATA), 'utf8');
-story('A scene file read (data/room/kitchen_6), written, read back the same', () => {
+const repoText = await readFile(new URL('room/kitchen_06.scene.json', DATA), 'utf8');
+story('A scene file read (data/room/kitchen_06), written, read back the same', () => {
   // prototype: room/assembly.js:161 (readScene), 84 (sceneText); room/finish.js:117
   show('its groups placed', read.cabinets?.map(placement => placement.group), [1, 2, 3]);
   show('its lamps: two pendants, four downlights',

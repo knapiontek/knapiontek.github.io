@@ -64,15 +64,14 @@ story('The model read: the house, its floors, its rooms, its element types', () 
 story('The menu\'s places: each floor and its rooms', () => {
   // prototype: house/assembly.js:150 (placesOf)
   show('the floors', houses.places(model).map(floor => floor.name), ['Ground', 'Upper']);
-  show('the ground floor\'s rooms, as the drawings number them', houses.places(model)[0]?.rooms
-    .map(room => `${room.number}. ${room.name ?? room.id}`),
-  ['1. Vestibule', '2. Garage', '3. Hall', '5. Salon', '6. Kitchen', '7. Bathroom',
-    '8. Boiler room with laundry']);
+  show('the ground floor\'s rooms, by their locations', houses.places(model)[0]?.rooms
+    .map(houses.roomName), ['01. Vestibule', '02. Garage', '03. Hall', '05. Salon', '06. Kitchen',
+    '07. Bathroom', '08. Boiler room with laundry']);
 });
 
 story('A room under the roof: its ceiling, the slopes over it, its door to the hall', () => {
   // prototype: house/assembly.js:79 (roomFacts), 122 (the roof's slopes)
-  const shell = shellOf('bathroom_5');
+  const shell = shellOf('bathroom_15');
   show('its ceiling: the attic\'s ceiling, 2850 over its floor', shell?.ceilingHeight, 2850);
   /* the roof's underside 42° up from either eave, in the room's axes */
   show('two slopes: up toward the ridge, down from it', shell?.slopes.map(slope =>
@@ -88,7 +87,7 @@ story('A room under the roof: its ceiling, the slopes over it, its door to the h
 
 story('An L-shaped room: a wall each side of its floor, none where its rects meet', () => {
   // prototype: core/geometry.js:31 (outlineOf), house/assembly.js:104
-  const shell = shellOf('bathroom_7');
+  const shell = shellOf('bathroom_07');
   show('its floor: two rects', shell?.floor.length, 2);
   show('seven walls: no wall where the shower\'s niche opens into the room',
     shell?.walls.length, 7);
@@ -108,12 +107,12 @@ story('A passage\'s door line: a room\'s floor ends where the leaf stands', () =
   };
   /* the entrance wall: x 1100 – 1340, its outer face West at 1100 */
   show('the boiler room\'s glass door: to its frame\'s middle, 40 in from the outer face',
-    doorways('boiler_8').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
+    doorways('boiler_08').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
   show('the vestibule\'s entrance door: to its leaf\'s middle, 10 – 70 in from the outer face',
-    doorways('vestibule_1').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
+    doorways('vestibule_01').find(rect => rect.x[0] < 1340)?.x, [1140, 1340]);
   /* the bathroom's door: in a wall y 3450 – 3570, flush with its North face, 40 deep */
   show('the bathroom\'s door: to its leaf\'s middle, flush with the wall on its flush side',
-    doorways('bathroom_5')[0]?.y, [3450, 3550]);
+    doorways('bathroom_15')[0]?.y, [3450, 3550]);
 });
 
 story('The house assembled: its tree, its rooms, their problems', () => {
@@ -124,21 +123,21 @@ story('The house assembled: its tree, its rooms, their problems', () => {
     ?.children?.map(node => node.id),
   ['foundation', 'ground', 'upper', 'facade', 'roof', 'stair']);
   show('every room with a scene assembled', house.rooms.length, 15);
-  show('the kitchen\'s groups under it', find(house.tree, 'kitchen_6')?.children
+  show('the kitchen\'s groups under it', find(house.tree, 'kitchen_06')?.children
     ?.filter(node => /^g\d$/.test(node.id)).map(node => node.id), ['g1', 'g2', 'g3']);
   show('no issues', house.issues, []);
-  const window = find(house.tree, 'window_bathroom_7')?.data;
+  const window = find(house.tree, 'window_bathroom_07')?.data;
   show('an opening: on its layer', window?.kind === 'opening' && window.layer, 'windows');
 });
 
 story('An editor\'s draft: a room\'s files in place of the repo\'s', () => {
   // prototype: house/assembly.js:30 (drafts), app/app.js:56
-  const own = files.bathroom_5;
+  const own = files.bathroom_15;
   const draft: RoomFilesById = own
-    ? { ...files, bathroom_5: { ...own, scene: { ...own.scene, fixtures: [] } } } : files;
+    ? { ...files, bathroom_15: { ...own, scene: { ...own.scene, fixtures: [] } } } : files;
   const drafted = houses.assemble(model, draft, catalog);
   const count = (tree: HouseTreeNode): number | undefined =>
-    find(tree, 'bathroom_5')?.children?.filter(node => node.data.kind === 'fixture'
+    find(tree, 'bathroom_15')?.children?.filter(node => node.data.kind === 'fixture'
       && !['downlights', 'pendants'].includes(node.data.layer)).length;
   show('the repo\'s bathroom: its fixtures', count(house.tree), 13);
   show('the draft\'s: none', count(drafted.tree), 0);
@@ -163,9 +162,9 @@ const faults = [
   await said(text => text.replace('"type": "block120"', '"type": "block100"')),
   await said(text => text.replace('"cuts": ["stairVoid", "chimney"]',
     '"cuts": ["stairVoid", "chimny"]')),
-  await said(text => text.replace('"version": 5', '"version": 1')),
-  await said(text => text.replace('"name": "Bathroom",\n      "number": 7',
-    '"name": "Bathroom",\n      "number": 6'))
+  await said(text => text.replace('"version": 6', '"version": 1')),
+  await said(text => text.replace('"location": "07"', '"location": "06"')),
+  await said(text => text.replace('"location": "11"', '"location": "01"'))
 ];
 
 story('Wrong models: each fault throws, saying where', () => {
@@ -186,17 +185,19 @@ story('Wrong models: each fault throws, saying where', () => {
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
     }
-  })(), 'house: door_hall_3_bathroom_7: library: no product porta-hide-x');
+  })(), 'house: door_hall_03_bathroom_07: library: no product porta-hide-x');
   show('a file of another version', faults[3],
-    'house: model.json: house 1, the code reads house 5');
-  show('a number twice on a floor', faults[4],
-    'house: model.json: ground: number 6 twice');
+    'house: model.json: house 1, the code reads house 6');
+  show('a location twice in the house, not the end of its room\'s id', faults[4],
+    'house: model.json: bathroom_07: location 06: not the end of its id; location 06 twice');
+  show('a location not its floor\'s', faults[5], 'house: model.json: hall_11: location 01: not'
+    + ' on floor 1 (upper); hall_11: location 01: not the end of its id; location 01 twice');
 });
 
-story('A room\'s location: its floor\'s index, its number', () => {
-  show('wardrobe 3 (Upper), bathroom 7 (Ground), the kitchen (Ground)',
-    ['wardrobe_3', 'bathroom_7', 'kitchen_6'].map(id => houses.location(model, id)),
-    ['13', '07', '06']);
+story('A room\'s name: its location, its name', () => {
+  show('wardrobe 3 (Upper), bathroom 7 (Ground), the kitchen (Ground)', houses.places(model)
+    .flatMap(floor => floor.rooms).filter(room => ['wardrobe_13', 'bathroom_07', 'kitchen_06']
+      .includes(room.id)).map(houses.roomName), ['06. Kitchen', '07. Bathroom', '13. Wardrobe']);
 });
 
 told();

@@ -2,9 +2,9 @@
 // (the house, a room) as sheets (core/sheet), and the book as an XLSX file. The book: the
 // sheets of the house (house/docs: Rooms, Tiles, Doors, Products, Notes) or of a room (room/docs:
 // Estimate, Cut list, Notes; none: no cabinets), and every view's two: Elements (the tree of
-// what is shown, each node where it is in its parent, its size) and Test (the checks, each with
-// what to correct under it). The sheets are their modules'; here only the two and how a book is
-// shown and written.
+// what is shown, each node where it is in its parent, its size) and Test (a row a check: what it
+// checks, what it found, numbered, ✓ or ✗). The sheets are their modules'; here only the two
+// and how a book is shown and written.
 //
 // Rules:
 //   - a mark: ✓ (green) nothing to correct; ✗ (red) and how many to correct, listed under it.
@@ -31,7 +31,7 @@ import type { DocsFile } from '../room/docs';
 
 /** what the book is of: the house (its model, its rooms' files, as assembled, their docs files,
     its checks), or a room (its id and name, as assembled, its location in the house
-    (houses.location), its node in the house's tree (its Elements start at it), its design and
+    (its place's), its node in the house's tree (its Elements start at it), its design and
     its docs file (none: no Documents of its own), its checks); checks: of what the caller made
     (the room, the house's solids, the finish); the book adds the cabinets' and the docs
     files', each by its module */

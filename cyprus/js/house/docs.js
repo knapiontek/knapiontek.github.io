@@ -3,10 +3,10 @@
 // In sections: the pieces; the docs files; the sheets (Rooms, Tiles, Doors, Products, Notes);
 // the module.
 import { roomDocs } from '../room/docs.js';
+import { houses } from './assembly.js';
 /* ================= THE PIECES ================= */
 const MONEY = '#,##0.00';
 const floorName = (floor) => floor.name ?? floor.id;
-const roomName = (room) => `${room.number}. ${room.name ?? room.id}`;
 /** to 0.01 */
 const cents = (value) => Math.round(value * 100) / 100;
 /** an area in m², to 0.01, of rectangles in mm */
@@ -53,7 +53,7 @@ function roomsSheet(model) {
         rows.push({ kind: 'category', cells: [floorName(floor)] });
         const first = rows.length + 1;
         for (const room of floor.rooms) {
-            rows.push({ cells: [roomName(room), areaOf(room.area ?? [{ x: [0, room.size[0]],
+            rows.push({ cells: [houses.roomName(room), areaOf(room.area ?? [{ x: [0, room.size[0]],
                             y: [0, room.size[1]] }]), room.drawnArea] });
         }
         const last = rows.length;
@@ -84,7 +84,7 @@ function tilesSheet(model, house, catalog) {
             const { count } = its;
             const r = rows.length + 1;
             const price = product.price?.amount;
-            rows.push({ cells: [named(product), roomName(place), where,
+            rows.push({ cells: [named(product), houses.roomName(place), where,
                     `${count.tiles} tiles: ${count.whole} whole, ${count.cut} cut`, count.area,
                     priceOf(product), price === undefined ? undefined
                         : { value: count.area * price, formula: `E${r}*F${r}` }] });

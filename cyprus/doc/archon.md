@@ -91,7 +91,7 @@ Zero: the corner of the front and right outer faces (South-West), at ±0.00. x, 
 4. **Knee walls** (block 240, h 3060 → roof, 1200 high at the inner face) and **gables** (block 240, h 3060 → roof).
 5. **Roof.** Timber truss (6.61 m³), ceramic tiles (swissporTON), VELUX windows, 186.1 m².
 6. **Insulation**, after the roof: EPS 200 over the whole building, around the blocks, the slab edge and the window reveals; 215.8 m² of facade. Finish: § 8.5. U: walls 0.118, roof 0.12, windows < 0.9 W/(m²·K).
-7. **Services.** archon: gas boiler; as built: heat pump, underfloor heating, one chimney (living room), no vent shaft, no second stack (§ 13).
+7. **Services.** archon: gas boiler; as built: heat pump, underfloor heating, one chimney (salon), no vent shaft, no second stack (§ 13).
 
 ### 7.1 Foundation boxes
 
@@ -195,7 +195,7 @@ Roof: graphite tiles on top; underside, ends and eaves white.
 | # | Kind | x | y | Note |
 |---|---|---|---|---|
 | 1 | chimney | 7730 – 8490 | 4750 – 5510 | h 0 → ≈ 9000, on its foundation (§ 7.1), one box through both floors and the roof; face flush with #4 (§ 13) |
-| 2 | block 240 | 7730 – 7970 | 5510 – 8660 | living / garage; as built (§ 13), on a foundation wall (§ 7.1) |
+| 2 | block 240 | 7730 – 7970 | 5510 – 8660 | salon / garage; as built (§ 13), on a foundation wall (§ 7.1) |
 | 3 | block 120 | 6660 – 6780 | 4750 – 5900 | stair wall |
 | 4 | block 240 | 440 – 6660 | 4750 – 4990 | recess, vestibule, hall / garage; load-bearing; one wall from the front to the stair as built (§ 13) |
 | 5 | block 120 | 5860 – 5980 | 440 – 3300 | kitchen / bathroom |
@@ -235,13 +235,13 @@ Floating (§ 13): treads and a landing, 17 risers of 180 (0 → 3060); the plan 
 
 ### Rooms (floor at the block faces)
 
-archon's areas are after plaster: 2–4 % smaller. Hall, salon and kitchen: one open space; here split with no wall on two lines: y 4750 (the garage wall's and the chimney's face, to the garden) and x 5980 (the bathroom wall's kitchen face, from it to y 4750); archon's lines are its own.
+archon's areas are after plaster: 2–4 % smaller.
 
-| Room | Rectangles [x1, y1, x2, y2] | Here, m² | archon, m² |
+| Room | Rectangles [x1, y1, x2, y2] | As built, m² | archon, m² |
 |---|---|---|---|
-| Hall (3) | [4190,3300,5980,4750] [4190,2950,5860,3300] | 3.18 | 5.46 |
-| Salon (5) | [8490,4750,12760,5510] [7970,5510,12760,8660] | 18.33 | 35.42 |
-| Kitchen (6) | [5980,440,12760,4750] | 29.22 | 9.67 |
+| Hall (3) | [4190,3300,5980,4750] [4190,2950,5860,3300]: as built, § 13 | 3.18 | 5.46 |
+| Salon (5) | [8490,4750,12760,5510] [7970,5510,12760,8660]: as built, § 13 | 18.33 | 35.42 |
+| Kitchen (6) | [5980,440,12760,4750]: as built, § 13 | 29.22 | 9.67 |
 | Vestibule (1) | [1340,2950,3950,4750] | 4.70 | 4.84 |
 | Bathroom (7) | [4190,440,5860,2830] [3350,440,4190,1440] | 4.83 | 4.95 (design) |
 | Boiler room with laundry (8) | [1340,1560,3950,2830] [1340,440,3230,1560] | 5.43 | 4.97 (design) |
@@ -287,7 +287,7 @@ Stair void in the slab: [6780, 4750, 7730, 8660] + [5830, 6370, 6780, 8660], h 2
 
 archon's first figure: usable area (clear height under 1400 counts 0, 1400 – 2200 counts 50 %); in brackets: floor area.
 
-| Room | Rectangles [x1, y1, x2, y2] | Here, m² | archon, m² |
+| Room | Rectangles [x1, y1, x2, y2] | As built, m² | archon, m² |
 |---|---|---|---|
 | Bedroom (2) | [9560,440,12760,8660] [9440,3570,9560,5190] [8490,3570,9440,5190] [7850,3570,8490,4750]: as built, § 13 (the wardrobe walls); archon's design 29.01 | 28.79 | 24.07 (28.16) |
 | Wardrobe (3) | [8490,5310,9440,8660] [7850,5510,8490,8660] | 5.20 | 4.13 (5.13) |
@@ -349,7 +349,8 @@ The owner's decisions and what was built otherwise.
 | Upper shower 1000 × 1000 (bathroom 5) | x 6830 – 7730, y 2400 – 3450 (garden end) | x 5000 – 6000, y 2450 – 3450 (front end, by the door wall) |
 | Upper bathroom door (#3) | x 5800 – 6700 | x 6060 – 6960 (260 toward the garden, clears the shower) |
 | Chimney and wall #2 | chimney y 4550 – 5310; #2 block 120, x 7730 – 7850 | chimney y 4750 – 5510 (760 × 760, face flush with #4 at y 4750); #2 block 240, x 7730 – 7970, y 5510 – 8660 (living room 4910 → 4790), load-bearing: on a foundation wall and a footing like #4 and #7 (§ 7.1); Upper #5 and #6 run to the chimney (y 5510, 4750) |
-| Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground), x 4190 – 4880 / y 2840 – 3450 (Upper), second stack on the roof | heat pump, one chimney (living room); no vent shaft, no second stack: the space goes to the hall (Ground) and room 6 (Upper); Upper wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
+| Hall, salon and kitchen (Ground, 3, 5, 6) | three rooms, no wall between, no line between them drawn | the rooms meet with no wall on y 4750 (the face of #4 and of the chimney, to the garden) and on x 5980 (the kitchen face of the bathroom wall, from it to y 4750) |
+| Heating | gas boiler, gravity ventilation: vent shaft x 4190 – 4470 / y 2950 – 3210 (Ground), x 4190 – 4880 / y 2840 – 3450 (Upper), second stack on the roof | heat pump, one chimney (salon); no vent shaft, no second stack: the space goes to the hall (Ground) and room 6 (Upper); Upper wall stub #11 (x 4190 – 4310, y 2610 – 2840) not built |
 | Wall under the stair (garage) | diagonal, (7730, ≈ 6390) → (6780, ≈ 5870) | none: the stair floats; the garage outline keeps y 6130 toward the stair |
 | Roof build-up (§ 6) | 646 vertical (≈ 480 across the slope): top 4510 at the outer wall face, ridge 8600 | 640 across the slope (861 vertical), as wide as a portal wing (EPS 200 + block 240 + EPS 200): one width for the white frame; same underside, so the top rises: 4725 at the outer wall face, ridge ≈ 8820, chimney ≈ 180 above it |
 | Garden bedroom ceiling (§ 6) | flat at 5910 over the whole Upper | cathedral over x 9560 – 12760; flat ceiling ends at x 9440; block 120 wall x 9440 – 9560, h 5910 → roof, closes the Attic |
@@ -360,7 +361,7 @@ The owner's decisions and what was built otherwise.
 | Recess soffit EPS (§ 8.3) | thickness not given (EPS 200 elsewhere) | 470, h 2250 – 2720: underside at the garage door head, so the white front band is one level bar over the garage and the recess |
 | Garage wall (Ground, #4 and #9) | #9 block 120, x 1340 – 3950, y 4870 – 4990; #4 block 240, x 3950 – 6660; the recess wall block 240, x 440 – 1340 | one block 240 wall, x 440 – 6660 (the front to the stair), y 4750 – 4990, the garage door to the vestibule in it; the vestibule to y 4750 |
 
-Showers are fittings, not geometry: only their walls and doors are here.
+Showers are fittings, not geometry: only their walls and doors are in the model.
 
 ## 14. Site
 

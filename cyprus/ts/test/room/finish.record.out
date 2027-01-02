@@ -4,49 +4,49 @@ The metals, each board's stand-ins
   the metals                                   3 items  ✓
   the stand-ins of each board                  20 fields  ✓
 
-vestibule_1: each of 5 choices finished
-  vestibule_1: each choice finished            5 items  ✓
+vestibule_01: each of 5 choices finished
+  vestibule_01: each choice finished           5 items  ✓
 
-garage_2: each of 5 choices finished
-  garage_2: each choice finished               5 items  ✓
+garage_02: each of 5 choices finished
+  garage_02: each choice finished              5 items  ✓
 
-hall_3: each of 5 choices finished
-  hall_3: each choice finished                 5 items  ✓
+hall_03: each of 5 choices finished
+  hall_03: each choice finished                5 items  ✓
 
-salon_5: each of 5 choices finished
-  salon_5: each choice finished                5 items  ✓
+salon_05: each of 5 choices finished
+  salon_05: each choice finished               5 items  ✓
 
-kitchen_6: each of 36 choices finished
-  kitchen_6: each choice finished              36 items  ✓
+kitchen_06: each of 36 choices finished
+  kitchen_06: each choice finished             36 items  ✓
 
-bathroom_7: each of 32 choices finished
-  bathroom_7: each choice finished             32 items  ✓
+bathroom_07: each of 32 choices finished
+  bathroom_07: each choice finished            32 items  ✓
 
-boiler_8: each of 5 choices finished
-  boiler_8: each choice finished               5 items  ✓
+boiler_08: each of 5 choices finished
+  boiler_08: each choice finished              5 items  ✓
 
-hall_1: each of 5 choices finished
-  hall_1: each choice finished                 5 items  ✓
+hall_11: each of 5 choices finished
+  hall_11: each choice finished                5 items  ✓
 
-bedroom_2: each of 5 choices finished
-  bedroom_2: each choice finished              5 items  ✓
+bedroom_12: each of 5 choices finished
+  bedroom_12: each choice finished             5 items  ✓
 
-wardrobe_3: each of 20 choices finished
-  wardrobe_3: each choice finished             20 items  ✓
+wardrobe_13: each of 20 choices finished
+  wardrobe_13: each choice finished            20 items  ✓
 
-wardrobe_4: each of 20 choices finished
-  wardrobe_4: each choice finished             20 items  ✓
+wardrobe_14: each of 20 choices finished
+  wardrobe_14: each choice finished            20 items  ✓
 
-bathroom_5: each of 32 choices finished
-  bathroom_5: each choice finished             32 items  ✓
+bathroom_15: each of 32 choices finished
+  bathroom_15: each choice finished            32 items  ✓
 
-bedroom_6: each of 34 choices finished
-  bedroom_6: each choice finished              34 items  ✓
+bedroom_16: each of 34 choices finished
+  bedroom_16: each choice finished             34 items  ✓
 
-bedroom_7: each of 5 choices finished
-  bedroom_7: each choice finished              5 items  ✓
+bedroom_17: each of 5 choices finished
+  bedroom_17: each choice finished             5 items  ✓
 
-wardrobe_8: each of 20 choices finished
-  wardrobe_8: each choice finished             20 items  ✓
+wardrobe_18: each of 20 choices finished
+  wardrobe_18: each choice finished            20 items  ✓
 
 every record checked  ✓
